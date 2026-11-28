@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Bản PC: tooltip riêng với hiệu ứng zoom-in nảy / zoom-out khi ẩn, thay tooltip mặc định của Chrome",
+      "icon": "chat_bubble"
+    },
+    {
       "content": "Đổi ngôn ngữ trong app giờ cập nhật chữ ngay lập tức (menu bài hát, Developer, danh sách phát...)",
       "icon": "translate"
     },
@@ -247,6 +251,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Desktop: custom tooltips with a bouncy zoom-in / zoom-out instead of Chrome's default tooltip",
+      "icon": "chat_bubble"
+    },
     {
       "content": "Changing the language in the app now updates all text instantly (song menu, Developer tools, playlists...)",
       "icon": "translate"

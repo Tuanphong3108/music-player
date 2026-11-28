@@ -1145,3 +1145,70 @@ window.__flags = (function () {
     try { new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
     return api;
 })();
+
+// Tooltip riêng cho bản PC: thay tooltip mặc định của Chrome (title) bằng tooltip zoom-in (nảy) / zoom-out khi ẩn
+(function () {
+    const mq = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+    let tip = null, cur = null, showT = 0, hideT = 0;
+    const active = () => mq && mq.matches && !document.documentElement.classList.contains('m-ui') && !window.IS_ANDROID_APP;
+    function ensure() {
+        if (tip) return tip;
+        tip = document.createElement('div');
+        tip.id = 'pc-tooltip'; tip.setAttribute('role', 'tooltip');
+        document.body.appendChild(tip);
+        return tip;
+    }
+    function stash(el) {
+        const t = el.getAttribute('title');
+        if (t) { el.setAttribute('data-tip', t); el.removeAttribute('title'); }
+        return el.getAttribute('data-tip');
+    }
+    function restore(el) {
+        if (el && el.hasAttribute('data-tip') && !el.hasAttribute('title')) { el.setAttribute('title', el.getAttribute('data-tip')); }
+        if (el) el.removeAttribute('data-tip');
+    }
+    function place(el) {
+        const r = el.getBoundingClientRect(), t = ensure();
+        const tw = t.offsetWidth, th = t.offsetHeight, gap = 8;
+        let below = r.bottom + gap + th <= innerHeight - 4;
+        let y = below ? r.bottom + gap : r.top - gap - th;
+        if (y < 4) { y = 4; below = true; }
+        let x = r.left + r.width / 2 - tw / 2;
+        x = Math.max(6, Math.min(innerWidth - tw - 6, x));
+        t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(y) + 'px';
+        t.style.transformOrigin = (Math.round(r.left + r.width / 2 - x)) + 'px ' + (below ? '0' : '100%');
+    }
+    function show(el) {
+        const txt = el.getAttribute('data-tip'); if (!txt) return;
+        const t = ensure();
+        clearTimeout(hideT);
+        t.textContent = txt;
+        t.classList.remove('show', 'hiding'); t.style.display = 'block';
+        place(el);
+        void t.offsetWidth;
+        t.classList.add('show');
+    }
+    function hide() {
+        clearTimeout(showT);
+        if (!tip || !tip.classList.contains('show')) { if (tip) tip.style.display = 'none'; return; }
+        tip.classList.remove('show'); tip.classList.add('hiding');
+        clearTimeout(hideT);
+        hideT = setTimeout(() => { if (tip) { tip.classList.remove('hiding'); tip.style.display = 'none'; } }, 140);
+    }
+    document.addEventListener('mouseover', (e) => {
+        if (!active()) return;
+        const el = e.target.closest && e.target.closest('[title],[data-tip]');
+        if (el === cur) return;
+        if (cur) { restore(cur); cur = null; hide(); }
+        if (!el || !stash(el)) return;
+        cur = el;
+        clearTimeout(showT);
+        showT = setTimeout(() => { if (cur === el && document.body.contains(el)) show(el); }, tip && tip.classList.contains('show') ? 0 : 350);
+    }, true);
+    const off = () => { if (cur) { restore(cur); cur = null; } hide(); };
+    document.addEventListener('mouseleave', off, true);
+    document.addEventListener('mousedown', off, true);
+    document.addEventListener('scroll', off, true);
+    window.addEventListener('blur', off);
+    document.addEventListener('mouseout', (e) => { if (cur && !cur.contains(e.relatedTarget)) off(); }, true);
+})();
