@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Màn hình tải app Android: bỏ nút dùng bản web, thêm nút đổi ngôn ngữ và dùng icon của app",
+      "icon": "translate"
+    },
+    {
       "content": "Android: khi app bị sập hoặc tự đóng ở nền, thẻ app vẫn còn trong đa nhiệm để mở lại",
       "icon": "apps"
     },
@@ -231,6 +235,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android download screen: removed the continue-on-web button, added a language switch and now uses the app icon",
+      "icon": "translate"
+    },
     {
       "content": "Android: when the app crashes or closes itself in the background, its card now stays in Recents so you can reopen it",
       "icon": "apps"

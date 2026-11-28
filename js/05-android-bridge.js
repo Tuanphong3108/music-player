@@ -1296,7 +1296,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_11_28_sound_confirm_dialog', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_11_28_sound_confirm_dialog_ga', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
@@ -1308,22 +1308,25 @@
 
         // --- Màn hình gợi ý tải app Android (khi dùng trình duyệt trên Android, không phải trong app) ---
         (function () {
-            const KEY = 'mp_getapp_dismissed_v1', DAYS = 7;
-            function show() {
+                        function show() {
                 try {
                     const ua = navigator.userAgent || '';
                     if (!/Android/i.test(ua) || window.IS_ANDROID_APP || window.AndroidBridge) return;
                     if (/[?&]android=true/.test(location.search) || document.documentElement.classList.contains('is-android-app')) return;
-                    const force = /[?&]getapp=1/.test(location.search);
-                    let t = 0; try { t = +localStorage.getItem(KEY) || 0; } catch (e) {}
-                    if (!force && t && Date.now() - t < DAYS * 864e5) return;
                     const ov = document.getElementById('get-app-overlay');
                     if (!ov) return;
                     ov.classList.add('ga-show');
-                    const btn = document.getElementById('ga-continue');
-                    if (btn) btn.onclick = function () {
-                        try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
-                        ov.classList.remove('ga-show');
+                    // Nút đổi ngôn ngữ (Tiếng Việt <-> English); màn hình này không có nút bỏ qua
+                    const langBtn = document.getElementById('ga-lang'), langLbl = document.getElementById('ga-lang-label');
+                    const curLang = () => /^en/i.test((function () { try { return localStorage.getItem('settings_language') || ''; } catch (e) { return ''; } })()) ? 'en' : 'vi';
+                    const paintLang = () => { if (langLbl) langLbl.textContent = curLang() === 'en' ? 'Tiếng Việt' : 'English'; };
+                    paintLang();
+                    if (langBtn) langBtn.onclick = async function () {
+                        const next = curLang() === 'en' ? 'vi' : 'en';
+                        try { localStorage.setItem('settings_language', next); } catch (e) {}
+                        try { const sel = document.getElementById('setting-language'); if (sel) sel.value = next; } catch (e) {}
+                        try { if (typeof loadLanguage === 'function') await loadLanguage(next); } catch (e) {}
+                        paintLang();
                     };
                 } catch (e) {}
             }

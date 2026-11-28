@@ -2573,3 +2573,10 @@ html:not(.m-ui) #ss-root .ss-pc-close .material-symbols-rounded { font-size: 24p
 @media (orientation: landscape) and (min-width: 600px) {
     html.st-pc #settings-dialog:not(.searching) .st-title-m { display: none !important; }
 }
+
+.ga-top { width: 100%; display: flex; justify-content: flex-end; flex: none; }
+.ga-lang { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border: 0; border-radius: 20px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); transition: border-radius .25s cubic-bezier(.2,0,0,1), transform .15s; -webkit-tap-highlight-color: transparent; }
+.ga-lang:active { border-radius: 12px; transform: scale(.97); }
+.ga-lang .material-symbols-rounded { font-size: 20px; }
+.ga-logo { position: absolute; inset: 10px; width: 180px; height: 180px; object-fit: contain; filter: drop-shadow(0 10px 24px rgba(0,0,0,.35)); animation: gaFloat 5s ease-in-out infinite; user-select: none; }
+.ga-hero { margin-top: 4px; }
