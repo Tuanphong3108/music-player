@@ -225,6 +225,8 @@
         });
     }
 
+    window.addEventListener('mp-language-changed', () => { try { if (document.getElementById('dev-tools')) buildTools(); } catch (e) {} });
+
     function init() {
         bindExperimental();
         ['dev-rerun-gs', 'exp-rerun-gs'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { if (window.__rerunGettingStarted) window.__rerunGettingStarted(); }));

@@ -1785,6 +1785,7 @@
                 });
                 tabBtns.forEach(b => b.addEventListener('click', () => setMobileLibTab(b.dataset.mlib)));
 
+                window.addEventListener('mp-language-changed', () => { try { renderMobilePlaylists(); } catch (e) {} });
                 function renderMobilePlaylists() {
                     if (!plListEl) return;
                     const pls = loadPls();

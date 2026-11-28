@@ -49,6 +49,8 @@
         // xong) — gọi lại mỗi khi đổi ngôn ngữ, và lúc mới mở/mới tải xong 2 cái đó
         function applyTranslationsEverywhere() {
             applyTranslations(currentLangDict, document);
+            // Các UI dựng bằng JS lúc mở (song sheet, dev console, danh sách phát...) tự dịch lại ngay
+            try { window.dispatchEvent(new Event('mp-language-changed')); } catch (e) {}
             if (typeof renderLyrics === 'function') renderLyrics();
             if (typeof window.__onAiLanguageChanged === 'function') {
                 try { window.__onAiLanguageChanged(); } catch (e) {}

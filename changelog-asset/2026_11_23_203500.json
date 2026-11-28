@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Đổi ngôn ngữ trong app giờ cập nhật chữ ngay lập tức (menu bài hát, Developer, danh sách phát...)",
+      "icon": "translate"
+    },
+    {
       "content": "Thêm nút \"Chạy lại màn hình hướng dẫn\" trong Developer Features (Android) và tab Experimental (PC)",
       "icon": "replay"
     },
@@ -243,6 +247,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Changing the language in the app now updates all text instantly (song menu, Developer tools, playlists...)",
+      "icon": "translate"
+    },
     {
       "content": "Added a \"Re-run the setup guide\" button in Developer Features (Android) and the Experimental tab (PC)",
       "icon": "replay"

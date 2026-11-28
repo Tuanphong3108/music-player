@@ -561,6 +561,13 @@
     };
 
     window.__openSongSheet = open;
+    // Đổi ngôn ngữ: dựng lại sheet để chữ đổi ngay (giữ nguyên bài + tab đang mở)
+    window.addEventListener('mp-language-changed', () => {
+        if (!root) return;
+        const was = root.classList.contains('open'), tr = track, tb = tab;
+        clearTimeout(closeTimer); root.remove(); root = null; setBackgroundBlocked(false);
+        if (was && tr) { try { open(tr, tb); } catch (e) {} }
+    });
     window.__openPlaylistPicker = openPlaylistPickerForTracks;
 
     // Dấu ⋮ của một bài > Info
