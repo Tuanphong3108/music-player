@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Getting Started (Android): sóng ở trang chào mừng chuyển động sang trái",
+      "icon": "waves"
+    },
+    {
       "content": "Màn hình tải app Android: bỏ nút dùng bản web, thêm nút đổi ngôn ngữ và dùng icon của app",
       "icon": "translate"
     },
@@ -235,6 +239,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Getting Started (Android): the wave on the welcome page now scrolls to the left",
+      "icon": "waves"
+    },
     {
       "content": "Android download screen: removed the continue-on-web button, added a language switch and now uses the app icon",
       "icon": "translate"

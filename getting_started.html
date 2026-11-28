@@ -251,6 +251,8 @@
     z-index: 1;
   }
   .and-hero-card .hero-fig img { width: 54px; height: 54px; object-fit: contain; }
+  .and-hero-card svg.wave-svg .wave-path { animation: waveLeft 3s linear infinite; }
+  @keyframes waveLeft { to { transform: translateX(-360px); } }
   .and-hero-card svg.wave-svg {
     position: absolute;
     left: 0; right: 0; bottom: 0;
@@ -716,7 +718,7 @@
       <div class="and-hero-card">
         <div class="hero-fig"><img src="music_note.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ms',style:'font-size:52px',textContent:'music_note'}))"></div>
         <svg class="wave-svg" viewBox="0 0 360 34" preserveAspectRatio="none">
-          <path d="M0,18 Q22.5,6 45,18 T90,18 T135,18 T180,18 T225,18 T270,18 T315,18 T360,18" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
+          <path class="wave-path" d="M0,18 Q22.5,6 45,18 T90,18 T135,18 T180,18 T225,18 T270,18 T315,18 T360,18 T405,18 T450,18 T495,18 T540,18 T585,18 T630,18 T675,18 T720,18" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
         </svg>
       </div>
       <div style="width:100%">
