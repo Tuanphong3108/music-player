@@ -628,6 +628,7 @@
         .controls-group { display: flex; justify-content: center; align-items: center; gap: 12px; }
         
         .volume-group { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+        .volume-percent { min-width: 38px; text-align: left; font-size: calc(13px * var(--font-scale-factor, 1)); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); font-variation-settings: "ROND" 100; user-select: none; }
         #volume-slider { width: 90px; height: 4px; border-radius: 2px; appearance: none; background: var(--md-sys-color-surface-variant); cursor: pointer; }
 
         .time-labels {

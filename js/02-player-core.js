@@ -524,6 +524,7 @@
 
         function updateSliderFill(slider) {
             const val = slider.value;
+            if (slider.id === 'volume-slider') { const vp = document.getElementById('volume-percent'); if (vp) vp.textContent = Math.round(val) + '%'; }
             const percent = ((val - slider.min) / (slider.max - slider.min)) * 100;
             const fillCol = 'var(--md-sys-color-primary)';
             const isLight = document.documentElement.classList.contains('theme-light') || 

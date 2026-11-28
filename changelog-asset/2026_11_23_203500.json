@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Thanh âm lượng hiện thêm số % bên phải",
+      "icon": "volume_up"
+    },
+    {
       "content": "Bản PC: tooltip riêng với hiệu ứng zoom-in nảy / zoom-out khi ẩn, thay tooltip mặc định của Chrome",
       "icon": "chat_bubble"
     },
@@ -251,6 +255,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Volume bar now shows the percentage on the right",
+      "icon": "volume_up"
+    },
     {
       "content": "Desktop: custom tooltips with a bouncy zoom-in / zoom-out instead of Chrome's default tooltip",
       "icon": "chat_bubble"
