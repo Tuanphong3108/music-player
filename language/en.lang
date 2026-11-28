@@ -785,3 +785,6 @@ getapp.f3_t=Material You dynamic color
 getapp.f3_d=Follows your Android 12+ wallpaper colors automatically.
 getapp.download=Download APK
 getapp.note=Requires Android 8.0 or later. Allow installing apps from your browser when asked.
+dev.rerun_gs=Re-run the setup guide
+dev.rerun_gs_desc=Open the Getting Started screen again from the beginning
+dev.rerun_gs_btn=Re-run

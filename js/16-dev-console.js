@@ -227,6 +227,7 @@
 
     function init() {
         bindExperimental();
+        ['dev-rerun-gs', 'exp-rerun-gs'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { if (window.__rerunGettingStarted) window.__rerunGettingStarted(); }));
         const fm = document.getElementById('dev-flags-modal');
         document.getElementById('dev-open-flags')?.addEventListener('click', () => fm && fm.classList.add('open'));
         document.getElementById('dev-flags-close')?.addEventListener('click', () => fm && fm.classList.remove('open'));

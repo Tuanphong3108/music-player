@@ -127,6 +127,7 @@
             'exp.new_info_desc': 'Use the phone song info sheet (bottom sheet, without the Options tab).',
             'exp.new_settings': 'New Settings menu',
             'exp.new_settings_desc': 'Use the phone Material 3 Expressive Settings layout (card list + two columns).',
+            'dev.rerun_gs': 'Re-run the setup guide', 'dev.rerun_gs_desc': 'Open the Getting Started screen again from the beginning', 'dev.rerun_gs_btn': 'Re-run',
             'dev.flags': 'Flags',
             'dev.flags_desc': 'Bring back the old interfaces',
             'dev.flag_old_info': 'Old Other Info menu',
@@ -221,6 +222,14 @@
         }
         window.__checkAndroidPermGate = openAndroidPermGateIfNeeded;
 
+        // Developer Features (Android) / Experimental (PC): mở lại Getting Started từ đầu
+        window.__rerunGettingStarted = function () {
+            try { const sc = document.getElementById('settings-close-btn'); if (sc) sc.click(); } catch (e) {}
+            gsPermGateOnly = false;
+            gsStore.set('getting_started_pending', '1');
+            gettingStartedIframe.src = 'getting_started.html';
+            gettingStartedOverlay.style.display = 'block';
+        };
         function closeGettingStarted() {
             gsPermGateOnly = false;
             gettingStartedOverlay.style.display = 'none';
