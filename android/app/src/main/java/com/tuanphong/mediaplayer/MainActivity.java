@@ -2428,6 +2428,19 @@ public class MainActivity extends Activity {
     void handleWidgetCmd(final String cmd) {
         if (cmd == null || cmd.isEmpty()) return;
         runOnUiThread(() -> {
+            // Phát bằng ExoPlayer: xử lý play/pause/next/prev thẳng ở native (không phụ thuộc WebView đang ở nền).
+            // Trước đây lệnh chạy ở cả JS lẫn đường dự phòng 900ms nên có lúc bị thực hiện 2 lần (toggle hai lần = như không bấm).
+            if (NativeAudio.active() && ("toggle".equals(cmd) || "next".equals(cmd) || "prev".equals(cmd))) {
+                runNativeWidgetFallback(cmd);
+                if (web != null && pageReady) {
+                    pingHandler.postDelayed(() -> {
+                        try {
+                            web.evaluateJavascript("try{window.__syncMobileMiniPlayer&&window.__syncMobileMiniPlayer();window.__reportMediaState&&window.__reportMediaState();window.__syncAndroidWidgets&&window.__syncAndroidWidgets();}catch(e){}", null);
+                        } catch (Throwable ignored) {}
+                    }, 350);
+                }
+                return;
+            }
             if (web == null || !pageReady) {
                 pendingWidgetCmd = cmd;
                 if (NativeAudio.active()) runNativeWidgetFallback(cmd);

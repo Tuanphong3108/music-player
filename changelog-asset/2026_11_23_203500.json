@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Android: sửa các nút Play/Pause, Next, Prev trên Widget bấm không phản hồi khi app ở nền",
+      "icon": "widgets"
+    },
+    {
       "content": "Đặt làm âm thanh (Nhạc chuông / Âm thông báo / Âm báo thức): thêm hộp thoại xác nhận \"Đặt làm <Loại>\" kèm tên tệp (\"Bạn có muốn đặt \\\"tệp.mp3\\\" làm <loại> không?\") trên cả app chính lẫn Sheet phát nhanh trước khi áp dụng",
       "icon": "notifications_active"
     },
@@ -223,6 +227,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android: fixed Play/Pause, Next and Prev buttons on widgets not responding while the app is in the background",
+      "icon": "widgets"
+    },
     {
       "content": "Set as sound (Ringtone / Notification / Alarm): added a confirmation dialog (\"Set as <Type>\" — \"Do you want to set \\\"file.mp3\\\" as your <type>?\") in both the main app and QuickPlay before applying",
       "icon": "notifications_active"

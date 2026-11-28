@@ -65,6 +65,8 @@ public class MediaWidgetProvider extends AppWidgetProvider {
                     if ("toggle".equals(cmd)) NativeAudio.toggle();
                     else if ("next".equals(cmd)) { if (!NativeAudio.advanceManual()) NativeAudio.seek(0); }
                     else if ("prev".equals(cmd)) NativeAudio.previous();
+                    // Native đã xử lý xong thì không cần bật giao diện app lên (tránh nhảy ra màn hình app mỗi lần bấm)
+                    if ("toggle".equals(cmd) || "next".equals(cmd) || "prev".equals(cmd)) return;
                 }
                 Intent launch = new Intent(context, MainActivity.class);
                 launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
