@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Android: khi app bị sập hoặc tự đóng ở nền, thẻ app vẫn còn trong đa nhiệm để mở lại",
+      "icon": "apps"
+    },
+    {
       "content": "Android: sửa các nút Play/Pause, Next, Prev trên Widget bấm không phản hồi khi app ở nền",
       "icon": "widgets"
     },
@@ -227,6 +231,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android: when the app crashes or closes itself in the background, its card now stays in Recents so you can reopen it",
+      "icon": "apps"
+    },
     {
       "content": "Android: fixed Play/Pause, Next and Prev buttons on widgets not responding while the app is in the background",
       "icon": "widgets"

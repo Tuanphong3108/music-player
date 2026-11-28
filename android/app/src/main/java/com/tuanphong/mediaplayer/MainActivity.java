@@ -234,9 +234,7 @@ public class MainActivity extends Activity {
         final MainActivity act = instance;
         if (act != null) {
             try { act.destroyWebViewForSelfDestruct(); } catch (Throwable ignored) {}
-            try {
-                act.finishAndRemoveTask();
-            } catch (Throwable ignored) {}
+            // Không finishAndRemoveTask(): giữ thẻ app trong đa nhiệm để người dùng bấm vào mở lại được sau khi sập
         }
         try { android.os.Process.killProcess(android.os.Process.myPid()); } catch (Throwable ignored) {}
     }
