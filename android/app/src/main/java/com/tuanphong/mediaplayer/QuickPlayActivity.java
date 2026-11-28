@@ -771,7 +771,7 @@ public class QuickPlayActivity extends Activity {
         backdropAnim.start();
     }
 
-    private TextView text(int sp, int color, boolean bold, boolean rounded) {
+    private TextView text(float sp, int color, boolean bold, boolean rounded) {
         TextView t = new TextView(this);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
