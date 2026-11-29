@@ -395,8 +395,13 @@
                     pipSeekEl.parentNode.insertBefore(wrap, pipSeekEl); wrap.appendChild(pipSeekEl);
                     if (window.__makeWave) window.__makeWave(pipSeekEl, wrap, null, 'rgba(255,255,255,.22)', 6, { doc: pipDoc, win: customPipWindow, primaryVar: '--pip-primary' });
                 } catch (e) { console.warn('PiP wave seek', e); }
-                pipSeekEl.addEventListener('pointerdown', () => { pipSeeking = true; });
-                pipSeekEl.addEventListener('pointerup', () => { pipSeeking = false; });
+                const endPipDrag = () => { pipSeeking = false; pipSeekEl.__dragging = false; };
+                pipSeekEl.addEventListener('pointerdown', () => { pipSeeking = true; pipSeekEl.__dragging = true; });
+                pipSeekEl.addEventListener('pointerup', endPipDrag);
+                pipSeekEl.addEventListener('pointercancel', endPipDrag);
+                pipSeekEl.addEventListener('change', endPipDrag);
+                customPipWindow.addEventListener('pointerup', endPipDrag);
+                customPipWindow.addEventListener('blur', endPipDrag);
                 pipSeekEl.addEventListener('input', () => {
                     if (audio.duration) audio.currentTime = (pipSeekEl.value / 1000) * audio.duration;
                     pipDoc.getElementById('pip-cur').innerText = formatTime(audio.currentTime, audio.duration);
