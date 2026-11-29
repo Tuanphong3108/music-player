@@ -1076,7 +1076,7 @@
             const playB = document.getElementById('m-lyric-play'), seek = document.getElementById('m-lyric-seek');
             let dragging = false, activePtr = null, lastPct = 0;
             const seekHost = seek.parentElement || seek;
-            const show = () => { body.classList.add('m-lyric-ui'); };
+            const show = () => { if (document.documentElement.classList.contains('m-ui')) body.classList.add('m-lyric-ui'); };
             lyricOverlay.addEventListener('click', () => { if (document.documentElement.classList.contains('m-ui')) show(); });
             const pctFromX = (clientX) => {
                 const r = seek.getBoundingClientRect();
