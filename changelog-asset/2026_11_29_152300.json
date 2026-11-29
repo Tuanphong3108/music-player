@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Cài đặt (Android / New Settings): tiêu đề trên thanh đầu trang chỉ trượt lên xuất hiện sau khi tiêu đề lớn cuộn khuất khỏi màn hình (kiểu Android), đồng thời chỉnh phông và bố cục không bị cắt chữ",
+      "icon": "settings"
+    },
+    {
       "content": "Thanh tua & Lyric preview trên PC: sửa lỗi mở Lyric View trên PC làm chặn bấm/kéo và ẩn tooltip thanh seek (do nhầm class giao diện mobile m-lyric-ui), đồng thời chuyển tra cứu câu lời trên tooltip sang tìm kiếm nhị phân O(log n) để mượt trên cả các bài dài",
       "icon": "schedule"
     },
@@ -31,6 +35,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Settings (Android / New Settings): the top bar title now slides up into view only after the large page title scrolls off-screen (Android style), with font and layout adjusted so long titles are no longer clipped",
+      "icon": "settings"
+    },
     {
       "content": "Desktop seek bar & lyric preview: fixed opening Lyric View on PC blocking seek bar clicks/hover tooltips (caused by mobile-only m-lyric-ui class), and upgraded lyric preview lookup to O(log n) binary search for smooth scrubbing on long songs",
       "icon": "schedule"
