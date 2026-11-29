@@ -21,11 +21,13 @@ public class MediaService extends Service {
     static final String ACTION_UPDATE = "update";
     static final String ACTION_ART = "art";
     static final String ACTION_NATIVE_SYNC = "native_sync";
+    static final String EXTRA_FG_START = "_fg_start";
     static final String CH = "keep_in_background";
     static MediaService inst;
     private static volatile org.json.JSONObject pendingNative;
     private MediaSession session;
     private boolean playing = false;
+    private boolean inForeground = false;
     private PowerManager.WakeLock wake;
     private final android.os.Handler fgHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable stopFgRunnable = () -> {
@@ -100,7 +102,9 @@ public class MediaService extends Service {
                         ? MainActivity.instance.getApplicationContext()
                         : NativeAudio.appContext();
                 if (ctx != null) {
-                    Intent si = new Intent(ctx, MediaService.class).setAction(ACTION_NATIVE_SYNC);
+                    Intent si = new Intent(ctx, MediaService.class)
+                            .setAction(ACTION_NATIVE_SYNC)
+                            .putExtra(EXTRA_FG_START, true);
                     ctx.startForegroundService(si);
                 }
             } catch (Throwable ignored) {}
@@ -279,8 +283,46 @@ public class MediaService extends Service {
 
     private void cmd(String c) { if (MainActivity.instance != null) MainActivity.instance.sendCmd(c); }
 
+    private void ensureChannel(NotificationManager nm) {
+        if (nm == null) return;
+        try { nm.deleteNotificationChannel("playback"); } catch (Throwable ignored) {}   // kênh cũ "Phát nhạc"
+        // Danh mục "Keep in Background": im lặng (không âm thanh/rung/popup), chỉ để giữ app chạy nền
+        NotificationChannel ch = new NotificationChannel(CH, "Keep in Background", NotificationManager.IMPORTANCE_LOW);
+        ch.setDescription("Giữ trình phát chạy dưới nền");
+        ch.setSound(null, null);
+        ch.enableVibration(false);
+        ch.enableLights(false);
+        ch.setShowBadge(false);
+        nm.createNotificationChannel(ch);
+    }
+
+    /** Đáp ứng ngay hợp đồng startForegroundService() -> startForeground() để không bao giờ dính ForegroundServiceDidNotStartInTimeException. */
+    private void ensureForegroundStarted() {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            ensureChannel(nm);
+            PendingIntent open = PendingIntent.getActivity(this, 0,
+                    new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
+            Notification.Builder b = new Notification.Builder(this, CH)
+                    .setSmallIcon(R.drawable.ic_stat_music_note)
+                    .setContentTitle(title.isEmpty() ? "Media Player" : title)
+                    .setContentText(artist)
+                    .setContentIntent(open)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setVisibility(Notification.VISIBILITY_PUBLIC);
+            Notification n = b.build();
+            if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            else startForeground(1, n);
+            inForeground = true;
+        } catch (Throwable ignored) {}
+    }
+
     @Override
     public int onStartCommand(Intent i, int flags, int id) {
+        if (!inForeground || (i != null && i.getBooleanExtra(EXTRA_FG_START, false))) {
+            ensureForegroundStarted();
+        }
         try {
             return handleCommand(i);
         } catch (Throwable t) {
@@ -361,6 +403,7 @@ public class MediaService extends Service {
         try {
             stopForeground(STOP_FOREGROUND_REMOVE);
         } catch (Exception ignored) {}
+        inForeground = false;
         try {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (nm != null) nm.cancel(1);
@@ -468,15 +511,7 @@ public class MediaService extends Service {
         MediaWidgetProvider.saveProgress(this, pos, dur);
 
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        try { nm.deleteNotificationChannel("playback"); } catch (Throwable ignored) {}   // kênh cũ "Phát nhạc"
-        // Danh mục "Keep in Background": im lặng (không âm thanh/rung/popup), chỉ để giữ app chạy nền
-        NotificationChannel ch = new NotificationChannel(CH, "Keep in Background", NotificationManager.IMPORTANCE_LOW);
-        ch.setDescription("Giữ trình phát chạy dưới nền");
-        ch.setSound(null, null);
-        ch.enableVibration(false);
-        ch.enableLights(false);
-        ch.setShowBadge(false);
-        nm.createNotificationChannel(ch);
+        ensureChannel(nm);
         PendingIntent open = PendingIntent.getActivity(this, 0,
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = new Notification.Builder(this, CH);
@@ -497,6 +532,7 @@ public class MediaService extends Service {
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
             else startForeground(1, n);
+            inForeground = true;
             fgHandler.removeCallbacks(stopFgRunnable);
             // Luôn giữ thông báo foreground khi còn phiên (kể cả tạm dừng) để Android không kill app dưới nền; chỉ gỡ khi clearSession/đóng app.
         } catch (Throwable fe) {
