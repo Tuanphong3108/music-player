@@ -1345,20 +1345,37 @@ window.__installPcTooltip = function (doc, win, opts) {
     };
 };
 // Lấy câu lyric đồng bộ tại mốc thời gian `sec` của bài đang phát (trả '' nếu không có hoặc đang đoạn nhạc dạo)
+// Dùng binary search O(log n) trên chỉ mục đã sắp xếp theo thời gian để mượt trên cả các bài dài
 window.__getLyricAtTime = function (sec) {
     try {
         if (typeof playlist === 'undefined' || typeof currentIndex === 'undefined') return '';
         const tr = playlist[currentIndex];
         if (!tr || !Array.isArray(tr.lyrics) || !tr.lyrics.length) return '';
-        let bestTime = -1, bestText = '';
-        for (let i = 0; i < tr.lyrics.length; i++) {
-            const line = tr.lyrics[i];
-            if (line && typeof line.time === 'number' && line.time >= 0 && line.time <= sec && line.time >= bestTime) {
-                bestTime = line.time;
-                bestText = line.text ? String(line.text).trim() : '';
+        let list = tr._lyricsSorted;
+        if (!list || tr._lyricsSortedRef !== tr.lyrics || tr._lyricsSortedLen !== tr.lyrics.length) {
+            list = [];
+            let ordered = true, prev = -1;
+            for (let i = 0; i < tr.lyrics.length; i++) {
+                const line = tr.lyrics[i];
+                if (!line || typeof line.time !== 'number' || line.time < 0) continue;
+                if (line.time < prev) ordered = false;
+                prev = line.time;
+                list.push(line);
             }
+            if (!ordered) list.sort((a, b) => a.time - b.time);
+            tr._lyricsSorted = list;
+            tr._lyricsSortedRef = tr.lyrics;
+            tr._lyricsSortedLen = tr.lyrics.length;
         }
-        return bestText;
+        const n = list.length;
+        if (!n || sec < list[0].time) return '';
+        let lo = 0, hi = n - 1, ans = -1;
+        while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (list[mid].time <= sec) { ans = mid; lo = mid + 1; }
+            else hi = mid - 1;
+        }
+        return ans >= 0 && list[ans].text ? String(list[ans].text).trim() : '';
     } catch (e) { return ''; }
 };
 window.__installPcTooltip(document, window);
