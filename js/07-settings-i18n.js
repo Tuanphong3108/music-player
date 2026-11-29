@@ -1010,6 +1010,22 @@
                 const p = document.querySelector('.st-pane[data-pane="' + key + '"] .st-pane-title');
                 return p ? p.textContent : '';
             }
+            const bigTitle = document.getElementById('st-m-bigtitle');
+            function syncMobileHeaderScroll() {
+                if (!document.documentElement.classList.contains('st-mui') || dlg.classList.contains('searching')) {
+                    dlg.classList.remove('st-m-scrolled');
+                    return;
+                }
+                const inDetail = dlg.classList.contains('st-m-detail');
+                const targetTitle = inDetail ? document.querySelector('.st-pane.active .st-pane-title') : bigTitle;
+                if (targetTitle && targetTitle.offsetParent !== null && targetTitle.offsetHeight > 0) {
+                    const titleRect = targetTitle.getBoundingClientRect();
+                    const boxRect = content.getBoundingClientRect();
+                    dlg.classList.toggle('st-m-scrolled', titleRect.bottom <= boxRect.top + 2);
+                } else {
+                    dlg.classList.toggle('st-m-scrolled', inDetail || content.scrollTop > 48);
+                }
+            }
             function openDetail(key) {
                 switchSettingsTab(key);
                 dlg.classList.add('st-m-detail');
@@ -1017,6 +1033,7 @@
                 content.scrollTop = 0; dlg.classList.remove('st-m-scrolled');
                 list.querySelectorAll('.st-m-card').forEach(c => c.classList.toggle('on', c.dataset.tab === key));
                 refreshPills();
+                requestAnimationFrame(syncMobileHeaderScroll);
             }
             // Bố cục 2 cột (máy tính bảng / PC bật New Settings): mở sẵn mục đầu tiên cho khung bên phải khỏi trống
             window.__stAutoDetail = function () {
@@ -1027,13 +1044,15 @@
                 dlg.classList.remove('st-m-detail', 'st-m-scrolled');
                 list.querySelectorAll('.st-m-card.on').forEach(c => c.classList.remove('on'));
                 content.scrollTop = 0;
+                requestAnimationFrame(syncMobileHeaderScroll);
             }
             window.__stMobileReset = closeDetail;
             document.getElementById('st-m-back').addEventListener('click', () => {
                 if (dlg.classList.contains('st-m-detail')) closeDetail();
                 else settingsCloseBtn.click();
             });
-            content.addEventListener('scroll', () => dlg.classList.toggle('st-m-scrolled', content.scrollTop > 48), { passive: true });
+            content.addEventListener('scroll', syncMobileHeaderScroll, { passive: true });
+            window.addEventListener('resize', syncMobileHeaderScroll, { passive: true });
 
             // Dropdown -> nút "pill" + bottom sheet
             const sheet = document.getElementById('st-sheet');
