@@ -2,32 +2,12 @@
   "date": "2026-11-23",
   "vi": [
     {
-      "content": "Tooltip thanh tua (PC & PiP): rê chuột lên thanh seek sẽ hiện tooltip bám theo trục X con trỏ hiển thị mốc thời gian tại vị trí đó (kể cả lúc kéo tua)",
-      "icon": "schedule"
-    },
-    {
-      "content": "Tooltip trên PC: sửa lỗi tooltip bị ẩn khi Lyric View tự cuộn dòng mới, đồng thời đồng bộ bản dịch i18n cho mọi tooltip cứng (nút 3 chấm, kéo sắp xếp, nút đóng sheet)",
-      "icon": "chat_bubble"
-    },
-    {
       "content": "Hàng đợi (Queue) trên điện thoại: nhấn giữ bài hát mở bottom sheet (Thông tin bài hát, Chọn, Xoá khỏi hàng đợi); chế độ chọn nhiều hiện thanh công cụ chuyên biệt (Bỏ chọn, số tệp đã chọn, Xóa khỏi hàng đợi/máy, Thêm vào Playlist, Chia sẻ), ẩn nút 3 chấm và tạm ẩn mini player khi chọn ở màn hình chính; bổ sung bản dịch tiếng Anh cho nút Tùy chọn",
       "icon": "checklist"
     },
     {
-      "content": "Trình chỉnh sửa Metadata (Ore UI): thêm tooltip riêng dùng phông Minecraft, hiện và ẩn tức thì không hoạt ảnh, dùng chung logic né cạnh màn hình của ứng dụng",
-      "icon": "chat_bubble"
-    },
-    {
-      "content": "Tooltip trên PC & PiP: tự dịch ngang né cạnh màn hình (giữ 1 dòng gọn gàng, chỉ xuống dòng khi rộng hơn cả cửa sổ) và áp dụng luôn cho cửa sổ Picture-in-Picture",
-      "icon": "chat_bubble"
-    },
-    {
       "content": "Hàng đợi (Queue) & menu chuột phải mới: đổi tên Playlist đang phát thành Hàng đợi cho đỡ nhầm, chuột phải / bấm 3 chấm vào bài trong Hàng đợi (và cả PiP) dùng menu mới kèm nút Thông tin & tùy chọn (Info)",
       "icon": "queue_music"
-    },
-    {
-      "content": "Tooltip trên PC: sửa lỗi ẩn đột ngột không chạy hiệu ứng zoom-out khi rê chuột ra khỏi nút (do sự kiện mouseleave ở pha capture gọi ẩn lần 2 cắt ngang animation)",
-      "icon": "chat_bubble"
     },
     {
       "content": "Getting Started: khi tải lại giữa chừng ở trang sau vẫn hiện lời chào ở trang đầu, đợi tải xong thì đẩy lời chào lên cao rời khỏi màn hình rồi mới chuyển sang đúng trang đang dở",
@@ -76,10 +56,6 @@
     {
       "content": "Thanh âm lượng hiện thêm số % bên phải",
       "icon": "volume_up"
-    },
-    {
-      "content": "Bản PC: tooltip riêng với hiệu ứng zoom-in nảy / zoom-out khi ẩn, thay tooltip mặc định của Chrome",
-      "icon": "chat_bubble"
     },
     {
       "content": "Đổi ngôn ngữ trong app giờ cập nhật chữ ngay lập tức (menu bài hát, Developer, danh sách phát...)",
@@ -328,32 +304,12 @@
   ],
   "en": [
     {
-      "content": "Seek bar tooltip (Desktop & PiP): hovering or scrubbing over the seek bar now shows a pointer-following tooltip along the X-axis displaying the exact timestamp at that position",
-      "icon": "schedule"
-    },
-    {
-      "content": "Desktop tooltips: fixed tooltips hiding whenever Lyric View auto-scrolls to a new line, and synced i18n translations across remaining hardcoded tooltips (3-dot button, drag reorder handle, sheet close button)",
-      "icon": "chat_bubble"
-    },
-    {
       "content": "Mobile Queue: long-press a track for a bottom sheet (Song info, Select, Remove from queue); multi-select mode replaces the footer with a dedicated selection bar (Cancel, selected count, Remove from queue / Delete from device, Add to playlist, Share), hides 3-dot buttons, temporarily hides the mini player during home selection, and fixes the missing English translation for the Options button",
       "icon": "checklist"
     },
     {
-      "content": "Metadata Editor (Ore UI): added instant Minecraft-font tooltips with no animations while sharing the app's edge-dodging tooltip logic",
-      "icon": "chat_bubble"
-    },
-    {
-      "content": "Desktop & PiP tooltips: tooltips now dodge screen edges cleanly on a single line (only wrapping if wider than the viewport) and are enabled inside the Picture-in-Picture window",
-      "icon": "chat_bubble"
-    },
-    {
       "content": "Queue & new context menu: renamed the active Playlist panel to Queue to avoid confusion, and switched right-click / 3-dot menus on Queue items (and PiP) to the new menu with an Info & options button",
       "icon": "queue_music"
-    },
-    {
-      "content": "Desktop tooltips: fixed tooltips disappearing abruptly without the zoom-out animation on mouse leave (caused by capture-phase mouseleave firing a duplicate hide call)",
-      "icon": "chat_bubble"
     },
     {
       "content": "Getting Started: when resuming on a later step, still shows the centered welcome greeting while loading, then pushes it up off-screen before jumping to that step",
@@ -402,10 +358,6 @@
     {
       "content": "Volume bar now shows the percentage on the right",
       "icon": "volume_up"
-    },
-    {
-      "content": "Desktop: custom tooltips with a bouncy zoom-in / zoom-out instead of Chrome's default tooltip",
-      "icon": "chat_bubble"
     },
     {
       "content": "Changing the language in the app now updates all text instantly (song menu, Developer tools, playlists...)",
