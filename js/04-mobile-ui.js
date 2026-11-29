@@ -707,7 +707,7 @@
                     tr2('sel.del_ok', 'Xóa'), tr2('sel.del_title', 'Xóa khỏi máy'));
                 if (!ok) return;
                 pendingDelete = list;
-                if (fromSelection) exitSelect();
+                if (fromSelection) { exitSelect(); exitQueueSelect(); }
                 AB.deleteNativeFiles(JSON.stringify(list.map((t, k) => ({ k, id: String(t.nativeId || ''), loc: String(t.nativeLocation || '') }))));
             }
             // Kết quả xóa từ native: gỡ các bài đã xóa khỏi thư viện / hàng đợi
@@ -750,6 +750,192 @@
                     if (res && res.failed > 0) showToast(tr2('sel.del_fail', 'Không xóa được {n} tệp').replace('{n}', res.failed), 'error');
                 } catch (e) {}
             };
+
+            // --- CHẾ ĐỘ CHỌN NHIỀU & NHẤN GIỮ TRONG HÀNG ĐỢI (QUEUE) ---
+            const qSel = new Set();
+            const qSelCountEl = document.getElementById('m-q-sel-count');
+            function updateQSelCount() {
+                if (qSelCountEl) qSelCountEl.textContent = tr2('sel.count', '{n} tệp đã chọn').replace('{n}', qSel.size);
+            }
+            function enterQueueSelect() {
+                document.body.classList.add('m-q-selecting');
+                if (mPlMorePopup) mPlMorePopup.classList.remove('open');
+                updateQSelCount();
+            }
+            function exitQueueSelect() {
+                const was = document.body.classList.contains('m-q-selecting') || qSel.size > 0;
+                qSel.clear();
+                document.body.classList.remove('m-q-selecting');
+                document.querySelectorAll('#playlist-container .song-item.selected').forEach(r => r.classList.remove('selected'));
+                return was;
+            }
+            function toggleQueueSelect(tr, row, forceOn) {
+                if (!tr) return;
+                const on = forceOn || !qSel.has(tr);
+                if (on) qSel.add(tr);
+                else qSel.delete(tr);
+                if (row) row.classList.toggle('selected', on);
+                document.querySelectorAll('#playlist-container .song-item').forEach(r => {
+                    const idx = parseInt(r.dataset.index, 10);
+                    if (!isNaN(idx) && playlist[idx] === tr) r.classList.toggle('selected', on);
+                });
+                updateQSelCount();
+                if (!qSel.size) exitQueueSelect();
+            }
+            function removeTracksFromQueue(list) {
+                if (!list || !list.length) return;
+                const gone = new Set(list);
+                const cur = playlist[currentIndex] || null;
+                const playingGone = !!(cur && gone.has(cur));
+                let nextTr = null;
+                if (playingGone) {
+                    const useShuf = !!(isShuffle && shuffleInitialized && shuffleOrder.length === playlist.length);
+                    const order = useShuf ? shuffleOrder : playlist.map((_, i) => i);
+                    const pos = order.indexOf(currentIndex);
+                    for (let st = 1; st < order.length; st++) {
+                        const t = playlist[order[(pos + st) % order.length]];
+                        if (t && !gone.has(t)) { nextTr = t; break; }
+                    }
+                    if (!nextTr) {
+                        try { audio.pause(); audio.src = ''; } catch (e) {}
+                        try { playBtn.querySelector('span').innerText = 'play_arrow'; } catch (e) {}
+                    }
+                }
+                let removed = 0;
+                for (let i = playlist.length - 1; i >= 0; i--) {
+                    if (gone.has(playlist[i])) {
+                        playlist.splice(i, 1);
+                        removed++;
+                        if (currentIndex > i) currentIndex--;
+                        else if (currentIndex === i) currentIndex = -1;
+                    }
+                }
+                if (playingGone) currentIndex = -1;
+                if (typeof shuffleInitialized !== 'undefined' && shuffleInitialized && typeof generateShuffleOrder === 'function') generateShuffleOrder();
+                try { updatePlaylistUI(); } catch (e) {}
+                try { syncMobileMiniPlayer(); } catch (e) {}
+                try { if (typeof window.__syncPldActive === 'function') window.__syncPldActive(); } catch (e) {}
+                if (playingGone && nextTr) {
+                    const ni = playlist.indexOf(nextTr);
+                    if (ni >= 0) playTrack(ni);
+                }
+                if (removed > 0) {
+                    showToast(tr2('sel.rem_queue_done', 'Đã xóa {n} tệp khỏi hàng đợi').replace('{n}', removed), 'playlist_remove');
+                }
+            }
+            function openQueueLongPressSheet(tr, row) {
+                if (!tr) return;
+                if (typeof window.__openSheetItems !== 'function') {
+                    if (!document.body.classList.contains('m-q-selecting')) enterQueueSelect();
+                    toggleQueueSelect(tr, row, true);
+                    return;
+                }
+                window.__openSheetItems(tr.name || '', [
+                    {
+                        label: tr2('sel.song_info', 'Thông tin bài hát'),
+                        icon: 'info',
+                        pick: () => {
+                            if (window.__flags && !window.__flags.useSheet() && typeof window.__openMoreInfoModal === 'function') {
+                                window.__openMoreInfoModal(tr);
+                            } else if (typeof window.__openSongSheet === 'function') {
+                                window.__openSongSheet(tr);
+                            }
+                        }
+                    },
+                    {
+                        label: tr2('sel.select', 'Chọn'),
+                        icon: 'check_circle',
+                        pick: () => {
+                            if (!document.body.classList.contains('m-q-selecting')) enterQueueSelect();
+                            toggleQueueSelect(tr, row, true);
+                        }
+                    },
+                    {
+                        label: tr2('contextmenu.delete', 'Xoá khỏi hàng đợi'),
+                        icon: 'playlist_remove',
+                        pick: () => {
+                            removeTracksFromQueue([tr]);
+                        }
+                    }
+                ]);
+            }
+            window.__bindQueueItemLongPress = function (row, tr) {
+                if (!row || !tr) return;
+                let lpT = null, sx = 0, sy = 0;
+                const cancel = () => { clearTimeout(lpT); lpT = null; };
+                row.addEventListener('pointerdown', (e) => {
+                    if (e.target.closest('.song-more-btn') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+                    if (document.body.classList.contains('reorder-active')) return;
+                    sx = e.clientX; sy = e.clientY; cancel();
+                    lpT = setTimeout(() => {
+                        lpT = null; row._lpFired = true;
+                        try { if (navigator.vibrate) navigator.vibrate(18); } catch (er) {}
+                        openQueueLongPressSheet(tr, row);
+                    }, 450);
+                });
+                row.addEventListener('pointermove', (e) => { if (lpT && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) cancel(); });
+                ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => row.addEventListener(ev, cancel));
+                row.addEventListener('contextmenu', (e) => e.preventDefault());
+            };
+            window.__isQueueTrackSelected = (tr) => qSel.has(tr);
+            window.__toggleQueueSelect = (tr, row) => toggleQueueSelect(tr, row);
+            window.__exitQueueSelect = () => exitQueueSelect();
+            const qSelTracks = () => playlist.filter(t => qSel.has(t));
+            document.getElementById('m-q-sel-cancel')?.addEventListener('click', exitQueueSelect);
+            document.getElementById('m-q-sel-playlist')?.addEventListener('click', () => {
+                const list = qSelTracks();
+                if (!list.length) return;
+                exitQueueSelect();
+                if (typeof window.__openPlaylistPicker === 'function') window.__openPlaylistPicker(list);
+                else if (typeof window.__openCreatePlaylistFromTracks === 'function') window.__openCreatePlaylistFromTracks(list);
+            });
+            document.getElementById('m-q-sel-share')?.addEventListener('click', () => {
+                const list = qSelTracks();
+                if (!list.length) return;
+                const AB = window.AndroidBridge;
+                if (!AB || typeof AB.shareNativeFiles !== 'function') { showToast(tr2('sel.unsupported', 'Chức năng này cần app Android'), 'info'); return; }
+                const items = list.map(t => ({
+                    id: String(t.nativeId || ''), loc: String(t.nativeLocation || ''),
+                    name: String(t.nativeName || ((t.name || 'media') + '.' + (t.ext || 'mp3').toLowerCase())),
+                    mime: String((t.file && t.file.type) || '')
+                }));
+                try { if (typeof openShareSheet === 'function') openShareSheet('locating'); } catch (e) {}
+                exitQueueSelect();
+                const err = AB.shareNativeFiles(JSON.stringify(items));
+                if (err) { try { if (typeof closeShareSheet === 'function') closeShareSheet(); } catch (e) {} showToast('Chia sẻ lỗi: ' + err, 'error'); }
+            });
+            document.getElementById('m-q-sel-delete')?.addEventListener('click', () => {
+                const list = qSelTracks();
+                if (!list.length) return;
+                if (typeof window.__openSheetItems === 'function') {
+                    window.__openSheetItems(tr2('sel.del_choose_title', 'Xóa tệp đã chọn'), [
+                        {
+                            label: tr2('contextmenu.delete', 'Xoá khỏi hàng đợi'),
+                            icon: 'playlist_remove',
+                            pick: () => {
+                                exitQueueSelect();
+                                removeTracksFromQueue(list);
+                            }
+                        },
+                        {
+                            label: tr2('sel.del_title', 'Xóa khỏi máy'),
+                            icon: 'delete_forever',
+                            pick: () => {
+                                deleteTracksFlow(list, true);
+                            }
+                        }
+                    ]);
+                } else {
+                    exitQueueSelect();
+                    removeTracksFromQueue(list);
+                }
+            });
+            window.addEventListener('mp-language-changed', () => {
+                try {
+                    if (document.body.classList.contains('m-selecting')) updateSelCount();
+                    if (document.body.classList.contains('m-q-selecting')) updateQSelCount();
+                } catch (e) {}
+            });
 
             function renderMobileLibrary() {
                 if (!document.documentElement.classList.contains('m-ui') || !mLibList) return;
