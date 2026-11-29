@@ -640,14 +640,18 @@
   html.gs-intro header, html.gs-intro .stepper, html.gs-intro .step-meta { translate:0 -48px; opacity:0; }
   html.gs-intro footer, html.gs-intro .and-bottom-bar { translate:0 72px; opacity:0; }
   .and-welcome-head { width:fit-content; }
-  .and-welcome-head > div { width:fit-content; transition: translate .9s var(--ease); }
+  .and-welcome-head > div { width:fit-content; transition: translate .55s var(--ease); }
   html.is-android .and-pill-badge, html.is-android .and-hero-card, html.is-android .slide[data-and-step="0"] .slide-inner > div:last-child,
   html:not(.is-android) .slide[data-step="0"] .slide-inner > :not(h2) { transition: translate .75s var(--spring), opacity .5s var(--ease); }
   html.gs-intro.is-android .and-pill-badge, html.gs-intro.is-android .and-hero-card, html.gs-intro.is-android .slide[data-and-step="0"] .slide-inner > div:last-child,
   html.gs-intro:not(.is-android) .slide[data-step="0"] .slide-inner > :not(h2) { translate:0 56px; opacity:0; }
-  html.is-android .and-hero-card { transition-delay:.12s; }
-  html.is-android .slide[data-and-step="0"] .slide-inner > div:last-child { transition-delay:.24s; }
-  html.is-android .and-bottom-bar { transition-delay:.3s; }
+  html.gs-intro:not(.gs-ui-in).is-android .and-pill-badge,
+  html.gs-intro:not(.gs-ui-in).is-android .and-hero-card,
+  html.gs-intro:not(.gs-ui-in).is-android .slide[data-and-step="0"] .slide-inner > div:last-child,
+  html.gs-intro:not(.gs-ui-in).is-android .and-bottom-bar { opacity:0; pointer-events:none; }
+  html.is-android .and-hero-card { transition-delay:.08s; }
+  html.is-android .slide[data-and-step="0"] .slide-inner > div:last-child { transition-delay:.18s; }
+  html.is-android .and-bottom-bar { transition-delay:.24s; }
   html:not(.is-android) .slide[data-step="0"] .slide-inner > :nth-child(1) { transition-delay:.1s; }
   html:not(.is-android) .slide[data-step="0"] .slide-inner > :nth-child(3) { transition-delay:.2s; }
   html:not(.is-android) .slide[data-step="0"] .slide-inner > :nth-child(4) { transition-delay:.3s; }
@@ -770,7 +774,7 @@
         <div class="w-sub" data-i="and_w_prefix">Chào mừng đến với</div>
         <div class="w-brand">Media Player</div>
       </div>
-      <div class="and-pill-badge"><span>♫</span><span>Material 3 Expressive</span></div>
+      <div class="and-pill-badge"><span class="ms" style="font-size:17px;color:var(--primary)">music_note</span><span>Material 3 Expressive</span></div>
       <div class="and-hero-card">
         <div class="hero-fig"><img src="music_note.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ms',style:'font-size:52px',textContent:'music_note'}))"></div>
         <svg class="wave-svg" viewBox="0 0 360 34" preserveAspectRatio="none">
@@ -1744,19 +1748,34 @@
       var dx = isAnd ? slide.clientWidth / 2 - (el.offsetLeft + el.offsetWidth / 2) : 0;
       el.style.transition = 'none';
       el.style.translate = Math.round(dx) + 'px ' + Math.round(dy) + 'px';
-      // Mobile: từng dòng căn giữa trong khối lúc intro, rồi trượt về căn trái
+      // Mobile: từng dòng căn giữa trong khối lúc intro, pha 1 đẩy lên giữa ngang trước rồi pha 2 mới căn trái + hiện UI
       var lines = isAnd ? [].slice.call(el.children) : [];
-      lines.forEach(function (ln) { ln.style.transition = 'none'; ln.style.translate = Math.round((el.offsetWidth - ln.offsetWidth) / 2) + 'px 0px'; });
+      var lineOffsets = lines.map(function (ln) {
+        var off = Math.round((el.offsetWidth - ln.offsetWidth) / 2);
+        ln.style.transition = 'none';
+        ln.style.translate = off + 'px 0px';
+        return off;
+      });
       void el.offsetWidth;
       lines.forEach(function (ln) { ln.style.transition = ''; });
       root.classList.add('gs-ready');
       el.style.transition = '';
       setTimeout(function () {
-        el.style.translate = '0px 0px';
-        lines.forEach(function (ln) { ln.style.translate = '0px 0px'; });
-        root.classList.remove('gs-intro');
-        setTimeout(function () { el.style.translate = ''; lines.forEach(function (ln) { ln.style.translate = ''; }); }, 1400);
-      }, 1100);
+        // Pha 1: giữ nguyên căn giữa ngang (dx + lineOffsets), chỉ đẩy dọc (dy = 0) lên vị trí trên
+        el.style.translate = Math.round(dx) + 'px 0px';
+        setTimeout(function () {
+          // Pha 2: đẩy dòng chữ sang căn trái đồng thời cho UI còn lại trượt vào (không đè lên dòng chào)
+          el.style.translate = '0px 0px';
+          lines.forEach(function (ln) { ln.style.translate = '0px 0px'; });
+          root.classList.add('gs-ui-in');
+          root.classList.remove('gs-intro');
+          setTimeout(function () {
+            el.style.translate = '';
+            lines.forEach(function (ln) { ln.style.translate = ''; });
+            root.classList.remove('gs-ui-in');
+          }, 1400);
+        }, 720);
+      }, 950);
     }
   }, 60);
 })();
