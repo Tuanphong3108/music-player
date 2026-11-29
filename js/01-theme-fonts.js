@@ -1209,6 +1209,9 @@ window.__installPcTooltip = function (doc, win, opts) {
         const txt = el.getAttribute('data-tip'); if (!txt) return;
         const t = ensure();
         clearTimeout(hideT);
+        t.classList.remove('seek-lyric');
+        t.style.textAlign = '';
+        t.style.fontVariantNumeric = '';
         t.textContent = txt;
         t.classList.remove('show', 'hiding'); t.style.display = 'block';
         place(el);
@@ -1270,9 +1273,9 @@ window.__installPcTooltip = function (doc, win, opts) {
     doc.documentElement.addEventListener('mouseleave', leave);
     doc.addEventListener('mouseout', (e) => { if (cur && !cur.contains(e.relatedTarget)) leave(); }, true);
 
-    // API cho thanh tua (seek bar): hiện tooltip bám theo trục X con trỏ hiển thị thời gian tại vị trí đó
+    // API cho thanh tua (seek bar): hiện tooltip bám theo trục X con trỏ hiển thị thời gian (và câu lyric căn giữa nếu bài có lời đồng bộ)
     doc.__pcTipSeek = {
-        showAt(clientX, anchorRect, txt) {
+        showAt(clientX, anchorRect, txt, lyric) {
             if (!active() || !anchorRect || !txt) return;
             clearTimeout(showT);
             clearTimeout(hideT);
@@ -1280,18 +1283,44 @@ window.__installPcTooltip = function (doc, win, opts) {
             seekActive = true;
             const t = ensure();
             const wasShown = t.classList.contains('show');
-            t.textContent = txt;
+            const lyricStr = lyric ? String(lyric).trim() : '';
+            const vw = win.innerWidth || doc.documentElement.clientWidth || 320;
+            const vh = win.innerHeight || doc.documentElement.clientHeight || 320;
+            const pad = 6, gap = 10;
+            const availW = Math.max(40, vw - pad * 2);
+
+            if (lyricStr) {
+                t.classList.add('seek-lyric');
+                t.textContent = '';
+                const lEl = doc.createElement('div');
+                lEl.className = 'pc-tip-lyric';
+                lEl.textContent = lyricStr;
+                const tmEl = doc.createElement('div');
+                tmEl.className = 'pc-tip-time';
+                tmEl.textContent = txt;
+                t.appendChild(lEl);
+                t.appendChild(tmEl);
+                t.style.textAlign = 'center';
+            } else {
+                t.classList.remove('seek-lyric');
+                t.textContent = txt;
+                t.style.textAlign = '';
+            }
+
             t.style.left = '0px';
             t.style.top = '0px';
             t.style.whiteSpace = 'nowrap';
             t.style.maxWidth = 'none';
             t.style.fontVariantNumeric = 'tabular-nums';
             if (t.style.display !== 'block') t.style.display = 'block';
-            const tw = t.offsetWidth;
+            const maxW = lyricStr ? Math.min(availW, 340) : availW;
+            let tw = t.offsetWidth;
+            if (tw > maxW) {
+                t.style.whiteSpace = 'normal';
+                t.style.maxWidth = maxW + 'px';
+                tw = t.offsetWidth;
+            }
             const th = t.offsetHeight;
-            const vw = win.innerWidth || doc.documentElement.clientWidth || 320;
-            const vh = win.innerHeight || doc.documentElement.clientHeight || 320;
-            const pad = 6, gap = 10;
             const clampedX = Math.max(anchorRect.left, Math.min(anchorRect.right, clientX));
             const below = (anchorRect.top - gap - th) < 4;
             let y = below ? anchorRect.bottom + gap : anchorRect.top - gap - th;
@@ -1314,6 +1343,23 @@ window.__installPcTooltip = function (doc, win, opts) {
             hide();
         }
     };
+};
+// Lấy câu lyric đồng bộ tại mốc thời gian `sec` của bài đang phát (trả '' nếu không có hoặc đang đoạn nhạc dạo)
+window.__getLyricAtTime = function (sec) {
+    try {
+        if (typeof playlist === 'undefined' || typeof currentIndex === 'undefined') return '';
+        const tr = playlist[currentIndex];
+        if (!tr || !Array.isArray(tr.lyrics) || !tr.lyrics.length) return '';
+        let bestTime = -1, bestText = '';
+        for (let i = 0; i < tr.lyrics.length; i++) {
+            const line = tr.lyrics[i];
+            if (line && typeof line.time === 'number' && line.time >= 0 && line.time <= sec && line.time >= bestTime) {
+                bestTime = line.time;
+                bestText = line.text ? String(line.text).trim() : '';
+            }
+        }
+        return bestText;
+    } catch (e) { return ''; }
 };
 window.__installPcTooltip(document, window);
 
