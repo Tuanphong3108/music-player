@@ -166,6 +166,8 @@
                 @keyframes ctxlIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
                 .ctxl .ci { padding: 10px 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
                 .ctxl .ci:hover, .ctxl .ci.on { background: rgba(255,255,255,.1); }
+                .ctxl .ci.danger { color: var(--md-sys-color-error, #ffb4ab); }
+                .ctxl .ci.danger:hover, .ctxl .ci.danger.on { background: rgba(255,180,171,.14); }
                 .ctxl .ci.off { opacity: .4; pointer-events: none; }
                 .ctxl .ci .mso { font-family: ${iconFam || 'inherit'}; font-size: 20px; line-height: 1; font-weight: normal; font-style: normal; letter-spacing: normal; text-transform: none; white-space: nowrap; font-feature-settings: 'liga'; -webkit-font-feature-settings: 'liga'; flex-shrink: 0; width: 20px; overflow: hidden; }
                 .ctxl .ci small { margin-left: auto; opacity: .6; font-size: .8em; padding-left: 16px; }
@@ -236,7 +238,7 @@
                 items.forEach(it => {
                     if (it === '-') { const d = doc.createElement('div'); d.className = 'sep'; el.appendChild(d); return; }
                     const d = doc.createElement('div');
-                    d.className = 'ci' + (it.off ? ' off' : '');
+                    d.className = 'ci' + (it.off ? ' off' : '') + (it.danger ? ' danger' : '');
                     if (ore) { const px = it.px && pixelIcon(it.px); if (px) d.appendChild(px); }
                     else if (iconFam && (it.icon || it.checked !== undefined)) { const ic = doc.createElement('span'); ic.className = 'mso'; ic.textContent = it.checked !== undefined ? (it.checked ? 'check' : '') : it.icon; d.appendChild(ic); }
                     const lb = doc.createElement('span'); lb.textContent = it.label; if (ore) lb.className = 'grow'; d.appendChild(lb);
@@ -259,6 +261,7 @@
                 menu.classList.add('open');
                 window.__placeMenu(menu, x, y);
             };
+            doc.__ctxMenuApi = { open, close, isOpen: () => menu.classList.contains('open') };
 
             let lastTouchStartAt = 0;
             doc.addEventListener('touchstart', () => { lastTouchStartAt = performance.now(); }, { passive: true, capture: true });
@@ -275,7 +278,6 @@
                 }
                 lastTouchStartAt = 0;
                 e.preventDefault();                       // luôn chặn menu mặc định
-                if (e.target.closest && e.target.closest('.song-item')) { close(); return; }   // bài trong playlist có menu riêng
                 const items = [];
                 const sel = (win.getSelection() || '').toString();
                 if (sel) items.push({ label: tr('contextmenu.copy', 'Sao chép'), icon: 'content_copy', px: 'copy', hint: 'Ctrl+C', run: () => writeClip(sel) });
@@ -296,7 +298,53 @@
             // Ctrl + cuộn trong iframe (About, Metadata Editor...) cũng chỉnh kích thước giao diện của app
             if (doc !== document) doc.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); window.__uiScaleWheel && window.__uiScaleWheel(e); } }, { passive: false });
         };
-        window.__installCtxMenu(document, 'm3', () => {
+        function buildQueueItemCtxItems(idx) {
+            const tr = (typeof idx === 'number' && idx > -1) ? playlist[idx] : null;
+            if (!tr) return [];
+            return [
+                {
+                    label: tr2('contextmenu.info', 'Thông tin & tùy chọn'),
+                    icon: 'info',
+                    run: () => {
+                        targetMenuIndex = idx;
+                        if (window.__flags && !window.__flags.useSheet() && typeof window.__openMoreInfoModal === 'function') window.__openMoreInfoModal(tr);
+                        else if (typeof window.__openSongSheet === 'function') window.__openSongSheet(tr);
+                    }
+                },
+                {
+                    label: tr2('contextmenu.add_lrc', 'Thêm lời lẻ (.lrc)'),
+                    icon: 'description',
+                    run: () => {
+                        targetMenuIndex = idx;
+                        lrcManualInput.click();
+                    }
+                },
+                '-',
+                {
+                    label: tr2('contextmenu.delete', 'Xoá khỏi hàng đợi'),
+                    icon: 'delete',
+                    danger: true,
+                    run: () => {
+                        targetMenuIndex = idx;
+                        cmDelete.click();
+                    }
+                }
+            ];
+        }
+        window.__openQueueItemMenu = function (idx, x, y) {
+            const api = document.__ctxMenuApi;
+            if (!api) return;
+            const items = buildQueueItemCtxItems(idx);
+            if (!items.length) return;
+            targetMenuIndex = idx;
+            api.open(items, x, y);
+        };
+        window.__installCtxMenu(document, 'm3', (e) => {
+            const songItem = e && e.target && e.target.closest ? e.target.closest('.song-item') : null;
+            if (songItem && !isReorderMode) {
+                const idx = parseInt(songItem.dataset.index, 10);
+                if (!isNaN(idx) && playlist[idx]) return buildQueueItemCtxItems(idx);
+            }
             const qs = (id, label) => {
                 const sw = document.getElementById(id);
                 if (!sw) return null;
@@ -426,19 +474,7 @@
         window.showToast = window.showToast || ((m) => showToast(m));
         function tr2(k, f) { try { return (window.__tr && window.__tr(k)) || f; } catch (e) { return f; } }
 
-        document.addEventListener('contextmenu', (e) => {
-            const songItem = e.target.closest('.song-item');
-            if (songItem) {
-                e.preventDefault();
-                targetMenuIndex = parseInt(songItem.dataset.index);
-                contextMenu.style.display = 'flex';
-                window.__placeMenu(contextMenu, e.clientX, e.clientY);
-            } else {
-                contextMenu.style.display = 'none';
-            }
-        });
-
-        document.addEventListener('click', () => contextMenu.style.display = 'none');
+        document.addEventListener('click', () => { if (contextMenu) contextMenu.style.display = 'none'; });
 
         // Xoá bài: zoom-out bài đó, thu gọn chỗ trống rồi mới đẩy các bài bên dưới lên
         function animateRemoveSongItem(index) {
@@ -1491,16 +1527,14 @@
                         moreBtn.addEventListener('click', (e) => {
                             e.stopPropagation();
                             if (isReorderMode) return;
-                            const isSameOpen = contextMenu.style.display === 'flex' && targetMenuIndex === index;
+                            const api = document.__ctxMenuApi;
+                            const isSameOpen = api && api.isOpen() && targetMenuIndex === index;
                             if (isSameOpen) {
-                                contextMenu.style.display = 'none';
+                                api.close();
                                 return;
                             }
-                            targetMenuIndex = index;
-                            if (cmDelete) cmDelete.style.display = '';
-                            contextMenu.style.display = 'flex';
                             const r = moreBtn.getBoundingClientRect();
-                            window.__placeMenu(contextMenu, r.right, r.bottom + 4);
+                            window.__openQueueItemMenu(index, r.right, r.bottom + 4);
                         });
                     }
 
