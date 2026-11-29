@@ -563,10 +563,23 @@ public class MainActivity extends Activity {
         }
         keepPlaybackOnRecreate = false;
         if (!restored) web.loadUrl(APP_URL); // SW của trang tự phục vụ offline; lỗi thì rơi về offline.html
-        appLang = getSharedPreferences("app", MODE_PRIVATE).getString("lang", "vi");
+        appLang = getSharedPreferences("app", MODE_PRIVATE).getString("lang", getSystemLangCode());
         pingHandler.post(this::ensureGoogleSansFlexLoaded);   // không chặn luồng giao diện lúc khởi động
         armLoadWatchdog();
         handleIntent(getIntent());
+    }
+
+    private String getSystemLangCode() {
+        try {
+            java.util.Locale loc = null;
+            android.content.res.Configuration sysCfg = android.content.res.Resources.getSystem().getConfiguration();
+            if (sysCfg != null && !sysCfg.getLocales().isEmpty()) {
+                loc = sysCfg.getLocales().get(0);
+            }
+            if (loc == null) loc = java.util.Locale.getDefault();
+            if (loc != null && "vi".equalsIgnoreCase(loc.getLanguage())) return "vi";
+        } catch (Throwable ignored) {}
+        return "en";
     }
 
     private boolean isEnglishLang() {
@@ -4478,6 +4491,11 @@ public class MainActivity extends Activity {
             JSONArray arr = new JSONArray();
             for (String p : getExcludedDirsSet()) arr.put(p);
             return arr.toString();
+        }
+
+        @JavascriptInterface
+        public String getSystemLanguage() {
+            return getSystemLangCode();
         }
 
         @JavascriptInterface
