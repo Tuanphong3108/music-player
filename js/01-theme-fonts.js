@@ -1247,12 +1247,20 @@ window.__installPcTooltip = function (doc, win, opts) {
         clearTimeout(showT);
         showT = setTimeout(() => { if (cur === el && doc.body && doc.body.contains(el)) show(el); }, wasVisible ? 0 : 350);
     }, true);
-    // Bấm/cuộn/mất focus: chỉ ẩn tooltip, vẫn giữ title đang bị gỡ để Chrome không hiện lại tooltip mặc định
+    // Bấm/mất focus: chỉ ẩn tooltip, vẫn giữ title đang bị gỡ để Chrome không hiện lại tooltip mặc định
     const hideOnly = () => hide();
+    // Chỉ ẩn tooltip khi vùng đang cuộn thực sự chứa phần tử đang hover (tránh Lyric View tự cuộn làm ẩn tooltip ở nút khác)
+    const onScroll = (e) => {
+        if (!cur) return;
+        const t = e && e.target;
+        if (!t || t === doc || t === win || t === doc.documentElement || t === doc.body || (t.contains && t.contains(cur))) {
+            hide();
+        }
+    };
     // Rời hẳn khỏi nút: trả title lại
     const leave = () => { if (cur) { restore(cur); cur = null; } hide(); };
     doc.addEventListener('mousedown', hideOnly, true);
-    doc.addEventListener('scroll', hideOnly, true);
+    doc.addEventListener('scroll', onScroll, true);
     win.addEventListener('blur', hideOnly);
     doc.documentElement.addEventListener('mouseleave', leave);
     doc.addEventListener('mouseout', (e) => { if (cur && !cur.contains(e.relatedTarget)) leave(); }, true);
