@@ -1772,79 +1772,183 @@
 })();
 </script>
 <script>
-/* Intro Getting Started: chờ trang ổn định rồi đẩy lời chào lên (trượt UI còn lại vào) */
+/* Intro Getting Started: hiện lời chào ở giữa, đợi tối thiểu 1s và chờ tải xong toàn bộ icon + font rồi mới chạy animation */
 (function () {
   var root = document.documentElement;
   if (!root.classList.contains('gs-intro')) return;
   var isAnd = root.classList.contains('is-android');
-  var t0 = Date.now(), loaded = document.readyState === 'complete', fontsOk = false;
-  window.addEventListener('load', function () { loaded = true; });
-  try { document.fonts.ready.then(function () { fontsOk = true; }); } catch (e) { fontsOk = true; }
+  var isIframe = false;
+  try { isIframe = window.parent !== window; } catch (e) { isIframe = true; }
+  var t0 = Date.now();
+  var pageLoaded = document.readyState === 'complete';
+  var fontsAndIconsLoaded = false;
+  var minWaitDone = false;
+  var shown = false;
+  var animStarted = false;
+  var curEl = null, curSlide = null, curLines = [], curDx = 0;
+
   function end() { root.classList.remove('gs-intro'); root.classList.add('gs-ready'); }
   function title() { return isAnd ? document.querySelector('.and-welcome-head') : document.querySelector('.slide[data-step="0"] h2'); }
-  var timer = setInterval(function () {
+  function settle(p) {
+    return new Promise(function (resolve) {
+      Promise.resolve(p).then(resolve, resolve);
+    });
+  }
+
+  function centerNow() {
+    if (!curEl || !curSlide || animStarted) return;
+    if (typeof window.__gsFitWelcomeHead === 'function') window.__gsFitWelcomeHead();
+    var dy = curSlide.clientHeight / 2 - (curEl.offsetTop + curEl.offsetHeight / 2);
+    curDx = isAnd ? curSlide.clientWidth / 2 - (curEl.offsetLeft + curEl.offsetWidth / 2) : 0;
+    curEl.style.transition = 'none';
+    curEl.style.translate = Math.round(curDx) + 'px ' + Math.round(dy) + 'px';
+    curLines = isAnd ? [].slice.call(curEl.children) : [];
+    curLines.forEach(function (ln) {
+      var off = Math.round((curEl.offsetWidth - ln.offsetWidth) / 2);
+      ln.style.transition = 'none';
+      ln.style.translate = off + 'px 0px';
+    });
+    void curEl.offsetWidth;
+  }
+
+  function waitImages() {
+    var imgs = Array.prototype.slice.call(document.querySelectorAll('.hero-fig img, .hero-icon img, .brand-badge img'));
+    if (!imgs.length) return Promise.resolve();
+    return Promise.all(imgs.map(function (img) {
+      if (img.complete) return Promise.resolve();
+      return new Promise(function (res) {
+        img.addEventListener('load', res, { once: true });
+        img.addEventListener('error', res, { once: true });
+      });
+    }));
+  }
+
+  function waitFontsAndIcons() {
+    var tasks = [waitImages()];
+    try {
+      if (document.fonts && typeof document.fonts.load === 'function') {
+        tasks.push(settle(document.fonts.load('24px "Material Symbols Rounded"', 'music_note')));
+        tasks.push(settle(document.fonts.load('24px "Material Symbols Rounded"', 'check')));
+        tasks.push(settle(document.fonts.load('24px "Material Symbols Rounded"', 'arrow_forward')));
+        tasks.push(settle(document.fonts.load('800 32px "Google Sans Flex"')));
+        tasks.push(settle(document.fonts.load('400 16px "Google Sans Flex"')));
+        tasks.push(settle(document.fonts.ready));
+      }
+    } catch (e) {}
+    return Promise.all(tasks);
+  }
+
+  function runAnimation() {
+    if (animStarted) return;
+    animStarted = true;
+    if (!curEl || !curSlide || !curSlide.classList.contains('active')) { end(); return; }
+    // Căn lại lần cuối sau khi font/icon đã tải xong để toạ độ thật chuẩn
+    centerNow();
+    curLines.forEach(function (ln) { ln.style.transition = ''; });
+    curEl.style.transition = '';
+    void curEl.offsetWidth;
+
+    var resumeStep = window.__gsIntroResumeStep || 0;
+    if (resumeStep > 0) {
+      // Đã chuyển sang trang khác từ trước: đẩy dòng chào lên cao rời khỏi màn hình rồi mới nhảy sang trang đó
+      var exitY = -(curEl.offsetTop + curEl.offsetHeight + 48);
+      curEl.style.transition = 'translate .58s var(--ease), opacity .42s var(--ease)';
+      curEl.style.translate = Math.round(curDx) + 'px ' + Math.round(exitY) + 'px';
+      curEl.style.opacity = '0';
+      setTimeout(function () {
+        window.__gsIntroResumeStep = 0;
+        if (typeof window.__gsJumpFromIntro === 'function') window.__gsJumpFromIntro(resumeStep);
+        root.classList.add('gs-ui-in');
+        root.classList.remove('gs-intro');
+        setTimeout(function () {
+          curEl.style.transition = '';
+          curEl.style.translate = '';
+          curEl.style.opacity = '';
+          curLines.forEach(function (ln) { ln.style.translate = ''; });
+          root.classList.remove('gs-ui-in');
+        }, 600);
+      }, 520);
+      return;
+    }
+
+    // Pha 1: giữ nguyên căn giữa ngang (dx + lineOffsets), chỉ đẩy dọc (dy = 0) lên vị trí trên
+    curEl.style.translate = Math.round(curDx) + 'px 0px';
+    setTimeout(function () {
+      // Pha 2: đẩy dòng chữ sang căn trái đồng thời cho UI còn lại trượt vào (không đè lên dòng chào)
+      curEl.style.translate = '0px 0px';
+      curLines.forEach(function (ln) { ln.style.translate = '0px 0px'; });
+      root.classList.add('gs-ui-in');
+      root.classList.remove('gs-intro');
+      setTimeout(function () {
+        curEl.style.translate = '';
+        curLines.forEach(function (ln) { ln.style.translate = ''; });
+        root.classList.remove('gs-ui-in');
+      }, 1400);
+    }, 720);
+  }
+
+  function tryRun() {
+    if (animStarted || !shown || !minWaitDone) return;
+    var initOk = !isIframe || !!window.__gsInited || (Date.now() - t0) > 2000;
+    if (pageLoaded && fontsAndIconsLoaded && initOk) {
+      runAnimation();
+    }
+  }
+
+  window.addEventListener('load', function () {
+    pageLoaded = true;
+    waitFontsAndIcons().then(function () {
+      fontsAndIconsLoaded = true;
+      if (shown && !animStarted) centerNow();
+      tryRun();
+    });
+  });
+
+  waitFontsAndIcons().then(function () {
+    fontsAndIconsLoaded = true;
+    if (shown && !animStarted) centerNow();
+    tryRun();
+  });
+
+  // Hiện lời chào ở giữa ngay khi slide sẵn sàng và bắt đầu đếm tối thiểu 1s
+  var showTimer = setInterval(function () {
     var el = title(), slide = el && el.closest('.slide');
     var waited = Date.now() - t0;
-    if (waited > 3000 || (loaded && fontsOk && (window.__gsInited || waited > 600) && slide && slide.classList.contains('active'))) {
-      clearInterval(timer);
-      if (!slide || !slide.classList.contains('active')) { end(); return; }
-      if (typeof window.__gsFitWelcomeHead === 'function') window.__gsFitWelcomeHead();
-      var dy = slide.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2);
-      var dx = isAnd ? slide.clientWidth / 2 - (el.offsetLeft + el.offsetWidth / 2) : 0;
-      el.style.transition = 'none';
-      el.style.translate = Math.round(dx) + 'px ' + Math.round(dy) + 'px';
-      // Mobile: từng dòng căn giữa trong khối lúc intro, pha 1 đẩy lên giữa ngang trước rồi pha 2 mới căn trái + hiện UI
-      var lines = isAnd ? [].slice.call(el.children) : [];
-      var lineOffsets = lines.map(function (ln) {
-        var off = Math.round((el.offsetWidth - ln.offsetWidth) / 2);
-        ln.style.transition = 'none';
-        ln.style.translate = off + 'px 0px';
-        return off;
-      });
-      void el.offsetWidth;
-      lines.forEach(function (ln) { ln.style.transition = ''; });
+    var initReady = !isIframe || !!window.__gsInited || waited > 500;
+    if (slide && slide.classList.contains('active') && initReady) {
+      clearInterval(showTimer);
+      curEl = el;
+      curSlide = slide;
+      shown = true;
+      centerNow();
       root.classList.add('gs-ready');
-      el.style.transition = '';
       setTimeout(function () {
-        var resumeStep = window.__gsIntroResumeStep || 0;
-        if (resumeStep > 0) {
-          // Đã chuyển sang trang khác từ trước: đẩy dòng chào lên cao rời khỏi màn hình rồi mới nhảy sang trang đó
-          var exitY = -(el.offsetTop + el.offsetHeight + 48);
-          el.style.transition = 'translate .58s var(--ease), opacity .42s var(--ease)';
-          el.style.translate = Math.round(dx) + 'px ' + Math.round(exitY) + 'px';
-          el.style.opacity = '0';
-          setTimeout(function () {
-            window.__gsIntroResumeStep = 0;
-            if (typeof window.__gsJumpFromIntro === 'function') window.__gsJumpFromIntro(resumeStep);
-            root.classList.add('gs-ui-in');
-            root.classList.remove('gs-intro');
-            setTimeout(function () {
-              el.style.transition = '';
-              el.style.translate = '';
-              el.style.opacity = '';
-              lines.forEach(function (ln) { ln.style.translate = ''; });
-              root.classList.remove('gs-ui-in');
-            }, 600);
-          }, 520);
-          return;
-        }
-        // Pha 1: giữ nguyên căn giữa ngang (dx + lineOffsets), chỉ đẩy dọc (dy = 0) lên vị trí trên
-        el.style.translate = Math.round(dx) + 'px 0px';
-        setTimeout(function () {
-          // Pha 2: đẩy dòng chữ sang căn trái đồng thời cho UI còn lại trượt vào (không đè lên dòng chào)
-          el.style.translate = '0px 0px';
-          lines.forEach(function (ln) { ln.style.translate = '0px 0px'; });
-          root.classList.add('gs-ui-in');
-          root.classList.remove('gs-intro');
-          setTimeout(function () {
-            el.style.translate = '';
-            lines.forEach(function (ln) { ln.style.translate = ''; });
-            root.classList.remove('gs-ui-in');
-          }, 1400);
-        }, 720);
-      }, 950);
+        minWaitDone = true;
+        tryRun();
+      }, 1000);
+    } else if (waited > 3000) {
+      clearInterval(showTimer);
+      if (!slide || !slide.classList.contains('active')) { end(); return; }
+      curEl = el;
+      curSlide = slide;
+      shown = true;
+      centerNow();
+      root.classList.add('gs-ready');
+      minWaitDone = true;
+      tryRun();
     }
-  }, 60);
+  }, 50);
+
+  // Kiểm tra định kỳ nếu __gsInited tới sau mốc 1s, kèm chốt an toàn tối đa 12s phòng mạng treo hẳn
+  var watchTimer = setInterval(function () {
+    if (animStarted) { clearInterval(watchTimer); return; }
+    if (Date.now() - t0 > 12000 && shown) {
+      clearInterval(watchTimer);
+      runAnimation();
+      return;
+    }
+    tryRun();
+  }, 100);
 })();
 </script>
 <script>
