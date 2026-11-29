@@ -29,7 +29,11 @@
             });
             root.querySelectorAll('[data-i18n-title]').forEach(el => {
                 const key = el.getAttribute('data-i18n-title');
-                if (dict[key] !== undefined) el.setAttribute('title', dict[key]);
+                if (dict[key] !== undefined) {
+                    if (el.hasAttribute('data-tip')) el.setAttribute('data-tip', dict[key]);
+                    else el.setAttribute('title', dict[key]);
+                    if (el.hasAttribute('aria-label')) el.setAttribute('aria-label', dict[key]);
+                }
             });
             // md-select cache chữ hiển thị -> cập nhật lại sau khi dịch
             root.querySelectorAll('md-outlined-select').forEach(sel => {
@@ -149,6 +153,7 @@
             'getapp.continue': 'Continue on web',
             'getapp.note': 'Requires Android 8.0 or later. Allow installing apps from your browser when asked.',
             'contextmenu.more_options': 'Options',
+            'player.drag_reorder': 'Drag to reorder',
             'sel.del_choose_title': 'Delete selected files',
             'sel.rem_queue_done': 'Removed {n} file(s) from queue'
         };
