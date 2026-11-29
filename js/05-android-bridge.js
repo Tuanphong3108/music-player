@@ -1279,6 +1279,8 @@
             const isPlayingNow = () => { try { return !!(audio && !audio.paused && !audio.ended); } catch (e) { return false; } };
             const triggerSwReload = () => {
                 if (!hadSwController || swReloading) return;
+                // Công tắc Developer "Always get up-to-date first": tắt (mặc định) thì không tự reload, bản mới áp dụng ở lần mở sau
+                try { if (localStorage.getItem('settings_sw_always_update') !== 'true') return; } catch (e) { return; }
                 // Đang mở tệp từ app Files (launchQueue) -> không reload kẻo bay mất tệp vừa truyền sang
                 if (window.__launchQueueActive) { swReloadPending = true; return; }
                 // Đang phát nhạc thì không tải lại giữa chừng: đợi tới khi tạm dừng/hết bài (bản mới sẽ áp dụng ở lần mở sau nếu không kịp)
@@ -1296,7 +1298,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_11_29_gs_2phase_slide_closewxy', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_11_29_gs_2phase_slide_closewxyz', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}

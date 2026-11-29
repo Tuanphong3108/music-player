@@ -225,10 +225,24 @@
         });
     }
 
+    function bindAlwaysUpdate() {
+        const ids = ['setting-sw-update-dev', 'setting-sw-update-exp'];
+        let on = false; try { on = localStorage.getItem('settings_sw_always_update') === 'true'; } catch (e) {}
+        ids.forEach(id => {
+            const sw = document.getElementById(id); if (!sw) return;
+            sw.selected = on;
+            sw.addEventListener('change', () => {
+                try { localStorage.setItem('settings_sw_always_update', sw.selected ? 'true' : 'false'); } catch (e) {}
+                ids.forEach(o => { const x = document.getElementById(o); if (x && x !== sw) x.selected = sw.selected; });
+            });
+        });
+    }
+
     window.addEventListener('mp-language-changed', () => { try { if (document.getElementById('dev-tools')) buildTools(); } catch (e) {} });
 
     function init() {
         bindExperimental();
+        bindAlwaysUpdate();
         ['dev-rerun-gs', 'exp-rerun-gs'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { if (window.__rerunGettingStarted) window.__rerunGettingStarted(); }));
         const fm = document.getElementById('dev-flags-modal');
         document.getElementById('dev-open-flags')?.addEventListener('click', () => fm && fm.classList.add('open'));

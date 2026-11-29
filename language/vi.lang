@@ -795,3 +795,5 @@ mui.lyric_close=Đóng lời bài hát
 mui.find_prev=Kết quả trước (Shift+Enter)
 mui.find_next=Kết quả tiếp theo (Enter)
 mui.ai_playlist_btn=Tạo danh sách phát bằng AI
+dev.always_update=Luôn cập nhật mới nhất trước
+dev.always_update_desc=Tự tải lại khi có bản mới. Tắt: bản mới áp dụng ở lần mở sau.
