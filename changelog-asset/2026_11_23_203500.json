@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Getting Started: khi tải lại giữa chừng ở trang sau vẫn hiện lời chào ở trang đầu, đợi tải xong thì đẩy lời chào lên cao rời khỏi màn hình rồi mới chuyển sang đúng trang đang dở",
+      "icon": "waving_hand"
+    },
+    {
       "content": "Playlist: bài không có ảnh bìa hiện icon nốt nhạc trong ảnh ghép; icon Gemini nằm trước tên playlist AI",
       "icon": "queue_music"
     },
@@ -295,6 +299,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Getting Started: when resuming on a later step, still shows the centered welcome greeting while loading, then pushes it up off-screen before jumping to that step",
+      "icon": "waving_hand"
+    },
     {
       "content": "Playlists: songs without art show a music-note tile in the collage; the Gemini icon now sits before the AI playlist name",
       "icon": "queue_music"
