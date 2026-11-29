@@ -2,7 +2,7 @@
   "date": "2026-11-23",
   "vi": [
     {
-      "content": "Hiệu năng & hiệu ứng: mặc định bật đầy đủ; Kính mờ (Blur) giờ hiện cả trên UI mobile / WebView Android (mini player, hộp thoại, menu bài hát)",
+      "content": "Hiệu năng & hiệu ứng: mặc định bật đầy đủ; Kính mờ (Blur) giờ hiện cả trên UI mobile / WebView Android (mini player, hộp thoại, menu bài hát) • thêm blur nền cho mọi hộp thoại/sheet (New playlist, Edit song, Confirm, menu bài hát...)",
       "icon": "blur_on"
     },
     {
@@ -280,7 +280,7 @@
   ],
   "en": [
     {
-      "content": "Performance & effects: everything is on by default; glass blur now also shows on the mobile UI / Android WebView (mini player, dialogs, song menu)",
+      "content": "Performance & effects: everything is on by default; glass blur now also shows on the mobile UI / Android WebView (mini player, dialogs, song menu) • background blur added to all dialogs/sheets (New playlist, Edit song, Confirm, song menu...)",
       "icon": "blur_on"
     },
     {

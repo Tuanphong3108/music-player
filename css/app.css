@@ -2613,5 +2613,8 @@ html:not(.m-ui) #ss-root .ss-pc-close .material-symbols-rounded { font-size: 24p
 /* Kính mờ (Blur) cho UI mobile / WebView Android: mini player, scrim của sheet/hộp thoại, thanh phát toàn màn hình */
 html.m-ui:not(.no-glass) body #m-mini-player { background: color-mix(in srgb, var(--md-sys-color-primary-container) 74%, transparent) !important; -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
 html.m-ui:not(.no-glass) #ss-root .ss-scrim { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-html.m-ui:not(.no-glass) md-dialog::part(scrim) { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html:not(.no-glass) { --dlg-scrim-blur: blur(8px); }
 html.m-ui:not(.no-glass) body.fullscreen-active .player-shell { -webkit-backdrop-filter: blur(24px) saturate(1.4) !important; backdrop-filter: blur(24px) saturate(1.4) !important; }
+html.m-ui:not(.no-glass) .cl-overlay { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html.m-ui:not(.no-glass) #st-sheet.open, html.m-ui:not(.no-glass) #st-sheet.show { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html.m-ui:not(.no-glass) #share-sheet, html.m-ui:not(.no-glass) #m-pl-more-popup.open { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }

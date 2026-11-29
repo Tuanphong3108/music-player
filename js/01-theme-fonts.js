@@ -1220,3 +1220,26 @@ window.__flags = (function () {
     document.addEventListener('mouseleave', leave, true);
     document.addEventListener('mouseout', (e) => { if (cur && !cur.contains(e.relatedTarget)) leave(); }, true);
 })();
+
+// Kính mờ cho scrim của md-dialog: scrim nằm trong shadow DOM (không có ::part) nên chèn style vào từng dialog,
+// bật/tắt bằng biến --dlg-scrim-blur (css/app.css, tắt khi html.no-glass)
+(function () {
+    function patch(d) {
+        if (!d || d.__scrimBlur) return;
+        d.__scrimBlur = true;
+        const go = () => {
+            try {
+                const r = d.shadowRoot; if (!r) return;
+                const st = document.createElement('style');
+                st.textContent = '.scrim{-webkit-backdrop-filter:var(--dlg-scrim-blur,none);backdrop-filter:var(--dlg-scrim-blur,none);}';
+                r.appendChild(st);
+            } catch (e) {}
+        };
+        if (d.shadowRoot) go(); else if (window.customElements && customElements.whenDefined) customElements.whenDefined('md-dialog').then(() => Promise.resolve(d.updateComplete).then(go, go));
+    }
+    function scan(root) { (root.querySelectorAll ? root.querySelectorAll('md-dialog') : []).forEach(patch); }
+    scan(document);
+    document.addEventListener('DOMContentLoaded', () => scan(document));
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.tagName === 'MD-DIALOG') patch(n); else scan(n); } })))
+        .observe(document.documentElement, { childList: true, subtree: true });
+})();
