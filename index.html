@@ -1770,6 +1770,30 @@
           }
           body { display: flex; flex-direction: column; min-height: 100vh; }
 
+          /* Tooltip kiểu Ore UI (Minecraft font, hiện/ẩn tức thì không animation) */
+          #pc-tooltip {
+            position: fixed;
+            z-index: 2147483000;
+            display: none;
+            pointer-events: none;
+            white-space: nowrap;
+            word-wrap: break-word;
+            padding: 6px 10px;
+            border-radius: 0;
+            background: #1B1B1B;
+            color: #FFFFFF;
+            border: 2px solid #000000;
+            box-shadow: inset 0 0 0 2px #4A4A4A, 0 4px 0 rgba(0, 0, 0, 0.45);
+            font-family: 'Minecraft', 'Courier New', monospace !important;
+            font-size: calc(12px * var(--font-scale-factor, 1));
+            line-height: 1.35;
+            letter-spacing: 0.2px;
+            opacity: 1;
+            transform: none;
+            animation: none !important;
+            transition: none !important;
+          }
+
           .topbar {
             background: var(--topbar-bg);
             display: flex;
@@ -2472,6 +2496,8 @@
           });
           // Menu chuột phải riêng (kiểu Ore UI): cắt / sao chép / dán trong ô nhập liệu
           try { window.parent.__installCtxMenu(document, 'ore'); } catch (e) {}
+          // Tooltip kiểu Ore UI: font Minecraft, hiện/ẩn tức thì, dùng chung logic né cạnh của app
+          try { window.parent.__installPcTooltip(document, window, { instant: true }); } catch (e) {}
         </script>
         </body>
         </html>
