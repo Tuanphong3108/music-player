@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Thanh tua (Trình phát chính, Lyric View, PC & PiP): cập nhật tiến trình mượt mà theo tần số quét màn hình (requestAnimationFrame) thay vì giật nấc theo sự kiện timeupdate (~4Hz), đồng thời giữ mượt khi kéo tua",
+      "icon": "linear_scale"
+    },
+    {
       "content": "Có bản mới (khi tắt \"Always get up-to-date first\") sẽ hiện banner \"Tải lại\" thay vì tự reload; app tự kiểm tra bản mới mỗi khi quay lại",
       "icon": "system_update"
     },
@@ -287,6 +291,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Seek bar (Main Player, Lyric View, Desktop & PiP): updates smoothly at the display refresh rate via requestAnimationFrame instead of stepping at ~4Hz timeupdate ticks, while staying locked smoothly during scrubbing",
+      "icon": "linear_scale"
+    },
     {
       "content": "With \"Always get up-to-date first\" off, a new version shows a \"Reload\" banner instead of auto-reloading; the app re-checks for updates whenever you return to it",
       "icon": "system_update"
