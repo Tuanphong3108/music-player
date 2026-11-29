@@ -319,7 +319,9 @@
                 const r = host.getBoundingClientRect();
                 if (!r.width) return;
                 const pct = Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100));
-                document.__pcTipSeek.showAt(clientX, r, formatTime((pct / 100) * audio.duration, audio.duration));
+                const hoverSec = (pct / 100) * audio.duration;
+                const lyricLine = typeof window.__getLyricAtTime === 'function' ? window.__getLyricAtTime(hoverSec) : '';
+                document.__pcTipSeek.showAt(clientX, r, formatTime(hoverSec, audio.duration), lyricLine);
             };
             const hideSeekHover = () => {
                 if (document.__pcTipSeek) document.__pcTipSeek.hide();
