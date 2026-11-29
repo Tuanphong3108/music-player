@@ -1190,9 +1190,27 @@
   };
 
   var DRAFT_KEY = 'getting_started_draft';
+  function detectDefaultLang() {
+    try {
+      var saved = localStorage.getItem('settings_language');
+      if (saved === 'vi' || saved === 'en') return saved;
+    } catch (e) {}
+    try {
+      var ab = getAB();
+      if (isAndroidApp && ab && typeof ab.getSystemLanguage === 'function') {
+        var sl = String(ab.getSystemLanguage() || '').trim();
+        if (sl) return /^vi/i.test(sl) ? 'vi' : 'en';
+      }
+    } catch (e) {}
+    try {
+      var nl = (Array.isArray(navigator.languages) && navigator.languages.length && navigator.languages[0]) || navigator.language || '';
+      if (nl) return /^vi/i.test(String(nl)) ? 'vi' : 'en';
+    } catch (e) {}
+    return 'en';
+  }
   var st = {
     step: 0,
-    lang: 'vi',
+    lang: detectDefaultLang(),
     theme: 'dark',
     accent: isAndroidApp ? 'system' : 'purple',
     scale: 100,
@@ -1684,7 +1702,7 @@
       st.accents = d.accents || st.accents;
       st.parentScale = d.parentScale || 1;
       var draft = loadDraft();
-      st.lang = (draft && draft.lang) || d.lang || 'vi';
+      st.lang = (draft && draft.lang) || d.lang || detectDefaultLang();
       st.theme = (draft && draft.theme) || d.theme || 'dark';
       st.accent = (draft && draft.accent) || d.accent || (isAndroidApp ? 'system' : 'purple');
       st.scale = (draft && draft.scale) || d.scale || 100;
