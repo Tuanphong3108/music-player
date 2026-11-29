@@ -1296,7 +1296,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_11_29_dyn_accent_paused_guard', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_11_29_auto_default_lang', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
