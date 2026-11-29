@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Thanh tua & Lyric preview trên PC: sửa lỗi mở Lyric View trên PC làm chặn bấm/kéo và ẩn tooltip thanh seek (do nhầm class giao diện mobile m-lyric-ui), đồng thời chuyển tra cứu câu lời trên tooltip sang tìm kiếm nhị phân O(log n) để mượt trên cả các bài dài",
+      "icon": "schedule"
+    },
+    {
       "content": "Tooltip thanh tua (PC & PiP): rê chuột lên thanh seek sẽ hiện tooltip bám theo trục X con trỏ hiển thị mốc thời gian (và tự hiện thêm câu lời bài hát đồng bộ căn giữa phía trên nếu bài có lyric)",
       "icon": "schedule"
     },
@@ -27,6 +31,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Desktop seek bar & lyric preview: fixed opening Lyric View on PC blocking seek bar clicks/hover tooltips (caused by mobile-only m-lyric-ui class), and upgraded lyric preview lookup to O(log n) binary search for smooth scrubbing on long songs",
+      "icon": "schedule"
+    },
     {
       "content": "Seek bar tooltip (Desktop & PiP): hovering or scrubbing over the seek bar now shows a pointer-following tooltip along the X-axis displaying the exact timestamp — plus the synced lyric line centered above it when available",
       "icon": "schedule"
