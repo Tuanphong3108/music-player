@@ -1156,7 +1156,7 @@ window.__installPcTooltip = function (doc, win, opts) {
     if (!doc || doc.__pcTipInstalled) return;
     doc.__pcTipInstalled = true;
     const mq = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
-    let tip = null, cur = null, showT = 0, hideT = 0;
+    let tip = null, cur = null, showT = 0, hideT = 0, seekActive = false;
     const active = () => mq && mq.matches && !document.documentElement.classList.contains('m-ui') && !window.IS_ANDROID_APP;
     function ensure() {
         if (tip && doc.body && doc.body.contains(tip)) return tip;
@@ -1243,12 +1243,17 @@ window.__installPcTooltip = function (doc, win, opts) {
         const wasVisible = !!(tip && (tip.classList.contains('show') || tip.classList.contains('hiding')));
         if (cur) { restore(cur); cur = null; hide(); }
         if (!el || !stash(el)) return;
+        seekActive = false;
         cur = el;
         clearTimeout(showT);
         showT = setTimeout(() => { if (cur === el && doc.body && doc.body.contains(el)) show(el); }, wasVisible ? 0 : 350);
     }, true);
     // Bấm/mất focus: chỉ ẩn tooltip, vẫn giữ title đang bị gỡ để Chrome không hiện lại tooltip mặc định
-    const hideOnly = () => hide();
+    const hideOnly = (e) => {
+        if (seekActive && e && e.type === 'mousedown') return;
+        seekActive = false;
+        hide();
+    };
     // Chỉ ẩn tooltip khi vùng đang cuộn thực sự chứa phần tử đang hover (tránh Lyric View tự cuộn làm ẩn tooltip ở nút khác)
     const onScroll = (e) => {
         if (!cur) return;
@@ -1258,12 +1263,57 @@ window.__installPcTooltip = function (doc, win, opts) {
         }
     };
     // Rời hẳn khỏi nút: trả title lại
-    const leave = () => { if (cur) { restore(cur); cur = null; } hide(); };
+    const leave = () => { if (cur) { restore(cur); cur = null; } seekActive = false; hide(); };
     doc.addEventListener('mousedown', hideOnly, true);
     doc.addEventListener('scroll', onScroll, true);
     win.addEventListener('blur', hideOnly);
     doc.documentElement.addEventListener('mouseleave', leave);
     doc.addEventListener('mouseout', (e) => { if (cur && !cur.contains(e.relatedTarget)) leave(); }, true);
+
+    // API cho thanh tua (seek bar): hiện tooltip bám theo trục X con trỏ hiển thị thời gian tại vị trí đó
+    doc.__pcTipSeek = {
+        showAt(clientX, anchorRect, txt) {
+            if (!active() || !anchorRect || !txt) return;
+            clearTimeout(showT);
+            clearTimeout(hideT);
+            if (cur) { restore(cur); cur = null; }
+            seekActive = true;
+            const t = ensure();
+            const wasShown = t.classList.contains('show');
+            t.textContent = txt;
+            t.style.left = '0px';
+            t.style.top = '0px';
+            t.style.whiteSpace = 'nowrap';
+            t.style.maxWidth = 'none';
+            t.style.fontVariantNumeric = 'tabular-nums';
+            if (t.style.display !== 'block') t.style.display = 'block';
+            const tw = t.offsetWidth;
+            const th = t.offsetHeight;
+            const vw = win.innerWidth || doc.documentElement.clientWidth || 320;
+            const vh = win.innerHeight || doc.documentElement.clientHeight || 320;
+            const pad = 6, gap = 10;
+            const clampedX = Math.max(anchorRect.left, Math.min(anchorRect.right, clientX));
+            const below = (anchorRect.top - gap - th) < 4;
+            let y = below ? anchorRect.bottom + gap : anchorRect.top - gap - th;
+            y = Math.max(4, Math.min(vh - th - 4, y));
+            let x = clampedX - tw / 2;
+            x = Math.max(pad, Math.min(vw - tw - pad, x));
+            t.style.left = Math.round(x) + 'px';
+            t.style.top = Math.round(y) + 'px';
+            const ox = Math.max(0, Math.min(tw, Math.round(clampedX - x)));
+            t.style.transformOrigin = ox + 'px ' + (below ? '0' : '100%');
+            if (!wasShown) {
+                t.classList.remove('hiding');
+                void t.offsetWidth;
+                t.classList.add('show');
+            }
+        },
+        hide() {
+            if (!seekActive) return;
+            seekActive = false;
+            hide();
+        }
+    };
 };
 window.__installPcTooltip(document, window);
 
