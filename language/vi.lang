@@ -40,14 +40,14 @@ player.output_device=Chọn thiết bị phát âm thanh
 toast.output_using=Đang sử dụng {device}
 player.output_default=Mặc định
 
-## --- Playlist ---
-playlist.title=Playlist
+## --- Hàng đợi (Queue) ---
+playlist.title=Hàng đợi
 playlist.hide=Ẩn
-playlist.tab_playlist=Playlist
+playlist.tab_playlist=Hàng đợi
 playlist.tab_shuffle=Shuffle
 playlist.search_placeholder=Tìm tên bài, ca sĩ...
 playlist.find_placeholder=Tìm trong danh sách...
-contextmenu.delete=Xoá khỏi playlist
+contextmenu.delete=Xoá khỏi hàng đợi
 contextmenu.add_lrc=Thêm lời lẻ (.lrc)
 contextmenu.cut=Cắt
 contextmenu.copy=Sao chép
@@ -218,7 +218,7 @@ about.load_error=Không thể tải nội dung, vui lòng thử lại bằng cá
 
 ## --- Picture-in-Picture ---
 pip.expand=Thu gọn/Mở rộng
-pip.playlist=Danh sách phát
+pip.playlist=Hàng đợi
 pip.not_supported=Trình duyệt của bạn chưa hỗ trợ Document Picture-in-Picture. (Thử dùng Chrome mới nhất nhé!)
 
 ## --- Loading / Emergency report ---
