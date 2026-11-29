@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Hiệu năng & hiệu ứng: mặc định bật đầy đủ; Kính mờ (Blur) giờ hiện cả trên UI mobile / WebView Android (mini player, hộp thoại, menu bài hát)",
+      "icon": "blur_on"
+    },
+    {
       "content": "Getting Started (Android): đổi icon pill thành music_note của Material Symbols Rounded, tách animation chào mừng 2 pha (đẩy lên trước rồi mới căn trái + hiện UI) và trượt iframe lên trước khi đóng/hủy",
       "icon": "auto_awesome"
     },
@@ -275,6 +279,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Performance & effects: everything is on by default; glass blur now also shows on the mobile UI / Android WebView (mini player, dialogs, song menu)",
+      "icon": "blur_on"
+    },
     {
       "content": "Getting Started (Android): switched the pill icon to Material Symbols Rounded music_note, split welcome animation into 2 phases (move up first, then align left + reveal UI), and slide the iframe up before hiding/unloading",
       "icon": "auto_awesome"

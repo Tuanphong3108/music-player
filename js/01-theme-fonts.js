@@ -139,11 +139,7 @@
             // Chuyển từ 2 công tắc cũ: "Nâng cao" = Hiệu năng tối đa; "Giảm chuyển động" = tắt riêng chuyển động
             if (localStorage.getItem('settings_reduce_effects') === 'true') return Object.assign({}, PERF_PRESETS.max);
             if (localStorage.getItem('settings_reduce_motion') === 'true') return Object.assign({}, PERF_PRESETS.default, { motion: false });
-            // Máy yếu (RAM ≤ 4GB hoặc ít nhân CPU) và chưa từng chỉnh: mặc định tắt kính mờ cho nhẹ; người dùng vẫn đổi lại được trong Cài đặt
-            try {
-                const mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency;
-                if ((mem && mem <= 4) || (cores && cores <= 4)) return Object.assign({}, PERF_PRESETS.balanced);
-            } catch (e) {}
+            // Mặc định: bật đầy đủ mọi hiệu ứng (người dùng tự chỉnh trong Cài đặt > Hiệu năng & hiệu ứng)
             return Object.assign({}, PERF_PRESETS.default);
         }
         function perfPresetOf(p) {
