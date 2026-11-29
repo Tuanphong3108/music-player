@@ -1208,10 +1208,13 @@ window.__flags = (function () {
         clearTimeout(showT);
         showT = setTimeout(() => { if (cur === el && document.body.contains(el)) show(el); }, tip && tip.classList.contains('show') ? 0 : 350);
     }, true);
-    const off = () => { if (cur) { restore(cur); cur = null; } hide(); };
-    document.addEventListener('mouseleave', off, true);
-    document.addEventListener('mousedown', off, true);
-    document.addEventListener('scroll', off, true);
-    window.addEventListener('blur', off);
-    document.addEventListener('mouseout', (e) => { if (cur && !cur.contains(e.relatedTarget)) off(); }, true);
+    // Bấm/cuộn/mất focus: chỉ ẩn tooltip, vẫn giữ title đang bị gỡ để Chrome không hiện lại tooltip mặc định
+    const hideOnly = () => hide();
+    // Rời hẳn khỏi nút: trả title lại
+    const leave = () => { if (cur) { restore(cur); cur = null; } hide(); };
+    document.addEventListener('mousedown', hideOnly, true);
+    document.addEventListener('scroll', hideOnly, true);
+    window.addEventListener('blur', hideOnly);
+    document.addEventListener('mouseleave', leave, true);
+    document.addEventListener('mouseout', (e) => { if (cur && !cur.contains(e.relatedTarget)) leave(); }, true);
 })();
