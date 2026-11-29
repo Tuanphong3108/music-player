@@ -608,6 +608,7 @@
   html.gs-intro header, html.gs-intro .stepper, html.gs-intro .step-meta { translate:0 -48px; opacity:0; }
   html.gs-intro footer, html.gs-intro .and-bottom-bar { translate:0 72px; opacity:0; }
   .and-welcome-head { width:fit-content; }
+  .and-welcome-head > div { width:fit-content; transition: translate .9s var(--ease); }
   html.is-android .and-pill-badge, html.is-android .and-hero-card, html.is-android .slide[data-and-step="0"] .slide-inner > div:last-child,
   html:not(.is-android) .slide[data-step="0"] .slide-inner > :not(h2) { transition: translate .75s var(--spring), opacity .5s var(--ease); }
   html.gs-intro.is-android .and-pill-badge, html.gs-intro.is-android .and-hero-card, html.gs-intro.is-android .slide[data-and-step="0"] .slide-inner > div:last-child,
@@ -1623,13 +1624,18 @@
       var dx = isAnd ? slide.clientWidth / 2 - (el.offsetLeft + el.offsetWidth / 2) : 0;
       el.style.transition = 'none';
       el.style.translate = Math.round(dx) + 'px ' + Math.round(dy) + 'px';
+      // Mobile: từng dòng căn giữa trong khối lúc intro, rồi trượt về căn trái
+      var lines = isAnd ? [].slice.call(el.children) : [];
+      lines.forEach(function (ln) { ln.style.transition = 'none'; ln.style.translate = Math.round((el.offsetWidth - ln.offsetWidth) / 2) + 'px 0px'; });
       void el.offsetWidth;
+      lines.forEach(function (ln) { ln.style.transition = ''; });
       root.classList.add('gs-ready');
       el.style.transition = '';
       setTimeout(function () {
         el.style.translate = '0px 0px';
+        lines.forEach(function (ln) { ln.style.translate = '0px 0px'; });
         root.classList.remove('gs-intro');
-        setTimeout(function () { el.style.translate = ''; }, 1400);
+        setTimeout(function () { el.style.translate = ''; lines.forEach(function (ln) { ln.style.translate = ''; }); }, 1400);
       }, 1100);
     }
   }, 60);
