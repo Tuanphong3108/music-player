@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Getting Started (Android): thêm bước giới thiệu nhanh các tính năng nổi bật ngay sau màn hình chọn ngôn ngữ, trước bước cấp quyền",
+      "icon": "auto_awesome"
+    },
+    {
       "content": "Getting Started: hiện lời chào giữa màn hình, đợi tải xong rồi đẩy lên và các UI còn lại trượt vào",
       "icon": "waving_hand"
     },
@@ -259,6 +263,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Getting Started (Android): added a quick feature overview step right after the language/welcome screen and before permissions",
+      "icon": "auto_awesome"
+    },
     {
       "content": "Getting Started: greeting appears centered, then moves up once loaded while the rest of the UI slides in",
       "icon": "waving_hand"
