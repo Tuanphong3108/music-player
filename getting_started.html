@@ -1690,11 +1690,18 @@
   }
 
   var inited = false;
+  window.__gsInited = false;
+  window.__gsIntroResumeStep = 0;
+  window.__gsJumpFromIntro = function (targetStep) {
+    st.step = Math.max(0, Math.min(TOTAL - 1, targetStep | 0));
+    updateStepUI();
+  };
   window.addEventListener('message', function (ev) {
     var d = ev.data; if (!d || typeof d !== 'object') return;
     if (d.font) applyAppFont(d.font);
     if (d.type === 'gs-init') {
       inited = true;
+      window.__gsInited = true;
       if (typeof d.isAndroidDevice === 'boolean' && d.isAndroidDevice) {
         isAndroid = true;
         window.__IS_ANDROID__ = true;
@@ -1711,7 +1718,14 @@
       st.accent = (draft && draft.accent) || d.accent || (isAndroidApp ? 'system' : 'purple');
       st.scale = (draft && draft.scale) || d.scale || 100;
       st.permGateOnly = !!d.permGateOnly;
-      st.step = st.permGateOnly ? 2 : (draft && typeof draft.step === 'number' ? Math.min(draft.step, TOTAL - 1) : 0);
+      var targetStep = st.permGateOnly ? 2 : (draft && typeof draft.step === 'number' ? Math.min(draft.step, TOTAL - 1) : 0);
+      if (targetStep > 0 && document.documentElement.classList.contains('gs-intro')) {
+        window.__gsIntroResumeStep = targetStep;
+        st.step = 0;
+      } else {
+        window.__gsIntroResumeStep = 0;
+        st.step = targetStep;
+      }
       refreshAndroidPerms();
       applyLang(); applyScale();
       if (!isAndroid) renderSwatches(); else applyPalette();
@@ -1741,7 +1755,7 @@
   var timer = setInterval(function () {
     var el = title(), slide = el && el.closest('.slide');
     var waited = Date.now() - t0;
-    if (waited > 3000 || (loaded && fontsOk && slide && slide.classList.contains('active'))) {
+    if (waited > 3000 || (loaded && fontsOk && (window.__gsInited || waited > 600) && slide && slide.classList.contains('active'))) {
       clearInterval(timer);
       if (!slide || !slide.classList.contains('active')) { end(); return; }
       var dy = slide.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2);
@@ -1761,6 +1775,28 @@
       root.classList.add('gs-ready');
       el.style.transition = '';
       setTimeout(function () {
+        var resumeStep = window.__gsIntroResumeStep || 0;
+        if (resumeStep > 0) {
+          // Đã chuyển sang trang khác từ trước: đẩy dòng chào lên cao rời khỏi màn hình rồi mới nhảy sang trang đó
+          var exitY = -(el.offsetTop + el.offsetHeight + 48);
+          el.style.transition = 'translate .58s var(--ease), opacity .42s var(--ease)';
+          el.style.translate = Math.round(dx) + 'px ' + Math.round(exitY) + 'px';
+          el.style.opacity = '0';
+          setTimeout(function () {
+            window.__gsIntroResumeStep = 0;
+            if (typeof window.__gsJumpFromIntro === 'function') window.__gsJumpFromIntro(resumeStep);
+            root.classList.add('gs-ui-in');
+            root.classList.remove('gs-intro');
+            setTimeout(function () {
+              el.style.transition = '';
+              el.style.translate = '';
+              el.style.opacity = '';
+              lines.forEach(function (ln) { ln.style.translate = ''; });
+              root.classList.remove('gs-ui-in');
+            }, 600);
+          }, 520);
+          return;
+        }
         // Pha 1: giữ nguyên căn giữa ngang (dx + lineOffsets), chỉ đẩy dọc (dy = 0) lên vị trí trên
         el.style.translate = Math.round(dx) + 'px 0px';
         setTimeout(function () {
