@@ -2255,7 +2255,19 @@ public class MainActivity extends Activity {
     }
 
     private void startSvc(Intent i) {
-        try { startForegroundService(i); } catch (Exception ignored) {}
+        try {
+            if (MediaService.inst != null) {
+                startService(i);
+            } else {
+                i.putExtra(MediaService.EXTRA_FG_START, true);
+                startForegroundService(i);
+            }
+        } catch (Exception e) {
+            try {
+                i.putExtra(MediaService.EXTRA_FG_START, true);
+                startForegroundService(i);
+            } catch (Exception ignored) {}
+        }
     }
 
     /** Chạy JS và ghi nhận trang còn phản hồi (callback chỉ chạy khi renderer xử lý xong) — dùng để biết WebView còn sống cho trình phát native. */
@@ -3713,10 +3725,14 @@ public class MainActivity extends Activity {
         /** Bản đầy đủ: state = playing | paused | buffering | ended | error | none; bufMs = vị trí đã đệm. Chụp elapsedRealtime ngay khi nhận để vị trí không bị trễ theo IPC. */
         @JavascriptInterface
         public void setMediaState(String state, String title, String artist, long posMs, long durMs, float speed, long bufMs) {
+            String st = state == null ? "none" : state;
+            boolean active = "playing".equals(st) || "buffering".equals(st);
+            boolean emptyTrack = (title == null || title.isEmpty()) && durMs <= 0 && !active;
+            if (MediaService.inst == null && ("none".equals(st) || emptyTrack)) return;
             final long stamp = android.os.SystemClock.elapsedRealtime();
             Intent i = new Intent(MainActivity.this, MediaService.class);
             i.setAction(MediaService.ACTION_UPDATE);
-            i.putExtra("state", state == null ? "none" : state);
+            i.putExtra("state", st);
             i.putExtra("title", title);
             i.putExtra("artist", artist);
             i.putExtra("pos", posMs);
@@ -3729,6 +3745,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void setState(boolean playing, String title, String artist, long posMs, long durMs, float speed) {
+            if (MediaService.inst == null && !playing && (title == null || title.isEmpty()) && durMs <= 0) return;
             Intent i = new Intent(MainActivity.this, MediaService.class);
             i.setAction(MediaService.ACTION_UPDATE);
             i.putExtra("playing", playing);
