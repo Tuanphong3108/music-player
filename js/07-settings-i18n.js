@@ -426,9 +426,10 @@
             clearDynamicAccentTimer();
             if (settings.dynamicAccent) {
                 const t = playlist[currentIndex];
-                if (t && t.cover && !audio.paused) refreshDynamicAccent(t);
-                else { dynamicAccentHex = null; applyAccentColor(); if (t && t.cover) refreshDynamicAccent(t); }
+                if (t && t.cover && !audio.paused && !audio.ended) refreshDynamicAccent(t);
+                else { dynamicAccentHex = null; applyAccentColor(); }
             } else {
+                dynamicAccentHex = null;
                 applyAccentColor();
             }
         });
