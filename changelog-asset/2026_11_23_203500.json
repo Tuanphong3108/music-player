@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Playlist: bài không có ảnh bìa hiện icon nốt nhạc trong ảnh ghép; icon Gemini nằm trước tên playlist AI",
+      "icon": "queue_music"
+    },
+    {
       "content": "Thanh tua (Trình phát chính, Lyric View, PC & PiP): cập nhật tiến trình mượt mà theo tần số quét màn hình (requestAnimationFrame) thay vì giật nấc theo sự kiện timeupdate (~4Hz), đồng thời giữ mượt khi kéo tua",
       "icon": "linear_scale"
     },
@@ -291,6 +295,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Playlists: songs without art show a music-note tile in the collage; the Gemini icon now sits before the AI playlist name",
+      "icon": "queue_music"
+    },
     {
       "content": "Seek bar (Main Player, Lyric View, Desktop & PiP): updates smoothly at the display refresh rate via requestAnimationFrame instead of stepping at ~4Hz timeupdate ticks, while staying locked smoothly during scrubbing",
       "icon": "linear_scale"

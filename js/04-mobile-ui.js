@@ -1271,13 +1271,13 @@
                         + `<span class="material-symbols-rounded" style="position:absolute;font-size:${Math.round(S * 0.36)}px;color:#111;font-variation-settings:'FILL' 1;">${iconName || 'music_note'}</span>`;
                 }
 
-                // Playlist do AI tạo: cạnh tên có icon Gemini
+                // Playlist do AI tạo: icon Gemini nằm trước tên
                 const isAiPl = (pl) => !!(pl && (pl.ai || String(pl.id || '').startsWith('pl_ai_')));
                 let __gmnN = 0;
-                const GEMINI_SVG = (px) => { const gid = 'gmnG' + (++__gmnN); return `<svg class="m-ai-badge" width="${px}" height="${px}" viewBox="0 0 28 28" aria-label="Gemini" role="img" style="flex:none;vertical-align:-3px;margin-left:6px;"><defs><linearGradient id="${gid}" x1="4" y1="24" x2="24" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4285f4"/><stop offset=".55" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient></defs><path fill="url(#${gid})" d="M14 0C14.6 7.6 20.4 13.4 28 14 20.4 14.6 14.6 20.4 14 28 13.4 20.4 7.6 14.6 0 14 7.6 13.4 13.4 7.6 14 0Z"/></svg>`; };
+                const GEMINI_SVG = (px) => { const gid = 'gmnG' + (++__gmnN); return `<svg class="m-ai-badge" width="${px}" height="${px}" viewBox="0 0 28 28" aria-label="Gemini" role="img" style="flex:none;vertical-align:-3px;margin-right:6px;"><defs><linearGradient id="${gid}" x1="4" y1="24" x2="24" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4285f4"/><stop offset=".55" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient></defs><path fill="url(#${gid})" d="M14 0C14.6 7.6 20.4 13.4 28 14 20.4 14.6 14.6 20.4 14 28 13.4 20.4 7.6 14.6 0 14 7.6 13.4 13.4 7.6 14 0Z"/></svg>`; };
                 function setPlTitle(el, pl) {
                     el.textContent = pl.name;
-                    if (isAiPl(pl)) el.insertAdjacentHTML('beforeend', GEMINI_SVG(16));
+                    if (isAiPl(pl)) el.insertAdjacentHTML('afterbegin', GEMINI_SVG(16));
                 }
                 function renderPlCoverHtml(pl, size, tracks) {
                     const S = size || 56;
@@ -1311,7 +1311,10 @@
                     let picked = __collagePick.get(sigKey);
                     // chọn lại nếu lần trước chưa có ảnh mà giờ đã có
                     if (!picked || (picked.some(t => !t.cover) && withArt.length > picked.filter(t => t.cover).length)) {
-                        const pool = (withArt.length >= Math.min(4, list.length) ? withArt : list).slice();
+                        const noArt = list.filter(t => !(t && t.cover));
+                        const pool = withArt.slice();
+                        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+                        while (pool.length < Math.min(4, list.length) && noArt.length) pool.push(noArt.shift());
                         for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
                         picked = pool.slice(0, 4);
                         if (__collagePick.size > 200) __collagePick.clear();
@@ -1319,8 +1322,8 @@
                     }
                     const n = picked.length;
                     const cell = (t, x, y, d, round) => {
-                        const img = t.cover ? `<img src="${t.cover}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">` : `<span class="material-symbols-rounded" style="font-size:${Math.round(S * d * 0.5)}px;opacity:.7;">music_note</span>`;
-                        return `<div style="position:absolute;left:${x}%;top:${y}%;width:${d}%;height:${d}%;border-radius:${round};overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb, var(--md-sys-color-on-secondary-container) 14%, transparent);">${img}</div>`;
+                        const img = t.cover ? `<img src="${t.cover}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">` : `<span class="material-symbols-rounded" style="font-size:${Math.round(S * d * 0.55)}px;opacity:1;font-variation-settings:'FILL' 1;">music_note</span>`;
+                        return `<div style="position:absolute;left:${x}%;top:${y}%;width:${d}%;height:${d}%;border-radius:${round};overflow:hidden;display:grid;place-items:center;background:var(--md-sys-color-secondary-container, #4a4458);color:var(--md-sys-color-on-secondary-container, #e8def8);">${img}</div>`;
                     };
                     let inner = '';
                     if (n === 1) inner = cell(picked[0], 0, 0, 100, '0');
