@@ -2,7 +2,7 @@
   "date": "2026-11-29",
   "vi": [
     {
-      "content": "Tooltip thanh tua (PC & PiP): rê chuột lên thanh seek sẽ hiện tooltip bám theo trục X con trỏ hiển thị mốc thời gian tại vị trí đó (kể cả lúc kéo tua)",
+      "content": "Tooltip thanh tua (PC & PiP): rê chuột lên thanh seek sẽ hiện tooltip bám theo trục X con trỏ hiển thị mốc thời gian (và tự hiện thêm câu lời bài hát đồng bộ căn giữa phía trên nếu bài có lyric)",
       "icon": "schedule"
     },
     {
@@ -28,7 +28,7 @@
   ],
   "en": [
     {
-      "content": "Seek bar tooltip (Desktop & PiP): hovering or scrubbing over the seek bar now shows a pointer-following tooltip along the X-axis displaying the exact timestamp at that position",
+      "content": "Seek bar tooltip (Desktop & PiP): hovering or scrubbing over the seek bar now shows a pointer-following tooltip along the X-axis displaying the exact timestamp — plus the synced lyric line centered above it when available",
       "icon": "schedule"
     },
     {
