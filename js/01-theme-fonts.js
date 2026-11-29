@@ -1148,10 +1148,11 @@ window.__flags = (function () {
     return api;
 })();
 
-// Tooltip riêng cho bản PC (và cửa sổ PiP): thay tooltip mặc định của Chrome (title) bằng tooltip zoom-in (nảy) / zoom-out khi ẩn
-window.__installPcTooltip = function (doc, win) {
+// Tooltip riêng cho bản PC (cửa sổ chính, PiP và Ore UI Metadata Editor): thay tooltip mặc định của Chrome (title)
+window.__installPcTooltip = function (doc, win, opts) {
     doc = doc || document;
     win = win || window;
+    const instant = !!(opts && opts.instant);
     if (!doc || doc.__pcTipInstalled) return;
     doc.__pcTipInstalled = true;
     const mq = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
@@ -1217,6 +1218,12 @@ window.__installPcTooltip = function (doc, win) {
     function hide() {
         clearTimeout(showT);
         if (!tip) return;
+        if (instant) {
+            clearTimeout(hideT);
+            tip.classList.remove('show', 'hiding');
+            tip.style.display = 'none';
+            return;
+        }
         // Đang chạy animation zoom-out rồi thì giữ nguyên, không set display:none cắt ngang
         if (tip.classList.contains('hiding')) return;
         if (!tip.classList.contains('show')) { tip.style.display = 'none'; return; }
