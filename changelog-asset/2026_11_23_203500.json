@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Đổi màu chủ đạo theo Album Art: không tự đổi màu khi ảnh bìa tải xong lúc bài đang tạm dừng (chỉ áp màu khi nhạc thật sự đang phát)",
+      "icon": "palette"
+    },
+    {
       "content": "Getting Started (Android): thêm bước giới thiệu nhanh các tính năng nổi bật ngay sau màn hình chọn ngôn ngữ, trước bước cấp quyền",
       "icon": "auto_awesome"
     },
@@ -263,6 +267,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Dynamic Accent from Album Art: no longer changes theme color when album art finishes loading while playback is paused (only applies while playing)",
+      "icon": "palette"
+    },
     {
       "content": "Getting Started (Android): added a quick feature overview step right after the language/welcome screen and before permissions",
       "icon": "auto_awesome"
