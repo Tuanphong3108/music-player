@@ -155,7 +155,9 @@
             'contextmenu.more_options': 'Options',
             'player.drag_reorder': 'Drag to reorder',
             'sel.del_choose_title': 'Delete selected files',
-            'sel.rem_queue_done': 'Removed {n} file(s) from queue'
+            'sel.rem_queue_done': 'Removed {n} file(s) from queue',
+            'dev.always_update': 'Always get up-to-date first',
+            'dev.always_update_desc': 'Auto-reload when a new version is found. When off, the update applies on next launch.'
         };
         async function loadLanguage(lang) {
             try {
