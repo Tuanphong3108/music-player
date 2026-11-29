@@ -1195,20 +1195,29 @@ window.__flags = (function () {
     }
     function hide() {
         clearTimeout(showT);
-        if (!tip || !tip.classList.contains('show')) { if (tip) tip.style.display = 'none'; return; }
+        if (!tip) return;
+        // Đang chạy animation zoom-out rồi thì giữ nguyên, không set display:none cắt ngang
+        if (tip.classList.contains('hiding')) return;
+        if (!tip.classList.contains('show')) { tip.style.display = 'none'; return; }
         tip.classList.remove('show'); tip.classList.add('hiding');
         clearTimeout(hideT);
-        hideT = setTimeout(() => { if (tip) { tip.classList.remove('hiding'); tip.style.display = 'none'; } }, 140);
+        hideT = setTimeout(() => {
+            if (tip && tip.classList.contains('hiding')) {
+                tip.classList.remove('hiding');
+                tip.style.display = 'none';
+            }
+        }, 160);
     }
     document.addEventListener('mouseover', (e) => {
         if (!active()) return;
         const el = e.target.closest && e.target.closest('[title],[data-tip]');
         if (el === cur) return;
+        const wasVisible = !!(tip && (tip.classList.contains('show') || tip.classList.contains('hiding')));
         if (cur) { restore(cur); cur = null; hide(); }
         if (!el || !stash(el)) return;
         cur = el;
         clearTimeout(showT);
-        showT = setTimeout(() => { if (cur === el && document.body.contains(el)) show(el); }, tip && tip.classList.contains('show') ? 0 : 350);
+        showT = setTimeout(() => { if (cur === el && document.body.contains(el)) show(el); }, wasVisible ? 0 : 350);
     }, true);
     // Bấm/cuộn/mất focus: chỉ ẩn tooltip, vẫn giữ title đang bị gỡ để Chrome không hiện lại tooltip mặc định
     const hideOnly = () => hide();
@@ -1217,7 +1226,7 @@ window.__flags = (function () {
     document.addEventListener('mousedown', hideOnly, true);
     document.addEventListener('scroll', hideOnly, true);
     window.addEventListener('blur', hideOnly);
-    document.addEventListener('mouseleave', leave, true);
+    document.documentElement.addEventListener('mouseleave', leave);
     document.addEventListener('mouseout', (e) => { if (cur && !cur.contains(e.relatedTarget)) leave(); }, true);
 })();
 
