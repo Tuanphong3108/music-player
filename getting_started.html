@@ -485,6 +485,38 @@
   }
   .and-perm-item .pi-status .ms { font-size: 16px; }
 
+  /* Android Feature Overview Cards (Step 1) */
+  .and-feat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    margin: auto 0;
+  }
+  .and-feat-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 20px;
+    background: var(--surface-1);
+    border: 1.5px solid color-mix(in srgb, var(--outline) 22%, transparent);
+    text-align: left;
+  }
+  .and-feat-item .fi-ico {
+    width: 40px; height: 40px;
+    border-radius: 14px;
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .and-feat-item .fi-ico .ms { font-size: 22px; }
+  .and-feat-item .fi-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .and-feat-item .fi-title { font-size: 14.5px; font-weight: 800; line-height: 1.25; color: var(--on-surface); }
+  .and-feat-item .fi-desc { font-size: 12.2px; line-height: 1.38; color: var(--on-surface-variant); }
+
   /* Android Floating Bottom Bar (PixelPlayer SetupBottomBar style) */
   html.is-android footer { display:none !important; }
   .and-bottom-bar {
@@ -754,8 +786,54 @@
       </div>
     </div></section>
 
-    <!-- Step 1: Media Permission (Audio + All Images + All Files) -->
+    <!-- Step 1: Feature Overview -->
     <section class="slide android-only" data-and-step="1"><div class="slide-inner">
+      <div class="and-step-head">
+        <h2 data-i="and_feat_t">Khám phá Media Player</h2>
+        <p data-i="and_feat_d">Điểm qua nhanh những tính năng nổi bật trước khi cấp quyền và quét nhạc trên máy.</p>
+      </div>
+      <div class="and-feat-list">
+        <div class="and-feat-item">
+          <div class="fi-ico"><span class="ms">library_music</span></div>
+          <div class="fi-body">
+            <div class="fi-title" data-i="and_f1_t">Thư viện gọn gàng &amp; Quét toàn máy</div>
+            <div class="fi-desc" data-i="and_f1_d">Quản lý nhạc theo Bài hát, Danh sách phát, Nghệ sĩ, Album, Thư mục và Yêu thích.</div>
+          </div>
+        </div>
+        <div class="and-feat-item">
+          <div class="fi-ico"><span class="ms">equalizer</span></div>
+          <div class="fi-body">
+            <div class="fi-title" data-i="and_f2_t">Phát nền mượt &amp; Bộ trộn EQ 5 dải</div>
+            <div class="fi-desc" data-i="and_f2_d">Phát nhạc ổn định khi tắt màn hình kèm EQ 5 dải, hẹn giờ ngủ và tiện ích màn hình chính.</div>
+          </div>
+        </div>
+        <div class="and-feat-item">
+          <div class="fi-ico"><span class="ms">lyrics</span></div>
+          <div class="fi-body">
+            <div class="fi-title" data-i="and_f3_t">Lời bài hát đồng bộ &amp; AI</div>
+            <div class="fi-desc" data-i="and_f3_d">Tự nhận lời nhúng hoặc tệp .lrc, chạm để tua, dịch lời song ngữ và tạo playlist bằng Gemini AI.</div>
+          </div>
+        </div>
+        <div class="and-feat-item">
+          <div class="fi-ico"><span class="ms">edit_note</span></div>
+          <div class="fi-body">
+            <div class="fi-title" data-i="and_f4_t">Chỉnh thẻ ID3 &amp; Phát nhanh</div>
+            <div class="fi-desc" data-i="and_f4_d">Sửa tên, ảnh bìa trực tiếp vào tệp, đặt làm nhạc chuông và mở nhanh nhạc từ ứng dụng khác.</div>
+          </div>
+        </div>
+        <div class="and-feat-item">
+          <div class="fi-ico"><span class="ms">palette</span></div>
+          <div class="fi-body">
+            <div class="fi-title" data-i="and_f5_t">Material 3 Expressive &amp; Offline</div>
+            <div class="fi-desc" data-i="and_f5_d">Đổi màu chủ đạo theo ảnh bìa hoặc hệ thống, chạy trực tiếp trên máy không cần mạng.</div>
+          </div>
+        </div>
+      </div>
+      <div></div>
+    </div></section>
+
+    <!-- Step 2: Media Permission (Audio + All Images + All Files) -->
+    <section class="slide android-only" data-and-step="2"><div class="slide-inner">
       <div class="and-step-head">
         <h2 data-i="and_media_t">Quyền truy cập nhạc &amp; hình ảnh</h2>
         <p data-i="and_media_d">Media Player cần đủ 3 quyền bên dưới để quét thư viện nhạc, chọn ảnh bìa không giới hạn và ghi thẻ ID3 trực tiếp vào tệp. Bạn cần cấp đủ cả 3 để tiếp tục.</p>
@@ -792,8 +870,8 @@
       </div>
     </div></section>
 
-    <!-- Step 2: Notifications Permission -->
-    <section class="slide android-only" data-and-step="2"><div class="slide-inner">
+    <!-- Step 3: Notifications Permission -->
+    <section class="slide android-only" data-and-step="3"><div class="slide-inner">
       <div class="and-step-head">
         <h2 data-i="and_notif_t">Thông báo</h2>
         <p data-i="and_notif_d">Bật thông báo để điều khiển phát nhạc ngay từ màn hình khoá và thanh thông báo hệ thống.</p>
@@ -810,8 +888,8 @@
       </div>
     </div></section>
 
-    <!-- Step 3: Excluded Folders -->
-    <section class="slide android-only" data-and-step="3"><div class="slide-inner">
+    <!-- Step 4: Excluded Folders -->
+    <section class="slide android-only" data-and-step="4"><div class="slide-inner">
       <div class="and-step-head">
         <h2 data-i="and_dir_t">Thư mục loại trừ</h2>
         <p data-i="and_dir_d">Mặc định toàn bộ thư mục chứa nhạc đều được quét. Bạn có thể chọn bỏ qua các thư mục không muốn hiển thị (như ghi âm, nhạc chuông...).</p>
@@ -829,8 +907,8 @@
       </div>
     </div></section>
 
-    <!-- Step 4: App Theme -->
-    <section class="slide android-only" data-and-step="4"><div class="slide-inner">
+    <!-- Step 5: App Theme -->
+    <section class="slide android-only" data-and-step="5"><div class="slide-inner">
       <div class="and-step-head">
         <h2 data-i="and_theme_t">Giao diện ứng dụng</h2>
         <p data-i="and_theme_d">Chọn tông màu nền bạn thích trước khi bắt đầu khám phá thư viện nhạc.</p>
@@ -864,8 +942,8 @@
       </div>
     </div></section>
 
-    <!-- Step 5: Battery Optimization -->
-    <section class="slide android-only" data-and-step="5"><div class="slide-inner">
+    <!-- Step 6: Battery Optimization -->
+    <section class="slide android-only" data-and-step="6"><div class="slide-inner">
       <div class="and-step-head">
         <h2 data-i="and_bat_t">Tối ưu hóa pin</h2>
         <p data-i="and_bat_d">Một số máy Android tự đóng ứng dụng chạy nền. Hãy tắt tối ưu hóa pin cho Media Player để nhạc không bị ngắt đột ngột.</p>
@@ -883,8 +961,8 @@
       </div>
     </div></section>
 
-    <!-- Step 6: Finish -->
-    <section class="slide android-only" data-and-step="6"><div class="slide-inner">
+    <!-- Step 7: Finish -->
+    <section class="slide android-only" data-and-step="7"><div class="slide-inner">
       <div class="and-step-head">
         <h2 data-i="and_done_t">Mọi thứ đã sẵn sàng!</h2>
         <p data-i="and_done_d">Nhấn nút bên dưới để quét toàn bộ nhạc trên thiết bị và bắt đầu thưởng thức.</p>
@@ -941,7 +1019,7 @@
     try { return (window.parent && window.parent.AndroidBridge) || window.AndroidBridge || null; } catch (e) { return null; }
   }
 
-  var TOTAL = isAndroid ? 7 : 5;
+  var TOTAL = isAndroid ? 8 : 5;
   var T = {
     vi: {
       hdr_sub:'Hướng dẫn bắt đầu', skip:'Bỏ qua', back:'Quay lại', next:'Tiếp theo', finish:'Bắt đầu nghe nhạc',
@@ -983,6 +1061,18 @@
       and_skip_now:'Bỏ qua lúc này',
       and_done_btn:'Xong',
       and_recommended:'Khuyên dùng',
+      and_feat_t:'Khám phá Media Player',
+      and_feat_d:'Điểm qua nhanh những tính năng nổi bật trước khi cấp quyền và quét nhạc trên máy.',
+      and_f1_t:'Thư viện gọn gàng & Quét toàn máy',
+      and_f1_d:'Quản lý nhạc theo Bài hát, Danh sách phát, Nghệ sĩ, Album, Thư mục và Yêu thích.',
+      and_f2_t:'Phát nền mượt & Bộ trộn EQ 5 dải',
+      and_f2_d:'Phát nhạc ổn định khi tắt màn hình kèm EQ 5 dải, hẹn giờ ngủ và tiện ích màn hình chính.',
+      and_f3_t:'Lời bài hát đồng bộ & AI',
+      and_f3_d:'Tự nhận lời nhúng hoặc tệp .lrc, chạm để tua, dịch lời song ngữ và tạo playlist bằng Gemini AI.',
+      and_f4_t:'Chỉnh thẻ ID3 & Phát nhanh',
+      and_f4_d:'Sửa tên, ảnh bìa trực tiếp vào tệp, đặt làm nhạc chuông và mở nhanh nhạc từ ứng dụng khác.',
+      and_f5_t:'Material 3 Expressive & Offline',
+      and_f5_d:'Đổi màu chủ đạo theo ảnh bìa hoặc hệ thống, chạy trực tiếp trên máy không cần mạng.',
       and_media_t:'Quyền truy cập nhạc & hình ảnh',
       and_media_d:'Media Player cần đủ 3 quyền bên dưới để quét thư viện nhạc, chọn ảnh bìa không giới hạn và ghi thẻ ID3 trực tiếp vào tệp. Bạn cần cấp đủ cả 3 để tiếp tục.',
       and_media_btn:'Cấp các quyền còn thiếu',
@@ -1054,6 +1144,18 @@
       and_skip_now:'Skip / Not now',
       and_done_btn:'Done',
       and_recommended:'Recommended',
+      and_feat_t:'Meet Media Player',
+      and_feat_d:'A quick look at what is packed inside before granting permissions and scanning your music.',
+      and_f1_t:'Smart library & Full scan',
+      and_f1_d:'Browse your music by Songs, Playlists, Artists, Albums, Folders and Liked.',
+      and_f2_t:'Background playback & 5-band EQ',
+      and_f2_d:'Smooth screen-off playback with a 5-band equalizer, sleep timer and home-screen widgets.',
+      and_f3_t:'Synced lyrics & AI tools',
+      and_f3_d:'Reads embedded or .lrc lyrics, tap to seek, translate bilingually and curate playlists with Gemini AI.',
+      and_f4_t:'ID3 tag editor & QuickPlay',
+      and_f4_d:'Edit tags & cover art right into files, set system sounds and preview tracks from other apps.',
+      and_f5_t:'Material 3 Expressive & Offline',
+      and_f5_d:'Dynamic colors from album art or system theme, working completely offline on your device.',
       and_media_t:'Music, Photos & Files Access',
       and_media_d:'Media Player needs all 3 permissions below to scan your music library, pick cover art freely, and write ID3 tags directly into files. All 3 are required to continue.',
       and_media_btn:'Grant Missing Permissions',
@@ -1299,8 +1401,8 @@
   }
   function isAndroidStepGateOk(stepIdx) {
     if (!isAndroid || !isAndroidApp) return true;
-    if (stepIdx === 1) return !!st.perms.media;
-    if (stepIdx === 2) return !!st.perms.notifications;
+    if (stepIdx === 2) return !!st.perms.media;
+    if (stepIdx === 3) return !!st.perms.notifications;
     return true;
   }
   function updateStepUI() {
@@ -1395,7 +1497,7 @@
   /* ---------- Android Events & Native Hooks ---------- */
   $('#and-fab-next').addEventListener('click', function () {
     if (st.permGateOnly) {
-      if (!isAndroidStepGateOk(1)) return;
+      if (!isAndroidStepGateOk(2)) return;
       toParent({ type: 'gs-perm-gate-done' });
       return;
     }
@@ -1577,7 +1679,7 @@
         document.documentElement.classList.add('is-android');
       }
       if (typeof d.isAndroidApp === 'boolean') isAndroidApp = d.isAndroidApp;
-      TOTAL = isAndroid ? 7 : 5;
+      TOTAL = isAndroid ? 8 : 5;
       if (d.systemAccent) st.systemAccent = d.systemAccent;
       st.accents = d.accents || st.accents;
       st.parentScale = d.parentScale || 1;
@@ -1587,7 +1689,7 @@
       st.accent = (draft && draft.accent) || d.accent || (isAndroidApp ? 'system' : 'purple');
       st.scale = (draft && draft.scale) || d.scale || 100;
       st.permGateOnly = !!d.permGateOnly;
-      st.step = st.permGateOnly ? 1 : (draft && typeof draft.step === 'number' ? Math.min(draft.step, TOTAL - 1) : 0);
+      st.step = st.permGateOnly ? 2 : (draft && typeof draft.step === 'number' ? Math.min(draft.step, TOTAL - 1) : 0);
       refreshAndroidPerms();
       applyLang(); applyScale();
       if (!isAndroid) renderSwatches(); else applyPalette();
