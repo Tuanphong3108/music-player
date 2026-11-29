@@ -1322,7 +1322,7 @@
                     }
                     const n = picked.length;
                     const cell = (t, x, y, d, round) => {
-                        const img = t.cover ? `<img src="${t.cover}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">` : `<span class="material-symbols-rounded" style="font-size:${Math.round(S * d * 0.55)}px;opacity:1;font-variation-settings:'FILL' 1;">music_note</span>`;
+                        const img = t.cover ? `<img src="${t.cover}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.outerHTML='<span class=&quot;material-symbols-rounded&quot; style=&quot;font-size:${Math.round(S * d / 100 * 0.6)}px;font-variation-settings:\'FILL\' 1;&quot;>music_note</span>'">` : `<span class="material-symbols-rounded" style="font-size:${Math.round(S * d / 100 * 0.6)}px;opacity:1;font-variation-settings:'FILL' 1;">music_note</span>`;
                         return `<div style="position:absolute;left:${x}%;top:${y}%;width:${d}%;height:${d}%;border-radius:${round};overflow:hidden;display:grid;place-items:center;background:var(--md-sys-color-secondary-container, #4a4458);color:var(--md-sys-color-on-secondary-container, #e8def8);">${img}</div>`;
                     };
                     let inner = '';
