@@ -411,18 +411,35 @@
                 pipDoc.getElementById('pip-repeat-btn').onclick = () => document.getElementById('repeat-btn').click();
                 // Thanh trượt thời gian: kéo -> tua; lúc đang kéo thì không bị timeupdate ghi đè
                 const pipSeekEl = pipDoc.getElementById('pip-seek');
+                let pipSeekHost = pipSeekEl;
                 try {
                     const wrap = pipDoc.createElement('div'); wrap.className = 'pip-seek-wrap';
                     pipSeekEl.parentNode.insertBefore(wrap, pipSeekEl); wrap.appendChild(pipSeekEl);
+                    pipSeekHost = wrap;
                     if (window.__makeWave) window.__makeWave(pipSeekEl, wrap, null, 'rgba(255,255,255,.22)', 6, { doc: pipDoc, win: customPipWindow, primaryVar: '--pip-primary' });
                 } catch (e) { console.warn('PiP wave seek', e); }
-                const endPipDrag = () => { pipSeeking = false; pipSeekEl.__dragging = false; };
-                pipSeekEl.addEventListener('pointerdown', () => { pipSeeking = true; pipSeekEl.__dragging = true; });
+                const showPipSeekHover = (clientX) => {
+                    if (!pipDoc.__pcTipSeek) return;
+                    if (!isFinite(audio.duration) || audio.duration <= 0) { pipDoc.__pcTipSeek.hide(); return; }
+                    const r = pipSeekHost.getBoundingClientRect();
+                    if (!r.width) return;
+                    const pct = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+                    pipDoc.__pcTipSeek.showAt(clientX, r, formatTime(pct * audio.duration, audio.duration));
+                };
+                const hidePipSeekHover = () => { if (pipDoc.__pcTipSeek) pipDoc.__pcTipSeek.hide(); };
+                pipSeekHost.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') showPipSeekHover(e.clientX); });
+                pipSeekHost.addEventListener('pointerleave', () => { if (!pipSeeking) hidePipSeekHover(); });
+                const endPipDrag = () => {
+                    pipSeeking = false;
+                    pipSeekEl.__dragging = false;
+                    if (!pipSeekHost.matches || !pipSeekHost.matches(':hover')) hidePipSeekHover();
+                };
+                pipSeekEl.addEventListener('pointerdown', (e) => { pipSeeking = true; pipSeekEl.__dragging = true; if (e.pointerType !== 'touch') showPipSeekHover(e.clientX); });
                 pipSeekEl.addEventListener('pointerup', endPipDrag);
                 pipSeekEl.addEventListener('pointercancel', endPipDrag);
                 pipSeekEl.addEventListener('change', endPipDrag);
                 customPipWindow.addEventListener('pointerup', endPipDrag);
-                customPipWindow.addEventListener('blur', endPipDrag);
+                customPipWindow.addEventListener('blur', () => { endPipDrag(); hidePipSeekHover(); });
                 pipSeekEl.addEventListener('input', () => {
                     if (audio.duration) audio.currentTime = (pipSeekEl.value / 1000) * audio.duration;
                     pipDoc.getElementById('pip-cur').innerText = formatTime(audio.currentTime, audio.duration);
