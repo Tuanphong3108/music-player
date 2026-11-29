@@ -799,3 +799,6 @@ dev.always_update=Luôn cập nhật mới nhất trước
 dev.always_update_desc=Tự tải lại khi có bản mới. Tắt: bản mới áp dụng ở lần mở sau.
 sw.update_banner=Có bản cập nhật mới
 sw.update_reload=Tải lại
+contextmenu.more_options=Tùy chọn
+sel.del_choose_title=Xóa tệp đã chọn
+sel.rem_queue_done=Đã xóa {n} tệp khỏi hàng đợi
