@@ -1016,6 +1016,16 @@
                     dlg.classList.remove('st-m-scrolled');
                     return;
                 }
+                const isTwoCol = window.matchMedia('(orientation: landscape) and (min-width: 600px)').matches;
+                if (isTwoCol) {
+                    const activePane = document.querySelector('.st-pane.active');
+                    dlg.classList.toggle('st-m-scrolled', content.scrollTop > 4 || !!(activePane && activePane.scrollTop > 4));
+                    return;
+                }
+                if (content.scrollTop <= 2) {
+                    dlg.classList.remove('st-m-scrolled');
+                    return;
+                }
                 const inDetail = dlg.classList.contains('st-m-detail');
                 const targetTitle = inDetail ? document.querySelector('.st-pane.active .st-pane-title') : bigTitle;
                 if (targetTitle && targetTitle.offsetParent !== null && targetTitle.offsetHeight > 0) {
@@ -1023,14 +1033,17 @@
                     const boxRect = content.getBoundingClientRect();
                     dlg.classList.toggle('st-m-scrolled', titleRect.bottom <= boxRect.top + 2);
                 } else {
-                    dlg.classList.toggle('st-m-scrolled', inDetail || content.scrollTop > 48);
+                    dlg.classList.toggle('st-m-scrolled', content.scrollTop > 48);
                 }
             }
             function openDetail(key) {
                 switchSettingsTab(key);
                 dlg.classList.add('st-m-detail');
                 mTitle.textContent = paneTitle(key);
-                content.scrollTop = 0; dlg.classList.remove('st-m-scrolled');
+                content.scrollTop = 0;
+                const activePane = document.querySelector('.st-pane.active');
+                if (activePane) activePane.scrollTop = 0;
+                dlg.classList.remove('st-m-scrolled');
                 list.querySelectorAll('.st-m-card').forEach(c => c.classList.toggle('on', c.dataset.tab === key));
                 refreshPills();
                 requestAnimationFrame(syncMobileHeaderScroll);
@@ -1052,6 +1065,7 @@
                 else settingsCloseBtn.click();
             });
             content.addEventListener('scroll', syncMobileHeaderScroll, { passive: true });
+            document.querySelectorAll('.st-pane').forEach(p => p.addEventListener('scroll', syncMobileHeaderScroll, { passive: true }));
             window.addEventListener('resize', syncMobileHeaderScroll, { passive: true });
 
             // Dropdown -> nút "pill" + bottom sheet
