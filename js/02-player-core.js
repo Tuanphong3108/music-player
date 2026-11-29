@@ -2047,7 +2047,7 @@
                 bgPreview.style.backgroundImage = 'none';
             }
 
-            refreshDynamicAccent(track);
+            refreshDynamicAccent(track, !(restoreOpts && !restoreOpts.play));
 
             if (customPipWindow) {
                 const pipLyricEl = customPipWindow.document.getElementById('pip-lyric');
@@ -2413,11 +2413,13 @@
         }
         audio.addEventListener('pause', scheduleDynamicAccentReset);
         audio.addEventListener('ended', scheduleDynamicAccentReset);
-        audio.addEventListener('playing', () => {
+        const applyDynamicAccentOnPlay = () => {
             clearDynamicAccentTimer();
             const t = playlist[currentIndex];
-            if (settings.dynamicAccent && t && t.cover && !dynamicAccentHex) refreshDynamicAccent(t);
-        });
+            if (settings.dynamicAccent && t && t.cover && !dynamicAccentHex) refreshDynamicAccent(t, true);
+        };
+        audio.addEventListener('play', applyDynamicAccentOnPlay);
+        audio.addEventListener('playing', applyDynamicAccentOnPlay);
         audio.addEventListener('loadstart', () => setPlayBtnLoading(true));
         audio.addEventListener('waiting', () => setPlayBtnLoading(true));
         audio.addEventListener('canplay', () => setPlayBtnLoading(false));
