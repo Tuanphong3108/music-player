@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Tooltip trên PC: sửa lỗi ẩn đột ngột không chạy hiệu ứng zoom-out khi rê chuột ra khỏi nút (do sự kiện mouseleave ở pha capture gọi ẩn lần 2 cắt ngang animation)",
+      "icon": "chat_bubble"
+    },
+    {
       "content": "Getting Started: khi tải lại giữa chừng ở trang sau vẫn hiện lời chào ở trang đầu, đợi tải xong thì đẩy lời chào lên cao rời khỏi màn hình rồi mới chuyển sang đúng trang đang dở",
       "icon": "waving_hand"
     },
@@ -299,6 +303,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Desktop tooltips: fixed tooltips disappearing abruptly without the zoom-out animation on mouse leave (caused by capture-phase mouseleave firing a duplicate hide call)",
+      "icon": "chat_bubble"
+    },
     {
       "content": "Getting Started: when resuming on a later step, still shows the centered welcome greeting while loading, then pushes it up off-screen before jumping to that step",
       "icon": "waving_hand"
