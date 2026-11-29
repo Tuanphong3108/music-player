@@ -28,6 +28,9 @@
     } catch (e) {}
   })();
 </script>
+<script>
+  try { if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('gs-intro'); } catch (e) {}
+</script>
 <style>
   /* Bảng màu mặc định (tối/tím) – sẽ được app cha ghi đè qua postMessage */
   :root {
@@ -596,6 +599,26 @@
     .hero-icon { width:88px; height:88px; font-size:46px; border-radius:30px; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition-duration:.01ms !important; } }
+
+  /* ===== Intro: hiện lời chào giữa màn hình -> đẩy lên, rồi các UI còn lại trượt vào ===== */
+  header, .stepper, .step-meta, footer, .and-bottom-bar { transition: translate .7s var(--spring), opacity .45s var(--ease); }
+  .and-welcome-head, .slide[data-step="0"] h2 { transition: translate .9s var(--ease); }
+  html.gs-intro:not(.gs-ready) .and-welcome-head,
+  html.gs-intro:not(.gs-ready) .slide[data-step="0"] h2 { opacity:0; }
+  html.gs-intro header, html.gs-intro .stepper, html.gs-intro .step-meta { translate:0 -48px; opacity:0; }
+  html.gs-intro footer, html.gs-intro .and-bottom-bar { translate:0 72px; opacity:0; }
+  .and-welcome-head { width:fit-content; }
+  html.is-android .and-pill-badge, html.is-android .and-hero-card, html.is-android .slide[data-and-step="0"] .slide-inner > div:last-child,
+  html:not(.is-android) .slide[data-step="0"] .slide-inner > :not(h2) { transition: translate .75s var(--spring), opacity .5s var(--ease); }
+  html.gs-intro.is-android .and-pill-badge, html.gs-intro.is-android .and-hero-card, html.gs-intro.is-android .slide[data-and-step="0"] .slide-inner > div:last-child,
+  html.gs-intro:not(.is-android) .slide[data-step="0"] .slide-inner > :not(h2) { translate:0 56px; opacity:0; }
+  html.is-android .and-hero-card { transition-delay:.12s; }
+  html.is-android .slide[data-and-step="0"] .slide-inner > div:last-child { transition-delay:.24s; }
+  html.is-android .and-bottom-bar { transition-delay:.3s; }
+  html:not(.is-android) .slide[data-step="0"] .slide-inner > :nth-child(1) { transition-delay:.1s; }
+  html:not(.is-android) .slide[data-step="0"] .slide-inner > :nth-child(3) { transition-delay:.2s; }
+  html:not(.is-android) .slide[data-step="0"] .slide-inner > :nth-child(4) { transition-delay:.3s; }
+  html:not(.is-android) footer { transition-delay:.3s; }
 </style>
 </head>
 <body>
@@ -1577,6 +1600,39 @@
   try {
     document.fonts.load('24px "Material Symbols Rounded"', 'check').then(function (f) { if (!f.length) document.documentElement.classList.add('no-icons'); }).catch(function () { document.documentElement.classList.add('no-icons'); });
   } catch (e) {}
+})();
+</script>
+<script>
+/* Intro Getting Started: chờ trang ổn định rồi đẩy lời chào lên (trượt UI còn lại vào) */
+(function () {
+  var root = document.documentElement;
+  if (!root.classList.contains('gs-intro')) return;
+  var isAnd = root.classList.contains('is-android');
+  var t0 = Date.now(), loaded = document.readyState === 'complete', fontsOk = false;
+  window.addEventListener('load', function () { loaded = true; });
+  try { document.fonts.ready.then(function () { fontsOk = true; }); } catch (e) { fontsOk = true; }
+  function end() { root.classList.remove('gs-intro'); root.classList.add('gs-ready'); }
+  function title() { return isAnd ? document.querySelector('.and-welcome-head') : document.querySelector('.slide[data-step="0"] h2'); }
+  var timer = setInterval(function () {
+    var el = title(), slide = el && el.closest('.slide');
+    var waited = Date.now() - t0;
+    if (waited > 3000 || (loaded && fontsOk && slide && slide.classList.contains('active'))) {
+      clearInterval(timer);
+      if (!slide || !slide.classList.contains('active')) { end(); return; }
+      var dy = slide.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2);
+      var dx = isAnd ? slide.clientWidth / 2 - (el.offsetLeft + el.offsetWidth / 2) : 0;
+      el.style.transition = 'none';
+      el.style.translate = Math.round(dx) + 'px ' + Math.round(dy) + 'px';
+      void el.offsetWidth;
+      root.classList.add('gs-ready');
+      el.style.transition = '';
+      setTimeout(function () {
+        el.style.translate = '0px 0px';
+        root.classList.remove('gs-intro');
+        setTimeout(function () { el.style.translate = ''; }, 1400);
+      }, 1100);
+    }
+  }, 60);
 })();
 </script>
 <script>

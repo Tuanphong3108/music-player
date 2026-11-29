@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Getting Started: hiện lời chào giữa màn hình, đợi tải xong rồi đẩy lên và các UI còn lại trượt vào",
+      "icon": "waving_hand"
+    },
+    {
       "content": "Thanh âm lượng hiện thêm số % bên phải",
       "icon": "volume_up"
     },
@@ -255,6 +259,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Getting Started: greeting appears centered, then moves up once loaded while the rest of the UI slides in",
+      "icon": "waving_hand"
+    },
     {
       "content": "Volume bar now shows the percentage on the right",
       "icon": "volume_up"
