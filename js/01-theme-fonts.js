@@ -1029,14 +1029,20 @@
             dynamicAccentHex = hex;
             applyAccentColor(document.body.classList.contains('fullscreen-active') ? 'dark' : undefined);
         }
-        // Gọi mỗi khi đổi bài / đổi ảnh bìa
-        async function refreshDynamicAccent(track) {
+        // Gọi mỗi khi đổi bài / đổi ảnh bìa (chỉ đổi màu khi bài đang phát — nếu đang tạm dừng thì giữ nguyên màu gốc)
+        async function refreshDynamicAccent(track, allowWhileStarting) {
             clearDynamicAccentTimer();
-            if (!settings.dynamicAccent || !track || !track.cover) { setDynamicAccent(null); return; }
+            const isPausedNow = (typeof audio !== 'undefined' && audio) ? (audio.paused || audio.ended) : true;
+            if (!settings.dynamicAccent || !track || !track.cover || (!allowWhileStarting && isPausedNow)) {
+                setDynamicAccent(null);
+                return;
+            }
             const cover = track.cover;
             if (track.accentFor !== cover) { track.accentHex = await extractDominantColor(cover); track.accentFor = cover; }
-            // Bỏ kết quả cũ nếu người dùng đã chuyển sang bài khác trong lúc phân tích
+            // Bỏ kết quả cũ nếu người dùng đã chuyển sang bài khác hoặc đã tạm dừng trong lúc phân tích
             if (playlist[currentIndex] !== track) return;
+            const stillPaused = (typeof audio !== 'undefined' && audio) ? (audio.paused || audio.ended) : true;
+            if (!allowWhileStarting && stillPaused) { setDynamicAccent(null); return; }
             setDynamicAccent(track.accentHex || null);
         }
 
