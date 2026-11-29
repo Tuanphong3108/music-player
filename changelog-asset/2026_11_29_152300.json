@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-29",
+  "vi": [
+    {
+      "content": "Tooltip thanh tua (PC & PiP): rê chuột lên thanh seek sẽ hiện tooltip bám theo trục X con trỏ hiển thị mốc thời gian tại vị trí đó (kể cả lúc kéo tua)",
+      "icon": "schedule"
+    },
+    {
+      "content": "Tooltip trên PC: sửa lỗi tooltip bị ẩn khi Lyric View tự cuộn dòng mới, đồng thời đồng bộ bản dịch i18n cho mọi tooltip cứng (nút 3 chấm, kéo sắp xếp, nút đóng sheet)",
+      "icon": "chat_bubble"
+    },
+    {
+      "content": "Trình chỉnh sửa Metadata (Ore UI): thêm tooltip riêng dùng phông Minecraft, hiện và ẩn tức thì không hoạt ảnh, dùng chung logic né cạnh màn hình của ứng dụng",
+      "icon": "chat_bubble"
+    },
+    {
+      "content": "Tooltip trên PC & PiP: tự dịch ngang né cạnh màn hình (giữ 1 dòng gọn gàng, chỉ xuống dòng khi rộng hơn cả cửa sổ) và áp dụng luôn cho cửa sổ Picture-in-Picture",
+      "icon": "chat_bubble"
+    },
+    {
+      "content": "Tooltip trên PC: sửa lỗi ẩn đột ngột không chạy hiệu ứng zoom-out khi rê chuột ra khỏi nút (do sự kiện mouseleave ở pha capture gọi ẩn lần 2 cắt ngang animation)",
+      "icon": "chat_bubble"
+    },
+    {
+      "content": "Bản PC: tooltip riêng với hiệu ứng zoom-in nảy / zoom-out khi ẩn, thay tooltip mặc định của Chrome",
+      "icon": "chat_bubble"
+    }
+  ],
+  "en": [
+    {
+      "content": "Seek bar tooltip (Desktop & PiP): hovering or scrubbing over the seek bar now shows a pointer-following tooltip along the X-axis displaying the exact timestamp at that position",
+      "icon": "schedule"
+    },
+    {
+      "content": "Desktop tooltips: fixed tooltips hiding whenever Lyric View auto-scrolls to a new line, and synced i18n translations across remaining hardcoded tooltips (3-dot button, drag reorder handle, sheet close button)",
+      "icon": "chat_bubble"
+    },
+    {
+      "content": "Metadata Editor (Ore UI): added instant Minecraft-font tooltips with no animations while sharing the app's edge-dodging tooltip logic",
+      "icon": "chat_bubble"
+    },
+    {
+      "content": "Desktop & PiP tooltips: tooltips now dodge screen edges cleanly on a single line (only wrapping if wider than the viewport) and are enabled inside the Picture-in-Picture window",
+      "icon": "chat_bubble"
+    },
+    {
+      "content": "Desktop tooltips: fixed tooltips disappearing abruptly without the zoom-out animation on mouse leave (caused by capture-phase mouseleave firing a duplicate hide call)",
+      "icon": "chat_bubble"
+    },
+    {
+      "content": "Desktop: custom tooltips with a bouncy zoom-in / zoom-out instead of Chrome's default tooltip",
+      "icon": "chat_bubble"
+    }
+  ]
+}
