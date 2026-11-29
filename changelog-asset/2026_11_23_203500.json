@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Getting Started (Android): đổi icon pill thành music_note của Material Symbols Rounded, tách animation chào mừng 2 pha (đẩy lên trước rồi mới căn trái + hiện UI) và trượt iframe lên trước khi đóng/hủy",
+      "icon": "auto_awesome"
+    },
+    {
       "content": "Tự nhận ngôn ngữ mặc định khi mở app lần đầu (cài mới hoặc Đặt lại cài đặt gốc): theo ngôn ngữ trình duyệt trên PC và theo ngôn ngữ hệ điều hành trên Android (vẫn giữ nguyên ngôn ngữ đang dùng khi chạy lại màn hình hướng dẫn)",
       "icon": "language"
     },
@@ -271,6 +275,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Getting Started (Android): switched the pill icon to Material Symbols Rounded music_note, split welcome animation into 2 phases (move up first, then align left + reveal UI), and slide the iframe up before hiding/unloading",
+      "icon": "auto_awesome"
+    },
     {
       "content": "Auto-detect default language on first launch (fresh install or Factory Reset): follows the browser language on PC and the OS language on Android (preserves your chosen language when re-running Getting Started)",
       "icon": "language"
