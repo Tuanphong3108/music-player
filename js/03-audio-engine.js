@@ -254,9 +254,9 @@
             const isBlockedByOverlay = () => {
                 const body = document.body;
                 const isMobile = document.documentElement.classList.contains('m-ui');
-                // Màn hình Lyric đang mở (dùng thanh tua riêng trong Lyric), màn hình Playlist, chế độ sửa danh sách, menu Mở rộng, bottom sheet bài hát, hoặc khi đang ở màn hình Thư viện (chưa nở Full Player)
-                if (body.classList.contains('ss-open') || body.classList.contains('m-lyric-ui') || body.classList.contains('m-playlist-open') || body.classList.contains('reorder-active') || body.classList.contains('m-more-open')) return true;
-                if (isMobile && (body.classList.contains('lyrics-open') || !body.classList.contains('m-player-expanded'))) return true;
+                // Bottom sheet bài hát / chế độ sửa danh sách chặn chung; các lớp giao diện mobile (m-lyric-ui, m-playlist-open, m-more-open...) chỉ chặn khi đang ở m-ui
+                if (body.classList.contains('ss-open') || body.classList.contains('reorder-active')) return true;
+                if (isMobile && (body.classList.contains('m-lyric-ui') || body.classList.contains('m-playlist-open') || body.classList.contains('m-more-open') || body.classList.contains('lyrics-open') || !body.classList.contains('m-player-expanded'))) return true;
                 // Bất kỳ Cài đặt, bottom sheet, dialog nhập hoặc menu nào đang mở
                 if (document.querySelector(BLOCKING_OPEN_SELECTOR)) return true;
                 // Trình chỉnh sửa Metadata (iframe) đang trượt vào màn hình
