@@ -871,6 +871,21 @@
             html.m-ui .controls-group .btn-m3, html.m-ui #play-btn { height: 56px !important; }
         }
         /* Màn hình ngang trên Android (máy tính bảng / điện thoại xoay ngang): khung lớn bên trái, điều khiển bên phải */
+        #getting-started-overlay {
+            transition: transform 0.42s cubic-bezier(0.2, 0, 0, 1), opacity 0.35s ease;
+            transform: translateY(0);
+            opacity: 1;
+            will-change: transform, opacity;
+        }
+        #getting-started-overlay.gs-closing {
+            transform: translateY(-100%);
+            opacity: 0.85;
+            pointer-events: none;
+        }
+        html.reduce-motion #getting-started-overlay {
+            transition: none !important;
+        }
+
         @media (orientation: landscape) and (min-width: 600px) {
             html.m-ui .app-container {
                 display: grid;
