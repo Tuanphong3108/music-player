@@ -1988,7 +1988,7 @@
         }
 
         /* Mini Player Pill ở đáy màn hình Mobile */
-        html.m-ui body.m-mini-visible:not(.m-player-expanded):not(.no-track:not(.m-early-card)):not(.m-playlist-open):not(.lyrics-open):not(.reorder-active) #m-mini-player {
+        html.m-ui body.m-mini-visible:not(.m-player-expanded):not(.no-track:not(.m-early-card)):not(.m-playlist-open):not(.lyrics-open):not(.reorder-active):not(.m-selecting) #m-mini-player {
             display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
             z-index: 2200; align-items: center; gap: 10px; padding: 8px 10px 8px 10px; border-radius: 28px;
             background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
@@ -2148,11 +2148,34 @@
             border-radius: 20px; padding: 10px 12px;
             background: color-mix(in srgb, var(--md-sys-color-surface-variant) 40%, var(--md-sys-color-surface));
             margin-bottom: 6px;
+            -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
         }
         html.m-ui body.m-playlist-open .playlist-card .song-item.active {
             background: var(--md-sys-color-primary-container);
             color: var(--md-sys-color-on-primary-container);
         }
+        html.m-ui body.m-playlist-open .playlist-card .song-item.selected {
+            background: color-mix(in srgb, var(--md-sys-color-primary) 22%, var(--md-sys-color-surface));
+            color: var(--md-sys-color-on-surface);
+        }
+        html.m-ui body.m-playlist-open .playlist-card .song-item.selected .icon-play {
+            position: relative; color: transparent !important; opacity: 1 !important;
+            width: 26px !important; height: 26px; border-radius: 50%;
+            background: var(--md-sys-color-primary);
+            display: inline-grid; place-items: center;
+        }
+        html.m-ui body.m-playlist-open .playlist-card .song-item.selected .icon-play::after {
+            content: 'check'; font-family: 'Material Symbols Rounded'; font-size: 17px; font-weight: 600;
+            position: absolute; inset: 0; display: grid; place-items: center;
+            color: var(--md-sys-color-on-primary);
+        }
+        html.m-ui body.m-q-selecting #playlist-card .song-more-btn { display: none !important; }
+        html.m-ui #m-pl-sel-bar { display: none; align-items: center; gap: 6px; width: 100%; }
+        html.m-ui #m-q-sel-delete { color: var(--md-sys-color-error, #ff5a5f); }
+        html.m-ui body.m-q-selecting #m-pl-footer .m-pl-pill-group,
+        html.m-ui body.m-q-selecting #m-pl-footer .m-pl-foot-more,
+        html.m-ui body.m-q-selecting #m-pl-more-popup { display: none !important; }
+        html.m-ui body.m-q-selecting #m-pl-footer #m-pl-sel-bar { display: flex; }
         html.m-ui body.m-playlist-open #m-pl-footer {
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
             padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
@@ -2325,7 +2348,7 @@ html:not(.m-ui) #like-btn { display: none !important; }
     html.m-ui .m-lib-list > :not(.m-lib-item) { grid-column: 1 / -1; }
     html.m-ui .m-lib-actions { max-width: 720px; }
     /* Mini player: thanh nổi ở giữa, không kéo dài hết màn hình */
-    html.m-ui body.m-mini-visible:not(.m-player-expanded):not(.no-track:not(.m-early-card)):not(.m-playlist-open):not(.lyrics-open):not(.reorder-active) #m-mini-player {
+    html.m-ui body.m-mini-visible:not(.m-player-expanded):not(.no-track:not(.m-early-card)):not(.m-playlist-open):not(.lyrics-open):not(.reorder-active):not(.m-selecting) #m-mini-player {
         left: 0; right: 0; margin-inline: auto; width: min(640px, calc(100% - 32px));
     }
 }
