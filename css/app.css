@@ -1597,7 +1597,7 @@
         html.st-mui #settings-dialog:not(.searching) #st-m-back { display: inline-flex; width: 48px; height: 48px; flex-shrink: 0; }
         html.st-mui #settings-dialog:not(.searching) #settings-header { background: transparent; border-bottom: none; transition: background .22s ease; }
         html.st-mui #settings-dialog:not(.searching) #settings-header > div:first-child { flex: 1; min-width: 0; gap: 4px; padding-left: 0; }
-        html.st-mui #settings-dialog.st-m-scrolled:not(.searching) #settings-header { background: var(--md-sys-color-surface-container, var(--md-sys-color-surface-variant)); }
+        html.st-mui #settings-dialog.st-m-scrolled:not(.searching) #settings-header { background: var(--md-sys-color-surface-container, color-mix(in srgb, var(--md-sys-color-surface-variant) 55%, var(--md-sys-color-surface))); }
         html.st-mui #settings-dialog:not(.searching) #settings-header h2 {
             flex: 1; min-width: 0; margin: 0;
             font-family: var(--app-font) !important; font-size: calc(19px * var(--font-scale-factor, 1)) !important;
