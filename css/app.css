@@ -1594,12 +1594,23 @@
         html.st-mui .st-sidebar { display: none !important; }
         html.st-mui .st-body { flex-direction: column; }
         html.st-mui #settings-close-btn { display: none; }
-        html.st-mui #settings-dialog:not(.searching) #st-m-back { display: inline-flex; width: 48px; height: 48px; }
-        html.st-mui #settings-dialog:not(.searching) #settings-header { background: transparent; border-bottom: none; transition: background .2s; }
+        html.st-mui #settings-dialog:not(.searching) #st-m-back { display: inline-flex; width: 48px; height: 48px; flex-shrink: 0; }
+        html.st-mui #settings-dialog:not(.searching) #settings-header { background: transparent; border-bottom: none; transition: background .22s ease; }
+        html.st-mui #settings-dialog:not(.searching) #settings-header > div:first-child { flex: 1; min-width: 0; gap: 4px; padding-left: 0; }
         html.st-mui #settings-dialog.st-m-scrolled:not(.searching) #settings-header { background: var(--md-sys-color-surface-container, var(--md-sys-color-surface-variant)); }
-        html.st-mui #settings-dialog:not(.searching) #settings-header h2 { opacity: 0; transition: opacity .2s; }
-        html.st-mui #settings-dialog.st-m-scrolled:not(.searching) #settings-header h2,
-        html.st-mui #settings-dialog.st-m-detail:not(.searching) #settings-header h2 { opacity: 1; }
+        html.st-mui #settings-dialog:not(.searching) #settings-header h2 {
+            flex: 1; min-width: 0; margin: 0;
+            font-family: var(--app-font) !important; font-size: calc(19px * var(--font-scale-factor, 1)) !important;
+            font-weight: 700; letter-spacing: 0 !important; line-height: 1.25;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            opacity: 0; transform: translateY(14px); pointer-events: none;
+            transition: opacity .22s cubic-bezier(.2, 0, 0, 1), transform .26s cubic-bezier(.2, 0, 0, 1);
+            will-change: opacity, transform;
+        }
+        html.st-mui #settings-dialog.st-m-scrolled:not(.searching) #settings-header h2 {
+            opacity: 1; transform: translateY(0); pointer-events: auto;
+        }
+        html.reduce-motion.st-mui #settings-dialog:not(.searching) #settings-header h2 { transition: none !important; }
         html.st-mui #settings-dialog.st-m-detail:not(.searching) .st-title-normal { display: none; }
         html.st-mui #settings-dialog.st-m-detail:not(.searching) .st-title-m { display: inline; }
         html.st-mui #settings-dialog.st-m-detail .st-pane-about .cl-header:not(:has(#cl-back-btn-wrap.show)) { display: none !important; }
@@ -2581,7 +2592,7 @@ html.m-ui .st-tab[data-tab="experimental"], html.m-ui .st-pane[data-pane="experi
     html.st-pc #settings-dialog:not(.searching) #st-m-back { display: none !important; }
     html.st-pc #settings-dialog:not(.searching) #settings-close-btn { display: inline-flex !important; width: 48px; height: 48px; }
     html.st-pc #settings-dialog:not(.searching) #settings-header { padding: 8px 20px !important; min-height: 64px; box-sizing: border-box; }
-    html.st-pc #settings-dialog:not(.searching) #settings-header h2 { opacity: 1; }
+    html.st-pc #settings-dialog:not(.searching) #settings-header h2 { opacity: 1; transform: none !important; pointer-events: auto; }
     html.st-pc #settings-dialog:not(.searching) .st-title-normal { display: inline !important; }
 }
 /* Sheet thông tin trên PC */
