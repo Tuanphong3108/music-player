@@ -432,11 +432,12 @@ final class NativeAudio {
                     return;
                 }
                 if (loaded) ph.postDelayed(ticker, 500);
+                if (CastController.isCasting()) { if (pwr) CastController.play(); else CastController.pause(); }
                 emit("state");
             }
             @Override public void onPositionDiscontinuity(Player.PositionInfo o, Player.PositionInfo n, int reason) {
                 android.util.Log.d("MPSeek", "discontinuity reason=" + reason + " old=" + o.positionMs + " new=" + n.positionMs);
-                if (reason == Player.DISCONTINUITY_REASON_SEEK) emit("seeked");
+                if (reason == Player.DISCONTINUITY_REASON_SEEK) { emit("seeked"); if (CastController.isCasting()) CastController.seek(n.positionMs); }
             }
             @Override public void onPlayerError(PlaybackException e) {
                 if (skipBadTrack()) return;
@@ -470,16 +471,28 @@ final class NativeAudio {
         loaded = true;
         // Ở nền thì âm lượng native luôn 100% (trang cũng ép 1.0 khi ẩn): tránh kẹt ở 0/thấp do bước tắt tiếng tạm lúc khôi phục khiến bài mới im lặng tới khi vào app
         vol = (play && isAppInBackground(app)) ? 1f : volume; rate = speed <= 0 ? 1f : speed;
-        p.setVolume(vol);
+        p.setVolume(CastController.isCasting() ? 0f : vol);
         p.setPlaybackParameters(new PlaybackParameters(rate));
         p.setMediaItem(MediaItem.fromUri(u), Math.max(0, startMs));
         p.setPlayWhenReady(play);
         p.prepare();
         fetchFallbackDuration(id, u);
         emit("load");
+        if (CastController.isCasting()) CastController.load(id, title, artist, Math.max(0, startMs), play);
         ph.removeCallbacks(ticker);
         ph.postDelayed(ticker, 500);
     }
+
+    /** Bắt đầu cast: tải bài đang phát lên thiết bị Cast (cùng vị trí/trạng thái) rồi tắt tiếng loa của máy. */
+    static void castSync() {
+        try {
+            if (p == null || !loaded || curId == null || curId.isEmpty()) return;
+            p.setVolume(0f);
+            CastController.load(curId, title, artist, p.getCurrentPosition(), p.getPlayWhenReady() && p.getPlaybackState() != Player.STATE_ENDED);
+        } catch (Throwable ignored) {}
+    }
+    /** Kết thúc cast: trả lại âm lượng cho loa của máy. */
+    static void castEnded() { try { if (p != null) p.setVolume(vol); } catch (Throwable ignored) {} }
 
     static void play() { ph.post(NativeAudio::playImpl); }
     private static void playImpl() {
@@ -510,7 +523,7 @@ final class NativeAudio {
             p.seekTo(t);
         });
     }
-    static void setVolume(final float v) { ph.post(() -> { vol = (v < 1f && isAppInBackground(app)) ? 1f : v; if (p != null) p.setVolume(vol); }); }
+    static void setVolume(final float v) { ph.post(() -> { vol = (v < 1f && isAppInBackground(app)) ? 1f : v; if (p != null) p.setVolume(CastController.isCasting() ? 0f : vol); }); }
     static void setRate(final float r) { ph.post(() -> { rate = r <= 0 ? 1f : r; if (p != null) p.setPlaybackParameters(new PlaybackParameters(rate)); }); }
 
     /** Dừng hẳn (trang chuyển sang phát bằng thẻ audio thường, hoặc app thoát). */

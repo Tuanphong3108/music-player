@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Google Cast (Android): cast nhạc đang phát lên TV/loa Cast từ màn Connect device (phát/tạm dừng/tua/đổi bài, âm lượng thiết bị)",
+      "icon": "cast"
+    },
+    {
       "content": "Chọn thiết bị phát (Android): giao diện \"Connect device\" mới — tab Điều khiển (âm lượng máy, Wi‑Fi/Bluetooth) và tab Thiết bị (quét thiết bị ở gần, thanh tiến trình M3)",
       "icon": "cast"
     },
@@ -307,6 +311,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Google Cast (Android): cast the current music to TVs/Cast speakers from the Connect device sheet (play/pause/seek/skip, device volume)",
+      "icon": "cast"
+    },
     {
       "content": "Output device (Android): new \"Connect device\" sheet — Controls tab (phone volume, Wi‑Fi/Bluetooth) and Devices tab (nearby scan, M3 progress bar)",
       "icon": "cast"

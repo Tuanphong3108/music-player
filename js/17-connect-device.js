@@ -7,13 +7,15 @@
     const icon = (n, cls) => '<span class="material-symbols-rounded' + (cls ? ' ' + cls : '') + '">' + n + '</span>';
 
     let root = null, tab = 'controls', page = 'main', scanning = false, scanTimer = 0, pollTimer = 0, lastSig = '', seq = 0;
-    const state = { devs: [], paired: [], conn: { wifi: false, bt: false }, vol: 0 };
+    const state = { devs: [], paired: [], cast: [], castState: { casting: false, name: '' }, conn: { wifi: false, bt: false }, vol: 0 };
 
     function readState() {
         const ab = AB(); if (!ab) return;
         try { state.devs = JSON.parse(ab.getOutputDevicesJson ? ab.getOutputDevicesJson() : '[]') || []; } catch (e) { state.devs = []; }
         try { state.paired = JSON.parse(ab.getPairedBluetoothJson ? ab.getPairedBluetoothJson() : '[]') || []; } catch (e) { state.paired = []; }
         try { state.conn = JSON.parse(ab.getConnectivityJson ? ab.getConnectivityJson() : '{}') || {}; } catch (e) { state.conn = {}; }
+        try { state.cast = JSON.parse(ab.getCastDevicesJson ? ab.getCastDevicesJson() : '[]') || []; } catch (e) { state.cast = []; }
+        try { state.castState = JSON.parse(ab.getCastStateJson ? ab.getCastStateJson() : '{}') || {}; } catch (e) { state.castState = {}; }
         try { if (ab.getMusicVolumePercent) state.vol = ab.getMusicVolumePercent(); } catch (e) {}
     }
     const playing = () => { try { return typeof audio !== 'undefined' && audio && !audio.paused && !audio.ended; } catch (e) { return false; } };
@@ -41,15 +43,17 @@
     }
     function controlsHtml() {
         const active = state.devs.find(d => d.active) || state.devs.find(d => d.kind === 'speaker');
-        const isPhone = !active || active.kind === 'speaker';
-        const title = isPhone ? T('cd.this_phone', 'Điện thoại này') : devName(active);
-        const sub = (isPhone ? T('cd.local_playback', 'Phát trên máy') : T('cd.playing_here', 'Đang phát ở đây')) + ' • ' + (playing() ? T('cd.playing', 'Đang phát') : T('cd.paused', 'Tạm dừng'));
-        const ic = isPhone ? 'headphones' : (kindIcon[active.kind] || 'speaker');
+        const cs = state.castState || {};
+        const casting = !!cs.casting;
+        const isPhone = !casting && (!active || active.kind === 'speaker');
+        const title = casting ? (cs.name || 'Cast') : (isPhone ? T('cd.this_phone', 'Điện thoại này') : devName(active));
+        const sub = (casting ? T('cd.casting', 'Đang cast') : (isPhone ? T('cd.local_playback', 'Phát trên máy') : T('cd.playing_here', 'Đang phát ở đây'))) + ' • ' + (playing() ? T('cd.playing', 'Đang phát') : T('cd.paused', 'Tạm dừng'));
+        const ic = casting ? 'cast_connected' : (isPhone ? 'headphones' : (kindIcon[active.kind] || 'speaker'));
         const v = Math.max(0, Math.min(100, Math.round(state.vol)));
         const wifi = !!state.conn.wifi, bt = !!state.conn.bt;
         return `<div class="cd-card cd-now">
                 <div class="cd-now-top"><span class="cd-ico big">${icon(ic)}</span><div class="cd-now-t"><b>${esc(title)}</b><span>${esc(sub)}</span></div></div>
-                <div class="cd-vol-row"><span>${esc(T('cd.phone_volume', 'Âm lượng máy'))}</span><b id="cd-vol-pct">${v}%</b></div>
+                ${casting ? `<button type="button" class="cd-stop" data-act="castoff">${icon('cancel_presentation')}${esc(T('cd.disconnect', 'Ngắt kết nối'))}</button>` : ''}<div class="cd-vol-row"><span>${esc(casting ? T('cd.device_volume', 'Âm lượng thiết bị') : T('cd.phone_volume', 'Âm lượng máy'))}</span><b id="cd-vol-pct">${v}%</b></div>
                 <div class="cd-vol" id="cd-vol" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}"><div class="cd-vol-fill" style="width:${v}%"></div><div class="cd-vol-bar" style="left:calc(${v}% - 3px)"></div></div>
             </div>
             <div class="cd-sec"><div><h3>${esc(T('cd.connectivity', 'Kết nối'))}</h3><p>${esc(T('cd.connectivity_d', 'Quản lý sóng đang bật và quét lại'))}</p></div><button type="button" class="cd-round${scanning ? ' spin' : ''}" data-act="rescan" aria-label="${esc(T('cd.rescan', 'Quét lại'))}">${icon('refresh')}</button></div>
@@ -60,12 +64,13 @@
     }
     function devicesHtml() {
         const rows = [];
+        (state.cast || []).forEach((c, i) => rows.push({ icon: c.connected ? 'cast_connected' : 'cast', name: c.name, status: c.connected ? T('cd.casting', 'Đang cast') : (c.connecting ? T('cd.connecting', 'Đang kết nối...') : T('cd.cast_ready', 'Sẵn sàng cast')), active: !!c.connected, i, type: 'cast' }));
         state.devs.forEach((d, i) => rows.push({ icon: kindIcon[d.kind] || 'speaker', name: devName(d), status: d.active ? T('cd.playing_here', 'Đang phát ở đây') : T('cd.connected', 'Đã kết nối'), active: !!d.active, i, type: 'out' }));
         availablePaired().forEach((p, i) => rows.push({ icon: 'bluetooth', name: p.name, status: T('cd.available', 'Có thể kết nối'), active: false, i, type: 'paired' }));
         const sub = rows.length ? T('cd.tap_connect', 'Chạm để kết nối') : T('cd.no_devices', 'Chưa có thiết bị');
         let body;
         if (rows.length) {
-            body = rows.map(r => `<button type="button" class="cd-dev${r.active ? ' on' : ''}" data-act="dev" data-type="${r.type}" data-i="${r.i}"><span class="cd-ico big">${icon(r.icon)}</span><div><b>${esc(r.name)}</b><span class="cd-st">${icon(r.type === 'paired' ? 'bluetooth' : (r.active ? 'check' : 'link'))}${esc(r.status)}</span></div></button>`).join('');
+            body = rows.map(r => `<button type="button" class="cd-dev${r.active ? ' on' : ''}" data-act="dev" data-type="${r.type}" data-i="${r.i}"><span class="cd-ico big">${icon(r.icon)}</span><div><b>${esc(r.name)}</b><span class="cd-st">${icon(r.type === 'paired' ? 'bluetooth' : (r.type === 'cast' ? 'cast' : (r.active ? 'check' : 'link')))}${esc(r.status)}</span></div></button>`).join('');
         } else if (scanning) {
             body = '<div class="cd-skel"></div><div class="cd-skel"></div><div class="cd-skel"></div>';
         } else {
@@ -85,7 +90,7 @@
         if (!root) return;
         const box = root.querySelector('.cd-box');
         if (page === 'perm' || page === 'denied') { box.innerHTML = '<div class="cd-grab"></div>' + permHtml(page === 'denied'); return; }
-        const sig = JSON.stringify([tab, scanning, state.devs, state.paired, state.conn, tab === 'controls' ? state.vol : 0, playing()]);
+        const sig = JSON.stringify([tab, scanning, state.devs, state.paired, state.cast, state.castState, state.conn, tab === 'controls' ? state.vol : 0, playing()]);
         if (!force && sig === lastSig) return;
         lastSig = sig;
         box.innerHTML = '<div class="cd-grab"></div>' + mainHtml();
@@ -124,7 +129,14 @@
         if (act === 'bt') { try { ab.openConnectivitySettings('bluetooth'); } catch (x) {} return; }
         if (act === 'settings') { try { ab.openAppPermissionSettings(); } catch (x) {} return; }
         if (act === 'allow') { requestPerm(); return; }
+        if (act === 'castoff') { try { ab.castDisconnect(); } catch (x) {} setTimeout(() => { readState(); lastSig = ''; render(true); }, 600); return; }
         if (act === 'dev') {
+            if (b.dataset.type === 'cast') {
+                const c = state.cast[+b.dataset.i]; if (!c) return;
+                try { if (c.connected) ab.castDisconnect(); else ab.castConnect(c.id); } catch (x) {}
+                setTimeout(() => { readState(); lastSig = ''; render(true); }, 800);
+                return;
+            }
             if (b.dataset.type === 'paired') { try { ab.openSystemOutputSwitcher(); } catch (x) {} return; }
             const d = state.devs[+b.dataset.i]; if (!d || d.active) return;
             let ok = false;
@@ -143,6 +155,7 @@
         try { ab.requestNearbyPermission(); } catch (e) { page = 'denied'; render(true); }
     }
     function startPoll() {
+        try { AB().startCastDiscovery && AB().startCastDiscovery(); } catch (e) {}
         clearInterval(pollTimer);
         pollTimer = setInterval(() => { if (!root) return; readState(); render(false); }, 2000);
     }
@@ -176,6 +189,7 @@
         if (!root) return false;
         const r = root; root = null;
         clearInterval(pollTimer); clearTimeout(scanTimer); scanning = false; seq++;
+        try { AB().stopCastDiscovery && AB().stopCastDiscovery(); } catch (e) {}
         r.classList.remove('open');
         setTimeout(() => r.remove(), 320);
         return true;

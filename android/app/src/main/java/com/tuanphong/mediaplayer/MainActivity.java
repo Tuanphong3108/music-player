@@ -2581,10 +2581,15 @@ public class MainActivity extends Activity {
 
     // ===== Chọn thiết bị đầu ra (Bluetooth cần quyền "Thiết bị ở gần" = BLUETOOTH_CONNECT trên Android 12+) =====
     private boolean hasNearbyPermissionInternal() {
+        boolean ok = true;
         if (Build.VERSION.SDK_INT >= 31) {
-            return checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED;
+            ok = checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED;
         }
-        return true;
+        // Android 17: Google Cast + máy chủ HTTP cục bộ cần quyền mạng cục bộ (cùng nhóm "Thiết bị ở gần")
+        if (ok && Build.VERSION.SDK_INT >= 37) {
+            ok = checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK") == PackageManager.PERMISSION_GRANTED;
+        }
+        return ok;
     }
 
     private String getOutputDevicesJsonInternal() {
@@ -4321,7 +4326,8 @@ public class MainActivity extends Activity {
                     callJs("window.__onNearbyPermResult&&window.__onNearbyPermResult(true)");
                     return;
                 }
-                if (Build.VERSION.SDK_INT >= 31) requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 104);
+                if (Build.VERSION.SDK_INT >= 37) requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT, "android.permission.ACCESS_LOCAL_NETWORK"}, 104);
+                else if (Build.VERSION.SDK_INT >= 31) requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 104);
             });
         }
 
@@ -4381,6 +4387,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public int getMusicVolumePercent() {
             try {
+                if (CastController.isCasting() && CastController.volumePercent() >= 0) return CastController.volumePercent();
                 android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
                 int max = Math.max(1, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC));
                 return Math.round(am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) * 100f / max);
@@ -4390,11 +4397,35 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setMusicVolumePercent(final int pct) {
             try {
+                if (CastController.isCasting()) { CastController.setVolumePercent(pct); return; }
                 android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
                 int max = Math.max(1, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC));
                 am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, Math.round(Math.max(0, Math.min(100, pct)) * max / 100f), 0);
             } catch (Throwable ignored) {}
         }
+
+        // ===== Google Cast =====
+        @JavascriptInterface
+        public void startCastDiscovery() { CastController.startDiscovery(MainActivity.this); }
+
+        @JavascriptInterface
+        public void stopCastDiscovery() { CastController.stopDiscovery(); }
+
+        /** [{id,name,connected,connecting}] */
+        @JavascriptInterface
+        public String getCastDevicesJson() { return CastController.devicesJson(); }
+
+        /** {casting:bool, name:string} */
+        @JavascriptInterface
+        public String getCastStateJson() {
+            try { return new JSONObject().put("casting", CastController.isCasting()).put("name", CastController.castingName()).toString(); } catch (Throwable t) { return "{}"; }
+        }
+
+        @JavascriptInterface
+        public void castConnect(final String routeId) { CastController.connect(MainActivity.this, routeId); }
+
+        @JavascriptInterface
+        public void castDisconnect() { CastController.disconnect(); }
 
         /** Mở trang cài đặt hệ thống: "wifi" hoặc "bluetooth". */
         @JavascriptInterface
