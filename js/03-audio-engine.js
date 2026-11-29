@@ -309,6 +309,29 @@
                 endDrag(true);
             }, { passive: false });
 
+            // Tooltip thời gian bám theo trục X con trỏ khi hover / kéo trên thanh seek (PC)
+            const showSeekHover = (clientX) => {
+                if (!document.__pcTipSeek) return;
+                if (isBlockedByOverlay() || !isFinite(audio.duration) || audio.duration <= 0) {
+                    document.__pcTipSeek.hide();
+                    return;
+                }
+                const r = host.getBoundingClientRect();
+                if (!r.width) return;
+                const pct = Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100));
+                document.__pcTipSeek.showAt(clientX, r, formatTime((pct / 100) * audio.duration, audio.duration));
+            };
+            const hideSeekHover = () => {
+                if (document.__pcTipSeek) document.__pcTipSeek.hide();
+            };
+            host.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'touch') return;
+                showSeekHover(e.clientX);
+            });
+            host.addEventListener('pointerleave', () => {
+                if (!seekDragging) hideSeekHover();
+            });
+
             // Chuột / bút (PC & tablet): dùng Pointer Events
             host.addEventListener('pointerdown', (e) => {
                 if (e.pointerType === 'touch') return;
@@ -323,21 +346,25 @@
                 activeTouchId = null;
                 try { if (host.setPointerCapture) host.setPointerCapture(e.pointerId); } catch (err) {}
                 applyPreview(pctFromClientX(e.clientX));
+                showSeekHover(e.clientX);
             });
             window.addEventListener('pointermove', (e) => {
                 if (!seekDragging || activeTouchId != null || (activePtr != null && e.pointerId !== activePtr)) return;
                 applyPreview(pctFromClientX(e.clientX));
+                if (e.pointerType !== 'touch') showSeekHover(e.clientX);
             });
             window.addEventListener('pointerup', (e) => {
                 if (!seekDragging || activeTouchId != null || (activePtr != null && e.pointerId !== activePtr)) return;
                 applyPreview(pctFromClientX(e.clientX));
                 endDrag(true);
+                if (!host.matches || !host.matches(':hover')) hideSeekHover();
             });
             window.addEventListener('pointercancel', (e) => {
                 if (!seekDragging || activeTouchId != null || (activePtr != null && e.pointerId !== activePtr)) return;
                 endDrag(true);
+                hideSeekHover();
             });
-            window.addEventListener('blur', () => endDrag(false));
+            window.addEventListener('blur', () => { endDrag(false); hideSeekHover(); });
             seekSlider.addEventListener('input', (e) => {
                 if (seekDragging) return;
                 if (isFinite(audio.duration) && audio.duration > 0) {
