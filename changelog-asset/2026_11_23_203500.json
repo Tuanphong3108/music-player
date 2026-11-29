@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Có bản mới (khi tắt \"Always get up-to-date first\") sẽ hiện banner \"Tải lại\" thay vì tự reload; app tự kiểm tra bản mới mỗi khi quay lại",
+      "icon": "system_update"
+    },
+    {
       "content": "Developer Features / Experimental: thêm công tắc \"Always get up-to-date first\" (mặc định tắt — không tự tải lại khi có bản mới)",
       "icon": "system_update"
     },
@@ -283,6 +287,10 @@
     }
   ],
   "en": [
+    {
+      "content": "With \"Always get up-to-date first\" off, a new version shows a \"Reload\" banner instead of auto-reloading; the app re-checks for updates whenever you return to it",
+      "icon": "system_update"
+    },
     {
       "content": "Developer Features / Experimental: new \"Always get up-to-date first\" switch (off by default — no auto-reload when a new version is found)",
       "icon": "system_update"

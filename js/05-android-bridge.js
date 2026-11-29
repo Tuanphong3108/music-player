@@ -1276,11 +1276,32 @@
             const hadSwController = !!navigator.serviceWorker.controller;
             let swReloading = false;
             let swReloadPending = false;
+            // Banner "Có bản mới" (khi công tắc Always get up-to-date first tắt): bấm Tải lại mới áp dụng
+            const swTr = (k, f) => { try { return (window.__tr && window.__tr(k)) || f; } catch (e) { return f; } };
+            let updBanner = null;
+            function showUpdateBanner() {
+                if (updBanner && document.body.contains(updBanner)) return;
+                updBanner = document.createElement('div');
+                updBanner.id = 'sw-update-banner';
+                updBanner.setAttribute('role', 'status');
+                updBanner.innerHTML = '<span class="material-symbols-rounded">system_update</span><span class="swu-text"></span><button type="button" class="swu-go"></button><button type="button" class="swu-x" aria-label="x"><span class="material-symbols-rounded">close</span></button>';
+                const paint = () => {
+                    if (!updBanner) return;
+                    updBanner.querySelector('.swu-text').textContent = swTr('sw.update_banner', 'Có bản cập nhật mới');
+                    updBanner.querySelector('.swu-go').textContent = swTr('sw.update_reload', 'Tải lại');
+                };
+                paint();
+                window.addEventListener('mp-language-changed', paint);
+                updBanner.querySelector('.swu-go').addEventListener('click', () => { swReloading = true; location.reload(); });
+                updBanner.querySelector('.swu-x').addEventListener('click', () => { updBanner.classList.remove('show'); setTimeout(() => { if (updBanner) { updBanner.remove(); } }, 300); });
+                document.body.appendChild(updBanner);
+                requestAnimationFrame(() => requestAnimationFrame(() => updBanner && updBanner.classList.add('show')));
+            }
             const isPlayingNow = () => { try { return !!(audio && !audio.paused && !audio.ended); } catch (e) { return false; } };
             const triggerSwReload = () => {
                 if (!hadSwController || swReloading) return;
                 // Công tắc Developer "Always get up-to-date first": tắt (mặc định) thì không tự reload, bản mới áp dụng ở lần mở sau
-                try { if (localStorage.getItem('settings_sw_always_update') !== 'true') return; } catch (e) { return; }
+                try { if (localStorage.getItem('settings_sw_always_update') !== 'true') { showUpdateBanner(); return; } } catch (e) { return; }
                 // Đang mở tệp từ app Files (launchQueue) -> không reload kẻo bay mất tệp vừa truyền sang
                 if (window.__launchQueueActive) { swReloadPending = true; return; }
                 // Đang phát nhạc thì không tải lại giữa chừng: đợi tới khi tạm dừng/hết bài (bản mới sẽ áp dụng ở lần mở sau nếu không kịp)
@@ -1298,10 +1319,19 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_11_29_gs_2phase_slide_closewxyz', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_11_29_gs_2phase_slide_closewxyza', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
+                        // App có thể chạy ngầm rất lâu: mỗi lần quay lại app thì kiểm tra lại bản mới (tối đa 30s/lần)
+                        let lastSwCheck = Date.now();
+                        const recheck = () => {
+                            if (document.visibilityState !== 'visible' || Date.now() - lastSwCheck < 30000) return;
+                            lastSwCheck = Date.now();
+                            try { registration.update(); } catch (e) {}
+                        };
+                        document.addEventListener('visibilitychange', recheck);
+                        window.addEventListener('focus', recheck);
                     })
                     .catch(err => console.log('SW Registration failed:', err));
             });

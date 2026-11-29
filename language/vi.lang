@@ -797,3 +797,5 @@ mui.find_next=Kết quả tiếp theo (Enter)
 mui.ai_playlist_btn=Tạo danh sách phát bằng AI
 dev.always_update=Luôn cập nhật mới nhất trước
 dev.always_update_desc=Tự tải lại khi có bản mới. Tắt: bản mới áp dụng ở lần mở sau.
+sw.update_banner=Có bản cập nhật mới
+sw.update_reload=Tải lại
