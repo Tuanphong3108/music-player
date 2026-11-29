@@ -201,23 +201,26 @@
   /* Android Welcome Hero */
   .and-welcome-head {
     width: 100%;
+    max-width: 100%;
     text-align: left;
     padding-top: 8px;
   }
   .and-welcome-head .w-sub {
-    font-size: clamp(32px, 8.5vw, 42px);
+    font-size: clamp(20px, 6.8vw, 34px);
     font-weight: 800;
-    line-height: 1.1;
+    line-height: 1.12;
     color: var(--on-surface);
     letter-spacing: -0.5px;
+    white-space: nowrap;
   }
   .and-welcome-head .w-brand {
-    font-size: clamp(38px, 10vw, 48px);
+    font-size: clamp(26px, 8.8vw, 42px);
     font-weight: 900;
     line-height: 1.08;
     color: var(--primary);
     letter-spacing: -0.8px;
     margin-top: 2px;
+    white-space: nowrap;
   }
   .and-pill-badge {
     display: inline-flex;
@@ -1284,6 +1287,30 @@
     updateStepUI();
   }
 
+  function fitWelcomeHead() {
+    try {
+      if (!isAndroid) return;
+      var head = document.querySelector('.and-welcome-head');
+      if (!head) return;
+      var inner = head.closest('.slide-inner');
+      var maxW = inner ? inner.clientWidth : (window.innerWidth - 48);
+      if (!maxW || maxW < 80) return;
+      var lines = head.querySelectorAll('.w-sub, .w-brand');
+      for (var i = 0; i < lines.length; i++) {
+        var ln = lines[i];
+        ln.style.fontSize = '';
+        var baseSize = parseFloat(getComputedStyle(ln).fontSize) || 28;
+        var w = ln.scrollWidth;
+        if (w > maxW) {
+          var fitted = Math.max(16, Math.floor((baseSize * (maxW / w)) * 10) / 10);
+          ln.style.fontSize = fitted + 'px';
+        }
+      }
+    } catch (e) {}
+  }
+  window.__gsFitWelcomeHead = fitWelcomeHead;
+  window.addEventListener('resize', fitWelcomeHead);
+
   function applyLang() {
     var d = T[st.lang];
     document.documentElement.lang = st.lang;
@@ -1296,6 +1323,7 @@
     if (!isAndroid) renderSwatches();
     syncAndroidPermButtons();
     updateStepUI();
+    fitWelcomeHead();
   }
 
   function resolvedMode() {
@@ -1687,6 +1715,8 @@
     var s = document.getElementById('app-font-style');
     if (!s) { s = document.createElement('style'); s.id = 'app-font-style'; document.head.appendChild(s); }
     s.textContent = 'body,body *:not(.ms){font-family:' + f.stack + ' !important}kbd{font-family:ui-monospace,Menlo,Consolas,monospace !important}';
+    fitWelcomeHead();
+    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWelcomeHead); } catch (e) {}
   }
 
   var inited = false;
@@ -1758,6 +1788,7 @@
     if (waited > 3000 || (loaded && fontsOk && (window.__gsInited || waited > 600) && slide && slide.classList.contains('active'))) {
       clearInterval(timer);
       if (!slide || !slide.classList.contains('active')) { end(); return; }
+      if (typeof window.__gsFitWelcomeHead === 'function') window.__gsFitWelcomeHead();
       var dy = slide.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2);
       var dx = isAnd ? slide.clientWidth / 2 - (el.offsetLeft + el.offsetWidth / 2) : 0;
       el.style.transition = 'none';
