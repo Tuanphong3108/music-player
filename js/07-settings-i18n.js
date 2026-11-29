@@ -195,6 +195,20 @@
         const gettingStartedIframe = document.getElementById('getting-started-iframe');
 
         const savedLanguage = localStorage.getItem('settings_language');
+        function detectDefaultLanguage() {
+            try {
+                if (window.IS_ANDROID_APP && window.AndroidBridge && typeof window.AndroidBridge.getSystemLanguage === 'function') {
+                    const sysLang = String(window.AndroidBridge.getSystemLanguage() || '').trim();
+                    if (sysLang) return /^vi/i.test(sysLang) ? 'vi' : 'en';
+                }
+            } catch (e) {}
+            try {
+                const navLang = (Array.isArray(navigator.languages) && navigator.languages.length && navigator.languages[0]) || navigator.language || '';
+                if (navLang) return /^vi/i.test(String(navLang)) ? 'vi' : 'en';
+            } catch (e) {}
+            return 'en';
+        }
+        const initialLanguage = (savedLanguage === 'vi' || savedLanguage === 'en') ? savedLanguage : detectDefaultLanguage();
 
         // --- Màn hình bắt đầu (Getting Started) ---
         // Hiện lại khi F5 nếu chưa hoàn tất: cờ "pending" được đặt ngay khi hiện lần đầu.
@@ -282,7 +296,7 @@
             try { font = fontPayload(); } catch (e) {}
             w.postMessage({
                 type: 'gs-init',
-                lang: gsStore.get('settings_language') || 'vi',
+                lang: gsStore.get('settings_language') || initialLanguage,
                 theme: settings.theme,
                 accent: settings.accent,
                 scale: sc,
@@ -303,8 +317,8 @@
         } else {
             openAndroidPermGateIfNeeded();
         }
-        settingLanguage.value = savedLanguage || 'vi';
-        loadLanguage(savedLanguage || 'vi');
+        settingLanguage.value = initialLanguage;
+        loadLanguage(initialLanguage);
 
         window.addEventListener('message', (e) => {
             const d = e.data;
