@@ -138,7 +138,7 @@ thumbnail.save_success_download=Thumbnail saved. Since the browser doesn't have 
 thumbnail.save_error=An error occurred while building the thumbnail.
 
 ## --- Settings dialog ---
-settings.title=System settings
+settings.title=Settings
 settings.cat_general=General
 settings.cat_appearance=Appearance
 settings.cat_lyrics=Lyrics
