@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Chọn thiết bị phát (Android): giao diện \"Connect device\" mới — tab Điều khiển (âm lượng máy, Wi‑Fi/Bluetooth) và tab Thiết bị (quét thiết bị ở gần, thanh tiến trình M3)",
+      "icon": "cast"
+    },
+    {
       "content": "Hàng đợi (Queue) trên điện thoại: nhấn giữ bài hát mở bottom sheet (Thông tin bài hát, Chọn, Xoá khỏi hàng đợi); chế độ chọn nhiều hiện thanh công cụ chuyên biệt (Bỏ chọn, số tệp đã chọn, Xóa khỏi hàng đợi/máy, Thêm vào Playlist, Chia sẻ), ẩn nút 3 chấm và tạm ẩn mini player khi chọn ở màn hình chính; bổ sung bản dịch tiếng Anh cho nút Tùy chọn",
       "icon": "checklist"
     },
@@ -303,6 +307,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Output device (Android): new \"Connect device\" sheet — Controls tab (phone volume, Wi‑Fi/Bluetooth) and Devices tab (nearby scan, M3 progress bar)",
+      "icon": "cast"
+    },
     {
       "content": "Mobile Queue: long-press a track for a bottom sheet (Song info, Select, Remove from queue); multi-select mode replaces the footer with a dedicated selection bar (Cancel, selected count, Remove from queue / Delete from device, Add to playlist, Share), hides 3-dot buttons, temporarily hides the mini player during home selection, and fixes the missing English translation for the Options button",
       "icon": "checklist"

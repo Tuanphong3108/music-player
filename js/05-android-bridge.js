@@ -224,6 +224,7 @@
             })();
             const handleBackNavigation = function () {
                 try {
+                    if (window.__closeConnectDevice && window.__closeConnectDevice()) return true;
                     const isElShown = (el) => {
                         if (!el) return false;
                         const st = getComputedStyle(el);
@@ -1320,7 +1321,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_11_29_settings_title_header_fix', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_11_29_settings_title_header_fixd', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}

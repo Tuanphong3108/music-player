@@ -1222,7 +1222,7 @@
                 const ob = e.target.closest && e.target.closest('#output-device-btn');
                 if (!ob || !isM() || !window.IS_ANDROID_APP || !window.AndroidBridge || !window.AndroidBridge.getOutputDevicesJson) return;
                 e.stopPropagation(); e.preventDefault();
-                runOutputDeviceFlow();
+                if (window.__openConnectDevice) window.__openConnectDevice(); else runOutputDeviceFlow();
             }, true);
             document.addEventListener('click', (e) => {
                 const b = e.target.closest && e.target.closest('#speed-btn');

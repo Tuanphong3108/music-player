@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'media-player-';
 const LEGACY_PREFIX = 'audio-player-';   // tên cũ trước khi đổi sang Media Player, để dọn cache cũ
-const CACHE_VERSION = 'v2026_11_29_settings_title_header_fix';
+const CACHE_VERSION = 'v2026_11_29_settings_title_header_fixd';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${CACHE_VERSION}`;
 
@@ -26,6 +26,7 @@ const APP_SHELL = [
   './js/14-ai-playlist.js',
   './js/15-song-sheet.js',
   './js/16-dev-console.js',
+  './js/17-connect-device.js',
   './index_md1.html',
   './index_indev.html',
   './changelog.html',

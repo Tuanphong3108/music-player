@@ -4339,6 +4339,73 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Trạng thái kết nối cho màn "Connect device": {wifi:bool, bt:bool}. */
+        @JavascriptInterface
+        public String getConnectivityJson() {
+            JSONObject o = new JSONObject();
+            try {
+                boolean wifi = false;
+                try {
+                    ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                    android.net.Network n = cm.getActiveNetwork();
+                    android.net.NetworkCapabilities nc = n == null ? null : cm.getNetworkCapabilities(n);
+                    wifi = nc != null && nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI);
+                } catch (Throwable ignored) {}
+                boolean bt = false;
+                try { android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter(); bt = ad != null && ad.isEnabled(); } catch (Throwable ignored) {}
+                o.put("wifi", wifi);
+                o.put("bt", bt);
+            } catch (Throwable ignored) {}
+            return o.toString();
+        }
+
+        /** Thiết bị Bluetooth đã ghép đôi: [{name, address}] (cần quyền Thiết bị ở gần). */
+        @JavascriptInterface
+        public String getPairedBluetoothJson() {
+            JSONArray arr = new JSONArray();
+            try {
+                if (!hasNearbyPermissionInternal()) return arr.toString();
+                android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+                if (ad == null || !ad.isEnabled()) return arr.toString();
+                for (android.bluetooth.BluetoothDevice d : ad.getBondedDevices()) {
+                    JSONObject o = new JSONObject();
+                    o.put("name", d.getName() == null ? "" : d.getName());
+                    o.put("address", d.getAddress());
+                    arr.put(o);
+                }
+            } catch (Throwable ignored) {}
+            return arr.toString();
+        }
+
+        /** Âm lượng nhạc của máy, 0..100. */
+        @JavascriptInterface
+        public int getMusicVolumePercent() {
+            try {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                int max = Math.max(1, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC));
+                return Math.round(am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) * 100f / max);
+            } catch (Throwable t) { return 0; }
+        }
+
+        @JavascriptInterface
+        public void setMusicVolumePercent(final int pct) {
+            try {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                int max = Math.max(1, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC));
+                am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, Math.round(Math.max(0, Math.min(100, pct)) * max / 100f), 0);
+            } catch (Throwable ignored) {}
+        }
+
+        /** Mở trang cài đặt hệ thống: "wifi" hoặc "bluetooth". */
+        @JavascriptInterface
+        public void openConnectivitySettings(final String which) {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent("wifi".equals(which) ? android.provider.Settings.ACTION_WIFI_SETTINGS : android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
+                } catch (Throwable ignored) {}
+            });
+        }
+
         /** Ép trình phát native xuất âm thanh ra thiết bị cụ thể (id từ getOutputDevicesJson); id < 0 = trả về mặc định của hệ thống. Trả về false nếu native chưa phát/không áp dụng được. */
         @JavascriptInterface
         public boolean setOutputDevice(final int id) { return NativeAudio.setPreferredOutput(MainActivity.this, id); }
