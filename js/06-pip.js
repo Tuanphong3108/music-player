@@ -324,6 +324,9 @@
                     }
                     #pc-tooltip.show { animation: pcTipIn .26s cubic-bezier(.2,0,0,1) forwards; }
                     #pc-tooltip.hiding { animation: pcTipOut .16s cubic-bezier(.4,0,1,1) forwards; }
+                    #pc-tooltip.seek-lyric { text-align: center; padding: 6px 11px; }
+                    #pc-tooltip .pc-tip-lyric { font-weight: 600; line-height: 1.35; }
+                    #pc-tooltip .pc-tip-time { font-size: 11px; line-height: 1.3; opacity: .82; margin-top: 2px; font-variant-numeric: tabular-nums; }
                     @keyframes pcTipIn { 0% { opacity: 0; transform: scale(.5); } 60% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
                     @keyframes pcTipOut { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.5); } }
                 `;
@@ -424,7 +427,9 @@
                     const r = pipSeekHost.getBoundingClientRect();
                     if (!r.width) return;
                     const pct = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
-                    pipDoc.__pcTipSeek.showAt(clientX, r, formatTime(pct * audio.duration, audio.duration));
+                    const hoverSec = pct * audio.duration;
+                    const lyricLine = typeof window.__getLyricAtTime === 'function' ? window.__getLyricAtTime(hoverSec) : '';
+                    pipDoc.__pcTipSeek.showAt(clientX, r, formatTime(hoverSec, audio.duration), lyricLine);
                 };
                 const hidePipSeekHover = () => { if (pipDoc.__pcTipSeek) pipDoc.__pcTipSeek.hide(); };
                 pipSeekHost.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') showPipSeekHover(e.clientX); });
