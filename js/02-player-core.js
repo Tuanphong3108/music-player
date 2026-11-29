@@ -1188,6 +1188,7 @@
 
         document.getElementById('reorder-btn').addEventListener('click', (e) => {
             e.stopPropagation(); 
+            if (typeof window.__exitQueueSelect === 'function') window.__exitQueueSelect();
             const anchor = captureListAnchor();
             isReorderMode = true;
             document.body.classList.add('reorder-active');
@@ -1488,7 +1489,8 @@
                 const enterInfo = trackEnter.get(track);
                 const enterLeft = enterInfo.delay + ENTER_MS - (performance.now() - enterInfo.at);
                     const item = document.createElement('div');
-                    item.className = `song-item ${index === currentIndex ? 'active' : ''}`;
+                    const isQSel = !isReorderMode && typeof window.__isQueueTrackSelected === 'function' && window.__isQueueTrackSelected(track);
+                    item.className = `song-item ${index === currentIndex ? 'active' : ''}${isQSel ? ' selected' : ''}`;
                     item.dataset.index = index;
                     if (!isReorderMode && enterLeft > 30) { item.classList.add('song-enter'); item.style.animationDelay = (enterInfo.delay - (performance.now() - enterInfo.at)) + 'ms'; }
                     
@@ -1499,7 +1501,7 @@
                             <div style="font-weight:700; font-size: calc(14px * var(--font-scale-factor, 1)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${track.name}</div>
                             <div style="font-family:'Minecraft'; font-size: calc(8px * var(--font-scale-factor, 1)); opacity: 0.6; margin-top: 2px;">${track.artist} | ${track.ext} ${track.lyrics ? (track.lyrics[0].time === -1 ? '• TXT' : '• LRC') : ''} ${track.fileHandle ? '• FS' : ''}</div>
                         </div>
-                        <button type="button" class="btn-m3 song-more-btn" title="${tr2('contextmenu.more_options', 'Tùy chọn')}" aria-label="${tr2('contextmenu.more_options', 'Tùy chọn')}">
+                        <button type="button" class="btn-m3 song-more-btn" title="${tr2('contextmenu.more_options', 'Tùy chọn')}" data-i18n-title="contextmenu.more_options" aria-label="${tr2('contextmenu.more_options', 'Tùy chọn')}">
                             <span class="material-symbols-rounded" style="font-size:20px;">more_vert</span>
                         </button>
                         <span class="reorder-num">${index + 1}</span>
@@ -1541,7 +1543,17 @@
                     if (isReorderMode) {
                         item.addEventListener('pointerdown', (e) => startReorderDrag(e, item, index));
                     } else if (!isReorderMode) {
-                        item.onclick = () => playTrack(index);
+                        if (document.documentElement.classList.contains('m-ui') && typeof window.__bindQueueItemLongPress === 'function') {
+                            window.__bindQueueItemLongPress(item, track, index);
+                        }
+                        item.onclick = () => {
+                            if (item._lpFired) { item._lpFired = false; return; }
+                            if (document.body.classList.contains('m-q-selecting') && typeof window.__toggleQueueSelect === 'function') {
+                                window.__toggleQueueSelect(track, item);
+                                return;
+                            }
+                            playTrack(index);
+                        };
                     }
 
                 return item;
