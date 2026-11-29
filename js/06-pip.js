@@ -310,6 +310,22 @@
                         transition: background 0.2s;
                     }
                     .pip-cm-btn:active { background: rgba(242, 184, 181, 0.25); }
+                    .pip-cm-btn.info {
+                        background: rgba(255, 255, 255, 0.08); color: var(--pip-on-container, #EADDFF);
+                    }
+                    .pip-cm-btn.info:active { background: rgba(255, 255, 255, 0.18); }
+
+                    #pc-tooltip {
+                        position: fixed; z-index: 2147483000; display: none; pointer-events: none;
+                        white-space: nowrap; word-wrap: break-word; padding: 5px 10px; border-radius: 8px;
+                        background: #313033; color: #f4eff4; border: 1px solid rgba(255,255,255,.12);
+                        font: 500 12px/16px 'Google Sans Flex', sans-serif !important; font-variation-settings: "ROND" 100 !important;
+                        box-shadow: 0 2px 8px rgba(0,0,0,.4); opacity: 0; transform: scale(.5);
+                    }
+                    #pc-tooltip.show { animation: pcTipIn .26s cubic-bezier(.2,0,0,1) forwards; }
+                    #pc-tooltip.hiding { animation: pcTipOut .16s cubic-bezier(.4,0,1,1) forwards; }
+                    @keyframes pcTipIn { 0% { opacity: 0; transform: scale(.5); } 60% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+                    @keyframes pcTipOut { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.5); } }
                 `;
                 pipDoc.head.appendChild(style);
                 applyPipAccent();
@@ -365,7 +381,7 @@
                     
                     <div class="pip-playlist-section" id="pip-playlist-section">
                         <div class="pip-playlist-header">
-                            <span style="font-size: calc(14px * var(--font-scale-factor, 1)); font-weight: 600;" data-i18n="pip.playlist">Danh sách phát</span>
+                            <span style="font-size: calc(14px * var(--font-scale-factor, 1)); font-weight: 600;" data-i18n="pip.playlist">Hàng đợi</span>
                             <button class="btn-m3" id="pip-close-btn" style="width: 28px; height: 28px;" title="Đóng" data-i18n-title="misc.close"><span class="material-symbols-rounded" style="font-size: 18px;">close</span></button>
                         </div>
                         <div class="pip-playlist-container" id="pip-playlist-container"></div>
@@ -374,14 +390,19 @@
                     <div class="pip-cm-overlay" id="pip-cm-overlay"></div>
                     <div class="pip-context-menu" id="pip-context-menu">
                         <div class="pip-cm-title" id="pip-cm-title">Song Name</div>
-                        <button class="pip-cm-btn" id="pip-cm-delete" title="Xoá khỏi playlist" data-i18n-title="contextmenu.delete">
+                        <button class="pip-cm-btn info" id="pip-cm-info" title="Thông tin & tùy chọn" data-i18n-title="contextmenu.info">
+                            <span class="material-symbols-rounded">info</span>
+                            <span data-i18n="contextmenu.info">Thông tin &amp; tùy chọn</span>
+                        </button>
+                        <button class="pip-cm-btn" id="pip-cm-delete" title="Xoá khỏi hàng đợi" data-i18n-title="contextmenu.delete">
                             <span class="material-symbols-rounded">delete</span>
-                            <span data-i18n="contextmenu.delete">Xoá khỏi playlist</span>
+                            <span data-i18n="contextmenu.delete">Xoá khỏi hàng đợi</span>
                         </button>
                     </div>
                 `;
 
                 applyTranslations(currentLangDict, pipDoc); // Áp ngôn ngữ hiện tại ngay khi vừa dựng xong PiP
+                if (typeof window.__installPcTooltip === 'function') window.__installPcTooltip(pipDoc, customPipWindow);
 
                 pipDoc.getElementById('pip-play-btn').onclick = () => document.getElementById('play-btn').click();
                 pipDoc.getElementById('pip-prev-btn').onclick = () => document.getElementById('prev-btn').click();
@@ -439,6 +460,16 @@
                 };
 
                 pipOverlayEl.onclick = closePipCm;
+
+                pipDoc.getElementById('pip-cm-info').onclick = () => {
+                    if (pipTargetMenuIndex > -1 && playlist[pipTargetMenuIndex]) {
+                        const tr = playlist[pipTargetMenuIndex];
+                        closePipCm();
+                        try { window.focus(); } catch (e) {}
+                        if (window.__flags && !window.__flags.useSheet() && typeof window.__openMoreInfoModal === 'function') window.__openMoreInfoModal(tr);
+                        else if (typeof window.__openSongSheet === 'function') window.__openSongSheet(tr);
+                    }
+                };
 
                 pipDoc.getElementById('pip-cm-delete').onclick = () => {
                     if (pipTargetMenuIndex > -1) {
