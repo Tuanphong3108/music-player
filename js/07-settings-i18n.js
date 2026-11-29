@@ -355,19 +355,22 @@
                 if (d.type === 'gs-ready') sendGsInit();
                 else if (d.type === 'gs-lang' && (d.lang === 'vi' || d.lang === 'en')) loadLanguage(d.lang);
                 else if (d.type === 'gs-perm-gate-done') {
-                    closeGettingStarted();
-                    if (window.AndroidBridge && typeof window.AndroidBridge.scanAllDeviceAudio === 'function') {
-                        try { window.AndroidBridge.scanAllDeviceAudio(false); } catch (err) {}
-                    }
+                    closeGettingStarted(() => {
+                        if (window.AndroidBridge && typeof window.AndroidBridge.scanAllDeviceAudio === 'function') {
+                            try { window.AndroidBridge.scanAllDeviceAudio(false); } catch (err) {}
+                        }
+                    });
                 }
                 else if (d.type === 'gs-done') {
                     applyGsSettings(d.settings);
                     gsStore.set('getting_started_done', 'true');
                     gsStore.del('getting_started_pending');
-                    closeGettingStarted();
-                    if (d.settings && d.settings.scanLibrary && window.AndroidBridge && typeof window.AndroidBridge.scanAllDeviceAudio === 'function') {
-                        try { window.AndroidBridge.scanAllDeviceAudio(true); } catch (err) {}
-                    }
+                    const shouldScan = !!(d.settings && d.settings.scanLibrary);
+                    closeGettingStarted(() => {
+                        if (shouldScan && window.AndroidBridge && typeof window.AndroidBridge.scanAllDeviceAudio === 'function') {
+                            try { window.AndroidBridge.scanAllDeviceAudio(true); } catch (err) {}
+                        }
+                    });
                 }
                 return;
             }
