@@ -1320,7 +1320,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_11_29_always_update_copy_fix', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_11_29_settings_header_collapse', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
