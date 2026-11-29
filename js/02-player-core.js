@@ -1494,14 +1494,17 @@
                     item.dataset.index = index;
                     if (!isReorderMode && enterLeft > 30) { item.classList.add('song-enter'); item.style.animationDelay = (enterInfo.delay - (performance.now() - enterInfo.at)) + 'ms'; }
                     
+                    const isEnLang = (typeof localStorage !== 'undefined' && localStorage.getItem('settings_language') === 'en');
+                    const dragTip = tr2('player.drag_reorder', isEnLang ? 'Drag to reorder' : 'Nắm để kéo thả');
+                    const moreTip = tr2('contextmenu.more_options', isEnLang ? 'Options' : 'Tùy chọn');
                     item.innerHTML = `
                         <span class="icon-play" style="font-family: inherit; font-size: calc(14px * var(--font-scale-factor, 1)); font-weight:800; width:22px; text-align:center; opacity:0.6; flex-shrink:0;">${index + 1}</span>
-                        <span class="material-symbols-rounded icon-drag" style="font-size:20px" title="Nắm để kéo thả">drag_handle</span>
+                        <span class="material-symbols-rounded icon-drag" style="font-size:20px" title="${dragTip}" data-i18n-title="player.drag_reorder">drag_handle</span>
                         <div class="track-text">
                             <div style="font-weight:700; font-size: calc(14px * var(--font-scale-factor, 1)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${track.name}</div>
                             <div style="font-family:'Minecraft'; font-size: calc(8px * var(--font-scale-factor, 1)); opacity: 0.6; margin-top: 2px;">${track.artist} | ${track.ext} ${track.lyrics ? (track.lyrics[0].time === -1 ? '• TXT' : '• LRC') : ''} ${track.fileHandle ? '• FS' : ''}</div>
                         </div>
-                        <button type="button" class="btn-m3 song-more-btn" title="${tr2('contextmenu.more_options', 'Tùy chọn')}" data-i18n-title="contextmenu.more_options" aria-label="${tr2('contextmenu.more_options', 'Tùy chọn')}">
+                        <button type="button" class="btn-m3 song-more-btn" title="${moreTip}" data-i18n-title="contextmenu.more_options" aria-label="${moreTip}">
                             <span class="material-symbols-rounded" style="font-size:20px;">more_vert</span>
                         </button>
                         <span class="reorder-num">${index + 1}</span>
