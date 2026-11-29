@@ -1056,6 +1056,7 @@
                 if (!dragging) return;
                 const pid = activePtr;
                 dragging = false;
+                seek.__dragging = false;
                 activePtr = null;
                 if (pid != null) {
                     try { if (seekHost.hasPointerCapture && seekHost.hasPointerCapture(pid)) seekHost.releasePointerCapture(pid); } catch (e) {}
@@ -1070,6 +1071,7 @@
                 if (!isFinite(audio.duration) || audio.duration <= 0) return;
                 e.preventDefault();
                 dragging = true;
+                seek.__dragging = true;
                 activePtr = e.pointerId;
                 try { if (seekHost.setPointerCapture) seekHost.setPointerCapture(e.pointerId); } catch (err) {}
                 applyLyricPreview(pctFromX(e.clientX));
