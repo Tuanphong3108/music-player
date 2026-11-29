@@ -1148,16 +1148,20 @@ window.__flags = (function () {
     return api;
 })();
 
-// Tooltip riêng cho bản PC: thay tooltip mặc định của Chrome (title) bằng tooltip zoom-in (nảy) / zoom-out khi ẩn
-(function () {
+// Tooltip riêng cho bản PC (và cửa sổ PiP): thay tooltip mặc định của Chrome (title) bằng tooltip zoom-in (nảy) / zoom-out khi ẩn
+window.__installPcTooltip = function (doc, win) {
+    doc = doc || document;
+    win = win || window;
+    if (!doc || doc.__pcTipInstalled) return;
+    doc.__pcTipInstalled = true;
     const mq = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
     let tip = null, cur = null, showT = 0, hideT = 0;
     const active = () => mq && mq.matches && !document.documentElement.classList.contains('m-ui') && !window.IS_ANDROID_APP;
     function ensure() {
-        if (tip) return tip;
-        tip = document.createElement('div');
+        if (tip && doc.body && doc.body.contains(tip)) return tip;
+        tip = doc.createElement('div');
         tip.id = 'pc-tooltip'; tip.setAttribute('role', 'tooltip');
-        document.body.appendChild(tip);
+        (doc.body || doc.documentElement).appendChild(tip);
         return tip;
     }
     function stash(el) {
@@ -1171,17 +1175,34 @@ window.__flags = (function () {
     }
     function place(el) {
         const r = el.getBoundingClientRect(), t = ensure();
-        const tw = t.offsetWidth, th = t.offsetHeight, gap = 8;
+        const vw = win.innerWidth || doc.documentElement.clientWidth || 320;
+        const vh = win.innerHeight || doc.documentElement.clientHeight || 320;
+        const pad = 6, gap = 8;
+        const availW = Math.max(40, vw - pad * 2);
+        // Đặt về góc trái và đo 1 dòng trước để né cạnh màn hình mà không bị ép xuống dòng xấu
+        t.style.left = '0px';
+        t.style.top = '0px';
+        t.style.whiteSpace = 'nowrap';
+        t.style.maxWidth = 'none';
+        let tw = t.offsetWidth;
+        if (tw > availW) {
+            // Chỉ cho phép xuống dòng khi không thể né nổi cả 2 cạnh màn hình
+            t.style.whiteSpace = 'normal';
+            t.style.maxWidth = availW + 'px';
+            tw = t.offsetWidth;
+        }
+        const th = t.offsetHeight;
         // Nút ở nửa trên màn hình -> tooltip hiện phía dưới; nút ở nửa dưới -> hiện phía trên
-        let below = (r.top + r.height / 2) < innerHeight / 2;
-        if (below && r.bottom + gap + th > innerHeight - 4) below = false;
+        let below = (r.top + r.height / 2) < vh / 2;
+        if (below && r.bottom + gap + th > vh - 4) below = false;
         if (!below && r.top - gap - th < 4) below = true;
         let y = below ? r.bottom + gap : r.top - gap - th;
-        y = Math.max(4, Math.min(innerHeight - th - 4, y));
+        y = Math.max(4, Math.min(vh - th - 4, y));
         let x = r.left + r.width / 2 - tw / 2;
-        x = Math.max(6, Math.min(innerWidth - tw - 6, x));
+        x = Math.max(pad, Math.min(vw - tw - pad, x));
         t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(y) + 'px';
-        t.style.transformOrigin = (Math.round(r.left + r.width / 2 - x)) + 'px ' + (below ? '0' : '100%');
+        const ox = Math.max(0, Math.min(tw, Math.round(r.left + r.width / 2 - x)));
+        t.style.transformOrigin = ox + 'px ' + (below ? '0' : '100%');
     }
     function show(el) {
         const txt = el.getAttribute('data-tip'); if (!txt) return;
@@ -1208,7 +1229,7 @@ window.__flags = (function () {
             }
         }, 160);
     }
-    document.addEventListener('mouseover', (e) => {
+    doc.addEventListener('mouseover', (e) => {
         if (!active()) return;
         const el = e.target.closest && e.target.closest('[title],[data-tip]');
         if (el === cur) return;
@@ -1217,18 +1238,19 @@ window.__flags = (function () {
         if (!el || !stash(el)) return;
         cur = el;
         clearTimeout(showT);
-        showT = setTimeout(() => { if (cur === el && document.body.contains(el)) show(el); }, wasVisible ? 0 : 350);
+        showT = setTimeout(() => { if (cur === el && doc.body && doc.body.contains(el)) show(el); }, wasVisible ? 0 : 350);
     }, true);
     // Bấm/cuộn/mất focus: chỉ ẩn tooltip, vẫn giữ title đang bị gỡ để Chrome không hiện lại tooltip mặc định
     const hideOnly = () => hide();
     // Rời hẳn khỏi nút: trả title lại
     const leave = () => { if (cur) { restore(cur); cur = null; } hide(); };
-    document.addEventListener('mousedown', hideOnly, true);
-    document.addEventListener('scroll', hideOnly, true);
-    window.addEventListener('blur', hideOnly);
-    document.documentElement.addEventListener('mouseleave', leave);
-    document.addEventListener('mouseout', (e) => { if (cur && !cur.contains(e.relatedTarget)) leave(); }, true);
-})();
+    doc.addEventListener('mousedown', hideOnly, true);
+    doc.addEventListener('scroll', hideOnly, true);
+    win.addEventListener('blur', hideOnly);
+    doc.documentElement.addEventListener('mouseleave', leave);
+    doc.addEventListener('mouseout', (e) => { if (cur && !cur.contains(e.relatedTarget)) leave(); }, true);
+};
+window.__installPcTooltip(document, window);
 
 // Kính mờ cho scrim của md-dialog: scrim nằm trong shadow DOM (không có ::part) nên chèn style vào từng dialog,
 // bật/tắt bằng biến --dlg-scrim-blur (css/app.css, tắt khi html.no-glass)
