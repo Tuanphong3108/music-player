@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Trình chỉnh sửa Metadata (Ore UI): thêm tooltip riêng dùng phông Minecraft, hiện và ẩn tức thì không hoạt ảnh, dùng chung logic né cạnh màn hình của ứng dụng",
+      "icon": "chat_bubble"
+    },
+    {
       "content": "Tooltip trên PC & PiP: tự dịch ngang né cạnh màn hình (giữ 1 dòng gọn gàng, chỉ xuống dòng khi rộng hơn cả cửa sổ) và áp dụng luôn cho cửa sổ Picture-in-Picture",
       "icon": "chat_bubble"
     },
@@ -311,6 +315,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Metadata Editor (Ore UI): added instant Minecraft-font tooltips with no animations while sharing the app's edge-dodging tooltip logic",
+      "icon": "chat_bubble"
+    },
     {
       "content": "Desktop & PiP tooltips: tooltips now dodge screen edges cleanly on a single line (only wrapping if wider than the viewport) and are enabled inside the Picture-in-Picture window",
       "icon": "chat_bubble"
