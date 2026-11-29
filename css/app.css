@@ -2585,7 +2585,7 @@ html:not(.m-ui) #ss-root .ss-pc-close .material-symbols-rounded { font-size: 24p
 /* Tooltip riêng của bản PC */
 #pc-tooltip{position:fixed;z-index:2147483000;display:none;pointer-events:none;max-width:280px;padding:5px 10px;border-radius:8px;
   background:var(--md-sys-color-inverse-surface,#313033);color:var(--md-sys-color-inverse-on-surface,#f4eff4);
-  font:500 12px/16px var(--md-ref-typeface-plain,system-ui,sans-serif);box-shadow:0 2px 8px rgba(0,0,0,.3);opacity:0;transform:scale(.5)}
+  font:500 12px/16px 'Google Sans Flex',sans-serif!important;font-variation-settings:"ROND" 100!important;box-shadow:0 2px 8px rgba(0,0,0,.3);opacity:0;transform:scale(.5)}
 #pc-tooltip.show{animation:pcTipIn .26s cubic-bezier(.2,0,0,1) forwards}
 #pc-tooltip.hiding{animation:pcTipOut .14s cubic-bezier(.4,0,1,1) forwards}
 @keyframes pcTipIn{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
