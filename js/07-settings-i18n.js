@@ -147,7 +147,10 @@
             'getapp.download': 'Download APK',
             'getapp.releases': 'View on GitHub',
             'getapp.continue': 'Continue on web',
-            'getapp.note': 'Requires Android 8.0 or later. Allow installing apps from your browser when asked.'
+            'getapp.note': 'Requires Android 8.0 or later. Allow installing apps from your browser when asked.',
+            'contextmenu.more_options': 'Options',
+            'sel.del_choose_title': 'Delete selected files',
+            'sel.rem_queue_done': 'Removed {n} file(s) from queue'
         };
         async function loadLanguage(lang) {
             try {
