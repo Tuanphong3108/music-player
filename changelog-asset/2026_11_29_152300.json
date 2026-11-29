@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Getting Started: lời chào chờ tối thiểu 1 giây — nếu đã tải xong thì chạy animation ngay, còn chưa xong sẽ đợi tới khi tải xong toàn bộ icon (Material Symbols Rounded, ảnh logo) và phông chữ rồi mới bắt đầu animation",
+      "icon": "waving_hand"
+    },
+    {
       "content": "Getting Started (Android): tự co giãn kích cỡ dòng chào mừng vừa khít 1 dòng theo chiều ngang màn hình (không bị rớt chữ xuống dòng) và giới hạn cỡ chữ tối đa hợp lý",
       "icon": "waving_hand"
     },
@@ -39,6 +43,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Getting Started: the welcome intro now waits at least 1 second and then starts immediately if ready — otherwise it keeps waiting until all icons (Material Symbols Rounded, logo image) and fonts finish loading",
+      "icon": "waving_hand"
+    },
     {
       "content": "Getting Started (Android): auto-fitted the welcome heading to stay cleanly on a single line across screen widths with a sensible maximum font size cap",
       "icon": "waving_hand"
