@@ -246,10 +246,38 @@
             gettingStartedIframe.src = 'getting_started.html';
             gettingStartedOverlay.style.display = 'block';
         };
-        function closeGettingStarted() {
-            gsPermGateOnly = false;
+        let gsCloseTimer = 0;
+        function resetGsOverlayState() {
+            gettingStartedOverlay.classList.remove('gs-closing');
             gettingStartedOverlay.style.display = 'none';
             gettingStartedIframe.src = 'about:blank';
+        }
+        function closeGettingStarted(afterClose) {
+            gsPermGateOnly = false;
+            clearTimeout(gsCloseTimer);
+            const runDone = () => {
+                if (typeof afterClose === 'function') {
+                    try { afterClose(); } catch (err) {}
+                }
+            };
+            if (!gettingStartedOverlay || gettingStartedOverlay.style.display === 'none') {
+                if (gettingStartedOverlay) gettingStartedOverlay.classList.remove('gs-closing');
+                runDone();
+                return;
+            }
+            const reduceMotion = document.documentElement.classList.contains('reduce-motion') ||
+                (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            if (reduceMotion) {
+                resetGsOverlayState();
+                runDone();
+                return;
+            }
+            void gettingStartedOverlay.offsetWidth;
+            gettingStartedOverlay.classList.add('gs-closing');
+            gsCloseTimer = setTimeout(() => {
+                resetGsOverlayState();
+                runDone();
+            }, 430);
         }
         function applyGsSettings(cfg) {
             if (!cfg || typeof cfg !== 'object') return;
