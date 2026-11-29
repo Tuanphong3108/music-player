@@ -40,14 +40,14 @@ player.output_device=Choose audio output device
 toast.output_using=Now using {device}
 player.output_default=Default
 
-## --- Playlist ---
-playlist.title=Playlist
+## --- Queue ---
+playlist.title=Queue
 playlist.hide=Hide
-playlist.tab_playlist=Playlist
+playlist.tab_playlist=Queue
 playlist.tab_shuffle=Shuffle
 playlist.search_placeholder=Search title, artist...
 playlist.find_placeholder=Find in list...
-contextmenu.delete=Remove from playlist
+contextmenu.delete=Remove from queue
 contextmenu.add_lrc=Add lyrics (.lrc)
 contextmenu.cut=Cut
 contextmenu.copy=Copy
@@ -218,7 +218,7 @@ about.load_error=Unable to load content, please try again by restarting the app 
 
 ## --- Picture-in-Picture ---
 pip.expand=Collapse/Expand
-pip.playlist=Playlist
+pip.playlist=Queue
 pip.not_supported=Your browser does not support Document Picture-in-Picture yet. (Try using the latest Chrome!)
 
 ## --- Loading / Emergency report ---
