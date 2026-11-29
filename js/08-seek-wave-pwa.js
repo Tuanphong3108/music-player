@@ -39,14 +39,28 @@
                         draw(performance.now());
                     }, 500);
                 }
-                function draw(now) {
+                function readLiveRatio() {
+                    const mn = +slider.min || 0, mx = +slider.max || 100;
+                    if (!slider.__dragging && isFinite(audio.duration) && audio.duration > 0) {
+                        const r = audio.ended ? 1 : Math.min(1, Math.max(0, audio.currentTime / audio.duration));
+                        const nextVal = mn + r * (mx - mn);
+                        if (Math.abs((+slider.value) - nextVal) > 1e-4) {
+                            slider.value = nextVal;
+                            if (slider.id === 'seek-slider' && typeof updateSliderFill === 'function') {
+                                try { updateSliderFill(slider); } catch (e) {}
+                            }
+                        }
+                        return r;
+                    }
+                    return Math.min(1, Math.max(0, ((+slider.value) - mn) / ((mx - mn) || 1)));
+                }
+                function draw(now, liveRatio) {
                     const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
                     const dpr = win.devicePixelRatio || 1;
                     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
                     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
                     colors(now);
-                    const mn = +slider.min || 0, mx = +slider.max || 100;
-                    const p = Math.min(1, Math.max(0, ((+slider.value) - mn) / ((mx - mn) || 1)));
+                    const p = (typeof liveRatio === 'number') ? liveRatio : readLiveRatio();
                     const tw = thumbW || THUMB;
                     const x = tw / 2 + (W - tw) * p, cy = H / 2;
                     ctx.lineCap = 'round'; ctx.lineWidth = STROKE;
@@ -67,15 +81,20 @@
                         ctx.lineTo(xe, cy + Math.sin((xe / WL) * Math.PI * 2 + phase) * a); ctx.stroke();
                     }
                 }
+                function stopRaf() {
+                    if (raf) { win.cancelAnimationFrame(raf); raf = 0; }
+                    last = 0;
+                }
                 function frame(now) {
                     raf = 0;
-                    if (doc.hidden || !cv.offsetParent) return;
+                    if (doc.hidden || !cv.offsetParent) { last = 0; return; }
                     const dt = Math.min(64, now - (last || now)); last = now;
                     const reduce = document.documentElement.classList.contains('reduce-motion');
-                    // Theo Material 3 Expressive (WavyProgressIndicatorDefaults.indicatorAmplitude): biên độ = 0 khi tiến trình ≤ 10% hoặc ≥ 95%
+                    // Theo Material 3 Expressive (WavyProgressIndicatorDefaults.indicatorAmplitude): biên độ = 0 khi tiến trình ≤ 5% hoặc ≥ 98%
                     // (đường thẳng), = 1 ở giữa; tạm dừng thì cũng về 0. Biên độ chuyển dần (không nhảy) giữa thẳng <-> sóng.
-                    const mn = +slider.min || 0, mx = +slider.max || 100;
-                    const prog = Math.min(1, Math.max(0, ((+slider.value) - mn) / ((mx - mn) || 1)));
+                    // Tiến trình thanh tua luôn đọc trực tiếp audio.currentTime/duration mỗi khung hình (requestAnimationFrame)
+                    // để chạy mượt theo tần số quét màn hình (60/90/120Hz...) thay vì giật nấc theo sự kiện timeupdate (~4Hz).
+                    const prog = readLiveRatio();
                     const wavy = prog > 0.05 && prog < 0.98;
                     const isActivelyPlaying = (!audio.paused && !audio.ended)
                         || !!(window.__nativeAudioState && window.__nativeAudioState.mode === 'native' && !window.__nativeAudioState.paused && !window.__nativeAudioState.ended);
@@ -83,14 +102,14 @@
                     amp += (target - amp) * (1 - Math.exp(-dt / 140));      // giảm/tăng dần về 0 <-> 1
                     if (Math.abs(target - amp) < 0.004) amp = target;
                     if (amp > 0) phase += (dt / 1000) * Math.PI * 2;          // 1 wavelength / giây (waveSpeed mặc định MD3E); sóng chạy ngược (từ phải sang trái)
-                    draw(now);
-                    if (amp > 0 || target) raf = win.requestAnimationFrame(frame); else last = 0;
+                    draw(now, prog);
+                    if (isActivelyPlaying || amp > 0 || target) raf = win.requestAnimationFrame(frame); else last = 0;
                 }
                 const kick = () => { if (!raf) raf = win.requestAnimationFrame(frame); };
-                ['play', 'pause', 'seeked', 'timeupdate', 'loadedmetadata', 'durationchange', 'ended'].forEach(e => audio.addEventListener(e, kick));
+                ['play', 'playing', 'pause', 'seeking', 'seeked', 'timeupdate', 'loadedmetadata', 'durationchange', 'ended'].forEach(e => audio.addEventListener(e, kick));
+                doc.addEventListener('visibilitychange', () => { if (doc.hidden) stopRaf(); else kick(); });
                 slider.addEventListener('input', kick);
                 win.addEventListener('resize', kick);
-                doc.addEventListener('visibilitychange', kick);
                 new win.MutationObserver(() => { kick(); scheduleColorSync(); }).observe(doc.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
                 new win.MutationObserver(kick).observe(doc.body, { attributes: true, attributeFilter: ['class'] });
                 win.matchMedia('(prefers-color-scheme: light)').addEventListener('change', scheduleColorSync);
