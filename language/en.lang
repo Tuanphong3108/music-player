@@ -800,3 +800,6 @@ dev.always_update=Always get up-to-date first
 dev.always_update_desc=Auto-reload when a new version is found. Off: the update applies on next launch.
 sw.update_banner=A new version is available
 sw.update_reload=Reload
+contextmenu.more_options=Options
+sel.del_choose_title=Delete selected files
+sel.rem_queue_done=Removed {n} file(s) from queue
