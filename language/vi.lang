@@ -800,5 +800,6 @@ dev.always_update_desc=Tự tải lại khi có bản mới. Tắt: bản mới 
 sw.update_banner=Có bản cập nhật mới
 sw.update_reload=Tải lại
 contextmenu.more_options=Tùy chọn
+player.drag_reorder=Nắm để kéo thả
 sel.del_choose_title=Xóa tệp đã chọn
 sel.rem_queue_done=Đã xóa {n} tệp khỏi hàng đợi
