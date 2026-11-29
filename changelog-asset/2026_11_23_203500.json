@@ -2,6 +2,14 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Tooltip trên PC & PiP: tự dịch ngang né cạnh màn hình (giữ 1 dòng gọn gàng, chỉ xuống dòng khi rộng hơn cả cửa sổ) và áp dụng luôn cho cửa sổ Picture-in-Picture",
+      "icon": "chat_bubble"
+    },
+    {
+      "content": "Hàng đợi (Queue) & menu chuột phải mới: đổi tên Playlist đang phát thành Hàng đợi cho đỡ nhầm, chuột phải / bấm 3 chấm vào bài trong Hàng đợi (và cả PiP) dùng menu mới kèm nút Thông tin & tùy chọn (Info)",
+      "icon": "queue_music"
+    },
+    {
       "content": "Tooltip trên PC: sửa lỗi ẩn đột ngột không chạy hiệu ứng zoom-out khi rê chuột ra khỏi nút (do sự kiện mouseleave ở pha capture gọi ẩn lần 2 cắt ngang animation)",
       "icon": "chat_bubble"
     },
@@ -303,6 +311,14 @@
     }
   ],
   "en": [
+    {
+      "content": "Desktop & PiP tooltips: tooltips now dodge screen edges cleanly on a single line (only wrapping if wider than the viewport) and are enabled inside the Picture-in-Picture window",
+      "icon": "chat_bubble"
+    },
+    {
+      "content": "Queue & new context menu: renamed the active Playlist panel to Queue to avoid confusion, and switched right-click / 3-dot menus on Queue items (and PiP) to the new menu with an Info & options button",
+      "icon": "queue_music"
+    },
     {
       "content": "Desktop tooltips: fixed tooltips disappearing abruptly without the zoom-out animation on mouse leave (caused by capture-phase mouseleave firing a duplicate hide call)",
       "icon": "chat_bubble"
