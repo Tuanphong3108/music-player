@@ -203,6 +203,7 @@
                 if (!seekDragging) return;
                 const pid = activePtr;
                 seekDragging = false;
+                seekSlider.__dragging = false;
                 activePtr = null;
                 activeTouchId = null;
                 if (pid != null) {
@@ -282,6 +283,7 @@
                 e.preventDefault();
                 e.stopPropagation();
                 seekDragging = true;
+                seekSlider.__dragging = true;
                 activeTouchId = t.identifier;
                 activePtr = null;
                 applyPreview(pctFromClientX(t.clientX));
@@ -316,6 +318,7 @@
                 if (!isFinite(audio.duration) || audio.duration <= 0) return;
                 e.preventDefault();
                 seekDragging = true;
+                seekSlider.__dragging = true;
                 activePtr = e.pointerId;
                 activeTouchId = null;
                 try { if (host.setPointerCapture) host.setPointerCapture(e.pointerId); } catch (err) {}
