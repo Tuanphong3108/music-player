@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Tự nhận ngôn ngữ mặc định khi mở app lần đầu (cài mới hoặc Đặt lại cài đặt gốc): theo ngôn ngữ trình duyệt trên PC và theo ngôn ngữ hệ điều hành trên Android (vẫn giữ nguyên ngôn ngữ đang dùng khi chạy lại màn hình hướng dẫn)",
+      "icon": "language"
+    },
+    {
       "content": "Đổi màu chủ đạo theo Album Art: không tự đổi màu khi ảnh bìa tải xong lúc bài đang tạm dừng (chỉ áp màu khi nhạc thật sự đang phát)",
       "icon": "palette"
     },
@@ -267,6 +271,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Auto-detect default language on first launch (fresh install or Factory Reset): follows the browser language on PC and the OS language on Android (preserves your chosen language when re-running Getting Started)",
+      "icon": "language"
+    },
     {
       "content": "Dynamic Accent from Album Art: no longer changes theme color when album art finishes loading while playback is paused (only applies while playing)",
       "icon": "palette"
