@@ -1170,9 +1170,12 @@ window.__flags = (function () {
     function place(el) {
         const r = el.getBoundingClientRect(), t = ensure();
         const tw = t.offsetWidth, th = t.offsetHeight, gap = 8;
-        let below = r.bottom + gap + th <= innerHeight - 4;
+        // Nút ở nửa trên màn hình -> tooltip hiện phía dưới; nút ở nửa dưới -> hiện phía trên
+        let below = (r.top + r.height / 2) < innerHeight / 2;
+        if (below && r.bottom + gap + th > innerHeight - 4) below = false;
+        if (!below && r.top - gap - th < 4) below = true;
         let y = below ? r.bottom + gap : r.top - gap - th;
-        if (y < 4) { y = 4; below = true; }
+        y = Math.max(4, Math.min(innerHeight - th - 4, y));
         let x = r.left + r.width / 2 - tw / 2;
         x = Math.max(6, Math.min(innerWidth - tw - 6, x));
         t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(y) + 'px';
