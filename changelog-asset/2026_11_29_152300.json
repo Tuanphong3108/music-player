@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Cài đặt: sửa lỗi thanh tiêu đề đầu trang tự sáng lên ngay khi vừa mở (do hoạt ảnh phóng to / bố cục 2 cột), làm dịu nền khi cuộn và đổi tên \"Cài đặt hệ thống\" thành \"Cài đặt\"",
+      "icon": "settings"
+    },
+    {
       "content": "Getting Started: lời chào chờ tối thiểu 1 giây — nếu đã tải xong thì chạy animation ngay, còn chưa xong sẽ đợi tới khi tải xong toàn bộ icon (Material Symbols Rounded, ảnh logo) và phông chữ rồi mới bắt đầu animation",
       "icon": "waving_hand"
     },
@@ -43,6 +47,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Settings: fixed the top header bar falsely lighting up as scrolled right on open (due to scale animation / 2-column layout), softened its scrolled background, and renamed \"System settings\" to \"Settings\"",
+      "icon": "settings"
+    },
     {
       "content": "Getting Started: the welcome intro now waits at least 1 second and then starts immediately if ready — otherwise it keeps waiting until all icons (Material Symbols Rounded, logo image) and fonts finish loading",
       "icon": "waving_hand"
