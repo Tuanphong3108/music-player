@@ -1761,6 +1761,12 @@
         html.m-ui #m-lyric-seek::-webkit-slider-runnable-track { background: transparent; height: 44px; }
         html.m-ui #m-lyric-seek::-webkit-slider-thumb { margin-top: 8px; }
         html.seek-disabled .seek-container, html.seek-disabled .mlp-seek { opacity: 0.45; cursor: not-allowed; }
+        body.track-loading #seek-slider::-webkit-slider-thumb,
+        body.track-loading #m-lyric-seek::-webkit-slider-thumb { opacity: 0 !important; }
+        body.track-loading #seek-slider::-moz-range-thumb,
+        body.track-loading #m-lyric-seek::-moz-range-thumb { opacity: 0 !important; }
+        body.track-loading .seek-container,
+        body.track-loading .mlp-seek { pointer-events: none; cursor: progress; }
 
         /* ===== Khung báo lỗi phát tệp (Playback Error Overlay) ===== */
         /* ===== MOBILE UI MỚI: Màn hình chính Thư viện + Mini Player Pill + Full Player thu gọn + Playlist Sheet ===== */
