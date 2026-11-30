@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Màn hình chờ (Loading) tự động ẩn ngay lập tức khi màn hình Getting Started hiện lên, không che mất phần chào mừng",
+      "icon": "bolt"
+    },
+    {
       "content": "Toast \"Đang sử dụng <thiết bị>\" chỉ hiện trên bản PC và chỉ sau khi màn hình khởi động đã ẩn",
       "icon": "headphones"
     },
@@ -79,6 +83,10 @@
     }
   ],
   "en": [
+    {
+      "content": "The loading screen now hides immediately as soon as Getting Started appears instead of covering the welcome screen",
+      "icon": "bolt"
+    },
     {
       "content": "The \"Now using <device>\" toast now only shows on desktop and only after the loading screen has gone",
       "icon": "headphones"
