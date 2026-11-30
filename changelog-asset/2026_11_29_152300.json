@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Cast: khi thiết bị Google Cast đổi âm lượng (remote TV, nút trên loa...), thanh âm lượng trong Connect device tự cập nhật theo",
+      "icon": "cast"
+    },
+    {
       "content": "Xuất dữ liệu trên APK cũ chưa hỗ trợ lưu tệp: hiện trang hướng dẫn tạo tệp sao lưu thủ công (sao chép nội dung và lưu thành .json)",
       "icon": "help"
     },
@@ -119,6 +123,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Cast: when the Google Cast device changes volume (TV remote, speaker buttons...), the Connect device volume slider now updates to match",
+      "icon": "cast"
+    },
     {
       "content": "Export on older APKs that cannot save files now opens a guide for creating the backup file manually (copy the content and save it as .json)",
       "icon": "help"

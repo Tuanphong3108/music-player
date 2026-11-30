@@ -9,6 +9,7 @@ import androidx.mediarouter.media.MediaControlIntent;
 import androidx.mediarouter.media.MediaRouteSelector;
 import androidx.mediarouter.media.MediaRouter;
 
+import com.google.android.gms.cast.Cast;
 import com.google.android.gms.cast.CastMediaControlIntent;
 import com.google.android.gms.cast.MediaInfo;
 import com.google.android.gms.cast.MediaLoadRequestData;
@@ -41,6 +42,8 @@ final class CastController {
     private static volatile boolean casting;
     private static volatile String castName = "";
     private static volatile int volPct = -1;
+    private static Cast.Listener castListener;
+    private static CastSession listenedSession;
 
     /** Chạy trên luồng chính và chờ kết quả (MediaRouter/SessionManager chỉ gọi được ở luồng chính). */
     private static <T> T onMain(java.util.concurrent.Callable<T> c, T def) {
@@ -149,11 +152,36 @@ final class CastController {
             CastSession s = cc.getSessionManager().getCurrentCastSession();
             casting = s != null && s.isConnected();
             castName = (s != null && s.getCastDevice() != null) ? s.getCastDevice().getFriendlyName() : "";
-            volPct = s == null ? -1 : (int) Math.round(s.getVolume() * 100);
+            volPct = s == null ? -1 : readVolPct(s);
+            attachVolumeListener(s);
         } catch (Throwable t) { casting = true; }
         NativeAudio.post(NativeAudio::castSync);       // tải bài đang phát lên thiết bị Cast, rồi tắt tiếng ở máy
     }
+    /** Âm lượng thiết bị Cast (0..100); đang tắt tiếng thì coi là 0. */
+    private static int readVolPct(CastSession s) {
+        try { return s.isMute() ? 0 : (int) Math.round(s.getVolume() * 100); } catch (Throwable t) { return volPct; }
+    }
+    /** Nghe thay đổi âm lượng từ phía thiết bị (remote TV, nút trên loa, app Google Home...) và đẩy sang giao diện. */
+    private static void attachVolumeListener(final CastSession s) {
+        detachVolumeListener();
+        if (s == null) return;
+        castListener = new Cast.Listener() {
+            @Override public void onVolumeChanged() {
+                int v = readVolPct(s);
+                if (v == volPct) return;
+                volPct = v;
+                final MainActivity a = MainActivity.instance;
+                if (a != null) a.callJs("window.__onCastVolume&&window.__onCastVolume(" + v + ")");
+            }
+        };
+        try { s.addCastListener(castListener); listenedSession = s; } catch (Throwable ignored) { castListener = null; }
+    }
+    private static void detachVolumeListener() {
+        try { if (listenedSession != null && castListener != null) listenedSession.removeCastListener(castListener); } catch (Throwable ignored) {}
+        castListener = null; listenedSession = null;
+    }
     private static void onEnded() {
+        detachVolumeListener();
         lastLoadedId = "";
         casting = false; castName = ""; volPct = -1;
         NativeAudio.post(NativeAudio::castEnded);

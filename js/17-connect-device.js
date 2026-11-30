@@ -278,6 +278,13 @@
         setTimeout(() => r.remove(), 320);
         return true;
     }
+    // Native đẩy xuống khi thiết bị Cast đổi âm lượng (remote TV, nút loa...) -> cập nhật thanh ngay
+    window.__onCastVolume = (v) => {
+        v = Math.max(0, Math.min(100, Math.round(+v)));
+        if (isNaN(v) || volDragging || Date.now() < volDragEndAt) return;
+        state.vol = v;
+        if (root) { try { updateVolumeDom(v); } catch (e) {} }
+    };
     window.__openConnectDevice = open;
     window.__closeConnectDevice = () => !!(root && close());
     window.addEventListener('mp-language-changed', () => { if (root) render(true); });
