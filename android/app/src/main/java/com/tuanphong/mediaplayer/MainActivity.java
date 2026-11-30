@@ -4365,7 +4365,7 @@ public class MainActivity extends Activity {
             return o.toString();
         }
 
-        /** Thiết bị Bluetooth đã ghép đôi: [{name, address}] (cần quyền Thiết bị ở gần). */
+        /** Thiết bị Bluetooth âm thanh đã ghép đôi: [{name, address}] (lọc bỏ vòng tay/PC không phải thiết bị âm thanh). */
         @JavascriptInterface
         public String getPairedBluetoothJson() {
             JSONArray arr = new JSONArray();
@@ -4374,6 +4374,8 @@ public class MainActivity extends Activity {
                 android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
                 if (ad == null || !ad.isEnabled()) return arr.toString();
                 for (android.bluetooth.BluetoothDevice d : ad.getBondedDevices()) {
+                    android.bluetooth.BluetoothClass bc = d.getBluetoothClass();
+                    if (bc == null || bc.getMajorDeviceClass() != android.bluetooth.BluetoothClass.Device.Major.AUDIO_VIDEO) continue;
                     JSONObject o = new JSONObject();
                     o.put("name", d.getName() == null ? "" : d.getName());
                     o.put("address", d.getAddress());
