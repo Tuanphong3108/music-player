@@ -90,8 +90,8 @@
                 this._shown += (target - this._shown) * (1 - Math.exp(-dt / 90));
                 if (Math.abs(target - this._shown) < 0.0005) this._shown = target;
             }
-            // Đồng bộ y hệt thanh seek MD3E: biên độ 0 ở ≤5% và ≥98%, = 1 ở giữa (chuyển mượt nhờ _amp)
-            const wavy = ind || (this._shown > 0.05 && this._shown < 0.98);
+            // Phẳng mượt ở 0-10% và 95-100%, uốn sóng ở khoảng giữa (10%..95%)
+            const wavy = ind || (this._shown > 0.10 && this._shown < 0.95);
             const ta = (!reduce && wavy) ? 1 : 0;
             this._amp += (ta - this._amp) * (1 - Math.exp(-dt / 140));
             if (Math.abs(ta - this._amp) < 0.004) this._amp = ta;
