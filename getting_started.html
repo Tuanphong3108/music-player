@@ -895,8 +895,29 @@
       </div>
     </div></section>
 
-    <!-- Step 4: Excluded Folders -->
-    <section class="slide android-only" data-and-step="4"><div class="slide-inner">
+    <!-- Step 4: Import Backup Data -->
+    <section class="slide android-only" data-and-step="4" data-and-role="import"><div class="slide-inner">
+      <div class="and-step-head">
+        <h2 data-i="and_imp_t">Khôi phục dữ liệu</h2>
+        <p data-i="and_imp_d">Nếu bạn đã xuất tệp sao lưu (.json) từ trước, hãy chọn tệp đó để khôi phục cài đặt, danh sách phát, bài yêu thích và thư mục loại trừ rồi nhảy thẳng sang bước tiếp theo.</p>
+      </div>
+      <div class="and-collage">
+        <div class="c-sat s1"><span class="ms">tune</span></div>
+        <div class="c-sat s2"><span class="ms">playlist_play</span></div>
+        <div class="c-sat s3"><span class="ms">favorite</span></div>
+        <div class="c-sat s4"><span class="ms">folder_off</span></div>
+        <div class="c-center"><span class="ms">settings_backup_restore</span></div>
+      </div>
+      <div class="and-step-actions">
+        <button class="and-skip-link" id="and-btn-imp-skip" data-i="and_skip_now">Bỏ qua lúc này</button>
+        <button class="and-action-btn" id="and-btn-imp-pick"><span class="ms" id="and-ico-imp" style="display:none">check</span><span id="and-txt-imp" data-i="and_imp_btn">Chọn tệp sao lưu (.json)</span></button>
+        <div id="and-imp-status" style="font-size:12.5px;min-height:18px;text-align:center;color:var(--on-surface-variant);"></div>
+        <input type="file" id="and-imp-file" accept=".json,.m3u,application/json" style="display:none;">
+      </div>
+    </div></section>
+
+    <!-- Step 5: Excluded Folders -->
+    <section class="slide android-only" data-and-step="5"><div class="slide-inner">
       <div class="and-step-head">
         <h2 data-i="and_dir_t">Thư mục loại trừ</h2>
         <p data-i="and_dir_d">Mặc định toàn bộ thư mục chứa nhạc đều được quét. Bạn có thể chọn bỏ qua các thư mục không muốn hiển thị (như ghi âm, nhạc chuông...).</p>
@@ -914,8 +935,8 @@
       </div>
     </div></section>
 
-    <!-- Step 5: App Theme -->
-    <section class="slide android-only" data-and-step="5"><div class="slide-inner">
+    <!-- Step 6: App Theme -->
+    <section class="slide android-only" data-and-step="6"><div class="slide-inner">
       <div class="and-step-head">
         <h2 data-i="and_theme_t">Giao diện ứng dụng</h2>
         <p data-i="and_theme_d">Chọn tông màu nền bạn thích trước khi bắt đầu khám phá thư viện nhạc.</p>
@@ -949,8 +970,8 @@
       </div>
     </div></section>
 
-    <!-- Step 6: Battery Optimization -->
-    <section class="slide android-only" data-and-step="6"><div class="slide-inner">
+    <!-- Step 7: Battery Optimization -->
+    <section class="slide android-only" data-and-step="7" data-and-role="battery"><div class="slide-inner">
       <div class="and-step-head">
         <h2 data-i="and_bat_t">Tối ưu hóa pin</h2>
         <p data-i="and_bat_d">Một số máy Android tự đóng ứng dụng chạy nền. Hãy tắt tối ưu hóa pin cho Media Player để nhạc không bị ngắt đột ngột.</p>
@@ -968,8 +989,8 @@
       </div>
     </div></section>
 
-    <!-- Step 7: Finish -->
-    <section class="slide android-only" data-and-step="7"><div class="slide-inner">
+    <!-- Step 8: Finish -->
+    <section class="slide android-only" data-and-step="8"><div class="slide-inner">
       <div class="and-step-head">
         <h2 data-i="and_done_t">Mọi thứ đã sẵn sàng!</h2>
         <p data-i="and_done_d">Nhấn nút bên dưới để quét toàn bộ nhạc trên thiết bị và bắt đầu thưởng thức.</p>
@@ -1026,7 +1047,7 @@
     try { return (window.parent && window.parent.AndroidBridge) || window.AndroidBridge || null; } catch (e) { return null; }
   }
 
-  var TOTAL = isAndroid ? 8 : 5;
+  var TOTAL = isAndroid ? 9 : 5;
   var T = {
     vi: {
       hdr_sub:'Hướng dẫn bắt đầu', skip:'Bỏ qua', back:'Quay lại', next:'Tiếp theo', finish:'Bắt đầu nghe nhạc',
@@ -1094,6 +1115,11 @@
       and_notif_t:'Thông báo',
       and_notif_d:'Bật thông báo để điều khiển phát nhạc ngay từ màn hình khoá và thanh thông báo hệ thống.',
       and_notif_btn:'Bật thông báo',
+      and_imp_t:'Khôi phục dữ liệu',
+      and_imp_d:'Nếu bạn đã xuất tệp sao lưu (.json) từ trước, hãy chọn tệp đó để khôi phục cài đặt, danh sách phát, bài yêu thích và thư mục loại trừ.',
+      and_imp_btn:'Chọn tệp sao lưu (.json)',
+      and_imp_done:'Đã nhập dữ liệu ({n} mục)',
+      and_imp_err:'Tệp sao lưu không hợp lệ hoặc không đọc được.',
       and_dir_t:'Thư mục loại trừ',
       and_dir_d:'Mặc định toàn bộ thư mục chứa nhạc đều được quét. Bạn có thể chọn bỏ qua các thư mục không muốn hiển thị (như ghi âm, nhạc chuông...).',
       and_dir_btn:'Chọn thư mục bỏ qua',
@@ -1177,6 +1203,11 @@
       and_notif_t:'Notifications',
       and_notif_d:'Enable notifications to control your music from the lock screen and notification shade.',
       and_notif_btn:'Enable Notifications',
+      and_imp_t:'Import backup data',
+      and_imp_d:'If you exported a backup file (.json) earlier, pick it here to restore your settings, playlists, liked tracks and excluded folders.',
+      and_imp_btn:'Choose backup file (.json)',
+      and_imp_done:'Data restored ({n} items)',
+      and_imp_err:'Invalid or unreadable backup file.',
       and_dir_t:'Excluded folders',
       and_dir_d:'All folders are scanned by default. Pick any locations you want to ignore when building your library.',
       and_dir_btn:'Choose folders to ignore',
@@ -1590,6 +1621,72 @@
   });
   $('#and-btn-bat-skip').addEventListener('click', function () { go(st.step + 1); });
   $('#and-btn-dir-skip').addEventListener('click', function () { go(st.step + 1); });
+  var impSkipBtn = $('#and-btn-imp-skip');
+  var impPickBtn = $('#and-btn-imp-pick');
+  var impFileEl = $('#and-imp-file');
+  var impStatusEl = $('#and-imp-status');
+  if (impSkipBtn) impSkipBtn.addEventListener('click', function () { go(st.step + 1); });
+  if (impPickBtn && impFileEl) {
+    impPickBtn.addEventListener('click', function () { impFileEl.value = ''; impFileEl.click(); });
+    impFileEl.addEventListener('change', function () {
+      var file = impFileEl.files && impFileEl.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var d = T[st.lang];
+        try {
+          var raw = JSON.parse(String(reader.result || ''));
+          var lsMap = raw && typeof raw === 'object' ? (raw.localStorage && typeof raw.localStorage === 'object' ? raw.localStorage : (raw.data && typeof raw.data === 'object' ? raw.data : null)) : null;
+          if (!lsMap || (raw.app && raw.app !== 'MediaPlayer')) throw new Error('bad_schema');
+          var count = 0;
+          Object.keys(lsMap).forEach(function (k) {
+            if (!k || k.indexOf('getting_started_') === 0) return;
+            var v = lsMap[k];
+            if (typeof v === 'string') {
+              try { localStorage.setItem(k, v); count++; } catch (e) {}
+            }
+          });
+          if (Array.isArray(raw.excludedDirs)) {
+            var ab = getAB();
+            if (ab && typeof ab.setExcludedDirectoriesJson === 'function') {
+              try { ab.setExcludedDirectoriesJson(JSON.stringify(raw.excludedDirs)); count++; } catch (e) {}
+            }
+          }
+          if (lsMap.settings_language === 'vi' || lsMap.settings_language === 'en') st.lang = lsMap.settings_language;
+          if (lsMap.settings_theme === 'dark' || lsMap.settings_theme === 'light' || lsMap.settings_theme === 'system') st.theme = lsMap.settings_theme;
+          if (lsMap.settings_accent) st.accent = lsMap.settings_accent;
+          var sc = parseInt(lsMap.settings_ui_scale, 10);
+          if (sc >= 50 && sc <= 200) st.scale = sc;
+          applyLang();
+          applyPalette();
+          if (impPickBtn) impPickBtn.classList.add('granted');
+          var impIco = $('#and-ico-imp'); if (impIco) impIco.style.display = '';
+          if (impStatusEl) {
+            impStatusEl.style.color = 'var(--primary)';
+            impStatusEl.textContent = T[st.lang].and_imp_done.replace('{n}', count);
+          }
+          toParent({ type: 'gs-imported', count: count, settings: { lang: st.lang, theme: st.theme, accent: st.accent, scale: st.scale } });
+          var slides = visibleSlides();
+          var batSlide = document.querySelector('.slide.android-only[data-and-role="battery"]');
+          var batIdx = batSlide ? slides.indexOf(batSlide) : 7;
+          if (batIdx < 0) batIdx = Math.min(TOTAL - 1, 7);
+          setTimeout(function () { go(batIdx); }, 420);
+        } catch (err) {
+          if (impStatusEl) {
+            impStatusEl.style.color = '#ffb4ab';
+            impStatusEl.textContent = d.and_imp_err;
+          }
+        }
+      };
+      reader.onerror = function () {
+        if (impStatusEl) {
+          impStatusEl.style.color = '#ffb4ab';
+          impStatusEl.textContent = T[st.lang].and_imp_err;
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    });
+  }
   $$('.and-theme-card').forEach(function (card) {
     card.addEventListener('click', function () {
       st.theme = card.dataset.andTheme;
@@ -1738,7 +1835,7 @@
         document.documentElement.classList.add('is-android');
       }
       if (typeof d.isAndroidApp === 'boolean') isAndroidApp = d.isAndroidApp;
-      TOTAL = isAndroid ? 8 : 5;
+      TOTAL = isAndroid ? 9 : 5;
       if (d.systemAccent) st.systemAccent = d.systemAccent;
       st.accents = d.accents || st.accents;
       st.parentScale = d.parentScale || 1;
