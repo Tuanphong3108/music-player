@@ -395,7 +395,16 @@
                 outputToast.classList.remove('zoom-out', 'fade-out');
             }, mode === 'zoom' ? 250 : 1850);
         }
+        // Toast "Đang sử dụng <thiết bị>" chỉ cho bản PC, và chỉ sau khi màn hình khởi động đã ẩn
+        let pendingOutputName = null;
+        const isLoadingDone = () => !document.documentElement.classList.contains('lo-active');
+        const isPcUi = () => !window.IS_ANDROID_APP && !(navigator.userAgentData ? navigator.userAgentData.mobile : /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
+        window.addEventListener('mp-loading-done', () => {
+            if (pendingOutputName !== null) { const n = pendingOutputName; pendingOutputName = null; showOutputToast(n); }
+        });
         function showOutputToast(name) {
+            if (!isPcUi()) return;
+            if (!isLoadingDone()) { pendingOutputName = name; return; }
             { const g = document.getElementById('getting-started-overlay'); if (g && g.style.display === 'block') return; }
             const tpl = currentLangDict['toast.output_using'] || 'Đang sử dụng {device}';
             showToast(tpl.replace('{device}', name), 'headphones', 5000);
@@ -1015,6 +1024,7 @@
                         loader.style.visibility = 'hidden';
                         try { loader.hidePopover(); } catch (e) {}
                         document.documentElement.classList.remove('lo-active');
+                        window.dispatchEvent(new Event('mp-loading-done'));
                     }, 1300);
                 }, wait);
             };

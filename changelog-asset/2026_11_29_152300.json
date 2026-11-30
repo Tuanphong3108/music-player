@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Toast \"Đang sử dụng <thiết bị>\" chỉ hiện trên bản PC và chỉ sau khi màn hình khởi động đã ẩn",
+      "icon": "headphones"
+    },
+    {
       "content": "Thông báo \"Ứng dụng vừa bị đóng đột ngột\" không còn hiện khi bạn tự vuốt đóng app hoặc khi nhạc đang tạm dừng lúc app bị đóng",
       "icon": "notifications_off"
     },
@@ -75,6 +79,10 @@
     }
   ],
   "en": [
+    {
+      "content": "The \"Now using <device>\" toast now only shows on desktop and only after the loading screen has gone",
+      "icon": "headphones"
+    },
     {
       "content": "The \"App recovered from an unexpected stop\" notice no longer shows when you swipe the app away or when music was paused before it closed",
       "icon": "notifications_off"
