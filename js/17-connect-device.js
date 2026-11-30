@@ -118,7 +118,9 @@
         el.setAttribute('aria-valuenow', String(v));
         const icEl = el.querySelector('.cd-vol-ic .material-symbols-rounded');
         if (icEl) icEl.textContent = v === 0 ? 'volume_off' : (v < 50 ? 'volume_down' : 'volume_up');
-        el.classList.toggle('ic-r', el.offsetWidth * v / 100 < 52);
+        const aw = el.offsetWidth * v / 100;
+        el.classList.toggle('ic-r', aw < 52);
+        el.classList.toggle('ic-z', aw < 12);
         const t = root.querySelector('#cd-vol-pct');
         if (t) t.textContent = v + '%';
     }
