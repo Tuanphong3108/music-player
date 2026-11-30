@@ -2802,7 +2802,8 @@ public class MainActivity extends Activity {
         if (depth == 1) {
             String top = dir.getName() == null ? "" : dir.getName().toLowerCase();
             if ("android".equals(top) || "obb".equals(top) || "coloros".equals(top)
-                    || "miui".equals(top) || "heytap".equals(top)) return;
+                    || "miui".equals(top) || "heytap".equals(top)
+                    || "notifications".equals(top) || "ringtones".equals(top) || "alarms".equals(top)) return;
         }
         if (isPathExcluded(dirPath, excluded)) return;
         try {
@@ -2895,7 +2896,11 @@ public class MainActivity extends Activity {
                         android.provider.MediaStore.Audio.Media.ARTIST,
                         android.provider.MediaStore.Audio.Media.ALBUM,
                         android.provider.MediaStore.Audio.Media.ALBUM_ID,
-                        android.provider.MediaStore.Audio.Media.YEAR
+                        android.provider.MediaStore.Audio.Media.YEAR,
+                        android.provider.MediaStore.Audio.Media.IS_MUSIC,
+                        android.provider.MediaStore.Audio.Media.IS_NOTIFICATION,
+                        android.provider.MediaStore.Audio.Media.IS_RINGTONE,
+                        android.provider.MediaStore.Audio.Media.IS_ALARM
                 };
                 if (Build.VERSION.SDK_INT >= 30) {
                     // ALBUM_ARTIST chỉ có trong MediaStore từ Android 11
@@ -2919,6 +2924,10 @@ public class MainActivity extends Activity {
                         int albumIdCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.ALBUM_ID);
                         int albumArtistCol = c.getColumnIndex("album_artist");
                         int yearCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.YEAR);
+                        int isMusicCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.IS_MUSIC);
+                        int isNotifCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.IS_NOTIFICATION);
+                        int isRingCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.IS_RINGTONE);
+                        int isAlarmCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.IS_ALARM);
                         while (c.moveToNext()) {
                             long audioId = c.getLong(idCol);
                             String path = dataCol >= 0 ? c.getString(dataCol) : null;
@@ -2936,8 +2945,20 @@ public class MainActivity extends Activity {
                                     || ln.endsWith(".mkv") || ln.endsWith(".mov") || ln.endsWith(".ogv")
                                     || ln.endsWith(".3gp") || ln.endsWith(".avi")) continue;
 
+                            boolean isMusic = isMusicCol < 0 || c.getInt(isMusicCol) != 0;
+                            boolean isSysSound = (isNotifCol >= 0 && c.getInt(isNotifCol) != 0)
+                                    || (isRingCol >= 0 && c.getInt(isRingCol) != 0)
+                                    || (isAlarmCol >= 0 && c.getInt(isAlarmCol) != 0);
+                            if (isSysSound && !isMusic) {
+                                seenPaths.add(path.toLowerCase());
+                                continue;
+                            }
+
                             long durMs = durCol >= 0 ? c.getLong(durCol) : 0L;
-                            if (minDurMs > 0 && durMs > 0 && durMs < minDurMs) continue;
+                            if (minDurMs > 0 && durMs > 0 && durMs < minDurMs) {
+                                seenPaths.add(path.toLowerCase());
+                                continue;
+                            }
 
                             String mTitle = titleCol >= 0 ? c.getString(titleCol) : "";
                             String mArtist = artistCol >= 0 ? c.getString(artistCol) : "";
@@ -2950,7 +2971,10 @@ public class MainActivity extends Activity {
                                 // Double-check: nếu không còn là âm thanh mặc định của hệ thống thì dọn ngay cả trong lúc quét
                                 cleanupUnusedManagedSoundsSync(MainActivity.this, null);
                                 managedSoundKeys = loadManagedSoundKeys();
-                                if (isManagedSoundAlbum(mAlbum) || isManagedSoundTracked(managedSoundKeys, path, itemUri.toString(), audioId)) continue;
+                                if (isManagedSoundAlbum(mAlbum) || isManagedSoundTracked(managedSoundKeys, path, itemUri.toString(), audioId)) {
+                                    seenPaths.add(path.toLowerCase());
+                                    continue;
+                                }
                             }
                             if (isSystemSoundFilePath(path)) continue;
 
