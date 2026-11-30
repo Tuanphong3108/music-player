@@ -1121,7 +1121,7 @@
                     const dlUrl = (apkAsset && apkAsset.browser_download_url) || rel.html_url || 'https://github.com/Tuanphong3108/music-player/releases';
                     const isEn = /^en/i.test(localStorage.getItem('settings_language') || '');
                     const progWrap = document.getElementById('android-update-progress-wrap');
-                    const progFill = document.getElementById('android-update-progress-fill');
+                    const progFill = document.getElementById('android-update-progress');
                     const progText = document.getElementById('android-update-progress-text');
                     const btnInner = document.getElementById('android-update-btn');
                     const fromVer = curVerName || String(curVerCode);
@@ -1174,7 +1174,7 @@
                             btnInner.textContent = isEn ? 'Update' : 'Cập nhật';
                         }
                         if (progWrap) progWrap.classList.add('show');
-                        if (progFill) progFill.style.width = '0%';
+                        if (progFill) progFill.setAttribute('value', '0');
                         if (progText) progText.textContent = isEn ? 'Downloading update... 0%' : 'Đang tải bản cập nhật... 0%';
                         const apkUrl = (apkAsset && apkAsset.browser_download_url) || '';
                         if (AB && AB.startUpdateDownload && apkUrl) {
@@ -1230,12 +1230,13 @@
                     }
                     updateCheckBound = true;
                     window.__onAndroidUpdateProgress = function (pct, doneBytes, totalBytes) {
-                        if (!progWrap) progWrap.classList.add('show');
+                        if (progWrap) progWrap.classList.add('show');
                         if (pct >= 0) {
-                            if (progFill) progFill.style.width = pct + '%';
+                            if (progFill) progFill.setAttribute('value', String(Math.min(1, pct / 100)));
                             if (progText) progText.textContent = (isEn ? 'Downloading update... ' : 'Đang tải bản cập nhật... ') + pct + '%';
                         } else {
                             const mb = (doneBytes / (1024 * 1024)).toFixed(2);
+                            if (progFill) progFill.removeAttribute('value');
                             if (progText) progText.textContent = (isEn ? `Downloading... ${mb} MB` : `Đang tải... ${mb} MB`);
                         }
                         if (pct >= 100 && progText) {
@@ -1321,7 +1322,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_11_30_android_feedback_mailtoa', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_11_30_android_feedback_mailtoab', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}

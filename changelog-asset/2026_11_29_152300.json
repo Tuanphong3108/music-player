@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Thanh tiến trình tải xuống và quét thiết bị chuyển sang dạng sóng Material 3 Expressive; khi không biết phần trăm sẽ chạy dạng không xác định (không hiện %)",
+      "icon": "waves"
+    },
+    {
       "content": "Sửa thanh âm lượng Connect device khi về 0%: tay cầm không còn lòi ra, icon tự dời sang phải và bám theo tay cầm khi không đủ chỗ",
       "icon": "volume_up"
     },
@@ -63,6 +67,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Download and device-scan progress now use the Material 3 Expressive wavy indicator; when the percentage is unknown it runs as indeterminate (no %)",
+      "icon": "waves"
+    },
     {
       "content": "Fixed the Connect device volume slider at 0%: handle no longer sticks out, and the icon moves right and follows the handle when there is not enough room",
       "icon": "volume_up"

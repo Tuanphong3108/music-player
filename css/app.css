@@ -1450,14 +1450,11 @@
         #android-update-banner:not(.fullscreen-toast) #android-update-title { font-size: calc(16px * var(--font-scale-factor, 1)) !important; line-height: 1.25; }
         #android-update-banner:not(.fullscreen-toast) #android-update-sub { white-space: normal; font-weight: 600 !important; opacity: .78 !important; line-height: 1.35; }
         #android-update-banner:not(.fullscreen-toast) > div:last-child { justify-content: flex-end; }
-        #android-update-banner:not(.fullscreen-toast) #android-update-progress-track { height: 8px; }
-        #android-update-banner.fullscreen-toast #android-update-progress-wrap { width: 100%; margin-top: 12px; gap: 8px; }
-        #android-update-banner.fullscreen-toast #android-update-progress-track { height: 10px; }
+                #android-update-banner.fullscreen-toast #android-update-progress-wrap { width: 100%; margin-top: 12px; gap: 8px; }
         #android-update-banner.fullscreen-toast > div:last-child { justify-content: center; width: 100%; margin-top: 8px; }
         #android-update-progress-wrap { display: none; margin-top: 8px; flex-direction: column; gap: 4px; }
         #android-update-progress-wrap.show { display: flex; }
-        #android-update-progress-track { width: 100%; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--md-sys-color-on-primary-container) 20%, transparent); overflow: hidden; }
-        #android-update-progress-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--md-sys-color-primary); transition: width .2s ease; }
+        #android-update-progress { display: block; width: 100%; --wp-color: var(--md-sys-color-primary); --wp-track: color-mix(in srgb, var(--md-sys-color-on-primary-container) 22%, transparent); }
         html.android-pip-mode .top-bar,
         html.android-pip-mode .playlist-card,
         html.android-pip-mode .player-shell,
@@ -2772,8 +2769,8 @@ html:not(.no-glass) #cd-sheet .cd-scrim { -webkit-backdrop-filter: blur(8px); ba
 /* Scanning pill + M3 linear progress */
 #cd-sheet .cd-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--md-sys-color-secondary-container, #4a4458); color: var(--md-sys-color-on-secondary-container, #e8def8); font-size: 13px; font-weight: 600; margin: 2px 0 4px; }
 #cd-sheet .cd-pill .material-symbols-rounded { font-size: 17px; }
-#cd-sheet .cd-lp { width: 100%; --md-linear-progress-active-indicator-color: var(--md-sys-color-primary, #d0bcff); --md-linear-progress-track-color: color-mix(in srgb, var(--md-sys-color-on-surface, #fff) 14%, transparent); --md-linear-progress-track-height: 4px; --md-linear-progress-active-indicator-height: 4px; --md-linear-progress-track-shape: 2px; }
-#cd-sheet .cd-lp-gap { height: 4px; }
+#cd-sheet .cd-lp { display: block; width: 100%; --wp-color: var(--md-sys-color-primary, #d0bcff); --wp-track: color-mix(in srgb, var(--md-sys-color-on-surface, #fff) 14%, transparent); }
+#cd-sheet .cd-lp-gap { height: 12px; }
 
 /* MD3E Grouped Device List */
 #cd-sheet .cd-list { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; }
