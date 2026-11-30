@@ -7,7 +7,7 @@
     const icon = (n, cls) => '<span class="material-symbols-rounded' + (cls ? ' ' + cls : '') + '">' + n + '</span>';
 
     let root = null, tab = 'controls', page = 'main', scanning = false, scanTimer = 0, pollTimer = 0, lastSig = '', seq = 0;
-    const state = { devs: [], cast: [], castState: { casting: false, name: '' }, conn: { wifi: false, bt: false }, vol: 0 };
+    const state = { devs: [], cast: [], castState: { casting: false, name: '' }, conn: { wifi: false, wifiName: '', bt: false }, vol: 0 };
 
     function readState() {
         const ab = AB(); if (!ab) return;
@@ -45,6 +45,8 @@
         const ic = casting ? 'cast_connected' : (isPhone ? 'smartphone' : (kindIcon[active.kind] || 'speaker'));
         const v = Math.max(0, Math.min(100, Math.round(state.vol)));
         const wifi = !!state.conn.wifi, bt = !!state.conn.bt;
+        const wifiName = (state.conn && state.conn.wifiName) ? String(state.conn.wifiName).trim() : '';
+        const wifiSub = wifi ? (wifiName || T('cd.connected', 'Đã kết nối')) : T('cd.not_connected', 'Chưa kết nối');
         const volIco = v === 0 ? 'volume_off' : (v < 50 ? 'volume_down' : 'volume_up');
         return `<div class="cd-card cd-now">
                 <div class="cd-now-top">
@@ -61,7 +63,7 @@
             </div>
             <div class="cd-sec"><div><h3>${esc(T('cd.connectivity', 'Kết nối'))}</h3><p>${esc(T('cd.connectivity_d', 'Quản lý sóng đang bật và quét lại'))}</p></div><button type="button" class="cd-round${scanning ? ' spin' : ''}" data-act="rescan" aria-label="${esc(T('cd.rescan', 'Quét lại'))}">${icon('refresh')}</button></div>
             <div class="cd-chips">
-                <button type="button" class="cd-chip${wifi ? ' on' : ''}" data-act="wifi"><span class="cd-ico">${icon(wifi ? 'wifi' : 'wifi_off')}</span><div><b>${esc(T('cd.wifi', 'Wi‑Fi'))}</b><span>${esc(wifi ? T('cd.connected', 'Đã kết nối') : T('cd.not_connected', 'Chưa kết nối'))}</span></div></button>
+                <button type="button" class="cd-chip${wifi ? ' on' : ''}" data-act="wifi"><span class="cd-ico">${icon(wifi ? 'wifi' : 'wifi_off')}</span><div><b>${esc(T('cd.wifi', 'Wi‑Fi'))}</b><span>${esc(wifiSub)}</span></div></button>
                 <button type="button" class="cd-chip${bt ? ' on' : ''}" data-act="bt"><span class="cd-ico">${icon(bt ? 'bluetooth' : 'bluetooth_disabled')}</span><div><b>Bluetooth</b><span>${esc(bt ? T('cd.on', 'Bật') : T('cd.off', 'Tắt'))}</span></div></button>
             </div>`;
     }
