@@ -265,6 +265,16 @@
                     + '[Nội dung email được tạo tự động từ hệ thống của Media Player]';
             }
 
+            // Trên Android WebView: mặc định mở thẳng ứng dụng email qua mailto, không hiện bảng chọn webmail
+            if (window.IS_ANDROID_APP) {
+                window.location.href = buildMailUrl('mailto', { subject, body });
+                feedbackModal.classList.remove('open');
+                feedbackContent.value = '';
+                feedbackTypeBug.checked = true;
+                feedbackTypeSuggestion.checked = false;
+                return;
+            }
+
             // Hỏi người dùng muốn gửi bằng dịch vụ mail nào
             pendingMail = { subject, body };
             mailDialog.show();
