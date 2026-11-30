@@ -255,7 +255,7 @@
     </div>
 
     <!-- Loading Screen: chữ "Media Player" ở giữa, đợi tải xong phông chữ + icon rồi trượt lên và mờ dần -->
-    <div id="loading-overlay">
+    <div id="loading-overlay" popover="manual">
         <div id="loading-title" aria-label="Media Player" role="img">Media Player</div>
         <div id="loading-by">By Phong VN</div>
         <!--
@@ -266,6 +266,10 @@
         -->
         <a id="loading-report-btn" title="Báo cáo lỗi khẩn cấp" data-i18n-title="loading.report_title" href="mailto:phongvn406@gmail.com"><span data-i18n="loading.report_btn">BÁO CÁO</span></a>
     </div>
+    <script>
+        // Đưa màn hình chờ lên top layer (che cả mini player, toast, popover khác) ngay khi có DOM
+        try { document.documentElement.classList.add('lo-active'); document.getElementById('loading-overlay').showPopover(); } catch (e) {}
+    </script>
 
     <!-- Loading Overlay for Metadata Editor -->
     <div id="metadata-loading-overlay">

@@ -1011,7 +1011,11 @@
                 const wait = Math.max(0, MIN_SHOW - (performance.now() - t0));
                 setTimeout(() => {
                     loader.classList.add('done');
-                    setTimeout(() => { loader.style.visibility = 'hidden'; }, 1300);
+                    setTimeout(() => {
+                        loader.style.visibility = 'hidden';
+                        try { loader.hidePopover(); } catch (e) {}
+                        document.documentElement.classList.remove('lo-active');
+                    }, 1300);
                 }, wait);
             };
             Promise.race([allReady, new Promise(r => setTimeout(r, MAX_WAIT))]).then(hideLoading);

@@ -159,8 +159,10 @@
         #loading-overlay {
             position: fixed; inset: 0; background: var(--md-sys-color-surface);
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            z-index: 2000; transition: opacity .5s ease .12s, visibility 0s linear .65s;
+            z-index: 2147483000; transition: opacity .5s ease .12s, visibility 0s linear .65s;
+            margin: 0; padding: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden; color: var(--md-sys-color-on-surface);
         }
+        html.lo-active [popover]:not(#loading-overlay) { display: none !important; }
         #loading-overlay.done { opacity: 0; visibility: hidden; pointer-events: none; }
         #loading-title {
             font-family: 'Google Sans Flex', sans-serif; font-weight: 700; font-variation-settings: "ROND" 100;
@@ -171,7 +173,7 @@
         }
         #loading-by {
             margin-top: 10px; font-family: 'Google Sans Flex', sans-serif; font-weight: 500; font-variation-settings: "ROND" 100;
-            font-size: 14px; line-height: 20px; letter-spacing: .6px; color: var(--md-sys-color-primary); opacity: 0; transform: translateY(8px);
+            font-size: 14px; line-height: 20px; letter-spacing: .6px; color: var(--md-sys-color-on-surface); opacity: 0; transform: translateY(8px);
             transition: opacity .5s ease .15s, transform .6s cubic-bezier(.34,1.56,.64,1) .15s;
         }
         #loading-overlay.ready #loading-title { opacity: 1; transform: none; }
