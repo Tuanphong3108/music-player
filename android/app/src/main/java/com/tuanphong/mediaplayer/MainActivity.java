@@ -477,6 +477,7 @@ public class MainActivity extends Activity {
                 boolean wantsImage = false;
                 boolean wantsPlaylist = false;
                 boolean wantsFont = false;
+                boolean wantsJson = false;
                 if (accept != null) {
                     for (String a : accept) {
                         if (a == null) continue;
@@ -487,6 +488,8 @@ public class MainActivity extends Activity {
                             wantsPlaylist = true;
                         } else if (low.contains("font/") || low.endsWith(".ttf") || low.endsWith(".otf") || low.endsWith(".woff") || low.endsWith(".woff2")) {
                             wantsFont = true;
+                        } else if (low.contains("json") || low.endsWith(".json")) {
+                            wantsJson = true;
                         }
                     }
                 }
@@ -523,7 +526,7 @@ public class MainActivity extends Activity {
                 }
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                if (wantsPlaylist || wantsFont) {
+                if (wantsPlaylist || wantsFont || wantsJson) {
                     i.setType("*/*");
                 } else {
                     i.setType("audio/*");
@@ -3972,6 +3975,48 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setQuickPlayPrefs(String json) {
             try { getSharedPreferences("app", MODE_PRIVATE).edit().putString("qp_prefs", json == null ? "" : json).apply(); } catch (Exception ignored) {}
+        }
+
+        /** Lưu tệp sao lưu JSON vào thư mục Downloads/MediaPlayer/ trên thiết bị. */
+        @JavascriptInterface
+        public String saveBackupFile(String fileName, String content) {
+            if (content == null) return "";
+            String safeName = (fileName == null || fileName.trim().isEmpty())
+                    ? ("mediaplayer-backup-" + System.currentTimeMillis() + ".json")
+                    : fileName.replaceAll("[^a-zA-Z0-9._-]", "_");
+            if (!safeName.toLowerCase().endsWith(".json")) safeName += ".json";
+            byte[] bytes = content.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    android.content.ContentValues cv = new android.content.ContentValues();
+                    cv.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, safeName);
+                    cv.put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/json");
+                    cv.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/MediaPlayer");
+                    cv.put(android.provider.MediaStore.Downloads.IS_PENDING, 1);
+                    Uri uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (uri == null) return "";
+                    try (java.io.OutputStream out = getContentResolver().openOutputStream(uri, "w")) {
+                        if (out == null) return "";
+                        out.write(bytes);
+                        out.flush();
+                    }
+                    cv.clear();
+                    cv.put(android.provider.MediaStore.Downloads.IS_PENDING, 0);
+                    getContentResolver().update(uri, cv, null, null);
+                    return "Downloads/MediaPlayer/" + safeName;
+                } else {
+                    File dir = new File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "MediaPlayer");
+                    if (!dir.exists()) dir.mkdirs();
+                    File outFile = new File(dir, safeName);
+                    try (FileOutputStream fos = new FileOutputStream(outFile, false)) {
+                        fos.write(bytes);
+                        fos.flush();
+                    }
+                    return "Downloads/MediaPlayer/" + safeName;
+                }
+            } catch (Throwable t) {
+                return "";
+            }
         }
 
         @JavascriptInterface
