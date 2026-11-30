@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Gửi phản hồi (Android WebView): mặc định mở thẳng ứng dụng email qua liên kết mailto thay vì hiện bảng chọn Gmail / Outlook / Yahoo",
+      "icon": "mail"
+    },
+    {
       "content": "Gửi phản hồi (Mobile): khi bật \"Gửi kèm thông tin hệ thống\", ứng dụng sẽ xin quyền truy cập thông tin thiết bị (và quyền READ_PHONE_STATE trên Android) trước khi tự điền đầy đủ thông số máy, Android/WebView, RAM, bộ nhớ, màn hình, pin, mạng và trạng thái quyền vào email (bản PC giữ nguyên)",
       "icon": "feedback"
     },
@@ -55,6 +59,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Feedback (Android WebView): opens the device's default email app directly via mailto instead of showing the Gmail / Outlook / Yahoo picker dialog",
+      "icon": "mail"
+    },
     {
       "content": "Feedback (Mobile): when \"Include system info\" is checked, the app now asks permission to access device info (plus READ_PHONE_STATE on Android) before automatically filling full device, Android/WebView, RAM, storage, display, battery, network, and permission details into the email (PC stays unchanged)",
       "icon": "feedback"
