@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Thêm Xuất / Nhập dữ liệu sao lưu (.json) trong Cài đặt và bước Khôi phục dữ liệu ở Getting Started Android (nhảy thẳng sang bước tối ưu pin sau khi nhập xong)",
+      "icon": "settings_backup_restore"
+    },
+    {
       "content": "Sao lưu & khôi phục dữ liệu (Xuất / Nhập JSON): thêm nút Xuất dữ liệu và Nhập dữ liệu trong Cài đặt > Chung (lưu vào Downloads/MediaPlayer/ trên Android hoặc tải trực tiếp trên PC); bổ sung bước Khôi phục dữ liệu ngay sau bước Quyền truy cập & Thông báo trên màn hình Getting Started (có nút Bỏ qua lúc này và tự nhảy thẳng sang bước Tối ưu hóa pin sau khi nhập xong)",
       "icon": "settings_backup_restore"
     },
