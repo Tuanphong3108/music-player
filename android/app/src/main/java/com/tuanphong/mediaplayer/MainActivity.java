@@ -4532,6 +4532,31 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean isSystemReduceMotion() {
+            try {
+                if (Build.VERSION.SDK_INT >= 26 && !android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                    return true;
+                }
+            } catch (Throwable ignored) {}
+            try {
+                float anim = android.provider.Settings.Global.getFloat(
+                        getContentResolver(), android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
+                if (anim <= 0f) return true;
+                float trans = android.provider.Settings.Global.getFloat(
+                        getContentResolver(), android.provider.Settings.Global.TRANSITION_ANIMATION_SCALE, 1f);
+                float win = android.provider.Settings.Global.getFloat(
+                        getContentResolver(), android.provider.Settings.Global.WINDOW_ANIMATION_SCALE, 1f);
+                if (trans <= 0f && win <= 0f) return true;
+            } catch (Throwable ignored) {}
+            try {
+                if (android.provider.Settings.Secure.getInt(getContentResolver(), "remove_animations", 0) == 1) {
+                    return true;
+                }
+            } catch (Throwable ignored) {}
+            return false;
+        }
+
+        @JavascriptInterface
         public void requestNearbyPermission() {
             runOnUiThread(() -> {
                 if (hasNearbyPermissionInternal()) {
