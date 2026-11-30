@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Connect device (Android): hiển thị tên mạng Wi‑Fi (SSID) đang kết nối ngay trên thẻ Wi‑Fi (tự quay về \"Đã kết nối\" nếu chưa cấp quyền vị trí)",
+      "icon": "wifi"
+    },
+    {
       "content": "Connect device (Android): thiết kế lại chuẩn Material 3 Expressive (header + thanh chuyển tab cố định không bị cắt chữ, thanh âm lượng dày có khe hở + chấm dừng + icon lồng trong, thẻ Wi‑Fi/Bluetooth gọn không cắt chữ, danh sách thiết bị bo góc nối nhóm) và ẩn hoàn toàn các thiết bị Bluetooth không khả dụng / không phải thiết bị âm thanh",
       "icon": "cast"
     },
@@ -315,6 +319,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Connect device (Android): now displays the connected Wi‑Fi network name (SSID) right on the Wi‑Fi tile (falls back to \"Connected\" if location permission isn't granted)",
+      "icon": "wifi"
+    },
     {
       "content": "Connect device (Android): redesigned to Material 3 Expressive specs (pinned header & connected button group with no clipping, thick expressive volume slider with handle gap, stop dot and inset icon, non-truncating Wi‑Fi/Bluetooth tiles, grouped device list) and hid unavailable/non-audio Bluetooth devices",
       "icon": "cast"
