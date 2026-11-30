@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Toast thông báo: cho phép giãn tối đa gần toàn chiều ngang màn hình (width: max-content) thay vì bị ép nửa màn hình và rớt dòng sớm",
+      "icon": "notifications"
+    },
+    {
       "content": "Cài đặt: sửa lỗi thanh tiêu đề đầu trang tự sáng lên ngay khi vừa mở (do hoạt ảnh phóng to / bố cục 2 cột), làm dịu nền khi cuộn và đổi tên \"Cài đặt hệ thống\" thành \"Cài đặt\"",
       "icon": "settings"
     },
@@ -47,6 +51,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Toast notifications: allowed to expand up to full viewport width (width: max-content) instead of getting squeezed and wrapping early",
+      "icon": "notifications"
+    },
     {
       "content": "Settings: fixed the top header bar falsely lighting up as scrolled right on open (due to scale animation / 2-column layout), softened its scrolled background, and renamed \"System settings\" to \"Settings\"",
       "icon": "settings"
