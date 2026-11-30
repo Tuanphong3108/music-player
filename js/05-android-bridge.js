@@ -1135,6 +1135,8 @@
                     const apkAsset = rel.assets.find(a => /\.apk$/i.test(a.name || ''));
                     const dlUrl = (apkAsset && apkAsset.browser_download_url) || rel.html_url || 'https://github.com/Tuanphong3108/music-player/releases';
                     const isEn = /^en/i.test(localStorage.getItem('settings_language') || '');
+                    const requiresCleanReinstall = compareVerParts(remoteParts, [1, 3, 49]) >= 0
+                        && (Number(curVerCode) > 0 ? Number(curVerCode) <= 348 : compareVerParts(localParts, [1, 3, 48]) <= 0);
                     const progWrap = document.getElementById('android-update-progress-wrap');
                     const progFill = document.getElementById('android-update-progress');
                     const progText = document.getElementById('android-update-progress-text');
@@ -1152,7 +1154,18 @@
                         ? `Version ${fromVer} → ${toVer}`
                         : `Phiên bản ${fromVer} → ${toVer}`;
                     if (descEl) {
-                        descEl.innerHTML = '<p>' + escHtml(isEn
+                        const cleanReinstallNotice = requiresCleanReinstall
+                            ? `<div style="margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--md-sys-color-error-container,#93000a);color:var(--md-sys-color-on-error-container,#ffdad6);font-size:13px;line-height:1.45;">
+                                <div style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:4px;">
+                                    <span class="material-symbols-rounded" style="font-size:18px;">warning</span>
+                                    <span>${escHtml(isEn ? 'Uninstall old version required' : 'Cần gỡ bản cũ trước khi cài bản mới')}</span>
+                                </div>
+                                <div>${escHtml(isEn
+                                    ? 'This release uses a new signing key for security. Android cannot install it over older versions (v1.3.48 and earlier). Download the APK via your browser first, uninstall the current app, then install the downloaded APK. Your music files on the device are not affected.'
+                                    : 'Từ phiên bản này, ứng dụng sử dụng chữ ký bảo mật mới nên Android không cho cài đè lên bản cũ (v1.3.48 trở xuống). Hãy tải tệp APK bằng trình duyệt về thư mục Tải xuống, gỡ cài đặt ứng dụng hiện tại rồi cài bản mới. Tệp nhạc trên máy sẽ không bị ảnh hưởng.')}</div>
+                            </div>`
+                            : '';
+                        descEl.innerHTML = cleanReinstallNotice + '<p>' + escHtml(isEn
                             ? `Upgrade from ${fromVer} to ${toVer}.`
                             : `Nâng cấp từ phiên bản ${fromVer} lên ${toVer}.`) + '</p>' + renderReleaseMarkdown(releaseNotes);
                         setupUpdateDescScrollHint(descEl);
@@ -1173,13 +1186,27 @@
                             dismissEl.textContent = isEn ? 'Cancel' : 'Hủy';
                         }
                         if (btnInner) {
-                            btnInner.textContent = isEn ? 'Update' : 'Cập nhật';
+                            btnInner.textContent = requiresCleanReinstall
+                                ? (isEn ? 'Download APK (browser)' : 'Tải APK (trình duyệt)')
+                                : (isEn ? 'Update' : 'Cập nhật');
                             btnInner.disabled = false;
                         }
                         if (progWrap) progWrap.classList.remove('show');
                     };
 
                     const triggerDownloadNow = () => {
+                        if (requiresCleanReinstall) {
+                            if (progWrap) progWrap.classList.add('show');
+                            if (progFill) progFill.setAttribute('value', '1');
+                            if (progText) {
+                                progText.textContent = isEn
+                                    ? 'Opening browser to save APK to Downloads. Uninstall the old app, then install the new APK.'
+                                    : 'Đang mở trình duyệt để lưu APK vào Tải xuống. Hãy gỡ bản cũ rồi cài tệp vừa tải.';
+                            }
+                            const w = window.open(dlUrl, '_blank', 'noopener');
+                            if (!w) window.location.href = dlUrl;
+                            return;
+                        }
                         if (dismissEl) {
                             dismissEl.style.display = '';
                             dismissEl.textContent = isEn ? 'Cancel' : 'Hủy';
@@ -1352,7 +1379,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_11_30_android_reduce_motion', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_11_30_keystore_migration', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
