@@ -1352,7 +1352,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_11_30_lib_refresh_bg_scan', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_11_30_perf_motion_system', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
