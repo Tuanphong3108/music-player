@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Sửa lỗi màu nền và độ tương phản chữ trong bảng Connect device ở Chế độ sáng (thẻ Wi-Fi / Bluetooth bị mờ chữ trắng, nút quét lại và thanh chuyển Controls / Devices bị dính nền tối)",
+      "icon": "light_mode"
+    },
+    {
       "content": "Màn hình chờ (Loading) tự động ẩn ngay lập tức khi màn hình Getting Started hiện lên, không che mất phần chào mừng",
       "icon": "bolt"
     },
@@ -83,6 +87,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed Light Mode surface and text contrast in the Connect device sheet (invisible light text on Wi-Fi / Bluetooth tiles, dark backgrounds stuck on the rescan button and Controls / Devices bar)",
+      "icon": "light_mode"
+    },
     {
       "content": "The loading screen now hides immediately as soon as Getting Started appears instead of covering the welcome screen",
       "icon": "bolt"
