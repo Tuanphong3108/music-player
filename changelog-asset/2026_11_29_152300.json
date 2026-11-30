@@ -2,7 +2,7 @@
   "date": "2026-11-29",
   "vi": [
     {
-      "content": "Làm mới thư viện (Mobile): hiện thanh tiến trình dạng sóng không % (MD3E indeterminate) ngay dưới thanh tab thư viện và dưới hàng nút Action trong chi tiết Danh sách phát khi đang quét lại, đồng thời tự động kiểm tra bản cập nhật mới (cả bản web/SW lẫn APK Android)",
+      "content": "Làm mới thư viện (Mobile): hiện thanh tiến trình dạng sóng không % (MD3E indeterminate) ngay dưới thanh tab thư viện và dưới hàng nút Action trong chi tiết Danh sách phát trong suốt quá trình quét lại lẫn quét ngầm đọc metadata/ảnh bìa (tránh hiểu lầm app quét thiếu), đồng thời tự động kiểm tra bản cập nhật mới (cả bản web/SW lẫn APK Android)",
       "icon": "refresh"
     },
     {
@@ -92,7 +92,7 @@
   ],
   "en": [
     {
-      "content": "Library refresh (Mobile): displays an indeterminate MD3E wavy progress bar right below the library tabs and below the Action buttons in Playlist Detail while rescanning, and automatically checks for new updates (both web/SW and Android APK)",
+      "content": "Library refresh (Mobile): displays an indeterminate MD3E wavy progress bar right below the library tabs and below the Action buttons in Playlist Detail throughout both manual rescanning and background metadata/cover scanning (so users know scanning is still in progress), and automatically checks for new updates (both web/SW and Android APK)",
       "icon": "refresh"
     },
     {
