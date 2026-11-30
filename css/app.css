@@ -1898,6 +1898,18 @@
             background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);
         }
         html.m-ui .m-lib-tab:active { transform: scale(.96); }
+        html.m-ui .m-lib-refresh-bar {
+            display: none; flex-shrink: 0; width: 100%; padding: 2px 2px 4px; box-sizing: border-box;
+        }
+        html.m-ui .m-lib-refresh-bar wavy-progress {
+            display: block; width: 100%;
+            --wp-color: var(--md-sys-color-primary);
+            --wp-track: var(--md-sys-color-secondary-container);
+        }
+        html.m-ui #m-library-home.m-lib-refreshing > #m-lib-refresh-bar,
+        html.m-ui #m-library-home.m-lib-refreshing #m-pld-refresh-bar { display: block; }
+        html.m-ui #m-library-home #m-lib-tabs[style*="display: none"] + #m-lib-refresh-bar,
+        html.m-ui body.m-selecting #m-lib-refresh-bar { display: none !important; }
         html.m-ui .m-sel-bar { display: none; align-items: center; gap: 4px; flex-shrink: 0; padding: 2px 0 4px; min-height: 44px; }
         html.m-ui body.m-selecting .m-sel-bar { display: flex; }
         html.m-ui body.m-selecting #m-lib-tabs { display: none !important; }
