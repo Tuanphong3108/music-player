@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Sửa lỗi nút Phát/Tạm dừng đôi khi vẫn hiện icon Tạm dừng khi nhạc đã dừng từ thanh thông báo, tai nghe, mất Audio Focus hoặc hết bài — đồng bộ tức thì theo sự kiện pause/ended và khi quay lại ứng dụng",
+      "icon": "play_circle"
+    },
+    {
       "content": "Connect device (Android): chặn bấm xuyên xuống thanh tua khi đang mở sheet và sửa lỗi đang kéo thanh âm lượng thì tự bị nhả tay do chu kỳ làm mới 2 giây dựng lại DOM",
       "icon": "volume_up"
     },
@@ -323,6 +327,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed the Play/Pause button occasionally staying stuck on the Pause icon when playback was paused externally (notification shade, headset, audio focus loss, or track end) — now syncs immediately on pause/ended and when returning to the app",
+      "icon": "play_circle"
+    },
     {
       "content": "Connect device (Android): blocked touch-through to the seek bar while the sheet is open and fixed the volume slider releasing mid-drag when the 2-second refresh rebuilt its DOM",
       "icon": "volume_up"
