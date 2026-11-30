@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Bảo mật ký ứng dụng Android & cảnh báo cho bản APK cũ: loại bỏ tệp keystore công khai (release.jks) và mật khẩu cứng khỏi mã nguồn sang GitHub Secrets; các bản APK cũ (v1.3.48 trở xuống) sẽ hiện thông báo cần gỡ bản cũ trước khi cài bản mới và mở trình duyệt tải APK về thư mục Tải xuống thay vì bộ nhớ đệm nội bộ",
+      "icon": "security"
+    },
+    {
       "content": "Hiệu năng & hiệu ứng (Android): sửa lỗi tùy chọn \"Theo cài đặt hệ thống\" không nhận diện khi bật \"Xóa hình động\" trong Trợ năng do WebView không cập nhật media query — bổ sung cầu nối AndroidBridge.isSystemReduceMotion() và tự đồng bộ lại mỗi khi quay lại ứng dụng",
       "icon": "accessibility_new"
     },
@@ -103,6 +107,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android signing security & legacy APK update notice: removed the committed keystore (release.jks) and hardcoded passwords from the repository in favor of GitHub Secrets; older APK versions (v1.3.48 and earlier) now display a clean-reinstall warning and open the APK download in the external browser so the file stays in Downloads after uninstalling",
+      "icon": "security"
+    },
     {
       "content": "Performance & effects (Android): fixed \"Follow system setting\" not detecting the OS \"Remove animations\" accessibility toggle (Android WebView does not always update prefers-reduced-motion) by querying AndroidBridge.isSystemReduceMotion() and re-syncing on app resume",
       "icon": "accessibility_new"
