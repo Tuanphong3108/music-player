@@ -5,3 +5,6 @@ android/.gradle/
 Thumbs.db
 Desktop.ini
 *.log
+*.jks
+*.keystore
+keystore.properties

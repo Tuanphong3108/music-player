@@ -11,12 +11,23 @@ android {
     }
     signingConfigs {
         create("rel") {
-            storeFile = file("release.jks"); storePassword = "mediaplayer"
-            keyAlias = "mp"; keyPassword = "mediaplayer"
+            val ksPath = System.getenv("KEYSTORE_PATH") ?: ""
+            if (ksPath.isNotEmpty()) {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("KEY_ALIAS") ?: ""
+                keyPassword = System.getenv("KEY_PASSWORD") ?: ""
+            }
         }
     }
     buildTypes {
-        release { signingConfig = signingConfigs.getByName("rel"); isMinifyEnabled = false }
+        release {
+            val ksPath = System.getenv("KEYSTORE_PATH") ?: ""
+            if (ksPath.isNotEmpty()) {
+                signingConfig = signingConfigs.getByName("rel")
+            }
+            isMinifyEnabled = false
+        }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
@@ -32,4 +43,3 @@ val copyMusicNoteRes by tasks.registering(Copy::class) {
     rename { "ic_music_note.png" }
 }
 tasks.named("preBuild") { dependsOn(copyMusicNoteRes) }
-
