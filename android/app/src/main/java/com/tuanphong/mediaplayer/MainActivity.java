@@ -1081,9 +1081,9 @@ public class MainActivity extends Activity {
     private static boolean isManagedSoundAlbum(String album) {
         if (album == null) return false;
         String a = album.trim();
-        return a.startsWith("Media Player Ringtone ")
-                || a.startsWith("Media Player Notification ")
-                || a.startsWith("Media Player Alarm ");
+        return a.startsWith("Media Player Ringtone")
+                || a.startsWith("Media Player Notification")
+                || a.startsWith("Media Player Alarm");
     }
 
     private java.util.Set<String> loadManagedSoundKeys() {
@@ -1258,9 +1258,10 @@ public class MainActivity extends Activity {
             os.flush();
             return;
         }
-        // MP3 chưa có header ID3v2 -> chèn đầu ID3v2.3 gọn nhẹ chứa TALB
+        // MP3 chưa có header ID3v2 -> chèn đầu ID3v2.3 gọn nhẹ chứa TALB (và padding để các parser đọc frame chuẩn)
         byte[] talb = buildId3TalbFrame(albumTag, false);
-        int nsz = talb.length;
+        int padLen = 128;
+        int nsz = talb.length + padLen;
         byte[] newHdr = new byte[]{
                 'I', 'D', '3', 3, 0, 0,
                 (byte) ((nsz >> 21) & 0x7F), (byte) ((nsz >> 14) & 0x7F),
@@ -1268,6 +1269,7 @@ public class MainActivity extends Activity {
         };
         os.write(newHdr);
         os.write(talb);
+        os.write(new byte[padLen]);
         os.write(hdr, 0, hRead);
         int r;
         while ((r = in.read(buf)) != -1) os.write(buf, 0, r);
@@ -1452,7 +1454,7 @@ public class MainActivity extends Activity {
                             String pStr = dataCol >= 0 ? c.getString(dataCol) : "";
                             String alb = albCol >= 0 ? c.getString(albCol) : "";
                             if (!isManagedSoundAlbum(alb)) continue;
-                            if (skipSoundId != null && alb.endsWith(" " + skipSoundId)) continue;
+                            if (skipSoundId != null && alb.endsWith(skipSoundId)) continue;
                             Uri itemUri = mid >= 0 ? android.content.ContentUris.withAppendedId(audioUri, mid) : null;
                             String uStr = itemUri != null ? itemUri.toString() : "";
                             if (!isSoundEntryStillActive(uStr, pStr, mid, activeUris, activeIds, activePaths)) {
@@ -2950,6 +2952,7 @@ public class MainActivity extends Activity {
                                 managedSoundKeys = loadManagedSoundKeys();
                                 if (isManagedSoundAlbum(mAlbum) || isManagedSoundTracked(managedSoundKeys, path, itemUri.toString(), audioId)) continue;
                             }
+                            if (isSystemSoundFilePath(path)) continue;
 
                             seenPaths.add(path.toLowerCase());
                             String id = String.valueOf(nextId.getAndIncrement());
@@ -3026,6 +3029,7 @@ public class MainActivity extends Activity {
                     if (seenPaths.contains(path.toLowerCase())) continue;
                     Uri itemUri = Uri.fromFile(f);
                     if (isManagedSoundTracked(managedSoundKeys, path, itemUri.toString(), -1L)) continue;
+                    if (isSystemSoundFilePath(path)) continue;
                     String dispName = f.getName();
                     String ln = dispName.toLowerCase();
                     String parent = f.getParent();
