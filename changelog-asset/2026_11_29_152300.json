@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Hiệu năng & hiệu ứng: thêm ô chọn \"Theo cài đặt hệ thống\" (mặc định bật) ngay dưới công tắc Hiệu ứng chuyển động — tự đồng bộ theo tùy chọn giảm chuyển động của hệ điều hành, làm xám công tắc khi đang bật và tự đặt lại theo hệ thống khi đổi Preset",
+      "icon": "speed"
+    },
+    {
       "content": "Làm mới thư viện (Mobile): hiện thanh tiến trình dạng sóng không % (MD3E indeterminate) ngay dưới thanh tab thư viện và dưới hàng nút Action trong chi tiết Danh sách phát trong suốt quá trình quét lại lẫn quét ngầm đọc metadata/ảnh bìa (tránh hiểu lầm app quét thiếu), đồng thời tự động kiểm tra bản cập nhật mới (cả bản web/SW lẫn APK Android)",
       "icon": "refresh"
     },
@@ -91,6 +95,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Performance & effects: added a \"Follow system setting\" checkbox (enabled by default) under the Motion effects switch — syncs automatically with OS reduced-motion settings, grays out the switch while active, and re-enables system tracking whenever a preset is selected",
+      "icon": "speed"
+    },
     {
       "content": "Library refresh (Mobile): displays an indeterminate MD3E wavy progress bar right below the library tabs and below the Action buttons in Playlist Detail throughout both manual rescanning and background metadata/cover scanning (so users know scanning is still in progress), and automatically checks for new updates (both web/SW and Android APK)",
       "icon": "refresh"
