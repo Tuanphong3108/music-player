@@ -1,104 +1,201 @@
 // <wavy-progress> — Material 3 Expressive wavy linear progress indicator
-// Spec: track 4dp, wavelength 40dp, amplitude 3dp, gap 4dp, stop dot 4dp, round caps.
-// Có thuộc tính `value` (0..1) → determinate; không có (hoặc "") → indeterminate (không có %).
-// Theo spec M3E: active + stop indicator = primary, track = secondary container; stop indicator chỉ cho determinate; inset 4dp hai bên; đặt aria-label khi dùng.
-// Màu: --wp-color (active), --wp-track (track). Sóng phẳng dần khi ≤5% hoặc ≥98% (theo MD3E), reduce-motion thì phẳng.
+// Spec (m3.material.io): track 4dp, wavelength 40dp, amplitude 3dp, wave speed 40dp/s, gap 4dp (edge-to-edge), stop dot 4dp, round caps, 4dp side insets.
+// Có thuộc tính `value` (0..1) → determinate; không có (hoặc "") → indeterminate (2-segment disjoint motion, 1800ms cycle).
+// Màu: --wp-color (active + stop indicator = primary), --wp-track (track = secondary-container).
+// Sóng tự phẳng mượt ở 0% / 100% và khi bật reduce-motion (app hoặc hệ thống).
 (function () {
-    const WL = 40, AMP = 3, STROKE = 4, GAP = 4, DOT = 4, H = 12, CYCLE = 2200;
+    const WL = 40, AMP = 3, STROKE = 4, GAP = 4, DOT = 4, H = 12, CYCLE = 1800;
     const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-    const easeOut = t => 1 - Math.pow(1 - t, 3), easeIn = t => t * t * t;
+
+    // Cubic-bezier solver chuẩn cho 2 đoạn indeterminate của Material Components (LinearIndeterminateDisjointAnimatorDelegate)
+    function makeBezier(x1, y1, x2, y2) {
+        const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+        const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+        const sx = t => ((ax * t + bx) * t + cx) * t;
+        const sy = t => ((ay * t + by) * t + cy) * t;
+        const dx = t => (3 * ax * t + 2 * bx) * t + cx;
+        return x => {
+            if (x <= 0) return 0;
+            if (x >= 1) return 1;
+            let t = x;
+            for (let i = 0; i < 6; i++) {
+                const err = sx(t) - x, d = dx(t);
+                if (Math.abs(err) < 1e-5 || Math.abs(d) < 1e-6) break;
+                t = clamp(t - err / d, 0, 1);
+            }
+            return sy(t);
+        };
+    }
+    const L1_HEAD = makeBezier(0.2, 0.0, 0.8, 1.0);
+    const L1_TAIL = makeBezier(0.4, 0.0, 1.0, 1.0);
+    const L2_HEAD = makeBezier(0.0, 0.0, 0.65, 1.0);
+    const L2_TAIL = makeBezier(0.1, 0.0, 0.45, 1.0);
+
     class WavyProgress extends HTMLElement {
         static get observedAttributes() { return ['value']; }
-        constructor() { super(); this._cv = null; this._raf = 0; this._amp = 0; this._phase = 0; this._last = 0; this._shown = 0; }
+        constructor() {
+            super();
+            this._cv = null;
+            this._raf = 0;
+            this._amp = 0;
+            this._phase = 0;
+            this._last = 0;
+            this._shown = 0;
+            this._onVis = () => { if (!document.hidden) this._kick(); };
+        }
         connectedCallback() {
             if (!this._cv) {
                 this.style.display = this.style.display || 'block';
                 this._cv = document.createElement('canvas');
                 this._cv.style.cssText = 'display:block;width:100%;height:' + H + 'px;pointer-events:none';
                 this.appendChild(this._cv);
-                this.setAttribute('role', 'progressbar'); this.attributeChangedCallback();
-                this._ro = new ResizeObserver(() => this._kick());
-                this._ro.observe(this);
+                this.setAttribute('role', 'progressbar');
             }
+            this.attributeChangedCallback();
+            if (!this._ro) this._ro = new ResizeObserver(() => this._kick());
+            this._ro.observe(this);
+            document.addEventListener('visibilitychange', this._onVis);
             this._kick();
         }
-        disconnectedCallback() { cancelAnimationFrame(this._raf); this._raf = 0; }
+        disconnectedCallback() {
+            cancelAnimationFrame(this._raf);
+            this._raf = 0;
+            this._last = 0;
+            if (this._ro) this._ro.disconnect();
+            document.removeEventListener('visibilitychange', this._onVis);
+        }
         attributeChangedCallback() {
             if (this._cv) {
-                this.setAttribute('aria-valuemin', '0'); this.setAttribute('aria-valuemax', '100');
-                if (this.indeterminate) this.removeAttribute('aria-valuenow'); else this.setAttribute('aria-valuenow', String(Math.round(clamp(+this.getAttribute('value'), 0, 1) * 100)));
+                this.setAttribute('aria-valuemin', '0');
+                this.setAttribute('aria-valuemax', '100');
+                if (this.indeterminate) this.removeAttribute('aria-valuenow');
+                else this.setAttribute('aria-valuenow', String(Math.round(clamp(+this.getAttribute('value'), 0, 1) * 100)));
             }
             this._kick();
         }
         get indeterminate() { const v = this.getAttribute('value'); return v === null || v === '' || isNaN(+v); }
         _kick() { if (!this._raf && this.isConnected) this._raf = requestAnimationFrame(t => this._frame(t)); }
+        _isReducedMotion() {
+            return document.documentElement.classList.contains('reduce-motion') ||
+                (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        }
         _frame(now) {
             this._raf = 0;
             if (!this.isConnected || document.hidden || !this._cv.offsetParent) { this._last = 0; return; }
-            const dt = Math.min(64, now - (this._last || now)); this._last = now;
-            const reduce = document.documentElement.classList.contains('reduce-motion');
+            const dt = Math.min(64, now - (this._last || now));
+            this._last = now;
+            const reduce = this._isReducedMotion();
             const ind = this.indeterminate;
-            const target = +this.getAttribute('value');
-            if (!ind) this._shown += (clamp(target, 0, 1) - this._shown) * (1 - Math.exp(-dt / 90));
-            const wavy = ind || (this._shown > 0.05 && this._shown < 0.98);
-            const ta = (wavy && !reduce) ? 1 : 0;
+            const target = ind ? 0 : clamp(+this.getAttribute('value'), 0, 1);
+            if (!ind) {
+                this._shown += (target - this._shown) * (1 - Math.exp(-dt / 90));
+                if (Math.abs(target - this._shown) < 0.0005) this._shown = target;
+            }
+            // M3E amplitude damping mượt ở hai đầu 0% và 100% (tránh bật/tắt cứng)
+            const edgeFactor = ind ? 1 : (clamp(this._shown / 0.1, 0, 1) * clamp((1 - this._shown) / 0.1, 0, 1));
+            const ta = reduce ? 0 : edgeFactor;
             this._amp += (ta - this._amp) * (1 - Math.exp(-dt / 140));
-            if (Math.abs(ta - this._amp) < .004) this._amp = ta;
-            this._phase += (dt / 1000) * Math.PI * 2;
+            if (Math.abs(ta - this._amp) < 0.004) this._amp = ta;
+            // Wave speed = 40dp/s (1 bước sóng / giây)
+            this._phase = (this._phase + (dt / 1000) * Math.PI * 2) % (Math.PI * 2);
             this._draw(now);
-            if (ind || this._amp !== ta || Math.abs(this._shown - clamp(target, 0, 1)) > .001) this._raf = requestAnimationFrame(t => this._frame(t));
+            const moving = ind || this._amp > 0.004 || ta > 0.004 || Math.abs(this._shown - target) > 0.001;
+            if (moving) this._raf = requestAnimationFrame(t => this._frame(t));
             else this._last = 0;
         }
         _draw(now) {
-            const cv = this._cv, W = cv.clientWidth; if (!W) return;
+            const cv = this._cv, W = cv.clientWidth;
+            if (!W) return;
             const dpr = window.devicePixelRatio || 1;
-            if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-            const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+            if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+                cv.width = Math.round(W * dpr);
+                cv.height = Math.round(H * dpr);
+            }
+            const ctx = cv.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, W, H);
             const cs = getComputedStyle(this);
             const colA = cs.getPropertyValue('--wp-color').trim() || cs.getPropertyValue('--md-sys-color-primary').trim() || '#d0bcff';
             const colT = cs.getPropertyValue('--wp-track').trim() || cs.getPropertyValue('--md-sys-color-secondary-container').trim() || 'rgba(255,255,255,.18)';
             const cy = H / 2, x0 = 4 + STROKE / 2, x1 = W - 4 - STROKE / 2, L = x1 - x0;
+            if (L <= 1) return;
+
             let segs = [];
             if (this.indeterminate) {
-                const u0 = (now % CYCLE) / CYCLE;
-                // Mỗi đoạn trượt từ trái sang phải, dài ra rồi ngắn lại (grow/shrink), phần còn lại là track
-                const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-                [0, .5].forEach(off => {
-                    const u = (u0 + off) % 1;
-                    const len = .12 + .26 * Math.sin(Math.PI * u);
-                    const head = (1 + .38) * ease(u) - .0, tail = head - len;
-                    const h = clamp(head, 0, 1), t = clamp(tail, 0, 1);
-                    if (h - t > .004) segs.push([t, h]);
-                });
+                const ms = now % CYCLE;
+                // Line 1: head 0..750ms, tail 333..1183ms
+                const h1 = L1_HEAD(clamp(ms / 750, 0, 1));
+                const t1 = L1_TAIL(clamp((ms - 333) / 850, 0, 1));
+                if (h1 - t1 > 0.004) segs.push([t1, h1]);
+                // Line 2: head 1000..1567ms, tail 1267..1800ms
+                const h2 = L2_HEAD(clamp((ms - 1000) / 567, 0, 1));
+                const t2 = L2_TAIL(clamp((ms - 1267) / 533, 0, 1));
+                if (h2 - t2 > 0.004) segs.push([t2, h2]);
+
                 segs.sort((a, b) => a[0] - b[0]);
-                const gf = (GAP * 2 + STROKE) / L; // chừa khe giữa các đoạn
-                for (let i = 1; i < segs.length; i++) { const lo = segs[i - 1][1] + gf; if (segs[i][0] < lo) segs[i][0] = lo; }
-                segs = segs.filter(g => g[1] - g[0] > .01);
-            } else if (this._shown > .001) segs = [[0, Math.max(this._shown, .5 / L)]];
-            // track: phần bù, chừa khe GAP ở hai đầu tiếp giáp đoạn active
-            ctx.lineCap = 'round'; ctx.lineWidth = STROKE; ctx.strokeStyle = colT;
+                // Khe mép-tới-mép chuẩn 4dp (GAP + STROKE khi lineCap='round')
+                const gf = (GAP + STROKE) / L;
+                for (let i = 1; i < segs.length; i++) {
+                    const lo = segs[i - 1][1] + gf;
+                    if (segs[i][0] < lo) segs[i][0] = lo;
+                }
+                segs = segs.filter(g => g[1] - g[0] > 0.006);
+            } else if (this._shown > 0.001) {
+                segs = [[0, Math.max(this._shown, 0.5 / L)]];
+            }
+
+            // Track: phần bù của các đoạn active, chừa khe mép-tới-mép đúng 4dp (GAP + STROKE)
+            ctx.lineCap = 'round';
+            ctx.lineWidth = STROKE;
+            ctx.strokeStyle = colT;
             let cur = 0;
+            const gapShift = GAP + STROKE;
             const trackTo = (a, b, gl, gr) => {
-                const s = x0 + a * L + (gl ? GAP + STROKE / 2 : 0), e = x0 + b * L - (gr ? GAP + STROKE / 2 : 0);
-                if (e - s > 0.5) { ctx.beginPath(); ctx.moveTo(s, cy); ctx.lineTo(e, cy); ctx.stroke(); }
+                const s = x0 + a * L + (gl ? gapShift : 0);
+                const e = x0 + b * L - (gr ? gapShift : 0);
+                if (e - s > 0.5) {
+                    ctx.beginPath();
+                    ctx.moveTo(s, cy);
+                    ctx.lineTo(e, cy);
+                    ctx.stroke();
+                }
             };
-            segs.forEach(sg => { if (sg[0] > cur) trackTo(cur, sg[0], cur > 0, true); cur = Math.max(cur, sg[1]); });
+            segs.forEach(sg => {
+                if (sg[0] > cur) trackTo(cur, sg[0], cur > 0, true);
+                cur = Math.max(cur, sg[1]);
+            });
             if (cur < 1) trackTo(cur, 1, cur > 0, false);
-            // chấm dừng ở cuối track (chỉ khi cuối track hiển thị)
-            if (!this.indeterminate && (!segs.length || segs[segs.length - 1][1] < .985)) { ctx.fillStyle = colA; ctx.beginPath(); ctx.arc(x1, cy, DOT / 2, 0, Math.PI * 2); ctx.fill(); }
-            // active wavy
+
+            // Stop indicator (chấm dừng 4dp màu primary ở cuối track — chỉ cho determinate, ẩn khi active tiến sát)
+            if (!this.indeterminate) {
+                const activeRight = segs.length ? (x0 + segs[segs.length - 1][1] * L) : -Infinity;
+                if (activeRight + STROKE / 2 < x1 - DOT / 2 - 1) {
+                    ctx.fillStyle = colA;
+                    ctx.beginPath();
+                    ctx.arc(x1, cy, DOT / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Active wavy indicator
             ctx.strokeStyle = colA;
             segs.forEach(sg => {
                 const a = x0 + sg[0] * L, b = x0 + sg[1] * L;
-                if (b - a < .5) return;
+                if (b - a < 0.5) return;
                 const amp = AMP * this._amp * Math.min(1, (b - a) / 30);
                 ctx.beginPath();
-                for (let px = a; px <= b; px += 1.5) {
-                    const edge = Math.min(1, (px - a) / 8, (b - px) / 8);
-                    const y = cy + Math.sin((px / WL) * Math.PI * 2 - this._phase) * amp * Math.max(0, edge);
-                    if (px === a) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+                if (amp < 0.05) {
+                    ctx.moveTo(a, cy);
+                    ctx.lineTo(b, cy);
+                } else {
+                    for (let px = a; px <= b; px += 1.5) {
+                        const edge = Math.min(1, (px - a) / 8, (b - px) / 8);
+                        const y = cy + Math.sin((px / WL) * Math.PI * 2 - this._phase) * amp * Math.max(0, edge);
+                        if (px === a) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+                    }
+                    ctx.lineTo(b, cy);
                 }
-                ctx.lineTo(b, cy); ctx.stroke();
+                ctx.stroke();
             });
         }
     }
