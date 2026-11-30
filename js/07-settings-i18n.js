@@ -412,14 +412,43 @@
         const settingPipLyric = document.getElementById('setting-pip-lyric');
         const settingFsLyric = document.getElementById('setting-fs-lyric');
         const perfPreset = document.getElementById('perf-preset');
+        const perfMotionSystem = document.getElementById('perf-motion-system');
+        const perfMotionSwitch = document.getElementById('perf-motion');
         const perfSwitches = { motion: 'perf-motion', glass: 'perf-glass', albumBlur: 'perf-album-blur', visualizer: 'perf-visualizer' };
         function syncPerfUI() {
-            for (const [k, id] of Object.entries(perfSwitches)) document.getElementById(id).selected = !!settings.perf[k];
+            const followSys = !!settings.perf.motionSystem;
+            if (perfMotionSystem) perfMotionSystem.checked = followSys;
+            for (const [k, id] of Object.entries(perfSwitches)) {
+                const sw = document.getElementById(id);
+                if (!sw) continue;
+                if (k === 'motion') {
+                    sw.selected = followSys ? !isSystemReduceMotion() : !!settings.perf.motion;
+                    sw.disabled = followSys;
+                    sw.style.opacity = followSys ? '0.45' : '';
+                    sw.style.pointerEvents = followSys ? 'none' : '';
+                } else {
+                    sw.selected = !!settings.perf[k];
+                }
+            }
             perfPreset.value = perfPresetOf(settings.perf);
         }
+        window.__syncPerfUI = syncPerfUI;
         syncPerfUI();
+        if (perfMotionSystem) {
+            perfMotionSystem.addEventListener('change', () => {
+                const checked = !!perfMotionSystem.checked;
+                settings.perf.motionSystem = checked;
+                if (!checked) {
+                    settings.perf.motion = !isSystemReduceMotion();
+                }
+                localStorage.setItem('settings_perf', JSON.stringify(settings.perf));
+                syncPerfUI();
+                applyMotionEffectSettings();
+            });
+        }
         for (const [k, id] of Object.entries(perfSwitches)) {
             document.getElementById(id).addEventListener('change', (e) => {
+                if (k === 'motion' && settings.perf.motionSystem) return;
                 settings.perf[k] = e.target.selected;
                 localStorage.setItem('settings_perf', JSON.stringify(settings.perf));
                 perfPreset.value = perfPresetOf(settings.perf);
@@ -429,7 +458,7 @@
         perfPreset.addEventListener('change', (e) => {
             const v = e.target.value;
             if (!PERF_PRESETS[v]) return;     // "Tuỳ chỉnh": giữ nguyên các công tắc hiện tại
-            settings.perf = Object.assign({}, PERF_PRESETS[v]);
+            settings.perf = Object.assign({}, PERF_PRESETS[v], { motionSystem: true });
             localStorage.setItem('settings_perf', JSON.stringify(settings.perf));
             syncPerfUI();
             applyMotionEffectSettings();
