@@ -127,8 +127,26 @@
         // --- HIỆU NĂNG & HIỆU ỨNG ---
         const sysReduceMotionMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
         function isSystemReduceMotion() {
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.isSystemReduceMotion === 'function') {
+                    if (window.AndroidBridge.isSystemReduceMotion()) return true;
+                }
+            } catch (e) {}
+            try {
+                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+            } catch (e) {}
             return !!(sysReduceMotionMQ && sysReduceMotionMQ.matches);
         }
+        window.__systemMotionChanged = () => {
+            if (typeof settings !== 'undefined' && settings && settings.perf && settings.perf.motionSystem) {
+                if (typeof applyMotionEffectSettings === 'function') applyMotionEffectSettings();
+                if (typeof window.__syncPerfUI === 'function') window.__syncPerfUI();
+            }
+        };
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) window.__systemMotionChanged();
+        });
+        window.addEventListener('focus', () => window.__systemMotionChanged());
         function effectivePerfMotion(p) {
             if (p && p.motionSystem) return !isSystemReduceMotion();
             return !!(p && p.motion);
