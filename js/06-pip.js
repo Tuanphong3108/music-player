@@ -330,6 +330,31 @@
                     #pc-tooltip .pc-tip-time { font-size: 11px; line-height: 1.3; opacity: .82; margin-top: 2px; font-variant-numeric: tabular-nums; }
                     @keyframes pcTipIn { 0% { opacity: 0; transform: scale(.5); } 60% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
                     @keyframes pcTipOut { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.5); } }
+
+                    #pip-loading-overlay {
+                        position: fixed; inset: 0; background: var(--pip-surface, #1C1B1F);
+                        display: flex; flex-direction: column; justify-content: center; align-items: center;
+                        z-index: 2147482000; transition: opacity .5s ease .12s, visibility 0s linear .65s;
+                        margin: 0; padding: 16px; overflow: hidden; color: #E6E1E5;
+                    }
+                    #pip-loading-overlay.done { opacity: 0; visibility: hidden; pointer-events: none; }
+                    #pip-loading-title {
+                        font-family: 'Google Sans Flex', sans-serif; font-weight: 700; font-variation-settings: "ROND" 100;
+                        font-size: clamp(24px, 11vw, 38px); letter-spacing: -.5px; line-height: 1.1; text-align: center;
+                        color: var(--pip-primary, #D0BCFF);
+                        opacity: 0; transform: scale(.94);
+                        transition: opacity .45s ease, transform .6s cubic-bezier(.34,1.56,.64,1);
+                    }
+                    #pip-loading-by {
+                        margin-top: 8px; font-family: 'Google Sans Flex', sans-serif; font-weight: 500; font-variation-settings: "ROND" 100;
+                        font-size: 13px; line-height: 18px; letter-spacing: .6px; color: #E6E1E5; opacity: 0; transform: translateY(8px);
+                        transition: opacity .5s ease .15s, transform .6s cubic-bezier(.34,1.56,.64,1) .15s;
+                    }
+                    #pip-loading-overlay.ready #pip-loading-title { opacity: 1; transform: none; }
+                    #pip-loading-overlay.ready #pip-loading-by { opacity: .7; transform: none; }
+                    #pip-loading-overlay.done #pip-loading-by { opacity: .7; transform: translateY(-110vh); transition: transform .65s cubic-bezier(.5,0,.85,.3) .04s; }
+                    #pip-loading-overlay.done #pip-loading-title { opacity: 1; transform: translateY(-110vh); transition: transform .65s cubic-bezier(.5,0,.85,.3); }
+                    @media (prefers-reduced-motion: reduce) { #pip-loading-title, #pip-loading-by, #pip-loading-overlay.done #pip-loading-title, #pip-loading-overlay.done #pip-loading-by { transition-duration: .01s; } }
                 `;
                 pipDoc.head.appendChild(style);
                 applyPipAccent();
@@ -348,6 +373,10 @@
                 }
 
                 pipDoc.body.innerHTML = `
+                    <div id="pip-loading-overlay">
+                        <div id="pip-loading-title" aria-label="Media Player" role="img">Media Player</div>
+                        <div id="pip-loading-by">PiP</div>
+                    </div>
                     <div id="pip-bg" class="pip-bg"></div>
                     <video id="pip-video" class="pip-video-el" muted playsinline></video>
                     <div class="pip-player-section">
@@ -533,6 +562,36 @@
                 updatePiPUI();
                 updatePipSeek();
                 pipSyncVideo(true);
+
+                // Màn hình khởi động PiP: chờ tải phông chữ + icon (tối đa 1.2s) rồi trượt lên và mờ dần giống app chính
+                (function runPipSplash() {
+                    const splash = pipDoc.getElementById('pip-loading-overlay');
+                    if (!splash) return;
+                    const reduced = document.documentElement.classList.contains('reduce-motion');
+                    if (reduced) {
+                        splash.classList.add('ready', 'done');
+                        setTimeout(() => splash.remove(), 120);
+                        return;
+                    }
+                    customPipWindow.requestAnimationFrame(() => {
+                        customPipWindow.requestAnimationFrame(() => splash.classList.add('ready'));
+                    });
+                    const waitFonts = (pipDoc.fonts && typeof pipDoc.fonts.load === 'function')
+                        ? Promise.race([
+                            Promise.all([
+                                pipDoc.fonts.load('700 28px "Google Sans Flex"').catch(() => {}),
+                                pipDoc.fonts.load('24px "Material Symbols Rounded"').catch(() => {})
+                            ]),
+                            new Promise(res => setTimeout(res, 1200))
+                        ])
+                        : Promise.resolve();
+                    const minHold = new Promise(res => setTimeout(res, 550));
+                    Promise.all([waitFonts, minHold]).then(() => {
+                        if (!customPipWindow || !splash.isConnected) return;
+                        splash.classList.add('done');
+                        setTimeout(() => { if (splash.isConnected) splash.remove(); }, 720);
+                    });
+                })();
 
             } catch (error) {
                 console.error("Vỡ kế hoạch mở PiP:", error);
