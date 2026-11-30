@@ -2579,6 +2579,77 @@ public class MainActivity extends Activity {
         }
     }
 
+    private volatile String cachedWifiSsid = "";
+    private ConnectivityManager.NetworkCallback wifiSsidCallback = null;
+    private boolean wifiSsidCallbackHadLoc = false;
+
+    private static String cleanWifiSsid(String raw) {
+        if (raw == null) return "";
+        String s = raw.trim();
+        if (s.length() >= 2 && s.startsWith("\"") && s.endsWith("\"")) {
+            s = s.substring(1, s.length() - 1).trim();
+        }
+        if (s.isEmpty() || "<unknown ssid>".equalsIgnoreCase(s) || "0x".equalsIgnoreCase(s)) return "";
+        return s;
+    }
+
+    private void ensureWifiSsidCallback(ConnectivityManager cm) {
+        if (cm == null || Build.VERSION.SDK_INT < 31) return;
+        boolean hasLoc = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        if (wifiSsidCallback != null && (!hasLoc || wifiSsidCallbackHadLoc)) return;
+        if (wifiSsidCallback != null) {
+            try { cm.unregisterNetworkCallback(wifiSsidCallback); } catch (Throwable ignored) {}
+            wifiSsidCallback = null;
+        }
+        wifiSsidCallbackHadLoc = hasLoc;
+        try {
+            android.net.NetworkRequest req = new android.net.NetworkRequest.Builder()
+                    .addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+                    .build();
+            wifiSsidCallback = new ConnectivityManager.NetworkCallback(ConnectivityManager.NetworkCallback.FLAG_INCLUDE_LOCATION_INFO) {
+                @Override
+                public void onCapabilitiesChanged(android.net.Network network, android.net.NetworkCapabilities nc) {
+                    try {
+                        if (nc != null && nc.getTransportInfo() instanceof android.net.wifi.WifiInfo) {
+                            String ssid = cleanWifiSsid(((android.net.wifi.WifiInfo) nc.getTransportInfo()).getSSID());
+                            if (!ssid.isEmpty()) cachedWifiSsid = ssid;
+                        }
+                    } catch (Throwable ignored) {}
+                }
+                @Override
+                public void onLost(android.net.Network network) {
+                    cachedWifiSsid = "";
+                }
+            };
+            cm.registerNetworkCallback(req, wifiSsidCallback);
+        } catch (Throwable ignored) {}
+    }
+
+    @SuppressWarnings("deprecation")
+    private String resolveWifiSsid(android.net.NetworkCapabilities nc) {
+        try {
+            if (Build.VERSION.SDK_INT >= 29 && nc != null && nc.getTransportInfo() instanceof android.net.wifi.WifiInfo) {
+                String s = cleanWifiSsid(((android.net.wifi.WifiInfo) nc.getTransportInfo()).getSSID());
+                if (!s.isEmpty()) {
+                    cachedWifiSsid = s;
+                    return s;
+                }
+            }
+        } catch (Throwable ignored) {}
+        if (!cachedWifiSsid.isEmpty()) return cachedWifiSsid;
+        try {
+            android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+            if (wm != null) {
+                android.net.wifi.WifiInfo wi = wm.getConnectionInfo();
+                if (wi != null) {
+                    String s = cleanWifiSsid(wi.getSSID());
+                    if (!s.isEmpty()) return s;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return "";
+    }
+
     // ===== Chọn thiết bị đầu ra (Bluetooth cần quyền "Thiết bị ở gần" = BLUETOOTH_CONNECT trên Android 12+) =====
     private boolean hasNearbyPermissionInternal() {
         boolean ok = true;
@@ -4326,8 +4397,9 @@ public class MainActivity extends Activity {
                     callJs("window.__onNearbyPermResult&&window.__onNearbyPermResult(true)");
                     return;
                 }
-                if (Build.VERSION.SDK_INT >= 37) requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT, "android.permission.ACCESS_LOCAL_NETWORK"}, 104);
-                else if (Build.VERSION.SDK_INT >= 31) requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 104);
+                if (Build.VERSION.SDK_INT >= 37) requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT, "android.permission.ACCESS_LOCAL_NETWORK", Manifest.permission.ACCESS_FINE_LOCATION}, 104);
+                else if (Build.VERSION.SDK_INT >= 31) requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.ACCESS_FINE_LOCATION}, 104);
+                else requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 104);
             });
         }
 
@@ -4345,21 +4417,27 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** Trạng thái kết nối cho màn "Connect device": {wifi:bool, bt:bool}. */
+        /** Trạng thái kết nối cho màn "Connect device": {wifi:bool, wifiName:string, bt:bool}. */
         @JavascriptInterface
         public String getConnectivityJson() {
             JSONObject o = new JSONObject();
             try {
                 boolean wifi = false;
+                String wifiName = "";
                 try {
                     ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-                    android.net.Network n = cm.getActiveNetwork();
-                    android.net.NetworkCapabilities nc = n == null ? null : cm.getNetworkCapabilities(n);
+                    ensureWifiSsidCallback(cm);
+                    android.net.Network n = cm == null ? null : cm.getActiveNetwork();
+                    android.net.NetworkCapabilities nc = (cm == null || n == null) ? null : cm.getNetworkCapabilities(n);
                     wifi = nc != null && nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI);
+                    if (wifi) {
+                        wifiName = resolveWifiSsid(nc);
+                    }
                 } catch (Throwable ignored) {}
                 boolean bt = false;
                 try { android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter(); bt = ad != null && ad.isEnabled(); } catch (Throwable ignored) {}
                 o.put("wifi", wifi);
+                o.put("wifiName", wifiName);
                 o.put("bt", bt);
             } catch (Throwable ignored) {}
             return o.toString();
