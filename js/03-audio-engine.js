@@ -1013,14 +1013,32 @@
                 loadFont('24px "Material Symbols Rounded"', 'play_arrow pause skip_next settings'),
                 fonts && fonts.ready ? safe(fonts.ready) : Promise.resolve()
             ]);
-            let hidden = false;
+            let hidden = false, waitTimer = 0, doneTimer = 0;
+            const finishLoadingNow = () => {
+                clearTimeout(waitTimer);
+                clearTimeout(doneTimer);
+                hidden = true;
+                if (loader) {
+                    loader.style.transition = 'none';
+                    loader.classList.add('done');
+                    loader.style.opacity = '0';
+                    loader.style.visibility = 'hidden';
+                    loader.style.display = 'none';
+                    try { loader.hidePopover(); } catch (e) {}
+                }
+                if (document.documentElement.classList.contains('lo-active')) {
+                    document.documentElement.classList.remove('lo-active');
+                    window.dispatchEvent(new Event('mp-loading-done'));
+                }
+            };
+            window.__hideLoadingImmediate = finishLoadingNow;
             const hideLoading = () => {
                 if (hidden) return; hidden = true;
                 loader.classList.add('ready');
                 const wait = Math.max(0, MIN_SHOW - (performance.now() - t0));
-                setTimeout(() => {
+                waitTimer = setTimeout(() => {
                     loader.classList.add('done');
-                    setTimeout(() => {
+                    doneTimer = setTimeout(() => {
                         loader.style.visibility = 'hidden';
                         try { loader.hidePopover(); } catch (e) {}
                         document.documentElement.classList.remove('lo-active');
