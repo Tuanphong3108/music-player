@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Xuất dữ liệu trên APK cũ chưa hỗ trợ lưu tệp: hiện trang hướng dẫn tạo tệp sao lưu thủ công (sao chép nội dung và lưu thành .json)",
+      "icon": "help"
+    },
+    {
       "content": "Thêm Xuất / Nhập dữ liệu sao lưu (.json) trong Cài đặt và bước Khôi phục dữ liệu ở Getting Started Android (nhảy thẳng sang bước tối ưu pin sau khi nhập xong)",
       "icon": "settings_backup_restore"
     },
@@ -115,6 +119,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Export on older APKs that cannot save files now opens a guide for creating the backup file manually (copy the content and save it as .json)",
+      "icon": "help"
+    },
     {
       "content": "Backup & restore data (Export / Import JSON): added Export data and Import data actions in Settings > General (saves to Downloads/MediaPlayer/ on Android or downloads directly on PC); added an Import backup data step right after All Files & Notifications in Android Getting Started (with a Skip for now button and auto-jumping straight to Battery Optimization once restored)",
       "icon": "settings_backup_restore"

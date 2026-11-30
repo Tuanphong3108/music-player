@@ -713,6 +713,44 @@
                 return payload;
             }
 
+
+            function showLegacyExportGuide(jsonText, fileName) {
+                let dlg = document.getElementById('export-guide-dialog');
+                if (dlg) dlg.remove();
+                dlg = document.createElement('md-dialog');
+                dlg.id = 'export-guide-dialog';
+                dlg.style.cssText = 'max-width:min(94vw,480px); font-family:var(--app-font);';
+                const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+                dlg.innerHTML = `
+                    <div slot="headline">${esc(trB('settings.export_guide_title', 'Phiên bản app này chưa hỗ trợ lưu tệp'))}</div>
+                    <div slot="content" style="display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:21px;">
+                        <div>${esc(trB('settings.export_guide_intro', 'Bạn có thể tạo tệp sao lưu thủ công theo các bước sau, hoặc cập nhật app lên bản mới nhất để lưu thẳng vào Downloads/MediaPlayer.'))}</div>
+                        <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;">
+                            <li>${esc(trB('settings.export_guide_s1', 'Bấm "Sao chép dữ liệu" bên dưới.'))}</li>
+                            <li>${esc(trB('settings.export_guide_s2', 'Mở một ứng dụng ghi chú hoặc trình soạn thảo văn bản trên máy, dán nội dung vào.'))}</li>
+                            <li>${esc(trB('settings.export_guide_s3', 'Lưu thành tệp có đuôi .json, ví dụ:'))} <b style="word-break:break-all;">${esc(fileName)}</b></li>
+                            <li>${esc(trB('settings.export_guide_s4', 'Khi cần khôi phục, vào Cài đặt → Nhập dữ liệu và chọn tệp đó.'))}</li>
+                        </ol>
+                        <textarea id="export-guide-text" readonly rows="5" style="width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--md-sys-color-outline-variant);background:var(--md-sys-color-surface-container-high, transparent);color:var(--md-sys-color-on-surface);padding:10px;font:12px/16px ui-monospace,Menlo,Consolas,monospace;resize:none;"></textarea>
+                    </div>
+                    <div slot="actions">
+                        <md-text-button id="export-guide-close" type="button">${esc(trB('settings.export_guide_close', 'Đóng'))}</md-text-button>
+                        <md-filled-button id="export-guide-copy" type="button">${esc(trB('settings.export_guide_copy', 'Sao chép dữ liệu'))}</md-filled-button>
+                    </div>`;
+                document.body.appendChild(dlg);
+                const ta = dlg.querySelector('#export-guide-text');
+                ta.value = jsonText;
+                dlg.querySelector('#export-guide-close').addEventListener('click', () => dlg.close());
+                dlg.querySelector('#export-guide-copy').addEventListener('click', async () => {
+                    let ok = false;
+                    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(jsonText); ok = true; } } catch (e) {}
+                    if (!ok) { try { ta.focus(); ta.select(); ok = document.execCommand('copy'); } catch (e) {} }
+                    showToast(ok ? trB('settings.export_guide_copied', 'Đã sao chép dữ liệu sao lưu.') : trB('settings.export_guide_copy_fail', 'Không sao chép được, hãy nhấn giữ trong ô văn bản để chọn và sao chép.'), ok ? 'content_copy' : 'error', 3500);
+                });
+                dlg.addEventListener('closed', () => setTimeout(() => dlg.remove(), 300));
+                dlg.show();
+            }
+
             exportBtn.addEventListener('click', async () => {
                 try {
                     const payload = buildBackupPayload();
@@ -727,6 +765,12 @@
                             showToast(trB('settings.export_saved', 'Đã lưu bản sao lưu vào {path}').replace('{path}', savedPath), 'download_done', 4500);
                             return;
                         }
+                    }
+
+                    // APK cũ chưa có saveBackupFile: WebView không tự tải được tệp -> mở trang hướng dẫn tạo tệp thủ công
+                    if (window.IS_ANDROID_APP && !(window.AndroidBridge && typeof window.AndroidBridge.saveBackupFile === 'function')) {
+                        showLegacyExportGuide(jsonText, fileName);
+                        return;
                     }
 
                     if (window.IS_ANDROID_APP && navigator.share && typeof File === 'function') {
