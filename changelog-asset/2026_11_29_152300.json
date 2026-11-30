@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Gửi phản hồi (Mobile): khi bật \"Gửi kèm thông tin hệ thống\", ứng dụng sẽ xin quyền truy cập thông tin thiết bị (và quyền READ_PHONE_STATE trên Android) trước khi tự điền đầy đủ thông số máy, Android/WebView, RAM, bộ nhớ, màn hình, pin, mạng và trạng thái quyền vào email (bản PC giữ nguyên)",
+      "icon": "feedback"
+    },
+    {
       "content": "Toast thông báo: cho phép giãn tối đa gần toàn chiều ngang màn hình (width: max-content) thay vì bị ép nửa màn hình và rớt dòng sớm",
       "icon": "notifications"
     },
@@ -51,6 +55,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Feedback (Mobile): when \"Include system info\" is checked, the app now asks permission to access device info (plus READ_PHONE_STATE on Android) before automatically filling full device, Android/WebView, RAM, storage, display, battery, network, and permission details into the email (PC stays unchanged)",
+      "icon": "feedback"
+    },
     {
       "content": "Toast notifications: allowed to expand up to full viewport width (width: max-content) instead of getting squeezed and wrapping early",
       "icon": "notifications"
