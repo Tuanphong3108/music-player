@@ -76,12 +76,11 @@
         get indeterminate() { const v = this.getAttribute('value'); return v === null || v === '' || isNaN(+v); }
         _kick() { if (!this._raf && this.isConnected) this._raf = requestAnimationFrame(t => this._frame(t)); }
         _isReducedMotion() {
-            return document.documentElement.classList.contains('reduce-motion') ||
-                (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            return document.documentElement.classList.contains('reduce-motion');
         }
         _frame(now) {
             this._raf = 0;
-            if (!this.isConnected || document.hidden || !this._cv.offsetParent) { this._last = 0; return; }
+            if (!this.isConnected || document.hidden || !this._cv.getClientRects().length) { this._last = 0; return; }
             const dt = Math.min(64, now - (this._last || now));
             this._last = now;
             const reduce = this._isReducedMotion();
@@ -91,13 +90,13 @@
                 this._shown += (target - this._shown) * (1 - Math.exp(-dt / 90));
                 if (Math.abs(target - this._shown) < 0.0005) this._shown = target;
             }
-            // M3E amplitude damping mượt ở hai đầu 0% và 100% (tránh bật/tắt cứng)
-            const edgeFactor = ind ? 1 : (clamp(this._shown / 0.1, 0, 1) * clamp((1 - this._shown) / 0.1, 0, 1));
-            const ta = reduce ? 0 : edgeFactor;
+            // Đồng bộ y hệt thanh seek MD3E: biên độ 0 ở ≤5% và ≥98%, = 1 ở giữa (chuyển mượt nhờ _amp)
+            const wavy = ind || (this._shown > 0.05 && this._shown < 0.98);
+            const ta = (!reduce && wavy) ? 1 : 0;
             this._amp += (ta - this._amp) * (1 - Math.exp(-dt / 140));
             if (Math.abs(ta - this._amp) < 0.004) this._amp = ta;
-            // Wave speed = 40dp/s (1 bước sóng / giây)
-            this._phase = (this._phase + (dt / 1000) * Math.PI * 2) % (Math.PI * 2);
+            // Wave speed = 40dp/s (1 bước sóng / giây), tiếp tục uốn lượn liên tục như thanh seek
+            if (this._amp > 0 || ind) this._phase = (this._phase + (dt / 1000) * Math.PI * 2) % (Math.PI * 2);
             this._draw(now);
             const moving = ind || this._amp > 0.004 || ta > 0.004 || Math.abs(this._shown - target) > 0.001;
             if (moving) this._raf = requestAnimationFrame(t => this._frame(t));
@@ -182,7 +181,7 @@
             segs.forEach(sg => {
                 const a = x0 + sg[0] * L, b = x0 + sg[1] * L;
                 if (b - a < 0.5) return;
-                const amp = AMP * this._amp * Math.min(1, (b - a) / 30);
+                const amp = AMP * this._amp;
                 ctx.beginPath();
                 if (amp < 0.05) {
                     ctx.moveTo(a, cy);
@@ -190,7 +189,7 @@
                 } else {
                     for (let px = a; px <= b; px += 1.5) {
                         const edge = Math.min(1, (px - a) / 8, (b - px) / 8);
-                        const y = cy + Math.sin((px / WL) * Math.PI * 2 - this._phase) * amp * Math.max(0, edge);
+                        const y = cy + Math.sin((px / WL) * Math.PI * 2 + this._phase) * amp * Math.max(0, edge);
                         if (px === a) ctx.moveTo(px, y); else ctx.lineTo(px, y);
                     }
                     ctx.lineTo(b, cy);
