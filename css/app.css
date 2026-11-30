@@ -2503,7 +2503,7 @@ html.m-ui #m-lib-list.m-locating .m-lib-item { content-visibility: visible; }
         #ss-root .ss-del { flex: 1 1 0; border-radius: 32px; background: var(--md-sys-color-error-container, #8c1d18); color: var(--md-sys-color-on-error-container, #fff); }
         #ss-root .ss-sound { flex: 1 1 0; border-radius: 32px; background: var(--md-sys-color-surface-container-highest, var(--md-sys-color-surface-variant)); color: var(--md-sys-color-on-surface-variant); }
         #ss-root .ss-tabs { display: flex; gap: 6px; padding: 6px; margin-top: 4px; border-radius: 30px; background: var(--md-sys-color-surface-container, var(--md-sys-color-surface-variant)); flex-shrink: 0; }
-        #ss-root .ss-tab { flex: 1; border: none; cursor: pointer; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 800; letter-spacing: .6px; font-size: calc(15px * var(--font-scale-factor, 1)); background: #000; color: var(--md-sys-color-on-surface); transition: background .2s, color .2s; }
+        #ss-root .ss-tab { flex: 1; border: none; cursor: pointer; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 800; letter-spacing: .6px; font-size: calc(15px * var(--font-scale-factor, 1)); background: transparent; color: var(--md-sys-color-on-surface-variant); transition: background .2s, color .2s; }
         #ss-root .ss-tab.on { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
         #ss-root .ss-pane { display: none; }
         #ss-root .ss-pane.active { display: block; }
