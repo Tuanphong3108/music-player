@@ -245,7 +245,8 @@ public class MainActivity extends Activity {
         try {
             android.content.SharedPreferences sp = getSharedPreferences(CRASH_PREFS, MODE_PRIVATE);
             boolean wasClean = sp.getBoolean("clean_exit", false);
-            sp.edit().putBoolean("clean_exit", false).apply();
+            boolean wasPlaying = sp.getBoolean("live_playing", false);
+            sp.edit().putBoolean("clean_exit", false).putBoolean("live_playing", false).apply();
             String alreadyRecorded = sp.getString("code", "");
             long lastHandledTs = sp.getLong("last_exit_info_ts", 0L);
 
@@ -267,6 +268,11 @@ public class MainActivity extends Activity {
                 return;
             }
             if (alreadyRecorded != null && !alreadyRecorded.isEmpty()) return;
+            // Không báo khi nhạc đang tạm dừng/không phát lúc tiến trình chết (hệ thống dọn app ở nền là bình thường)
+            if (!wasPlaying) return;
+            // Vuốt đóng thủ công trên một số ROM (Xiaomi...) trả về REASON_OTHER dạng "o-kill": coi là người dùng chủ động
+            String d0 = info.getDescription();
+            if (r == android.app.ApplicationExitInfo.REASON_OTHER && d0 != null && d0.toLowerCase(java.util.Locale.ROOT).contains("kill")) return;
 
             String code;
             switch (r) {

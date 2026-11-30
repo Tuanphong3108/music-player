@@ -425,6 +425,8 @@ final class NativeAudio {
             }
             @Override public void onPlayWhenReadyChanged(boolean pwr, int reason) {
                 lastPwrReason = reason;
+                // Ghi lại "đang phát hay không" để lần mở sau biết app chết lúc đang phát nhạc hay lúc tạm dừng (chỉ báo sập khi đang phát)
+                try { if (app != null) app.getSharedPreferences("crash_report", Context.MODE_PRIVATE).edit().putBoolean("live_playing", pwr).apply(); } catch (Throwable ignored) {}
                 android.util.Log.d("MPPause", "pwr=" + pwr + " reason=" + reason + " st=" + (p != null ? p.getPlaybackState() : -1) + " id=" + curId);
                 ph.removeCallbacks(ticker);
                 // Sau khi hết bài & dừng theo hẹn giờ ngủ, không bắn lại state/tick với STATE_ENDED kẻo WebView tưởng hết bài thường rồi tự nhảy bài kế

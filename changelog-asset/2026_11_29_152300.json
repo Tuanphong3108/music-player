@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Thông báo \"Ứng dụng vừa bị đóng đột ngột\" không còn hiện khi bạn tự vuốt đóng app hoặc khi nhạc đang tạm dừng lúc app bị đóng",
+      "icon": "notifications_off"
+    },
+    {
       "content": "Màn hình chờ mới: chữ \"Media Player\" bo tròn theo màu nhấn ở giữa, đợi tải xong phông chữ và icon rồi trượt lên và mờ dần; nút Báo cáo chỉ hiện nếu kẹt hơn 8 giây",
       "icon": "hourglass_top"
     },
@@ -71,6 +75,10 @@
     }
   ],
   "en": [
+    {
+      "content": "The \"App recovered from an unexpected stop\" notice no longer shows when you swipe the app away or when music was paused before it closed",
+      "icon": "notifications_off"
+    },
     {
       "content": "New loading screen: rounded \"Media Player\" wordmark in the accent colour; it waits for fonts and icons, then slides up and fades out; the Report button only appears if loading is stuck for 8s+",
       "icon": "hourglass_top"
