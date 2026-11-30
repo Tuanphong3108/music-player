@@ -842,3 +842,6 @@ cd.connecting=Đang kết nối...
 cd.cast_ready=Sẵn sàng cast
 cd.device_volume=Âm lượng thiết bị
 cd.disconnect=Ngắt kết nối
+feedback.sysinfo_perm_title=Cho phép truy cập thông tin hệ thống?
+feedback.sysinfo_perm_body=Media Player muốn đọc thông tin thiết bị, hệ điều hành, RAM, bộ nhớ, pin và cấu hình ứng dụng để điền vào email phản hồi giúp chẩn đoán lỗi chính xác hơn.
+feedback.sysinfo_perm_allow=Cho phép
