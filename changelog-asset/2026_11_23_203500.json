@@ -2,6 +2,10 @@
   "date": "2026-11-23",
   "vi": [
     {
+      "content": "Connect device (Android): chặn bấm xuyên xuống thanh tua khi đang mở sheet và sửa lỗi đang kéo thanh âm lượng thì tự bị nhả tay do chu kỳ làm mới 2 giây dựng lại DOM",
+      "icon": "volume_up"
+    },
+    {
       "content": "Connect device (Android): hiển thị tên mạng Wi‑Fi (SSID) đang kết nối ngay trên thẻ Wi‑Fi (tự quay về \"Đã kết nối\" nếu chưa cấp quyền vị trí)",
       "icon": "wifi"
     },
@@ -319,6 +323,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Connect device (Android): blocked touch-through to the seek bar while the sheet is open and fixed the volume slider releasing mid-drag when the 2-second refresh rebuilt its DOM",
+      "icon": "volume_up"
+    },
     {
       "content": "Connect device (Android): now displays the connected Wi‑Fi network name (SSID) right on the Wi‑Fi tile (falls back to \"Connected\" if location permission isn't granted)",
       "icon": "wifi"
