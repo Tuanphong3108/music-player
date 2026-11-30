@@ -130,6 +130,7 @@
             };
             window.__clearLibraryTracksBeforeScan = function () {
                 try {
+                    if (typeof window.__setMobileLibRefreshing === 'function') window.__setMobileLibRefreshing(true);
                     if (Array.isArray(window.__mobileLibrary)) {
                         window.__mobileLibrary = window.__mobileLibrary.filter(tr => tr && !(tr.file && tr.file.__fromLibrary));
                     }
@@ -155,6 +156,7 @@
             };
             window.__onAndroidLibraryScanDone = function (count, missingPerm) {
                 try {
+                    if (typeof window.__setMobileLibRefreshing === 'function') window.__setMobileLibRefreshing(false);
                     if (typeof window.__finishMobilePtr === 'function') window.__finishMobilePtr();
                     if (missingPerm) return;
                     // Sau khi quét xong toàn bộ danh sách, đồng bộ lại playlist tạm nếu chưa phát bài riêng lẻ để không bị thiếu bài
@@ -188,6 +190,7 @@
                 setTimeout(() => {
                     try {
                         if (localStorage.getItem('getting_started_done') === 'true') {
+                            if (typeof window.__setMobileLibRefreshing === 'function') window.__setMobileLibRefreshing(true);
                             AB.scanAllDeviceAudio(false);
                         }
                     } catch (e) {}
@@ -1273,7 +1276,22 @@
                 } catch (e) {}
             };
             if (typeof triggerAndroidUpdateCheck === 'function') { window.__lastUpdCheckAt = Date.now(); window.__pendingUpdCheck = false; triggerAndroidUpdateCheck(); }
+            window.__checkAndroidReleaseUpdate = function (force) {
+                try {
+                    if (typeof triggerAndroidUpdateCheck !== 'function') return;
+                    const now = Date.now();
+                    const gap = force ? 10000 : 30000;
+                    if (now - (window.__lastUpdCheckAt || 0) < gap) return;
+                    window.__lastUpdCheckAt = now;
+                    triggerAndroidUpdateCheck();
+                } catch (e) {}
+            };
         })();
+
+        window.__checkAppUpdates = function (force) {
+            try { if (typeof window.__swCheckUpdate === 'function') window.__swCheckUpdate(!!force); } catch (e) {}
+            try { if (typeof window.__checkAndroidReleaseUpdate === 'function') window.__checkAndroidReleaseUpdate(!!force); } catch (e) {}
+        };
 
         if ('serviceWorker' in navigator) {
             const hadSwController = !!navigator.serviceWorker.controller;
@@ -1322,19 +1340,23 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_11_30_cd_light_mode_fix', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_11_30_lib_refresh_bar_upd', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
-                        // App có thể chạy ngầm rất lâu: mỗi lần quay lại app thì kiểm tra lại bản mới (tối đa 30s/lần)
+                        // App có thể chạy ngầm rất lâu: mỗi lần quay lại app hoặc làm mới thư viện thì kiểm tra bản mới
                         let lastSwCheck = Date.now();
-                        const recheck = () => {
-                            if (document.visibilityState !== 'visible' || Date.now() - lastSwCheck < 30000) return;
+                        const recheck = (force) => {
+                            const isForce = force === true;
+                            if (!isForce && document.visibilityState !== 'visible') return;
+                            const gap = isForce ? 5000 : 30000;
+                            if (Date.now() - lastSwCheck < gap) return;
                             lastSwCheck = Date.now();
                             try { registration.update(); } catch (e) {}
                         };
-                        document.addEventListener('visibilitychange', recheck);
-                        window.addEventListener('focus', recheck);
+                        window.__swCheckUpdate = (force) => recheck(!!force);
+                        document.addEventListener('visibilitychange', () => recheck(false));
+                        window.addEventListener('focus', () => recheck(false));
                     })
                     .catch(err => console.log('SW Registration failed:', err));
             });
