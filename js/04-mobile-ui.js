@@ -384,6 +384,7 @@
                 const mySeq = ++coverHydrateSeq;
                 coverHydrateRunning = true;
                 coverHydratePending = false;
+                if (typeof window.__setMobileLibRefreshing === 'function') window.__setMobileLibRefreshing(true, 'hydrate');
                 try {
                     // Bước 1: Nạp tức thì metadata & ảnh bìa đã lưu trong app (IndexedDB) để mở lên là hiện ngay
                     const cacheMap = await loadAllMetaCache();
@@ -576,6 +577,7 @@
                         coverHydratePending = false;
                         setTimeout(() => { try { window.__hydrateMobileLibraryCovers(); } catch (e) {} }, 60);
                     } else {
+                        if (typeof window.__setMobileLibRefreshing === 'function') window.__setMobileLibRefreshing(false, 'hydrate');
                         try {
                             if (window.AndroidBridge && typeof window.AndroidBridge.updateScanNotification === 'function') {
                                 window.AndroidBridge.updateScanNotification(0, 0, '');
@@ -1104,33 +1106,57 @@
                     replaceQueueAndPlay(srcLib, pickTrack);
                 });
             }
+            const mLibRefreshSources = new Set();
             let mLibRefreshT = null, mLibRefreshSafetyT = null, mLibRefreshStartedAt = 0;
-            function setMobileLibRefreshing(on) {
+            function syncMobileLibRefreshing() {
                 const home = document.getElementById('m-library-home');
                 if (!home) return;
                 clearTimeout(mLibRefreshT);
                 clearTimeout(mLibRefreshSafetyT);
-                if (on) {
+                if (mLibRefreshSources.size > 0) {
                     if (!home.classList.contains('m-lib-refreshing')) mLibRefreshStartedAt = Date.now();
                     home.classList.add('m-lib-refreshing');
-                    mLibRefreshSafetyT = setTimeout(() => { home.classList.remove('m-lib-refreshing'); }, 12000);
+                    // Quét ngầm (hydrate) tự tắt trong finally; chỉ đặt safety timeout dài cho quét native/manual/ptr phòng khi WebView lỡ callback
+                    if (!mLibRefreshSources.has('hydrate')) {
+                        mLibRefreshSafetyT = setTimeout(() => {
+                            mLibRefreshSources.delete('native');
+                            mLibRefreshSources.delete('manual');
+                            mLibRefreshSources.delete('ptr');
+                            syncMobileLibRefreshing();
+                        }, 45000);
+                    }
                 } else {
                     const left = Math.max(0, 650 - (Date.now() - mLibRefreshStartedAt));
-                    mLibRefreshT = setTimeout(() => { home.classList.remove('m-lib-refreshing'); }, left);
+                    mLibRefreshT = setTimeout(() => {
+                        if (mLibRefreshSources.size === 0) home.classList.remove('m-lib-refreshing');
+                    }, left);
                 }
+            }
+            function setMobileLibRefreshing(on, source) {
+                const key = source || 'manual';
+                if (on) {
+                    mLibRefreshSources.add(key);
+                } else if (source) {
+                    mLibRefreshSources.delete(source);
+                } else {
+                    mLibRefreshSources.delete('manual');
+                    mLibRefreshSources.delete('native');
+                    mLibRefreshSources.delete('ptr');
+                }
+                syncMobileLibRefreshing();
             }
             window.__setMobileLibRefreshing = setMobileLibRefreshing;
 
             if (mLibRescan) {
                 mLibRescan.addEventListener('click', () => {
-                    setMobileLibRefreshing(true);
+                    setMobileLibRefreshing(true, 'manual');
                     if (typeof window.__checkAppUpdates === 'function') window.__checkAppUpdates(true);
                     if (window.AndroidBridge && typeof window.AndroidBridge.scanAllDeviceAudio === 'function') {
                         window.AndroidBridge.scanAllDeviceAudio(true);
                     } else {
                         renderMobileLibrary();
                         if (typeof window.__refreshMobileLibraryViews === 'function') window.__refreshMobileLibraryViews();
-                        setMobileLibRefreshing(false);
+                        setMobileLibRefreshing(false, 'manual');
                     }
                 });
             }
@@ -1171,7 +1197,7 @@
                 };
 
                 const finishRefresh = () => {
-                    setMobileLibRefreshing(false);
+                    setMobileLibRefreshing(false, 'ptr');
                     if (!refreshing) return;
                     const left = Math.max(0, 650 - (Date.now() - refreshStartedAt));
                     clearTimeout(safetyT);
@@ -1241,7 +1267,7 @@
                     if (y >= THRESHOLD) {
                         refreshing = true;
                         refreshStartedAt = Date.now();
-                        setMobileLibRefreshing(true);
+                        setMobileLibRefreshing(true, 'ptr');
                         if (typeof window.__checkAppUpdates === 'function') window.__checkAppUpdates(true);
                         ind.classList.add('ready', 'refreshing');
                         if (ico) ico.style.transform = '';
