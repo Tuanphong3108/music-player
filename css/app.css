@@ -159,12 +159,30 @@
         #loading-overlay {
             position: fixed; inset: 0; background: var(--md-sys-color-surface);
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            z-index: 2000; transition: opacity 0.5s ease, visibility 0.5s;
+            z-index: 2000; transition: opacity .5s ease .12s, visibility 0s linear .65s;
         }
-        #loading-overlay img { 
-            width: 80px; 
-            filter: var(--loader-filter);
+        #loading-overlay.done { opacity: 0; visibility: hidden; pointer-events: none; }
+        #loading-title {
+            font-family: 'Google Sans Flex', sans-serif; font-weight: 700; font-variation-settings: "ROND" 100;
+            font-size: clamp(36px, 11vw, 56px); letter-spacing: -.5px; line-height: 1.1; text-align: center;
+            color: var(--md-sys-color-primary);
+            opacity: 0; transform: scale(.94);
+            transition: opacity .45s ease, transform .6s cubic-bezier(.34,1.56,.64,1);
         }
+        #loading-overlay.ready #loading-title { opacity: 1; transform: none; }
+        #loading-overlay.done #loading-title {
+            opacity: 1; transform: translateY(-110vh);
+            transition: transform .65s cubic-bezier(.5,0,.85,.3);
+        }
+        #loading-report-btn {
+            position: absolute; left: 50%; bottom: calc(40px + env(safe-area-inset-bottom, 0px)); translate: -50% 0;
+            padding: 10px 20px; border-radius: 20px; text-decoration: none; white-space: nowrap;
+            font: 600 14px/20px 'Google Sans Flex', sans-serif; font-variation-settings: "ROND" 100; letter-spacing: .4px;
+            background: var(--md-sys-color-secondary-container, #4a4458); color: var(--md-sys-color-on-secondary-container, #e8def8);
+            opacity: 0; pointer-events: none; animation: loReportIn .4s ease 8s forwards;
+        }
+        @keyframes loReportIn { to { opacity: 1; pointer-events: auto; } }
+        @media (prefers-reduced-motion: reduce) { #loading-title, #loading-overlay.done #loading-title { transition-duration: .01s; } }
 
         /* Loading Overlay for Metadata Editor */
         #metadata-loading-overlay {

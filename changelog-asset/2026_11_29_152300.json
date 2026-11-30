@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Màn hình chờ mới: chữ \"Media Player\" bo tròn theo màu nhấn ở giữa, đợi tải xong phông chữ và icon rồi trượt lên và mờ dần; nút Báo cáo chỉ hiện nếu kẹt hơn 8 giây",
+      "icon": "hourglass_top"
+    },
+    {
       "content": "Thanh tiến trình tải xuống và quét thiết bị chuyển sang dạng sóng Material 3 Expressive chuẩn spec m3.material.io: sóng chảy liên tục khi determinate (có %), chuyển động 2 đoạn chuẩn M3E khi indeterminate (không %), khe hở mép-tới-mép chuẩn 4dp, làm phẳng sóng mượt ở 0%/100%, tự chạy tiếp khi quay lại app và tôn trọng reduce-motion",
       "icon": "waves"
     },
@@ -67,6 +71,10 @@
     }
   ],
   "en": [
+    {
+      "content": "New loading screen: rounded \"Media Player\" wordmark in the accent colour; it waits for fonts and icons, then slides up and fades out; the Report button only appears if loading is stuck for 8s+",
+      "icon": "hourglass_top"
+    },
     {
       "content": "Download and device-scan progress now use a spec-compliant Material 3 Expressive wavy indicator: continuous wave motion for determinate (%), M3E 2-segment disjoint motion for indeterminate, exact 4dp edge-to-edge gaps, smooth 0%/100% edge damping, automatic resume on visibility change, and prefers-reduced-motion support",
       "icon": "waves"

@@ -254,22 +254,16 @@
         <img src="https://tuanphong3108.github.io/md3-loading/Loading_Indicator.gif" alt="Loading" style="width:80px; filter:var(--loader-filter);">
     </div>
 
-    <!-- Loading Screen -->
+    <!-- Loading Screen: chữ "Media Player" ở giữa, đợi tải xong phông chữ + icon rồi trượt lên và mờ dần -->
     <div id="loading-overlay">
-        <img src="https://tuanphong3108.github.io/md3-loading/Loading_Indicator.gif" alt="Loading">
-        <p style="font-family:'Minecraft'; color:var(--md-sys-color-primary); margin-top:16px; font-size: calc(10px * var(--font-scale-factor, 1)); letter-spacing: 1px;">BY PHONGVN, ALSO WAIT FOR THE APP...</p>
+        <div id="loading-title" aria-label="Media Player" role="img">Media Player</div>
         <!--
-          Nút Báo cáo: href tối giản "mailto:phongvn406@gmail.com" được viết cứng thẳng
-          trong HTML, KHÔNG phụ thuộc JS chạy được hay không -> luôn mở đúng mail tới
-          đúng người nhận trong MỌI trường hợp, kể cả khi toàn bộ app bị lỗi/kẹt cứng ở
-          Loading. Đoạn script riêng biệt phía cuối trang (tách khỏi script chính, để dù
-          script chính có lỗi giữa chừng thì đoạn này vẫn chạy) sẽ "nâng cấp" href này
-          thành bản đầy đủ có version/thời gian nếu chạy thành công.
+          Nút Báo cáo: href tối giản "mailto:phongvn406@gmail.com" được viết cứng thẳng trong HTML,
+          KHÔNG phụ thuộc JS -> luôn mở đúng mail kể cả khi app kẹt cứng ở Loading. Chỉ hiện sau ~8 giây
+          (nếu app tải bình thường thì lớp phủ đã biến mất từ trước). Đoạn script riêng phía cuối trang
+          sẽ "nâng cấp" href thành bản đầy đủ có version/thời gian nếu chạy thành công.
         -->
-        <a id="loading-report-btn" class="btn-m3" title="Báo cáo lỗi khẩn cấp" data-i18n-title="loading.report_title" href="mailto:phongvn406@gmail.com"
-           style="margin-top: 24px; text-decoration:none; display:inline-flex; align-items:center; gap:8px; padding: 10px 22px; border-radius: 14px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-family:'Minecraft'; font-size: calc(11px * var(--font-scale-factor, 1)); letter-spacing: 1px; width: auto; height: auto;">
-            <span class="material-symbols-rounded" style="font-size:18px;">bug_report</span> <span data-i18n="loading.report_btn">BÁO CÁO</span>
-        </a>
+        <a id="loading-report-btn" title="Báo cáo lỗi khẩn cấp" data-i18n-title="loading.report_title" href="mailto:phongvn406@gmail.com"><span data-i18n="loading.report_btn">BÁO CÁO</span></a>
     </div>
 
     <!-- Loading Overlay for Metadata Editor -->

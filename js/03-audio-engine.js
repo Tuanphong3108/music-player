@@ -985,13 +985,37 @@
             isMuted ? 'volume_off' : (audio.volume > 0.5 ? 'volume_up' : 'volume_down');
         updateSliderFill(volumeSlider);
 
-        const hideLoading = () => {
+        // Màn hình chờ: hiện chữ "Media Player", đợi phông chữ + icon (và trang) tải xong rồi mới trượt lên + mờ dần.
+        // Có trần thời gian để không bao giờ kẹt vì mạng chậm/lỗi tải phông.
+        (() => {
             const loader = document.getElementById('loading-overlay');
-            loader.style.opacity = '0';
-            setTimeout(() => loader.style.visibility = 'hidden', 500);
-        };
-        window.addEventListener('load', hideLoading);
-        setTimeout(hideLoading, 1500);
+            const MIN_SHOW = 700, MAX_WAIT = 6000, t0 = performance.now();
+            const fonts = document.fonts;
+            const safe = p => Promise.resolve(p).catch(() => {});
+            const loadFont = (spec, txt) => (fonts && fonts.load) ? safe(fonts.load(spec, txt)) : Promise.resolve();
+            // chữ tiêu đề hiện ngay khi phông Google Sans Flex sẵn sàng (hoặc sau 600ms)
+            Promise.race([loadFont('700 48px "Google Sans Flex"', 'Media Player'), new Promise(r => setTimeout(r, 600))])
+                .then(() => loader.classList.add('ready'));
+            const pageLoaded = new Promise(r => document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true }));
+            const allReady = Promise.all([
+                pageLoaded,
+                loadFont('400 24px "Google Sans Flex"', 'Aa'),
+                loadFont('700 24px "Google Sans Flex"', 'Aa'),
+                loadFont('24px "Material Symbols Rounded"', 'play_arrow pause skip_next settings'),
+                fonts && fonts.ready ? safe(fonts.ready) : Promise.resolve()
+            ]);
+            let hidden = false;
+            const hideLoading = () => {
+                if (hidden) return; hidden = true;
+                loader.classList.add('ready');
+                const wait = Math.max(0, MIN_SHOW - (performance.now() - t0));
+                setTimeout(() => {
+                    loader.classList.add('done');
+                    setTimeout(() => { loader.style.visibility = 'hidden'; }, 1300);
+                }, wait);
+            };
+            Promise.race([allReady, new Promise(r => setTimeout(r, MAX_WAIT))]).then(hideLoading);
+        })();
 
 
         // --- Nhận tệp từ app khác cùng origin (Photos): thêm thẳng vào danh sách phát ---
