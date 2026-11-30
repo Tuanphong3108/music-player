@@ -6,7 +6,8 @@
     const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const icon = (n, cls) => '<span class="material-symbols-rounded' + (cls ? ' ' + cls : '') + '">' + n + '</span>';
 
-    let root = null, tab = 'controls', page = 'main', scanning = false, scanTimer = 0, pollTimer = 0, lastSig = '', seq = 0;
+    let root = null, tab = 'controls', page = 'main', scanning = false, scanTimer = 0, pollTimer = 0, lastSig = '', lastBaseSig = '', seq = 0;
+    let volDragging = false, volDragEndAt = 0;
     const state = { devs: [], cast: [], castState: { casting: false, name: '' }, conn: { wifi: false, wifiName: '', bt: false }, vol: 0 };
 
     function readState() {
@@ -15,7 +16,7 @@
         try { state.conn = JSON.parse(ab.getConnectivityJson ? ab.getConnectivityJson() : '{}') || {}; } catch (e) { state.conn = {}; }
         try { state.cast = JSON.parse(ab.getCastDevicesJson ? ab.getCastDevicesJson() : '[]') || []; } catch (e) { state.cast = []; }
         try { state.castState = JSON.parse(ab.getCastStateJson ? ab.getCastStateJson() : '{}') || {}; } catch (e) { state.castState = {}; }
-        try { if (ab.getMusicVolumePercent) state.vol = ab.getMusicVolumePercent(); } catch (e) {}
+        try { if (!volDragging && Date.now() >= volDragEndAt && ab.getMusicVolumePercent) state.vol = ab.getMusicVolumePercent(); } catch (e) {}
     }
     const playing = () => { try { return typeof audio !== 'undefined' && audio && !audio.paused && !audio.ended; } catch (e) { return false; } };
     const kindIcon = { speaker: 'speaker', bluetooth: 'bluetooth_audio', wired: 'headphones', usb: 'usb', hdmi: 'tv', hearing: 'hearing' };
@@ -108,12 +109,34 @@
             <div class="cd-body" id="cd-body">${tab === 'controls' ? controlsHtml() : devicesHtml()}</div>
             <div class="cd-foot-bar"><div class="cd-tabs" role="tablist"><button type="button" role="tab" aria-selected="${tab === 'controls'}" class="${tab === 'controls' ? 'on' : ''}" data-act="tab" data-tab="controls">${icon('tune')}<span>${esc(T('cd.tab_controls', 'Điều khiển'))}</span></button><button type="button" role="tab" aria-selected="${tab === 'devices'}" class="${tab === 'devices' ? 'on' : ''}" data-act="tab" data-tab="devices">${icon('devices')}<span>${esc(T('cd.tab_devices', 'Thiết bị'))}</span></button></div></div>`;
     }
+    function updateVolumeDom(p) {
+        if (!root) return;
+        const el = root.querySelector('#cd-vol');
+        if (!el) return;
+        const v = Math.max(0, Math.min(100, Math.round(p)));
+        el.style.setProperty('--p', v + '%');
+        el.setAttribute('aria-valuenow', String(v));
+        const icEl = el.querySelector('.cd-vol-ic .material-symbols-rounded');
+        if (icEl) icEl.textContent = v === 0 ? 'volume_off' : (v < 50 ? 'volume_down' : 'volume_up');
+        const t = root.querySelector('#cd-vol-pct');
+        if (t) t.textContent = v + '%';
+    }
     function render(force) {
         if (!root) return;
+        // Không phá hủy DOM lúc ngón tay đang kéo thanh âm lượng (tránh bị tự thả tay khi poll 2s chạy)
+        if (volDragging && !force) return;
         const box = root.querySelector('.cd-box');
         if (page === 'perm' || page === 'denied') { box.innerHTML = '<div class="cd-head"><div class="cd-grab"></div></div>' + permHtml(page === 'denied'); return; }
-        const sig = JSON.stringify([tab, scanning, state.devs, state.cast, state.castState, state.conn, tab === 'controls' ? state.vol : 0, playing()]);
+        const baseSig = JSON.stringify([tab, scanning, state.devs, state.cast, state.castState, state.conn, playing()]);
+        const sig = JSON.stringify([baseSig, tab === 'controls' ? Math.round(state.vol) : 0]);
         if (!force && sig === lastSig) return;
+        // Nếu chỉ âm lượng thay đổi ở tab Điều khiển -> cập nhật thẳng DOM thanh âm lượng, không dựng lại cả sheet
+        if (!force && tab === 'controls' && baseSig === lastBaseSig && root.querySelector('#cd-vol')) {
+            lastSig = sig;
+            updateVolumeDom(state.vol);
+            return;
+        }
+        lastBaseSig = baseSig;
         lastSig = sig;
         const prevBody = box.querySelector('#cd-body');
         const prevScroll = prevBody ? prevBody.scrollTop : 0;
@@ -124,22 +147,47 @@
     }
     function bindVolume() {
         const el = root && root.querySelector('#cd-vol'); if (!el) return;
-        let down = false;
+        let down = false, activePid = null;
         const set = (e) => {
             const r = el.getBoundingClientRect();
+            if (!r.width) return;
             const p = Math.max(0, Math.min(100, Math.round((e.clientX - r.left) / r.width * 100)));
             state.vol = p;
-            el.style.setProperty('--p', p + '%');
-            el.setAttribute('aria-valuenow', String(p));
-            const icEl = el.querySelector('.cd-vol-ic .material-symbols-rounded');
-            if (icEl) icEl.textContent = p === 0 ? 'volume_off' : (p < 50 ? 'volume_down' : 'volume_up');
-            const t = root.querySelector('#cd-vol-pct'); if (t) t.textContent = p + '%';
+            updateVolumeDom(p);
             try { AB().setMusicVolumePercent && AB().setMusicVolumePercent(p); } catch (x) {}
         };
-        el.addEventListener('pointerdown', (e) => { down = true; el.classList.add('dragging'); try { el.setPointerCapture(e.pointerId); } catch (x) {} set(e); });
-        el.addEventListener('pointermove', (e) => { if (down) set(e); });
-        const up = () => { if (!down) return; down = false; el.classList.remove('dragging'); lastSig = ''; };
-        el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+        el.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            down = true;
+            volDragging = true;
+            activePid = e.pointerId;
+            el.classList.add('dragging');
+            try { el.setPointerCapture(e.pointerId); } catch (x) {}
+            set(e);
+        });
+        el.addEventListener('pointermove', (e) => {
+            if (!down || (activePid != null && e.pointerId !== activePid)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            set(e);
+        });
+        const up = (e) => {
+            if (!down) return;
+            if (e && activePid != null && e.pointerId != null && e.pointerId !== activePid) return;
+            down = false;
+            volDragging = false;
+            volDragEndAt = Date.now() + 600;
+            if (activePid != null) {
+                try { if (el.hasPointerCapture && el.hasPointerCapture(activePid)) el.releasePointerCapture(activePid); } catch (x) {}
+            }
+            activePid = null;
+            el.classList.remove('dragging');
+            lastSig = JSON.stringify([lastBaseSig, Math.round(state.vol)]);
+        };
+        el.addEventListener('pointerup', up);
+        el.addEventListener('pointercancel', up);
+        el.addEventListener('lostpointercapture', up);
     }
 
     // ---------- Actions ----------
@@ -184,7 +232,7 @@
     function startPoll() {
         try { AB().startCastDiscovery && AB().startCastDiscovery(); } catch (e) {}
         clearInterval(pollTimer);
-        pollTimer = setInterval(() => { if (!root) return; readState(); render(false); }, 2000);
+        pollTimer = setInterval(() => { if (!root || volDragging) return; readState(); render(false); }, 2000);
     }
 
     // ---------- Open / close ----------
@@ -193,6 +241,10 @@
         root.id = 'cd-sheet';
         root.innerHTML = '<div class="cd-scrim"></div><div class="cd-box" role="dialog" aria-modal="true"></div>';
         document.body.appendChild(root);
+        // Chặn sự kiện chạm/nhấn lọt xuống thanh tua hoặc giao diện phía sau
+        ['pointerdown', 'touchstart', 'mousedown'].forEach(ev => {
+            root.addEventListener(ev, (e) => { e.stopPropagation(); }, { passive: true });
+        });
         root.querySelector('.cd-scrim').addEventListener('click', close);
         root.addEventListener('click', onAct);
         // vuốt xuống ở tay nắm/header để đóng
@@ -203,7 +255,7 @@
     function open() {
         if (root) return;
         build();
-        tab = 'controls'; page = 'main'; lastSig = '';
+        tab = 'controls'; page = 'main'; lastSig = ''; lastBaseSig = ''; volDragging = false; volDragEndAt = 0;
         readState();
         let has = true;
         try { if (AB().hasNearbyPermission) has = !!AB().hasNearbyPermission(); } catch (e) {}
@@ -215,6 +267,7 @@
     function close() {
         if (!root) return false;
         const r = root; root = null;
+        volDragging = false; volDragEndAt = 0;
         clearInterval(pollTimer); clearTimeout(scanTimer); scanning = false; seq++;
         try { AB().stopCastDiscovery && AB().stopCastDiscovery(); } catch (e) {}
         r.classList.remove('open');
