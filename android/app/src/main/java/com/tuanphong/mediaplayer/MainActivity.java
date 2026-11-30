@@ -2771,6 +2771,21 @@ public class MainActivity extends Activity {
         return false;
     }
 
+    private boolean isSystemSoundFilePath(String path) {
+        if (path == null || path.isEmpty()) return false;
+        String norm = path.replace('\\', '/').toLowerCase(java.util.Locale.ROOT);
+        return norm.contains("/notifications/")
+                || norm.contains("/ringtones/")
+                || norm.contains("/alarms/")
+                || norm.contains("/media/audio/notifications/")
+                || norm.contains("/media/audio/ringtones/")
+                || norm.contains("/media/audio/alarms/")
+                || norm.contains("/media/audio/ui/")
+                || norm.startsWith("/system/media/audio/")
+                || norm.startsWith("/product/media/audio/")
+                || norm.startsWith("/system_ext/media/audio/");
+    }
+
     private boolean isAudioFileName(String ln) {
         if (ln == null) return false;
         return ln.endsWith(".mp3") || ln.endsWith(".m4a") || ln.endsWith(".aac")
