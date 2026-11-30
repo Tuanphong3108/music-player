@@ -724,12 +724,13 @@
                 dlg.innerHTML = `
                     <div slot="headline">${esc(trB('settings.export_guide_title', 'Phiên bản app này chưa hỗ trợ lưu tệp'))}</div>
                     <div slot="content" style="display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:21px;">
-                        <div>${esc(trB('settings.export_guide_intro', 'Bạn có thể tạo tệp sao lưu thủ công theo các bước sau, hoặc cập nhật app lên bản mới nhất để lưu thẳng vào Downloads/MediaPlayer.'))}</div>
+                        <div>${esc(trB('settings.export_guide_intro', 'Bạn có thể tạo tệp sao lưu thủ công bằng ứng dụng quản lý tệp theo các bước sau, hoặc cập nhật app lên bản mới nhất để lưu thẳng vào Downloads/MediaPlayer.'))}</div>
                         <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;">
-                            <li>${esc(trB('settings.export_guide_s1', 'Bấm "Sao chép dữ liệu" bên dưới.'))}</li>
-                            <li>${esc(trB('settings.export_guide_s2', 'Mở một ứng dụng ghi chú hoặc trình soạn thảo văn bản trên máy, dán nội dung vào.'))}</li>
-                            <li>${esc(trB('settings.export_guide_s3', 'Lưu thành tệp có đuôi .json, ví dụ:'))} <b style="word-break:break-all;">${esc(fileName)}</b></li>
-                            <li>${esc(trB('settings.export_guide_s4', 'Khi cần khôi phục, vào Cài đặt → Nhập dữ liệu và chọn tệp đó.'))}</li>
+                            <li>${esc(trB('settings.export_guide_s1', 'Cài ứng dụng "Material Files" (tác giả Hai Zhang) từ Google Play, rồi mở và cấp quyền truy cập bộ nhớ.'))} <a href="https://play.google.com/store/apps/details?id=me.zhanghai.android.files" target="_blank" rel="noopener" style="color:var(--md-sys-color-primary);font-weight:600;">${esc(trB('settings.export_guide_open_store', 'Mở trên Google Play'))}</a></li>
+                            <li>${esc(trB('settings.export_guide_s2', 'Đi vào thư mục bạn muốn lưu, bấm nút + rồi chọn tạo tệp (Create file).'))}</li>
+                            <li>${esc(trB('settings.export_guide_s3', 'Đặt tên tệp có đuôi .json, ví dụ:'))} <b style="word-break:break-all;">${esc(fileName)}</b></li>
+                            <li>${esc(trB('settings.export_guide_s4', 'Mở tệp vừa tạo, bấm "Sao chép dữ liệu" ở đây rồi dán nội dung vào và lưu lại.'))}</li>
+                            <li>${esc(trB('settings.export_guide_s5', 'Khi cần khôi phục, vào Cài đặt → Nhập dữ liệu và chọn tệp đó.'))}</li>
                         </ol>
                         <textarea id="export-guide-text" readonly rows="5" style="width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--md-sys-color-outline-variant);background:var(--md-sys-color-surface-container-high, transparent);color:var(--md-sys-color-on-surface);padding:10px;font:12px/16px ui-monospace,Menlo,Consolas,monospace;resize:none;"></textarea>
                     </div>
