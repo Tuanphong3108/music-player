@@ -2518,9 +2518,16 @@ public class MainActivity extends Activity {
         if (requestCode == 104) {
             callJs("window.__onNearbyPermResult&&window.__onNearbyPermResult(" + hasNearbyPermissionInternal() + ")");
         }
+        if (requestCode == 106) {
+            callJs("window.__onSystemInfoPermResult&&window.__onSystemInfoPermResult(" + hasSystemInfoPermissionInternal() + ")");
+        }
         if (requestCode == 101 || requestCode == 102 || requestCode == 103 || requestCode == 105) {
             callJs("window.__onAndroidPermissionsUpdated&&window.__onAndroidPermissionsUpdated(" + getPermissionsStatusJson() + ")");
         }
+    }
+
+    private boolean hasSystemInfoPermissionInternal() {
+        return checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
     }
 
     private String getPermissionsStatusJson() {
@@ -4389,6 +4396,134 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean hasNearbyPermission() { return hasNearbyPermissionInternal(); }
+
+        @JavascriptInterface
+        public boolean hasSystemInfoPermission() { return hasSystemInfoPermissionInternal(); }
+
+        @JavascriptInterface
+        public void requestSystemInfoPermission() {
+            runOnUiThread(() -> {
+                if (hasSystemInfoPermissionInternal()) {
+                    callJs("window.__onSystemInfoPermResult&&window.__onSystemInfoPermResult(true)");
+                    return;
+                }
+                try {
+                    requestPermissions(new String[]{Manifest.permission.READ_PHONE_STATE}, 106);
+                } catch (Throwable t) {
+                    callJs("window.__onSystemInfoPermResult&&window.__onSystemInfoPermResult(false)");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String getSystemInfoJson() {
+            JSONObject o = new JSONObject();
+            try {
+                try {
+                    android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                    o.put("appVersionName", pi.versionName == null ? "" : pi.versionName);
+                    long vc = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+                    o.put("appVersionCode", vc);
+                } catch (Throwable ignored) {}
+                o.put("packageName", getPackageName());
+                o.put("manufacturer", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER);
+                o.put("brand", Build.BRAND == null ? "" : Build.BRAND);
+                o.put("model", Build.MODEL == null ? "" : Build.MODEL);
+                o.put("device", Build.DEVICE == null ? "" : Build.DEVICE);
+                o.put("product", Build.PRODUCT == null ? "" : Build.PRODUCT);
+                o.put("hardware", Build.HARDWARE == null ? "" : Build.HARDWARE);
+                o.put("board", Build.BOARD == null ? "" : Build.BOARD);
+                if (Build.VERSION.SDK_INT >= 31) {
+                    String socMan = Build.SOC_MANUFACTURER == null ? "" : Build.SOC_MANUFACTURER.trim();
+                    String socMod = Build.SOC_MODEL == null ? "" : Build.SOC_MODEL.trim();
+                    String soc = (socMan + " " + socMod).trim();
+                    if (!soc.isEmpty()) o.put("soc", soc);
+                }
+                try {
+                    o.put("abis", android.text.TextUtils.join(", ", Build.SUPPORTED_ABIS));
+                } catch (Throwable ignored) {}
+                o.put("cpuCores", Runtime.getRuntime().availableProcessors());
+                o.put("androidRelease", Build.VERSION.RELEASE == null ? "" : Build.VERSION.RELEASE);
+                o.put("sdkInt", Build.VERSION.SDK_INT);
+                o.put("securityPatch", Build.VERSION.SECURITY_PATCH == null ? "" : Build.VERSION.SECURITY_PATCH);
+                o.put("buildDisplay", Build.DISPLAY == null ? "" : Build.DISPLAY);
+                try {
+                    android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                    if (am != null) {
+                        android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+                        am.getMemoryInfo(mi);
+                        o.put("ramTotalMb", Math.round(mi.totalMem / (1024.0 * 1024.0)));
+                        o.put("ramAvailMb", Math.round(mi.availMem / (1024.0 * 1024.0)));
+                        o.put("lowMemory", mi.lowMemory);
+                    }
+                } catch (Throwable ignored) {}
+                try {
+                    android.os.StatFs sf = new android.os.StatFs(android.os.Environment.getDataDirectory().getPath());
+                    double totalGb = (sf.getBlockCountLong() * (double) sf.getBlockSizeLong()) / (1024.0 * 1024.0 * 1024.0);
+                    double availGb = (sf.getAvailableBlocksLong() * (double) sf.getBlockSizeLong()) / (1024.0 * 1024.0 * 1024.0);
+                    o.put("storageTotalGb", String.format(java.util.Locale.US, "%.2f", totalGb));
+                    o.put("storageAvailGb", String.format(java.util.Locale.US, "%.2f", availGb));
+                } catch (Throwable ignored) {}
+                try {
+                    android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+                    float hz = 60f;
+                    try {
+                        android.view.Display disp = Build.VERSION.SDK_INT >= 30 ? getDisplay() : getWindowManager().getDefaultDisplay();
+                        if (disp != null) hz = disp.getRefreshRate();
+                    } catch (Throwable ignored) {}
+                    o.put("screen", dm.widthPixels + "x" + dm.heightPixels + " px (" + dm.densityDpi + " dpi, " + Math.round(hz) + " Hz)");
+                } catch (Throwable ignored) {}
+                try {
+                    Intent bi = registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                    if (bi != null) {
+                        int lvl = bi.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1);
+                        int sc = bi.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100);
+                        int st = bi.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
+                        if (lvl >= 0 && sc > 0) o.put("batteryPct", Math.round(lvl * 100f / sc));
+                        o.put("batteryCharging", st == android.os.BatteryManager.BATTERY_STATUS_CHARGING || st == android.os.BatteryManager.BATTERY_STATUS_FULL);
+                    }
+                } catch (Throwable ignored) {}
+                try {
+                    ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                    android.net.Network n = cm == null ? null : cm.getActiveNetwork();
+                    android.net.NetworkCapabilities nc = (cm == null || n == null) ? null : cm.getNetworkCapabilities(n);
+                    String net = "Offline";
+                    if (nc != null) {
+                        if (nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)) net = "Wi-Fi";
+                        else if (nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)) net = "Cellular";
+                        else if (nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)) net = "Ethernet";
+                        else net = "Other";
+                    }
+                    o.put("networkType", net);
+                } catch (Throwable ignored) {}
+                boolean phonePerm = hasSystemInfoPermissionInternal();
+                o.put("phoneStateGranted", phonePerm);
+                if (phonePerm) {
+                    try {
+                        android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager) getSystemService(TELEPHONY_SERVICE);
+                        if (tm != null) {
+                            String op = tm.getNetworkOperatorName();
+                            if (op != null && !op.trim().isEmpty()) o.put("carrier", op.trim());
+                            int nt = tm.getDataNetworkType();
+                            String ncStr = "";
+                            if (nt == android.telephony.TelephonyManager.NETWORK_TYPE_NR) ncStr = "5G";
+                            else if (nt == android.telephony.TelephonyManager.NETWORK_TYPE_LTE) ncStr = "4G LTE";
+                            else if (nt == android.telephony.TelephonyManager.NETWORK_TYPE_HSPAP || nt == android.telephony.TelephonyManager.NETWORK_TYPE_HSPA || nt == android.telephony.TelephonyManager.NETWORK_TYPE_UMTS) ncStr = "3G";
+                            else if (nt == android.telephony.TelephonyManager.NETWORK_TYPE_EDGE || nt == android.telephony.TelephonyManager.NETWORK_TYPE_GPRS) ncStr = "2G";
+                            if (!ncStr.isEmpty()) o.put("cellularGen", ncStr);
+                        }
+                    } catch (Throwable ignored) {}
+                }
+                try {
+                    android.content.pm.PackageInfo wv = WebView.getCurrentWebViewPackage();
+                    if (wv != null) o.put("webViewVersion", (wv.packageName == null ? "" : wv.packageName + " ") + (wv.versionName == null ? "" : wv.versionName));
+                } catch (Throwable ignored) {}
+                o.put("locale", java.util.Locale.getDefault().toLanguageTag());
+                o.put("timezone", java.util.TimeZone.getDefault().getID());
+                o.put("permissions", new JSONObject(getPermissionsStatusJson()));
+            } catch (Throwable ignored) {}
+            return o.toString();
+        }
 
         @JavascriptInterface
         public void requestNearbyPermission() {
