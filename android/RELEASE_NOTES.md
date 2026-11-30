@@ -1,4 +1,4 @@
-# Ghi chú phát hành bản Android
+# Ghi chú phát hành bản Android.
 # (Quy trình GitHub Actions tự động dùng nội dung tệp này làm release notes; để trống thì lấy 20 commit gần nhất.)
 - **Gửi phản hồi kèm thông tin hệ thống chi tiết trên Android**: khi bật *Gửi kèm thông tin hệ thống*, ứng dụng sẽ hỏi xác nhận quyền truy cập thông tin thiết bị (kèm xin quyền runtime `READ_PHONE_STATE`), rồi tự động điền đầy đủ thông số máy, CPU/SoC, phiên bản Android/API/bản vá bảo mật, WebView, RAM, bộ nhớ trống, màn hình, pin, mạng và trạng thái các quyền ứng dụng vào email qua cầu nối `getSystemInfoJson()`.
 - **Hiển thị tên mạng Wi‑Fi (SSID) trong bảng Connect device**: bổ sung đọc tên Wi‑Fi đang kết nối qua `NetworkCallback` (`FLAG_INCLUDE_LOCATION_INFO`) kèm fallback `WifiManager`, tự động hiện tên mạng ngay dưới mục Wi‑Fi (và giữ nguyên "Đã kết nối" nếu chưa cấp quyền vị trí).
