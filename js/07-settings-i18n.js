@@ -376,12 +376,22 @@
                         }
                     });
                 }
+                else if (d.type === 'gs-imported') {
+                    window.__mpGsImportedBackup = true;
+                    if (d.settings) applyGsSettings(d.settings);
+                }
                 else if (d.type === 'gs-done') {
                     applyGsSettings(d.settings);
                     gsStore.set('getting_started_done', 'true');
                     gsStore.del('getting_started_pending');
                     const shouldScan = !!(d.settings && d.settings.scanLibrary);
+                    const hadImport = !!window.__mpGsImportedBackup;
+                    window.__mpGsImportedBackup = false;
                     closeGettingStarted(() => {
+                        if (hadImport) {
+                            location.reload();
+                            return;
+                        }
                         if (shouldScan && window.AndroidBridge && typeof window.AndroidBridge.scanAllDeviceAudio === 'function') {
                             try { window.AndroidBridge.scanAllDeviceAudio(true); } catch (err) {}
                         }
@@ -658,6 +668,138 @@
 
             initFontUI();
         }
+
+        // --- Sao lưu & Khôi phục dữ liệu (Export / Import JSON) ---
+        (function initBackupRestoreUI() {
+            const exportBtn = document.getElementById('settings-export-data-btn');
+            const importBtn = document.getElementById('settings-import-data-btn');
+            const importInput = document.getElementById('settings-import-data-input');
+            if (!exportBtn || !importBtn || !importInput) return;
+
+            const trB = (k, fb) => (currentLangDict && currentLangDict[k]) || fb;
+            const MP_PREFIXES = ['settings_', 'mp_', 'audioplayer_', 'mediaplayer_', 'm_lib_', 'm_playlists', 'liked_', 'music_player_', 'dev_', 'flag_'];
+            const MP_EXACT = new Set(['changelog_seen_v1', 'playback_queue', 'custom_playlists', 'liked_tracks', 'liked_songs', 'mp_liked_v1', 'mp_playlists_v1', 'mp_library_cfg_v1', 'mp_dev_console', 'mp_always_up_to_date']);
+            const isMpKey = (k) => {
+                if (!k || k.startsWith('getting_started_')) return false;
+                if (MP_EXACT.has(k)) return true;
+                return MP_PREFIXES.some(p => k.startsWith(p));
+            };
+
+            function buildBackupPayload() {
+                const ls = {};
+                try {
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const k = localStorage.key(i);
+                        if (!isMpKey(k)) continue;
+                        const v = localStorage.getItem(k);
+                        if (typeof v === 'string') ls[k] = v;
+                    }
+                } catch (e) {}
+                let excludedDirs = null;
+                try {
+                    if (window.AndroidBridge && typeof window.AndroidBridge.getExcludedDirectoriesJson === 'function') {
+                        const parsed = JSON.parse(window.AndroidBridge.getExcludedDirectoriesJson() || '[]');
+                        if (Array.isArray(parsed)) excludedDirs = parsed;
+                    }
+                } catch (e) {}
+                const payload = {
+                    app: 'MediaPlayer',
+                    schema: 1,
+                    exportedAt: new Date().toISOString(),
+                    platform: window.IS_ANDROID_APP ? 'android' : 'pc',
+                    localStorage: ls
+                };
+                if (excludedDirs) payload.excludedDirs = excludedDirs;
+                return payload;
+            }
+
+            exportBtn.addEventListener('click', async () => {
+                try {
+                    const payload = buildBackupPayload();
+                    const jsonText = JSON.stringify(payload, null, 2);
+                    const now = new Date();
+                    const p2 = (n) => String(n).padStart(2, '0');
+                    const fileName = `mediaplayer-backup-${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}_${p2(now.getHours())}-${p2(now.getMinutes())}.json`;
+
+                    if (window.IS_ANDROID_APP && window.AndroidBridge && typeof window.AndroidBridge.saveBackupFile === 'function') {
+                        const savedPath = window.AndroidBridge.saveBackupFile(fileName, jsonText);
+                        if (savedPath) {
+                            showToast(trB('settings.export_saved', 'Đã lưu bản sao lưu vào {path}').replace('{path}', savedPath), 'download_done', 4500);
+                            return;
+                        }
+                    }
+
+                    if (window.IS_ANDROID_APP && navigator.share && typeof File === 'function') {
+                        try {
+                            const f = new File([jsonText], fileName, { type: 'application/json' });
+                            if (!navigator.canShare || navigator.canShare({ files: [f] })) {
+                                await navigator.share({ files: [f], title: fileName });
+                                showToast(trB('settings.export_done', 'Đã xuất tệp sao lưu thành công.'), 'download_done', 3500);
+                                return;
+                            }
+                        } catch (shareErr) {
+                            if (shareErr && shareErr.name === 'AbortError') return;
+                        }
+                    }
+
+                    const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+                    showToast(trB('settings.export_done', 'Đã xuất tệp sao lưu thành công.'), 'download_done', 3500);
+                } catch (err) {
+                    showToast(trB('settings.export_err', 'Không thể xuất dữ liệu sao lưu.'), 'error', 4000);
+                }
+            });
+
+            importBtn.addEventListener('click', () => {
+                importInput.value = '';
+                importInput.click();
+            });
+
+            importInput.addEventListener('change', async () => {
+                const file = importInput.files && importInput.files[0];
+                if (!file) return;
+                try {
+                    const text = await file.text();
+                    const raw = JSON.parse(text);
+                    const lsMap = raw && typeof raw === 'object'
+                        ? (raw.localStorage && typeof raw.localStorage === 'object' ? raw.localStorage : (raw.data && typeof raw.data === 'object' ? raw.data : null))
+                        : null;
+                    if (!lsMap || (raw.app && raw.app !== 'MediaPlayer')) {
+                        showToast(trB('settings.import_invalid', 'Tệp sao lưu không hợp lệ.'), 'error', 4000);
+                        return;
+                    }
+                    const ok = await confirmDialog(
+                        trB('settings.import_confirm_body', 'Nhập dữ liệu từ tệp này sẽ ghi đè cài đặt, danh sách phát, bài yêu thích và thư mục loại trừ hiện tại, sau đó ứng dụng sẽ tải lại để áp dụng.'),
+                        trB('settings.import_data', 'Nhập dữ liệu'),
+                        trB('settings.import_confirm_title', 'Khôi phục từ bản sao lưu?')
+                    );
+                    if (!ok) return;
+
+                    let count = 0;
+                    Object.keys(lsMap).forEach((k) => {
+                        if (!k || k.startsWith('getting_started_')) return;
+                        const v = lsMap[k];
+                        if (typeof v === 'string') {
+                            try { localStorage.setItem(k, v); count++; } catch (e) {}
+                        }
+                    });
+                    if (Array.isArray(raw.excludedDirs) && window.AndroidBridge && typeof window.AndroidBridge.setExcludedDirectoriesJson === 'function') {
+                        try { window.AndroidBridge.setExcludedDirectoriesJson(JSON.stringify(raw.excludedDirs)); count++; } catch (e) {}
+                    }
+                    showToast(trB('settings.import_done', 'Đã khôi phục {n} mục dữ liệu. Đang tải lại...').replace('{n}', String(count)), 'check_circle', 2500);
+                    setTimeout(() => location.reload(), 900);
+                } catch (err) {
+                    showToast(trB('settings.import_invalid', 'Tệp sao lưu không hợp lệ.'), 'error', 4000);
+                }
+            });
+        })();
 
         // --- Đặt lại cài đặt gốc ---
         document.getElementById('factory-reset-btn').addEventListener('click', async () => {
