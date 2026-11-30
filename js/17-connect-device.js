@@ -24,10 +24,10 @@
         if (d.kind === 'speaker') return T('cd.speaker', 'Loa ngoài');
         return d.name || (d.kind === 'wired' ? T('cd.wired', 'Tai nghe có dây') : 'Bluetooth');
     }
-    // Thiết bị đã ghép đôi nhưng chưa kết nối (không có trong danh sách đầu ra)
-    function availablePaired() {
-        const names = new Set(state.devs.map(d => String(d.name || '').toLowerCase()));
-        return state.paired.filter(p => p.name && !names.has(String(p.name).toLowerCase()));
+    // Chỉ hiển thị thiết bị thực sự khả dụng (đang kết nối đầu ra âm thanh hoặc thiết bị Cast đang trực tuyến)
+    function isDeviceAvailable(d) {
+        if (!d) return false;
+        return !!(d.kind === 'speaker' || d.kind === 'bluetooth' || d.kind === 'wired' || d.kind === 'usb' || d.kind === 'hdmi' || d.kind === 'hearing');
     }
 
     // ---------- Render ----------
@@ -48,13 +48,18 @@
         const isPhone = !casting && (!active || active.kind === 'speaker');
         const title = casting ? (cs.name || 'Cast') : (isPhone ? T('cd.this_phone', 'Điện thoại này') : devName(active));
         const sub = (casting ? T('cd.casting', 'Đang cast') : (isPhone ? T('cd.local_playback', 'Phát trên máy') : T('cd.playing_here', 'Đang phát ở đây'))) + ' • ' + (playing() ? T('cd.playing', 'Đang phát') : T('cd.paused', 'Tạm dừng'));
-        const ic = casting ? 'cast_connected' : (isPhone ? 'headphones' : (kindIcon[active.kind] || 'speaker'));
+        const ic = casting ? 'cast_connected' : (isPhone ? 'smartphone' : (kindIcon[active.kind] || 'speaker'));
         const v = Math.max(0, Math.min(100, Math.round(state.vol)));
+        const volIc = v === 0 ? 'volume_off' : (v < 45 ? 'volume_down' : 'volume_up');
         const wifi = !!state.conn.wifi, bt = !!state.conn.bt;
         return `<div class="cd-card cd-now">
-                <div class="cd-now-top"><span class="cd-ico big">${icon(ic)}</span><div class="cd-now-t"><b>${esc(title)}</b><span>${esc(sub)}</span></div></div>
-                ${casting ? `<button type="button" class="cd-stop" data-act="castoff">${icon('cancel_presentation')}${esc(T('cd.disconnect', 'Ngắt kết nối'))}</button>` : ''}<div class="cd-vol-row"><span>${esc(casting ? T('cd.device_volume', 'Âm lượng thiết bị') : T('cd.phone_volume', 'Âm lượng máy'))}</span><b id="cd-vol-pct">${v}%</b></div>
-                <div class="cd-vol" id="cd-vol" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}"><div class="cd-vol-fill" style="width:${v}%"></div><div class="cd-vol-bar" style="left:calc(${v}% - 3px)"></div></div>
+                <div class="cd-now-top"><span class="cd-ico big">${icon(ic)}</span><div class="cd-now-t"><b>${esc(title)}</b><span>${esc(sub)}</span></div>${casting ? `<button type="button" class="cd-stop" data-act="castoff" aria-label="${esc(T('cd.disconnect', 'Ngắt kết nối'))}">${icon('cancel_presentation')}</button>` : ''}</div>
+                <div class="cd-vol-row"><span>${esc(casting ? T('cd.device_volume', 'Âm lượng thiết bị') : T('cd.phone_volume', 'Âm lượng máy'))}</span><b id="cd-vol-pct">${v}%</b></div>
+                <div class="cd-vol" id="cd-vol" style="--p:${v}%" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}">
+                    <div class="cd-vol-active"><span class="cd-vol-ic">${icon(volIc)}</span></div>
+                    <div class="cd-vol-handle"></div>
+                    <div class="cd-vol-inactive"><span class="cd-vol-stop"></span></div>
+                </div>
             </div>
             <div class="cd-sec"><div><h3>${esc(T('cd.connectivity', 'Kết nối'))}</h3><p>${esc(T('cd.connectivity_d', 'Quản lý sóng đang bật và quét lại'))}</p></div><button type="button" class="cd-round${scanning ? ' spin' : ''}" data-act="rescan" aria-label="${esc(T('cd.rescan', 'Quét lại'))}">${icon('refresh')}</button></div>
             <div class="cd-chips">
@@ -65,52 +70,60 @@
     function devicesHtml() {
         const rows = [];
         (state.cast || []).forEach((c, i) => rows.push({ icon: c.connected ? 'cast_connected' : 'cast', name: c.name, status: c.connected ? T('cd.casting', 'Đang cast') : (c.connecting ? T('cd.connecting', 'Đang kết nối...') : T('cd.cast_ready', 'Sẵn sàng cast')), active: !!c.connected, i, type: 'cast' }));
-        state.devs.forEach((d, i) => rows.push({ icon: kindIcon[d.kind] || 'speaker', name: devName(d), status: d.active ? T('cd.playing_here', 'Đang phát ở đây') : T('cd.connected', 'Đã kết nối'), active: !!d.active, i, type: 'out' }));
-        availablePaired().forEach((p, i) => rows.push({ icon: 'bluetooth', name: p.name, status: T('cd.available', 'Có thể kết nối'), active: false, i, type: 'paired' }));
+        state.devs.forEach((d, i) => {
+            if (!isDeviceAvailable(d)) return;
+            rows.push({ icon: kindIcon[d.kind] || 'speaker', name: devName(d), status: d.active ? T('cd.playing_here', 'Đang phát ở đây') : T('cd.connected', 'Đã kết nối'), active: !!d.active, i, type: 'out' });
+        });
         const sub = rows.length ? T('cd.tap_connect', 'Chạm để kết nối') : T('cd.no_devices', 'Chưa có thiết bị');
         let body;
         if (rows.length) {
-            body = rows.map(r => `<button type="button" class="cd-dev${r.active ? ' on' : ''}" data-act="dev" data-type="${r.type}" data-i="${r.i}"><span class="cd-ico big">${icon(r.icon)}</span><div><b>${esc(r.name)}</b><span class="cd-st">${icon(r.type === 'paired' ? 'bluetooth' : (r.type === 'cast' ? 'cast' : (r.active ? 'check' : 'link')))}${esc(r.status)}</span></div></button>`).join('');
+            body = rows.map(r => `<button type="button" class="cd-dev${r.active ? ' on' : ''}" data-act="dev" data-type="${r.type}" data-i="${r.i}"><span class="cd-ico">${icon(r.icon)}</span><div class="cd-dev-txt"><b>${esc(r.name)}</b><span class="cd-st">${esc(r.status)}</span></div><span class="cd-dev-end">${r.active ? icon('check_circle') : icon('chevron_right')}</span></button>`).join('');
         } else if (scanning) {
-            body = '<div class="cd-skel"></div><div class="cd-skel"></div><div class="cd-skel"></div>';
+            body = '<div class="cd-skel"></div><div class="cd-skel"></div>';
         } else {
             body = `<div class="cd-empty">${icon('devices')}<b>${esc(T('cd.searching', 'Đang tìm thiết bị...'))}</b><span>${esc(T('cd.searching_d', 'Hãy bật loa hoặc TV và cùng mạng Wi‑Fi với điện thoại.'))}</span></div>`;
         }
-        return `${scanning ? `<div class="cd-pill">${icon('autorenew', 'spin')}${esc(T('cd.scanning', 'Đang quét thiết bị ở gần'))}</div>` : ''}
+        return `${scanning ? `<div class="cd-pill">${icon('autorenew', 'spin')}<span>${esc(T('cd.scanning', 'Đang quét thiết bị ở gần'))}</span></div>` : ''}
             <div class="cd-sec"><div><h3>${esc(T('cd.nearby', 'Thiết bị ở gần'))}</h3><p>${esc(sub)}</p></div><button type="button" class="cd-round${scanning ? ' spin' : ''}" data-act="rescan" aria-label="${esc(T('cd.rescan', 'Quét lại'))}">${icon('refresh')}</button></div>
             ${scanning ? '<md-linear-progress indeterminate class="cd-lp"></md-linear-progress>' : '<div class="cd-lp-gap"></div>'}
             <div class="cd-list">${body}</div>`;
     }
     function mainHtml() {
-        return `<h2 class="cd-h1 cd-title">${esc(T('cd.title', 'Kết nối thiết bị'))}</h2>
+        return `<div class="cd-head"><div class="cd-grab"></div><h2 class="cd-h1 cd-title">${esc(T('cd.title', 'Kết nối thiết bị'))}</h2></div>
             <div class="cd-body" id="cd-body">${tab === 'controls' ? controlsHtml() : devicesHtml()}</div>
-            <div class="cd-tabs" role="tablist"><button type="button" class="${tab === 'controls' ? 'on' : ''}" data-act="tab" data-tab="controls">${icon('speaker')}<span>${esc(T('cd.tab_controls', 'Điều khiển'))}</span></button><button type="button" class="${tab === 'devices' ? 'on' : ''}" data-act="tab" data-tab="devices">${icon('devices')}<span>${esc(T('cd.tab_devices', 'Thiết bị'))}</span></button></div>`;
+            <div class="cd-foot-bar"><div class="cd-tabs" role="tablist"><button type="button" class="${tab === 'controls' ? 'on' : ''}" data-act="tab" data-tab="controls">${icon('tune')}<span>${esc(T('cd.tab_controls', 'Điều khiển'))}</span></button><button type="button" class="${tab === 'devices' ? 'on' : ''}" data-act="tab" data-tab="devices">${icon('devices')}<span>${esc(T('cd.tab_devices', 'Thiết bị'))}</span></button></div></div>`;
     }
     function render(force) {
         if (!root) return;
         const box = root.querySelector('.cd-box');
-        if (page === 'perm' || page === 'denied') { box.innerHTML = '<div class="cd-grab"></div>' + permHtml(page === 'denied'); return; }
-        const sig = JSON.stringify([tab, scanning, state.devs, state.paired, state.cast, state.castState, state.conn, tab === 'controls' ? state.vol : 0, playing()]);
+        if (page === 'perm' || page === 'denied') { box.innerHTML = '<div class="cd-head"><div class="cd-grab"></div></div><div class="cd-body">' + permHtml(page === 'denied') + '</div>'; return; }
+        const sig = JSON.stringify([tab, scanning, state.devs, state.cast, state.castState, state.conn, tab === 'controls' ? state.vol : 0, playing()]);
         if (!force && sig === lastSig) return;
         lastSig = sig;
-        box.innerHTML = '<div class="cd-grab"></div>' + mainHtml();
+        const prevBody = box.querySelector('#cd-body');
+        const scrollTop = prevBody ? prevBody.scrollTop : 0;
+        box.innerHTML = mainHtml();
+        const nextBody = box.querySelector('#cd-body');
+        if (nextBody && scrollTop) nextBody.scrollTop = scrollTop;
         bindVolume();
     }
     function bindVolume() {
         const el = root && root.querySelector('#cd-vol'); if (!el) return;
         let down = false;
-        const set = (e, commit) => {
+        const set = (e) => {
             const r = el.getBoundingClientRect();
             const p = Math.max(0, Math.min(100, Math.round((e.clientX - r.left) / r.width * 100)));
             state.vol = p;
-            el.querySelector('.cd-vol-fill').style.width = p + '%';
-            el.querySelector('.cd-vol-bar').style.left = 'calc(' + p + '% - 3px)';
+            el.style.setProperty('--p', p + '%');
+            el.setAttribute('aria-valuenow', String(p));
+            const icEl = el.querySelector('.cd-vol-ic .material-symbols-rounded');
+            if (icEl) icEl.textContent = p === 0 ? 'volume_off' : (p < 45 ? 'volume_down' : 'volume_up');
             const t = root.querySelector('#cd-vol-pct'); if (t) t.textContent = p + '%';
             try { AB().setMusicVolumePercent && AB().setMusicVolumePercent(p); } catch (x) {}
         };
-        el.addEventListener('pointerdown', (e) => { down = true; try { el.setPointerCapture(e.pointerId); } catch (x) {} set(e); });
+        el.addEventListener('pointerdown', (e) => { down = true; el.classList.add('dragging'); try { el.setPointerCapture(e.pointerId); } catch (x) {} set(e); });
         el.addEventListener('pointermove', (e) => { if (down) set(e); });
-        const up = () => { down = false; lastSig = ''; };
+        const up = () => { down = false; el.classList.remove('dragging'); lastSig = ''; };
         el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     }
 
@@ -168,10 +181,10 @@
         document.body.appendChild(root);
         root.querySelector('.cd-scrim').addEventListener('click', close);
         root.addEventListener('click', onAct);
-        // vuốt xuống ở tay nắm để đóng
+        // vuốt xuống ở phần đầu sheet để đóng
         let sy = null;
-        root.addEventListener('pointerdown', (e) => { if (e.target.closest('.cd-grab')) sy = e.clientY; });
-        root.addEventListener('pointerup', (e) => { if (sy != null && e.clientY - sy > 40) close(); sy = null; });
+        root.addEventListener('pointerdown', (e) => { if (e.target.closest('.cd-head')) sy = e.clientY; });
+        root.addEventListener('pointerup', (e) => { if (sy != null && e.clientY - sy > 48) close(); sy = null; });
     }
     function open() {
         if (root) return;
