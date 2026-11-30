@@ -1104,12 +1104,33 @@
                     replaceQueueAndPlay(srcLib, pickTrack);
                 });
             }
+            let mLibRefreshT = null, mLibRefreshSafetyT = null, mLibRefreshStartedAt = 0;
+            function setMobileLibRefreshing(on) {
+                const home = document.getElementById('m-library-home');
+                if (!home) return;
+                clearTimeout(mLibRefreshT);
+                clearTimeout(mLibRefreshSafetyT);
+                if (on) {
+                    if (!home.classList.contains('m-lib-refreshing')) mLibRefreshStartedAt = Date.now();
+                    home.classList.add('m-lib-refreshing');
+                    mLibRefreshSafetyT = setTimeout(() => { home.classList.remove('m-lib-refreshing'); }, 12000);
+                } else {
+                    const left = Math.max(0, 650 - (Date.now() - mLibRefreshStartedAt));
+                    mLibRefreshT = setTimeout(() => { home.classList.remove('m-lib-refreshing'); }, left);
+                }
+            }
+            window.__setMobileLibRefreshing = setMobileLibRefreshing;
+
             if (mLibRescan) {
                 mLibRescan.addEventListener('click', () => {
+                    setMobileLibRefreshing(true);
+                    if (typeof window.__checkAppUpdates === 'function') window.__checkAppUpdates(true);
                     if (window.AndroidBridge && typeof window.AndroidBridge.scanAllDeviceAudio === 'function') {
                         window.AndroidBridge.scanAllDeviceAudio(true);
                     } else {
                         renderMobileLibrary();
+                        if (typeof window.__refreshMobileLibraryViews === 'function') window.__refreshMobileLibraryViews();
+                        setMobileLibRefreshing(false);
                     }
                 });
             }
@@ -1150,6 +1171,7 @@
                 };
 
                 const finishRefresh = () => {
+                    setMobileLibRefreshing(false);
                     if (!refreshing) return;
                     const left = Math.max(0, 650 - (Date.now() - refreshStartedAt));
                     clearTimeout(safetyT);
@@ -1219,6 +1241,8 @@
                     if (y >= THRESHOLD) {
                         refreshing = true;
                         refreshStartedAt = Date.now();
+                        setMobileLibRefreshing(true);
+                        if (typeof window.__checkAppUpdates === 'function') window.__checkAppUpdates(true);
                         ind.classList.add('ready', 'refreshing');
                         if (ico) ico.style.transform = '';
                         setVisual(REST_Y, true);
