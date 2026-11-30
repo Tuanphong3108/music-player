@@ -53,10 +53,10 @@
                     ${casting ? `<button type="button" class="cd-stop" data-act="castoff" aria-label="${esc(T('cd.disconnect', 'Ngắt kết nối'))}">${icon('close')}</button>` : ''}
                 </div>
                 <div class="cd-vol-row"><span>${esc(casting ? T('cd.device_volume', 'Âm lượng thiết bị') : T('cd.phone_volume', 'Âm lượng máy'))}</span><b id="cd-vol-pct">${v}%</b></div>
-                <div class="cd-vol" id="cd-vol" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" style="--cd-v:${v}%">
-                    <div class="cd-vol-active"><span class="cd-vol-ico">${icon(volIco)}</span></div>
+                <div class="cd-vol" id="cd-vol" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" style="--p:${v}%">
+                    <div class="cd-vol-active"><span class="cd-vol-ic">${icon(volIco)}</span></div>
                     <div class="cd-vol-handle"></div>
-                    <div class="cd-vol-inactive"><span class="cd-vol-dot"></span></div>
+                    <div class="cd-vol-inactive"><span class="cd-vol-stop"></span></div>
                 </div>
             </div>
             <div class="cd-sec"><div><h3>${esc(T('cd.connectivity', 'Kết nối'))}</h3><p>${esc(T('cd.connectivity_d', 'Quản lý sóng đang bật và quét lại'))}</p></div><button type="button" class="cd-round${scanning ? ' spin' : ''}" data-act="rescan" aria-label="${esc(T('cd.rescan', 'Quét lại'))}">${icon('refresh')}</button></div>
@@ -90,7 +90,7 @@
             body = rows.map(r => `<button type="button" class="cd-dev${r.active ? ' on' : ''}" data-act="dev" data-type="${r.type}" data-i="${r.i}">
                 <span class="cd-ico">${icon(r.icon)}</span>
                 <div class="cd-dev-txt"><b>${esc(r.name)}</b><span class="cd-st">${esc(r.status)}</span></div>
-                ${r.active ? `<span class="cd-dev-chk">${icon('check')}</span>` : ''}
+                ${r.active ? `<span class="cd-dev-end">${icon('check_circle')}</span>` : `<span class="cd-dev-end">${icon('chevron_right')}</span>`}
             </button>`).join('');
         } else if (scanning) {
             body = '<div class="cd-skel"></div><div class="cd-skel"></div>';
@@ -127,9 +127,9 @@
             const r = el.getBoundingClientRect();
             const p = Math.max(0, Math.min(100, Math.round((e.clientX - r.left) / r.width * 100)));
             state.vol = p;
-            el.style.setProperty('--cd-v', p + '%');
+            el.style.setProperty('--p', p + '%');
             el.setAttribute('aria-valuenow', String(p));
-            const icEl = el.querySelector('.cd-vol-ico .material-symbols-rounded');
+            const icEl = el.querySelector('.cd-vol-ic .material-symbols-rounded');
             if (icEl) icEl.textContent = p === 0 ? 'volume_off' : (p < 50 ? 'volume_down' : 'volume_up');
             const t = root.querySelector('#cd-vol-pct'); if (t) t.textContent = p + '%';
             try { AB().setMusicVolumePercent && AB().setMusicVolumePercent(p); } catch (x) {}
