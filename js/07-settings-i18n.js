@@ -238,13 +238,17 @@
                 return !info.media || info.audio === false || info.images === false || info.allFiles === false;
             } catch (e) { return false; }
         }
+        function showGettingStartedOverlay() {
+            gettingStartedIframe.src = 'getting_started.html';
+            gettingStartedOverlay.style.display = 'block';
+            if (typeof window.__hideLoadingImmediate === 'function') window.__hideLoadingImmediate();
+        }
         function openAndroidPermGateIfNeeded() {
             if (gsShouldShow || !gsDone) return;
             if (!needsAndroidPermGate()) return;
             if (gettingStartedOverlay.style.display === 'block') return;
             gsPermGateOnly = true;
-            gettingStartedIframe.src = 'getting_started.html';
-            gettingStartedOverlay.style.display = 'block';
+            showGettingStartedOverlay();
         }
         window.__checkAndroidPermGate = openAndroidPermGateIfNeeded;
 
@@ -253,8 +257,7 @@
             try { const sc = document.getElementById('settings-close-btn'); if (sc) sc.click(); } catch (e) {}
             gsPermGateOnly = false;
             gsStore.set('getting_started_pending', '1');
-            gettingStartedIframe.src = 'getting_started.html';
-            gettingStartedOverlay.style.display = 'block';
+            showGettingStartedOverlay();
         };
         let gsCloseTimer = 0;
         function resetGsOverlayState() {
@@ -350,8 +353,7 @@
 
         if (gsShouldShow) {
             gsStore.set('getting_started_pending', '1');
-            gettingStartedIframe.src = 'getting_started.html';
-            gettingStartedOverlay.style.display = 'block';
+            showGettingStartedOverlay();
         } else {
             openAndroidPermGateIfNeeded();
         }
@@ -362,7 +364,10 @@
             const d = e.data;
             const fromGs = e.source === gettingStartedIframe.contentWindow;
             if (d && typeof d === 'object' && fromGs) {
-                if (d.type === 'gs-ready') sendGsInit();
+                if (d.type === 'gs-ready') {
+                    if (typeof window.__hideLoadingImmediate === 'function') window.__hideLoadingImmediate();
+                    sendGsInit();
+                }
                 else if (d.type === 'gs-lang' && (d.lang === 'vi' || d.lang === 'en')) loadLanguage(d.lang);
                 else if (d.type === 'gs-perm-gate-done') {
                     closeGettingStarted(() => {
