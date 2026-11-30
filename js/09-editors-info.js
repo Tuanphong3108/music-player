@@ -93,7 +93,104 @@
             if (e.target === feedbackModal) feedbackModal.classList.remove('open');
         });
 
-        feedbackSubmit.addEventListener('click', () => {
+        function requestMobileSysInfoPermission() {
+            return new Promise((resolve) => {
+                const ab = window.AndroidBridge;
+                if (!ab || typeof ab.requestSystemInfoPermission !== 'function') {
+                    resolve(false);
+                    return;
+                }
+                try {
+                    if (typeof ab.hasSystemInfoPermission === 'function' && ab.hasSystemInfoPermission()) {
+                        resolve(true);
+                        return;
+                    }
+                } catch (e) {}
+                let settled = false;
+                const done = (ok) => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    window.__onSystemInfoPermResult = prevCb;
+                    resolve(!!ok);
+                };
+                const prevCb = window.__onSystemInfoPermResult;
+                const timer = setTimeout(() => done(false), 15000);
+                window.__onSystemInfoPermResult = (ok) => done(ok);
+                try { ab.requestSystemInfoPermission(); } catch (e) { done(false); }
+            });
+        }
+
+        function buildMobileSysInfoLines() {
+            const lines = [];
+            let nativeInfo = null;
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.getSystemInfoJson === 'function') {
+                    nativeInfo = JSON.parse(window.AndroidBridge.getSystemInfoJson() || 'null');
+                }
+            } catch (e) { nativeInfo = null; }
+
+            if (nativeInfo && typeof nativeInfo === 'object') {
+                if (nativeInfo.appVersionName || nativeInfo.appVersionCode) {
+                    lines.push('Android APK: ' + (nativeInfo.appVersionName || '?') + (nativeInfo.appVersionCode ? ' (code ' + nativeInfo.appVersionCode + ')' : ''));
+                }
+                const devParts = [nativeInfo.manufacturer, nativeInfo.model].filter(Boolean);
+                const devExtra = [nativeInfo.device, nativeInfo.hardware].filter(Boolean).join(', ');
+                if (devParts.length) lines.push('Device: ' + devParts.join(' ') + (devExtra ? ' (' + devExtra + ')' : ''));
+                if (nativeInfo.brand && nativeInfo.brand.toLowerCase() !== String(nativeInfo.manufacturer || '').toLowerCase()) {
+                    lines.push('Brand / Product: ' + nativeInfo.brand + (nativeInfo.product ? ' / ' + nativeInfo.product : ''));
+                }
+                if (nativeInfo.soc || nativeInfo.cpuCores || nativeInfo.abis) {
+                    const cpuParts = [];
+                    if (nativeInfo.soc) cpuParts.push(nativeInfo.soc);
+                    if (nativeInfo.cpuCores) cpuParts.push(nativeInfo.cpuCores + ' cores');
+                    if (nativeInfo.abis) cpuParts.push(nativeInfo.abis);
+                    lines.push('CPU / SoC: ' + cpuParts.join(' • '));
+                }
+                if (nativeInfo.androidRelease || nativeInfo.sdkInt) {
+                    lines.push('Android OS: Android ' + (nativeInfo.androidRelease || '?') + ' (API ' + (nativeInfo.sdkInt || '?') + ')' + (nativeInfo.securityPatch ? ' • Patch ' + nativeInfo.securityPatch : ''));
+                }
+                if (nativeInfo.buildDisplay) lines.push('Build: ' + nativeInfo.buildDisplay);
+                if (nativeInfo.ramTotalMb) {
+                    lines.push('RAM: ' + nativeInfo.ramAvailMb + ' MB free / ' + nativeInfo.ramTotalMb + ' MB total' + (nativeInfo.lowMemory ? ' (Low Memory)' : ''));
+                }
+                if (nativeInfo.storageTotalGb) {
+                    lines.push('Storage: ' + nativeInfo.storageAvailGb + ' GB free / ' + nativeInfo.storageTotalGb + ' GB total');
+                }
+                if (nativeInfo.screen) lines.push('Screen: ' + nativeInfo.screen);
+                if (typeof nativeInfo.batteryPct === 'number') {
+                    lines.push('Battery: ' + nativeInfo.batteryPct + '%' + (nativeInfo.batteryCharging ? ' (Charging)' : ''));
+                }
+                if (nativeInfo.networkType) {
+                    const netExtra = [nativeInfo.carrier, nativeInfo.cellularGen].filter(Boolean).join(' • ');
+                    lines.push('Network: ' + nativeInfo.networkType + (netExtra ? ' (' + netExtra + ')' : ''));
+                }
+                if (nativeInfo.webViewVersion) lines.push('WebView: ' + nativeInfo.webViewVersion);
+                if (nativeInfo.locale || nativeInfo.timezone) {
+                    lines.push('Locale / TZ: ' + (nativeInfo.locale || '?') + ' • ' + (nativeInfo.timezone || '?'));
+                }
+                if (nativeInfo.permissions && typeof nativeInfo.permissions === 'object') {
+                    const p = nativeInfo.permissions;
+                    const yn = v => v ? 'YES' : 'NO';
+                    lines.push('Permissions: audio=' + yn(p.audio) + ', images=' + yn(p.images) + ', allFiles=' + yn(p.allFiles) + ', notif=' + yn(p.notifications) + ', batteryOpt=' + yn(p.battery) + ', phoneState=' + yn(nativeInfo.phoneStateGranted));
+                }
+            } else {
+                // Fallback cho APK cũ chưa có getSystemInfoJson() hoặc trình duyệt mobile
+                if (navigator.deviceMemory) lines.push('Device RAM (approx): ' + navigator.deviceMemory + ' GB');
+                if (navigator.hardwareConcurrency) lines.push('CPU Cores: ' + navigator.hardwareConcurrency);
+                if (window.screen) lines.push('Screen: ' + screen.width + 'x' + screen.height + ' (DPR ' + (window.devicePixelRatio || 1) + ')');
+                try { lines.push('Timezone: ' + Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) {}
+                lines.push('Online: ' + (navigator.onLine ? 'YES' : 'NO'));
+            }
+            try {
+                const qLen = (typeof playlist !== 'undefined' && Array.isArray(playlist)) ? playlist.length : 0;
+                const idx = (typeof currentIndex === 'number') ? currentIndex : -1;
+                lines.push('Queue: ' + qLen + ' tracks (index ' + idx + ', shuffle ' + (typeof isShuffle !== 'undefined' && isShuffle ? 'ON' : 'OFF') + ', repeat ' + (typeof repeatMode !== 'undefined' ? repeatMode : 0) + ')');
+            } catch (e) {}
+            return lines;
+        }
+
+        feedbackSubmit.addEventListener('click', async () => {
             const content = feedbackContent.value.trim();
             if (!content) {
                 feedbackError.style.display = 'block';
@@ -105,39 +202,65 @@
             const feedbackType = feedbackTypeSuggestion.checked ? 'Gợi ý tính năng' : 'Báo cáo lỗi';
             const subject = 'Phản hồi về Media Player';
             const timeStr = formatFeedbackTimestamp(new Date());
+            const isMobileFeedback = !!(window.IS_ANDROID_APP || document.documentElement.classList.contains('m-ui'));
+
+            let includeSys = !!feedbackIncludeSysinfo.checked;
+            let mobilePermDenied = false;
+            if (includeSys && isMobileFeedback) {
+                const permTitle = (currentLangDict && currentLangDict['feedback.sysinfo_perm_title']) || 'Cho phép truy cập thông tin hệ thống?';
+                const permBody = (currentLangDict && currentLangDict['feedback.sysinfo_perm_body']) || 'Media Player muốn đọc thông tin thiết bị, hệ điều hành, RAM, bộ nhớ, pin và cấu hình ứng dụng để điền vào email phản hồi giúp chẩn đoán lỗi chính xác hơn.';
+                const permOk = (currentLangDict && currentLangDict['feedback.sysinfo_perm_allow']) || 'Cho phép';
+                const allowed = await confirmDialog(permBody, permOk, permTitle);
+                if (!allowed) {
+                    includeSys = false;
+                    mobilePermDenied = true;
+                } else if (window.IS_ANDROID_APP) {
+                    await requestMobileSysInfoPermission();
+                }
+            }
 
             let body;
-            if (feedbackIncludeSysinfo.checked) {
+            if (includeSys) {
                 const onOff = v => v ? 'ON' : 'OFF';
                 const themeLabels = { system: 'System', light: 'Light', dark: 'Dark' };
                 const settingAccentEl = document.getElementById('setting-accent');
-                const accentLabel = settingAccentEl.displayText || settings.accent;
+                const accentLabel = (settingAccentEl && settingAccentEl.displayText) || settings.accent;
 
-                body = 'Loại: ' + feedbackType + '\n'
-                    + 'Nội dung: ' + content + '\n'
-                    + '────────────────────────────\n'
-                    + 'Media Player Version:\n' + getAppVersionText() + '\n'
-                    + 'Language: ' + (localStorage.getItem('settings_language') || 'vi') + '\n'
-                    + 'UI scale: ' + (localStorage.getItem('settings_ui_scale') || '100') + '%\n'
-                    + 'Font scale: ' + (localStorage.getItem('settings_font_scale') || '100') + '%\n'
-                    + 'Font scale sync: ' + ((localStorage.getItem('settings_font_scale_sync') !== 'false') ? 'ON' : 'OFF') + '\n'
-                    + 'Font: ' + (localStorage.getItem('settings_font') || 'default') + '\n'
-                    + 'Main Player Lyric: ' + onOff(settings.showMainLyric) + '\n'
-                    + 'PiP Lyric: ' + onOff(settings.showPipLyric) + '\n'
-                    + 'Fullscreen Lyric: ' + onOff(settings.showFsLyric) + '\n'
-                    + 'Performance preset: ' + perfPresetOf(settings.perf) + ' (motion ' + onOff(settings.perf.motion) + ', glass ' + onOff(settings.perf.glass) + ', album blur ' + onOff(settings.perf.albumBlur) + ', visualizer ' + onOff(settings.perf.visualizer) + ')\n'
-                    + 'Keep Screen Awake in Fullscreen: ' + onOff(settings.wakeLockEnabled) + '\n'
-                    + 'Dynamic Accent from Album Art: ' + onOff(settings.dynamicAccent) + '\n'
-                    + 'Theme: ' + (themeLabels[settings.theme] || settings.theme) + '\n'
-                    + 'Accent Color: ' + accentLabel + '\n'
-                    + 'Browser:\n' + getBrowserInfo() + '\n'
-                    + 'Platform:\n' + getPlatformInfo() + '\n'
-                    + 'Thời gian:\n' + timeStr + '\n'
-                    + '[Nội dung email được tạo tự động từ hệ thống của Media Player]';
+                const parts = [
+                    'Loại: ' + feedbackType,
+                    'Nội dung: ' + content,
+                    '────────────────────────────',
+                    'Media Player Version:\n' + getAppVersionText(),
+                    'Language: ' + (localStorage.getItem('settings_language') || 'vi'),
+                    'UI scale: ' + (localStorage.getItem('settings_ui_scale') || '100') + '%',
+                    'Font scale: ' + (localStorage.getItem('settings_font_scale') || '100') + '%',
+                    'Font scale sync: ' + ((localStorage.getItem('settings_font_scale_sync') !== 'false') ? 'ON' : 'OFF'),
+                    'Font: ' + (localStorage.getItem('settings_font') || 'default'),
+                    'Main Player Lyric: ' + onOff(settings.showMainLyric),
+                    'PiP Lyric: ' + onOff(settings.showPipLyric),
+                    'Fullscreen Lyric: ' + onOff(settings.showFsLyric),
+                    'Performance preset: ' + perfPresetOf(settings.perf) + ' (motion ' + onOff(settings.perf.motion) + ', glass ' + onOff(settings.perf.glass) + ', album blur ' + onOff(settings.perf.albumBlur) + ', visualizer ' + onOff(settings.perf.visualizer) + ')',
+                    'Keep Screen Awake in Fullscreen: ' + onOff(settings.wakeLockEnabled),
+                    'Dynamic Accent from Album Art: ' + onOff(settings.dynamicAccent),
+                    'Theme: ' + (themeLabels[settings.theme] || settings.theme),
+                    'Accent Color: ' + accentLabel,
+                    'Browser:\n' + getBrowserInfo(),
+                    'Platform:\n' + getPlatformInfo()
+                ];
+                if (isMobileFeedback) {
+                    const mobileLines = buildMobileSysInfoLines();
+                    if (mobileLines.length) {
+                        parts.push('── Mobile System Info ──');
+                        mobileLines.forEach(l => parts.push(l));
+                    }
+                }
+                parts.push('Thời gian:\n' + timeStr);
+                parts.push('[Nội dung email được tạo tự động từ hệ thống của Media Player]');
+                body = parts.join('\n');
             } else {
                 body = 'Loại: ' + feedbackType + '\n'
                     + 'Nội dung: ' + content + '\n'
-                    + 'Người dùng không cung cấp thông tin hệ thống\n'
+                    + (mobilePermDenied ? 'Người dùng từ chối cấp quyền truy cập thông tin hệ thống\n' : 'Người dùng không cung cấp thông tin hệ thống\n')
                     + 'Thời gian:\n' + timeStr + '\n'
                     + '[Nội dung email được tạo tự động từ hệ thống của Media Player]';
             }
