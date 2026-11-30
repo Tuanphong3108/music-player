@@ -843,3 +843,6 @@ cd.connecting=Connecting...
 cd.cast_ready=Ready to cast
 cd.device_volume=Device volume
 cd.disconnect=Disconnect
+feedback.sysinfo_perm_title=Allow access to system info?
+feedback.sysinfo_perm_body=Media Player wants to read your device, OS, RAM, storage, battery, and app configuration info to include in your feedback email for better troubleshooting.
+feedback.sysinfo_perm_allow=Allow
