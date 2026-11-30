@@ -125,6 +125,14 @@
         };
 
         // --- HIỆU NĂNG & HIỆU ỨNG ---
+        const sysReduceMotionMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        function isSystemReduceMotion() {
+            return !!(sysReduceMotionMQ && sysReduceMotionMQ.matches);
+        }
+        function effectivePerfMotion(p) {
+            if (p && p.motionSystem) return !isSystemReduceMotion();
+            return !!(p && p.motion);
+        }
         const PERF_PRESETS = {
             default:  { motion: true,  glass: true,  albumBlur: true,  visualizer: true  },
             balanced: { motion: true,  glass: false, albumBlur: true,  visualizer: true  },
@@ -134,16 +142,22 @@
         function loadPerf() {
             try {
                 const raw = localStorage.getItem('settings_perf');
-                if (raw) { const o = JSON.parse(raw), r = {}; for (const k of Object.keys(PERF_PRESETS.default)) r[k] = o[k] !== undefined ? !!o[k] : PERF_PRESETS.default[k]; return r; }
+                if (raw) {
+                    const o = JSON.parse(raw), r = {};
+                    for (const k of Object.keys(PERF_PRESETS.default)) r[k] = o[k] !== undefined ? !!o[k] : PERF_PRESETS.default[k];
+                    r.motionSystem = o.motionSystem !== undefined ? !!o.motionSystem : true;
+                    return r;
+                }
             } catch (e) {}
             // Chuyển từ 2 công tắc cũ: "Nâng cao" = Hiệu năng tối đa; "Giảm chuyển động" = tắt riêng chuyển động
-            if (localStorage.getItem('settings_reduce_effects') === 'true') return Object.assign({}, PERF_PRESETS.max);
-            if (localStorage.getItem('settings_reduce_motion') === 'true') return Object.assign({}, PERF_PRESETS.default, { motion: false });
-            // Mặc định: bật đầy đủ mọi hiệu ứng (người dùng tự chỉnh trong Cài đặt > Hiệu năng & hiệu ứng)
-            return Object.assign({}, PERF_PRESETS.default);
+            if (localStorage.getItem('settings_reduce_effects') === 'true') return Object.assign({}, PERF_PRESETS.max, { motionSystem: false });
+            if (localStorage.getItem('settings_reduce_motion') === 'true') return Object.assign({}, PERF_PRESETS.default, { motion: false, motionSystem: false });
+            // Mặc định: bật đầy đủ mọi hiệu ứng, hiệu ứng chuyển động theo cài đặt hệ thống
+            return Object.assign({}, PERF_PRESETS.default, { motionSystem: true });
         }
         function perfPresetOf(p) {
-            for (const [name, v] of Object.entries(PERF_PRESETS)) if (Object.keys(v).every(k => !!p[k] === v[k])) return name;
+            const keys = p && p.motionSystem ? ['glass', 'albumBlur', 'visualizer'] : Object.keys(PERF_PRESETS.default);
+            for (const [name, v] of Object.entries(PERF_PRESETS)) if (keys.every(k => !!p[k] === v[k])) return name;
             return 'custom';
         }
 
@@ -859,12 +873,22 @@
         // Áp các class hiệu năng lên <html> theo đúng settings.perf hiện tại
         function applyMotionEffectSettings() {
             const root = document.documentElement, p = settings.perf;
-            root.classList.toggle('reduce-motion', !p.motion);
+            root.classList.toggle('reduce-motion', !effectivePerfMotion(p));
             root.classList.toggle('no-glass', !p.glass);
             root.classList.toggle('no-album-blur', !p.albumBlur);
             root.classList.toggle('no-visualizer', !p.visualizer);
         }
         applyMotionEffectSettings();
+        if (sysReduceMotionMQ) {
+            const onSysMotionChange = () => {
+                if (settings.perf && settings.perf.motionSystem) {
+                    applyMotionEffectSettings();
+                    if (typeof window.__syncPerfUI === 'function') window.__syncPerfUI();
+                }
+            };
+            if (typeof sysReduceMotionMQ.addEventListener === 'function') sysReduceMotionMQ.addEventListener('change', onSysMotionChange);
+            else if (typeof sysReduceMotionMQ.addListener === 'function') sysReduceMotionMQ.addListener(onSysMotionChange);
+        }
 
         // --- ÁP DỤNG MÀU SẮC CHỦ ĐẠO DỰA TRÊN THIẾT LẬP ---
         // --- Tạo bảng màu M3 (xấp xỉ bằng HSL) từ 1 mã hex bất kỳ ---
