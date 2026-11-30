@@ -4,7 +4,7 @@
 // Theo spec M3E: active + stop indicator = primary, track = secondary container; stop indicator chỉ cho determinate; inset 4dp hai bên; đặt aria-label khi dùng.
 // Màu: --wp-color (active), --wp-track (track). Sóng phẳng dần khi ≤5% hoặc ≥98% (theo MD3E), reduce-motion thì phẳng.
 (function () {
-    const WL = 40, AMP = 3, STROKE = 4, GAP = 4, DOT = 4, H = 12, CYCLE = 2000;
+    const WL = 40, AMP = 3, STROKE = 4, GAP = 4, DOT = 4, H = 12, CYCLE = 2200;
     const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
     const easeOut = t => 1 - Math.pow(1 - t, 3), easeIn = t => t * t * t;
     class WavyProgress extends HTMLElement {
@@ -61,10 +61,14 @@
             let segs = [];
             if (this.indeterminate) {
                 const u0 = (now % CYCLE) / CYCLE;
-                [0, .42].forEach(off => {
+                // Mỗi đoạn trượt từ trái sang phải, dài ra rồi ngắn lại (grow/shrink), phần còn lại là track
+                const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+                [0, .5].forEach(off => {
                     const u = (u0 + off) % 1;
-                    const head = easeOut(clamp(u / .75, 0, 1)), tail = easeIn(clamp((u - .3) / .7, 0, 1));
-                    if (head - tail > .004) segs.push([tail, head]);
+                    const len = .12 + .26 * Math.sin(Math.PI * u);
+                    const head = (1 + .38) * ease(u) - .0, tail = head - len;
+                    const h = clamp(head, 0, 1), t = clamp(tail, 0, 1);
+                    if (h - t > .004) segs.push([t, h]);
                 });
                 segs.sort((a, b) => a[0] - b[0]);
                 const gf = (GAP * 2 + STROKE) / L; // chừa khe giữa các đoạn
