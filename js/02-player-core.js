@@ -2258,18 +2258,28 @@
         });
         audio.addEventListener('play', () => { try { if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {} clearTimeout(pauseFlashTimer); if (document.body.classList.contains('has-video')) pauseOverlay.classList.remove('visible'); });
 
-        // Phát bắt đầu từ bất kỳ nguồn nào (bấm lời bài, phím media, tai nghe...) cũng phải cập nhật nút thành Playing
-        const syncPlayingUi = () => {
+        // Phát hoặc tạm dừng từ bất kỳ nguồn nào (thanh thông báo, tai nghe, mất Audio Focus, Widget, PiP, hẹn giờ ngủ...) cũng phải đồng bộ lại nút Play/Pause ngay
+        const syncPlayPauseBtnUi = () => {
+            const isPaused = !!(audio.paused || audio.ended);
+            const targetIcon = isPaused ? 'play_arrow' : 'pause';
             const sp = playBtn.querySelector('span');
-            if (sp && sp.innerText !== 'pause') {
-                sp.innerText = 'pause';
-                pauseOverlay.classList.remove('visible');
+            const changed = !!(sp && sp.innerText !== targetIcon);
+            if (changed) sp.innerText = targetIcon;
+            if (!isPaused) pauseOverlay.classList.remove('visible');
+            const mlp = document.querySelector('#m-lyric-play span');
+            if (mlp && mlp.innerText !== targetIcon) mlp.innerText = targetIcon;
+            if (changed) {
                 try { updatePlaylistUI(); } catch (e) {}
                 try { if (typeof updatePiPUI === 'function') updatePiPUI(); } catch (e) {}
+                try { if (typeof window.__syncMobileMiniPlayer === 'function') window.__syncMobileMiniPlayer(); } catch (e) {}
             }
         };
-        audio.addEventListener('play', syncPlayingUi);
-        audio.addEventListener('playing', syncPlayingUi);
+        window.__syncPlayPauseBtnUi = syncPlayPauseBtnUi;
+        audio.addEventListener('play', syncPlayPauseBtnUi);
+        audio.addEventListener('playing', syncPlayPauseBtnUi);
+        audio.addEventListener('pause', syncPlayPauseBtnUi);
+        audio.addEventListener('ended', syncPlayPauseBtnUi);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPlayPauseBtnUi(); });
 
         playBtn.addEventListener('click', () => {
             if (!audio.src && currentIndex === -1) {
