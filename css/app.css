@@ -2720,14 +2720,16 @@ html:not(.no-glass) #cd-sheet .cd-scrim { -webkit-backdrop-filter: blur(8px); ba
 #cd-sheet .cd-vol-active {
   position: absolute; left: 0; top: 0; bottom: 0;
   width: max(0px, calc(var(--p, 50%) - 6px));
-  border-radius: 16px 4px 4px 16px;
+  border-radius: 16px 4px 4px 16px; transition: opacity .15s;
   background: var(--md-sys-color-primary, #d0bcff); color: var(--md-sys-color-on-primary, #381e72);
   overflow: hidden; display: flex; align-items: center; padding-left: 12px; box-sizing: border-box;
 }
-#cd-sheet .cd-vol-ic { display: inline-flex; align-items: center; pointer-events: none; }
+#cd-sheet .cd-vol-ic { position: absolute; top: 0; bottom: 0; left: 12px; display: inline-flex; align-items: center; pointer-events: none; color: var(--md-sys-color-on-primary, #381e72); transition: left .25s cubic-bezier(.34,1.56,.64,1), color .2s; }
+#cd-sheet .cd-vol.ic-r .cd-vol-ic { left: calc(var(--p, 50%) + 14px); color: var(--md-sys-color-on-surface, #e6e1e5); }
+#cd-sheet .cd-vol.ic-r .cd-vol-active { opacity: 0; }
 #cd-sheet .cd-vol-ic .material-symbols-rounded { font-size: 20px; }
 #cd-sheet .cd-vol-handle {
-  position: absolute; left: var(--p, 50%); top: -4px; bottom: -4px; width: 4px;
+  position: absolute; left: clamp(2px, var(--p, 50%), calc(100% - 2px)); top: -4px; bottom: -4px; width: 4px;
   transform: translateX(-50%); border-radius: 99px;
   background: var(--md-sys-color-primary, #d0bcff);
   transition: width .16s cubic-bezier(.2,0,0,1);
@@ -2739,6 +2741,7 @@ html:not(.no-glass) #cd-sheet .cd-scrim { -webkit-backdrop-filter: blur(8px); ba
   background: color-mix(in srgb, currentColor 16%, transparent);
   overflow: hidden;
 }
+#cd-sheet .cd-vol.ic-r .cd-vol-inactive { border-radius: 4px 16px 16px 4px; }
 #cd-sheet .cd-vol-stop { position: absolute; right: 12px; top: 50%; width: 4px; height: 4px; border-radius: 50%; transform: translateY(-50%); background: currentColor; opacity: .55; }
 
 /* Section headers & Rescan icon button */

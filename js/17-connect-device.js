@@ -57,7 +57,7 @@
                 </div>
                 <div class="cd-vol-row"><span>${esc(casting ? T('cd.device_volume', 'Âm lượng thiết bị') : T('cd.phone_volume', 'Âm lượng máy'))}</span><b id="cd-vol-pct">${v}%</b></div>
                 <div class="cd-vol" id="cd-vol" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" style="--p:${v}%">
-                    <div class="cd-vol-active"><span class="cd-vol-ic">${icon(volIco)}</span></div>
+                    <div class="cd-vol-active"></div><span class="cd-vol-ic">${icon(volIco)}</span>
                     <div class="cd-vol-handle"></div>
                     <div class="cd-vol-inactive"><span class="cd-vol-stop"></span></div>
                 </div>
@@ -118,6 +118,7 @@
         el.setAttribute('aria-valuenow', String(v));
         const icEl = el.querySelector('.cd-vol-ic .material-symbols-rounded');
         if (icEl) icEl.textContent = v === 0 ? 'volume_off' : (v < 50 ? 'volume_down' : 'volume_up');
+        el.classList.toggle('ic-r', el.offsetWidth * v / 100 < 52);
         const t = root.querySelector('#cd-vol-pct');
         if (t) t.textContent = v + '%';
     }
@@ -141,6 +142,7 @@
         const prevBody = box.querySelector('#cd-body');
         const prevScroll = prevBody ? prevBody.scrollTop : 0;
         box.innerHTML = mainHtml();
+        requestAnimationFrame(() => updateVolumeDom(state.vol));
         const nextBody = box.querySelector('#cd-body');
         if (nextBody && prevScroll) nextBody.scrollTop = prevScroll;
         bindVolume();

@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Sửa thanh âm lượng Connect device khi về 0%: tay cầm không còn lòi ra, icon tự dời sang phải và bám theo tay cầm khi không đủ chỗ",
+      "icon": "volume_up"
+    },
+    {
       "content": "Gửi phản hồi (Android WebView): mặc định mở thẳng ứng dụng email qua liên kết mailto thay vì hiện bảng chọn Gmail / Outlook / Yahoo",
       "icon": "mail"
     },
@@ -59,6 +63,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed the Connect device volume slider at 0%: handle no longer sticks out, and the icon moves right and follows the handle when there is not enough room",
+      "icon": "volume_up"
+    },
     {
       "content": "Feedback (Android WebView): opens the device's default email app directly via mailto instead of showing the Gmail / Outlook / Yahoo picker dialog",
       "icon": "mail"
