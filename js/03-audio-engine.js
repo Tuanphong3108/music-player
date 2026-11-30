@@ -246,6 +246,7 @@
                 '#st-sheet.show',
                 '#share-sheet.open',
                 '#share-sheet.show',
+                '#cd-sheet.open',
                 '#ai-playlist-lab-modal.open',
                 '[role="dialog"][open]',
                 '[role="dialog"].open',
