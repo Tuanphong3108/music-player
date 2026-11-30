@@ -79,6 +79,7 @@
                         files.push(f);
                     }
                     if (isLibraryBatch) {
+                        if (typeof window.__setMobileLibRefreshing === 'function') window.__setMobileLibRefreshing(true, 'native');
                         window.__plDefer = true;
                         clearTimeout(window.__plDeferT);
                         window.__plDeferT = setTimeout(() => { if (window.__plFlush) window.__plFlush(); }, 30000);   // phòng khi không nhận được tín hiệu quét xong
@@ -130,7 +131,7 @@
             };
             window.__clearLibraryTracksBeforeScan = function () {
                 try {
-                    if (typeof window.__setMobileLibRefreshing === 'function') window.__setMobileLibRefreshing(true);
+                    if (typeof window.__setMobileLibRefreshing === 'function') window.__setMobileLibRefreshing(true, 'native');
                     if (Array.isArray(window.__mobileLibrary)) {
                         window.__mobileLibrary = window.__mobileLibrary.filter(tr => tr && !(tr.file && tr.file.__fromLibrary));
                     }
@@ -156,9 +157,15 @@
             };
             window.__onAndroidLibraryScanDone = function (count, missingPerm) {
                 try {
-                    if (typeof window.__setMobileLibRefreshing === 'function') window.__setMobileLibRefreshing(false);
                     if (typeof window.__finishMobilePtr === 'function') window.__finishMobilePtr();
-                    if (missingPerm) return;
+                    if (missingPerm) {
+                        if (typeof window.__setMobileLibRefreshing === 'function') {
+                            window.__setMobileLibRefreshing(false, 'native');
+                            window.__setMobileLibRefreshing(false, 'manual');
+                            window.__setMobileLibRefreshing(false, 'ptr');
+                        }
+                        return;
+                    }
                     // Sau khi quét xong toàn bộ danh sách, đồng bộ lại playlist tạm nếu chưa phát bài riêng lẻ để không bị thiếu bài
                     if (!window.__queueRestored && !window.__externalOpenActive && Array.isArray(window.__mobileLibrary) && window.__mobileLibrary.length > 0 && playlist.length < window.__mobileLibrary.length) {
                         const curTr = playlist[currentIndex] || null;
@@ -180,9 +187,14 @@
                         window.__plDefer = false; window.__plDirty = false;
                         setTimeout(() => updatePlaylistUI(), 0);
                     }
-                    // Tự động đọc ảnh bìa / tag nhúng ở nền cho các bài trên Mobile mà danh sách ngoài chưa có ảnh bìa
+                    // Tự động đọc ảnh bìa / tag nhúng ở nền TRƯỚC khi tắt cờ quét native để thanh tiến trình không chớp tắt giữa 2 pha
                     if (document.documentElement.classList.contains('m-ui') && Array.isArray(window.__mobileLibrary) && typeof window.__hydrateMobileLibraryCovers === 'function') {
                         window.__hydrateMobileLibraryCovers();
+                    }
+                    if (typeof window.__setMobileLibRefreshing === 'function') {
+                        window.__setMobileLibRefreshing(false, 'native');
+                        window.__setMobileLibRefreshing(false, 'manual');
+                        window.__setMobileLibRefreshing(false, 'ptr');
                     }
                 } catch (e) {}
             };
@@ -190,7 +202,7 @@
                 setTimeout(() => {
                     try {
                         if (localStorage.getItem('getting_started_done') === 'true') {
-                            if (typeof window.__setMobileLibRefreshing === 'function') window.__setMobileLibRefreshing(true);
+                            if (typeof window.__setMobileLibRefreshing === 'function') window.__setMobileLibRefreshing(true, 'native');
                             AB.scanAllDeviceAudio(false);
                         }
                     } catch (e) {}
@@ -1340,7 +1352,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_11_30_lib_refresh_bar_upd', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_11_30_lib_refresh_bg_scan', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
