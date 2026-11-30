@@ -2,7 +2,7 @@
   "date": "2026-11-29",
   "vi": [
     {
-      "content": "Thanh tiến trình tải xuống và quét thiết bị chuyển sang dạng sóng Material 3 Expressive; khi không biết phần trăm sẽ chạy dạng không xác định (không hiện %)",
+      "content": "Thanh tiến trình tải xuống và quét thiết bị chuyển sang dạng sóng Material 3 Expressive chuẩn spec m3.material.io: sóng chảy liên tục khi determinate (có %), chuyển động 2 đoạn chuẩn M3E khi indeterminate (không %), khe hở mép-tới-mép chuẩn 4dp, làm phẳng sóng mượt ở 0%/100%, tự chạy tiếp khi quay lại app và tôn trọng reduce-motion",
       "icon": "waves"
     },
     {
@@ -68,7 +68,7 @@
   ],
   "en": [
     {
-      "content": "Download and device-scan progress now use the Material 3 Expressive wavy indicator; when the percentage is unknown it runs as indeterminate (no %)",
+      "content": "Download and device-scan progress now use a spec-compliant Material 3 Expressive wavy indicator: continuous wave motion for determinate (%), M3E 2-segment disjoint motion for indeterminate, exact 4dp edge-to-edge gaps, smooth 0%/100% edge damping, automatic resume on visibility change, and prefers-reduced-motion support",
       "icon": "waves"
     },
     {
