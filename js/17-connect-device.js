@@ -101,7 +101,7 @@
             body = `<div class="cd-empty">${icon('devices')}<b>${esc(T('cd.searching', 'Đang tìm thiết bị...'))}</b><span>${esc(T('cd.searching_d', 'Hãy bật loa hoặc TV và cùng mạng Wi‑Fi với điện thoại.'))}</span></div>`;
         }
         return `<div class="cd-sec cd-sec-top"><div><h3>${esc(T('cd.nearby', 'Thiết bị ở gần'))}</h3><p>${esc(scanning ? T('cd.scanning', 'Đang quét thiết bị ở gần') : sub)}</p></div><button type="button" class="cd-round${scanning ? ' spin' : ''}" data-act="rescan" aria-label="${esc(T('cd.rescan', 'Quét lại'))}">${icon('refresh')}</button></div>
-            ${scanning ? '<wavy-progress class="cd-lp"></wavy-progress>' : '<div class="cd-lp-gap"></div>'}
+            ${scanning ? `<wavy-progress class="cd-lp" aria-label="${esc(T('cd.scanning', 'Đang quét'))}"></wavy-progress>` : '<div class="cd-lp-gap"></div>'}
             <div class="cd-list">${body}</div>`;
     }
     function mainHtml() {

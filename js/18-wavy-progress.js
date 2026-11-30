@@ -1,6 +1,7 @@
 // <wavy-progress> — Material 3 Expressive wavy linear progress indicator
 // Spec: track 4dp, wavelength 40dp, amplitude 3dp, gap 4dp, stop dot 4dp, round caps.
 // Có thuộc tính `value` (0..1) → determinate; không có (hoặc "") → indeterminate (không có %).
+// Theo spec M3E: active + stop indicator = primary, track = secondary container; stop indicator chỉ cho determinate; inset 4dp hai bên; đặt aria-label khi dùng.
 // Màu: --wp-color (active), --wp-track (track). Sóng phẳng dần khi ≤5% hoặc ≥98% (theo MD3E), reduce-motion thì phẳng.
 (function () {
     const WL = 40, AMP = 3, STROKE = 4, GAP = 4, DOT = 4, H = 12, CYCLE = 2000;
@@ -15,14 +16,20 @@
                 this._cv = document.createElement('canvas');
                 this._cv.style.cssText = 'display:block;width:100%;height:' + H + 'px;pointer-events:none';
                 this.appendChild(this._cv);
-                this.setAttribute('role', 'progressbar');
+                this.setAttribute('role', 'progressbar'); this.attributeChangedCallback();
                 this._ro = new ResizeObserver(() => this._kick());
                 this._ro.observe(this);
             }
             this._kick();
         }
         disconnectedCallback() { cancelAnimationFrame(this._raf); this._raf = 0; }
-        attributeChangedCallback() { this._kick(); }
+        attributeChangedCallback() {
+            if (this._cv) {
+                this.setAttribute('aria-valuemin', '0'); this.setAttribute('aria-valuemax', '100');
+                if (this.indeterminate) this.removeAttribute('aria-valuenow'); else this.setAttribute('aria-valuenow', String(Math.round(clamp(+this.getAttribute('value'), 0, 1) * 100)));
+            }
+            this._kick();
+        }
         get indeterminate() { const v = this.getAttribute('value'); return v === null || v === '' || isNaN(+v); }
         _kick() { if (!this._raf && this.isConnected) this._raf = requestAnimationFrame(t => this._frame(t)); }
         _frame(now) {
@@ -50,7 +57,7 @@
             const cs = getComputedStyle(this);
             const colA = cs.getPropertyValue('--wp-color').trim() || cs.getPropertyValue('--md-sys-color-primary').trim() || '#d0bcff';
             const colT = cs.getPropertyValue('--wp-track').trim() || cs.getPropertyValue('--md-sys-color-secondary-container').trim() || 'rgba(255,255,255,.18)';
-            const cy = H / 2, x0 = STROKE / 2, x1 = W - STROKE / 2, L = x1 - x0;
+            const cy = H / 2, x0 = 4 + STROKE / 2, x1 = W - 4 - STROKE / 2, L = x1 - x0;
             let segs = [];
             if (this.indeterminate) {
                 const u0 = (now % CYCLE) / CYCLE;
@@ -60,10 +67,10 @@
                     if (head - tail > .004) segs.push([tail, head]);
                 });
                 segs.sort((a, b) => a[0] - b[0]);
-                const gf = (GAP * 2 + STROKE) / (W - STROKE); // chừa khe giữa các đoạn
+                const gf = (GAP * 2 + STROKE) / L; // chừa khe giữa các đoạn
                 for (let i = 1; i < segs.length; i++) { const lo = segs[i - 1][1] + gf; if (segs[i][0] < lo) segs[i][0] = lo; }
                 segs = segs.filter(g => g[1] - g[0] > .01);
-            } else if (this._shown > .001) segs = [[0, this._shown]];
+            } else if (this._shown > .001) segs = [[0, Math.max(this._shown, .5 / L)]];
             // track: phần bù, chừa khe GAP ở hai đầu tiếp giáp đoạn active
             ctx.lineCap = 'round'; ctx.lineWidth = STROKE; ctx.strokeStyle = colT;
             let cur = 0;
@@ -74,7 +81,7 @@
             segs.forEach(sg => { if (sg[0] > cur) trackTo(cur, sg[0], cur > 0, true); cur = Math.max(cur, sg[1]); });
             if (cur < 1) trackTo(cur, 1, cur > 0, false);
             // chấm dừng ở cuối track (chỉ khi cuối track hiển thị)
-            if (!segs.length || segs[segs.length - 1][1] < .985) { ctx.fillStyle = colA; ctx.beginPath(); ctx.arc(x1, cy, DOT / 2, 0, Math.PI * 2); ctx.fill(); }
+            if (!this.indeterminate && (!segs.length || segs[segs.length - 1][1] < .985)) { ctx.fillStyle = colA; ctx.beginPath(); ctx.arc(x1, cy, DOT / 2, 0, Math.PI * 2); ctx.fill(); }
             // active wavy
             ctx.strokeStyle = colA;
             segs.forEach(sg => {
