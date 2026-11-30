@@ -213,6 +213,7 @@
                     #pip-seek { position: relative; z-index: 1; display: block; width: 100%; height: 28px; margin: 0; padding: 0; cursor: pointer; appearance: none; -webkit-appearance: none; background: transparent; }
                     #pip-seek::-webkit-slider-runnable-track { background: transparent; height: 28px; }
                     #pip-seek::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 6px; height: 28px; border-radius: 3px; background: var(--pip-primary, #D0BCFF); border: none; }
+                    body.track-loading #pip-seek::-webkit-slider-thumb { opacity: 0 !important; }
                     body.pip-expanded .pip-player-section { padding: 12px 24px; }
                     .pip-controls { 
                         display: flex; justify-content: center; align-items: center; gap: 8px;
