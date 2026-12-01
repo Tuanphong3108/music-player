@@ -2894,3 +2894,24 @@ html.reduce-motion #settings-dialog #settings-header, html.reduce-motion.st-mui 
 #cd-sheet .cd-body { position: relative; z-index: 1; }
 #cd-sheet .cd-foot-bar { position: relative; z-index: 3; }
 #cd-sheet .cd-head { position: relative; z-index: 3; }
+
+/* ===== Điều hướng bằng Nút (3/2 nút trên Android): root đã chừa sẵn chiều cao thanh nút nên hạ đệm đáy xuống cho đỡ bị đẩy cao ===== */
+html.m-ui.nav-buttons .app-container { padding-bottom: 6px; }
+html.m-ui.nav-buttons body.m-mini-visible:not(.m-player-expanded):not(.no-track:not(.m-early-card)):not(.m-playlist-open):not(.lyrics-open):not(.reorder-active):not(.m-selecting) #m-mini-player { bottom: 6px; }
+html.m-ui.nav-buttons body.m-mini-visible:not(.m-player-expanded):not(.no-track:not(.m-early-card)) .m-lib-list,
+html.m-ui.nav-buttons body.m-mini-visible:not(.m-player-expanded):not(.no-track:not(.m-early-card)) #m-lib-list { padding-bottom: 80px; }
+html.m-ui.nav-buttons #m-lyric-panel { padding-bottom: 10px; }
+html.m-ui.nav-buttons body.m-playlist-open #m-pl-footer { padding-bottom: 8px; }
+html.m-ui.nav-buttons #m-pl-more-popup.open { bottom: 72px; }
+html.m-ui.nav-buttons #ss-root .ss-box { padding-bottom: 8px; }
+html.m-ui.nav-buttons #ss-pl-screen { padding-bottom: 8px; }
+html.m-ui.nav-buttons #ss-pl-screen .ssp-actions { bottom: 10px; }
+html.m-ui.nav-buttons #cd-sheet .cd-foot-bar { padding-bottom: 8px; }
+html.m-ui.nav-buttons #cd-sheet .cd-perm { padding-bottom: 10px; }
+html.m-ui.nav-buttons #st-sheet .st-sheet-box { padding-bottom: 10px; }
+html.m-ui.nav-buttons #share-sheet .share-sheet-box { padding-bottom: 16px; }
+html.m-ui.nav-buttons #output-toast { bottom: 12px; }
+html.m-ui.nav-buttons #sw-update-banner { bottom: 76px; }
+html.m-ui.nav-buttons #android-update-banner:not(.fullscreen-toast) { bottom: 8px; }
+html.st-mui.nav-buttons #st-m-list,
+html.st-mui.nav-buttons .st-pane { padding-bottom: 16px; }
