@@ -6,7 +6,6 @@
     let guideData = null;
     let loadingPromise = null;
     let activeTopicId = null;
-    let platformOverride = 'auto'; // 'auto' | 'android' | 'desktop'
 
     const isEn = () => {
         try {
@@ -47,7 +46,6 @@
     }
 
     function effectiveGroup() {
-        if (platformOverride === 'android' || platformOverride === 'desktop') return platformOverride;
         return detectOS().group;
     }
 
@@ -80,7 +78,7 @@
     async function ensureData() {
         if (guideData) return guideData;
         if (loadingPromise) return loadingPromise;
-        const CACHE_KEY = 'mp_guide_data_cache_v3';
+        const CACHE_KEY = 'mp_guide_data_cache_v4';
         loadingPromise = (async () => {
             try {
                 const res = await fetch('./guide-data.json', { cache: 'no-cache' });
@@ -194,6 +192,21 @@
                     <div class="gd-lrc-line active">${en ? 'Every beat lights up the night' : 'Từng nhịp trống sáng bừng màn đêm'}</div>
                     <div class="gd-lrc-line dim">${en ? 'Synced live from LRCLIB' : 'Đồng bộ trực tiếp từ LRCLIB'}</div>
                 </div>`;
+            case 'ai': {
+                const isAnd = effectiveGroup() === 'android';
+                return `
+                <div class="gd-mock gd-mock-ai" aria-hidden="true">
+                    <div class="gd-ai-head">
+                        <span class="gd-ai-badge"><span class="material-symbols-rounded">auto_awesome</span><span>Google Gemini</span></span>
+                        ${isAnd ? `<span class="gd-ai-chip">${en ? 'AI Playlist Lab' : 'Tạo Playlist AI'}</span>` : ''}
+                        <span class="gd-ai-chip">${en ? 'Bilingual Lyrics' : 'Dịch lời song ngữ'}</span>
+                    </div>
+                    <div class="gd-ai-card">
+                        <div class="gd-ai-orig">Every beat lights up the night</div>
+                        <div class="gd-ai-tr">${en ? 'Translated & cached locally' : 'Từng nhịp trống sáng bừng màn đêm'}</div>
+                    </div>
+                </div>`;
+            }
             case 'backup':
                 return `
                 <div class="gd-mock gd-mock-bk" aria-hidden="true">
@@ -284,6 +297,9 @@
                 break;
             case 'open_lyrics_settings':
                 goTab('lyrics');
+                break;
+            case 'open_ai_settings':
+                goTab('ai');
                 break;
             case 'open_backup':
                 goTab('general');
@@ -379,27 +395,10 @@
         syncHeaderTitle();
     }
 
-    function renderPlatformBar(lang, os) {
-        const autoLabel = lang === 'en' ? `Auto (${os.labelEn})` : `Tự động (${os.labelVi})`;
-        const ver = getVersionLabel();
-        return `
-        <div class="gd-os-bar">
-            <div class="gd-os-badge">
-                <span class="material-symbols-rounded">${esc(os.icon)}</span>
-                <span>${esc(lang === 'en' ? 'Detected:' : 'Hệ điều hành:')} <b>${esc(lang === 'en' ? os.labelEn : os.labelVi)}</b>${ver ? ` • ${esc(ver)}` : ''}</span>
-            </div>
-            <div class="gd-os-switch" role="tablist" aria-label="Platform guide filter">
-                <button type="button" class="${platformOverride === 'auto' ? 'on' : ''}" data-gd-plat="auto">${esc(autoLabel)}</button>
-                <button type="button" class="${platformOverride === 'android' ? 'on' : ''}" data-gd-plat="android">Android</button>
-                <button type="button" class="${platformOverride === 'desktop' ? 'on' : ''}" data-gd-plat="desktop">PC</button>
-            </div>
-        </div>`;
-    }
-
     function renderOverview(topics, lang, os, group) {
         const heroTitle = lang === 'en' ? 'How to use Media Player' : 'Hướng dẫn sử dụng Media Player';
         const heroSub = lang === 'en' ? 'Learn the features step by step' : 'Tìm hiểu từng tính năng theo từng bước';
-        const countText = lang === 'en' ? `${topics.length} topics for ${group === 'android' ? 'Android' : 'PC'}` : `${topics.length} chủ đề cho ${group === 'android' ? 'Android' : 'PC'}`;
+        const countText = lang === 'en' ? `${topics.length} topics` : `${topics.length} chủ đề`;
 
         root.innerHTML = `
         <div class="gd-wrap gd-overview">
@@ -411,17 +410,14 @@
                 </div>
                 <span class="gd-hero-pill">${esc(countText)}</span>
             </div>
-            ${renderPlatformBar(lang, os)}
             <div class="gd-topic-list">
                 ${topics.map(t => {
                     const r = resolveTopic(t, lang, group);
-                    const onlyAndroid = Array.isArray(t.platforms) && t.platforms.length === 1 && t.platforms[0] === 'android';
-                    const onlyDesktop = Array.isArray(t.platforms) && t.platforms.length === 1 && t.platforms[0] === 'desktop';
                     return `
                     <button type="button" class="gd-topic-card" data-gd-topic="${esc(r.id)}" style="--gd-hue:${esc(r.hue)}">
                         <span class="gd-topic-ic"><span class="material-symbols-rounded">${esc(r.icon)}</span></span>
                         <span class="gd-topic-tx">
-                            <span class="gd-topic-t">${esc(r.title)}${onlyAndroid ? '<em class="gd-tag">Android</em>' : (onlyDesktop ? '<em class="gd-tag">PC</em>' : '')}</span>
+                            <span class="gd-topic-t">${esc(r.title)}</span>
                             <span class="gd-topic-d">${esc(r.subtitle)}</span>
                         </span>
                         <span class="gd-topic-meta">${r.steps.length}</span>
@@ -431,7 +427,6 @@
             </div>
         </div>`;
 
-        bindPlatformSwitch();
         root.querySelectorAll('[data-gd-topic]').forEach(btn => {
             btn.addEventListener('click', () => {
                 activeTopicId = btn.dataset.gdTopic;
@@ -450,11 +445,6 @@
         const tryBtn = r.tryAction;
         const canTry = tryBtn && isTryActionAvailableOnDevice(tryBtn.id);
         const tryLabel = tryBtn ? (lang === 'en' ? tryBtn.label_en : tryBtn.label_vi) : '';
-        const otherPlatNote = tryBtn && !canTry
-            ? (lang === 'en'
-                ? `Available on ${group === 'android' ? 'Android' : 'PC'} only`
-                : `Chỉ khả dụng trên ${group === 'android' ? 'Android' : 'PC'}`)
-            : '';
 
         root.innerHTML = `
         <div class="gd-wrap gd-detail" style="--gd-hue:${esc(r.hue)}">
@@ -463,7 +453,6 @@
                     <span class="material-symbols-rounded">arrow_back</span>
                     <span>${esc(backText)}</span>
                 </button>
-                <span class="gd-os-mini"><span class="material-symbols-rounded">${esc(group === 'android' ? 'android' : os.icon)}</span>${esc(group === 'android' ? 'Android' : (platformOverride === 'desktop' ? 'PC' : (lang === 'en' ? os.labelEn : os.labelVi)))}</span>
             </div>
 
             <div class="gd-detail-head">
@@ -494,22 +483,13 @@
                     <span class="material-symbols-rounded" slot="icon">${esc(tryBtn.icon || 'arrow_forward')}</span>
                     <span>${esc(tryLabel)}</span>
                 </md-filled-button>
-            </div>` : (otherPlatNote ? `<div class="gd-try-note"><span class="material-symbols-rounded">info</span><span>${esc(otherPlatNote)}</span></div>` : '')}
+            </div>` : ''}
         </div>`;
 
         const backBtn = root.querySelector('#gd-back-btn');
         if (backBtn) backBtn.addEventListener('click', () => { activeTopicId = null; render(); });
         const tryEl = root.querySelector('#gd-try-btn');
         if (tryEl && canTry) tryEl.addEventListener('click', () => runTryAction(tryBtn.id));
-    }
-
-    function bindPlatformSwitch() {
-        root.querySelectorAll('[data-gd-plat]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                platformOverride = btn.dataset.gdPlat || 'auto';
-                render();
-            });
-        });
     }
 
     // Back thông minh: đang xem chi tiết một chủ đề trong How to use -> quay về danh sách chủ đề trước
