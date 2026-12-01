@@ -2883,10 +2883,13 @@ html.st-mui #settings-dialog.pb-peek .st-content { position: relative; overflow:
 html.st-mui #settings-dialog.pb-peek #st-m-bigtitle { display: block !important; position: absolute; left: 0; right: 0; top: 0; z-index: 0; }
 html.st-mui #settings-dialog.pb-peek #st-m-list { display: flex !important; position: absolute; left: 0; right: 0; top: 56px; z-index: 0; }
 html.st-mui #settings-dialog.pb-peek .st-pane.active { animation: none !important; position: relative; z-index: 2; background: var(--md-sys-color-surface); min-height: 100%; }
-/* About / Changelog: khi mở chi tiết một mục thì thanh đầu của Settings trượt lên và ẩn đi */
+/* About / Changelog: khi mở chi tiết một mục thì thanh đầu của Settings trượt lên và ẩn đi (CHỈ trên điện thoại Android 1 cột; PC và Tablet 2 cột luôn giữ hiện) */
 #settings-dialog { --st-hdr-h: 68px; }
 #settings-dialog #settings-header, html.st-mui #settings-dialog:not(.searching) #settings-header { transition: margin-top .34s cubic-bezier(.2,0,0,1), opacity .22s ease, background .22s ease; }
-#settings-dialog.st-embed-detail #settings-header { margin-top: calc(-1 * var(--st-hdr-h)); opacity: 0; pointer-events: none; }
+html.m-ui.st-mui #settings-dialog.st-embed-detail #settings-header { margin-top: calc(-1 * var(--st-hdr-h)); opacity: 0; pointer-events: none; }
+@media (min-width: 700px), (orientation: landscape) and (min-width: 600px) {
+    html.m-ui.st-mui #settings-dialog.st-embed-detail #settings-header { margin-top: 0; opacity: 1; pointer-events: auto; }
+}
 html.reduce-motion #settings-dialog #settings-header, html.reduce-motion.st-mui #settings-dialog:not(.searching) #settings-header { transition: none; }
 
 /* Chuyển tab trong bottom sheet: thanh tab/nút và khung nền nằm TRÊN nội dung để nội dung trượt không đè lên */
@@ -3209,6 +3212,36 @@ html.reduce-motion .gd-wrap { animation: none; }
     color: var(--md-sys-color-on-surface);
 }
 .gd-cd-card.dim { opacity: .62; }
+.gd-mock-kbd { flex-direction: column; align-items: stretch; gap: 10px; }
+.gd-kbd-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.gd-kbd-grid kbd {
+    padding: 4px 10px; border-radius: 10px; font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    font-size: 11.5px; font-weight: 800; background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+}
+.gd-pip-pill {
+    display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 16px;
+    background: color-mix(in srgb, var(--md-sys-color-surface) 78%, transparent);
+    font-size: 12px; font-weight: 700;
+}
+.gd-pip-pill .material-symbols-rounded { font-size: 18px; color: var(--md-sys-color-primary); }
+.gd-mock-wid { gap: 10px; flex-wrap: wrap; }
+.gd-wid-tile {
+    flex: 1 1 120px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 18px;
+    background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+}
+.gd-wid-tile.alt { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.gd-wid-tile .material-symbols-rounded { font-size: 22px; }
+.gd-wid-tile b { display: block; font-size: 12.5px; line-height: 1.2; }
+.gd-wid-tile span:not(.material-symbols-rounded) { display: block; font-size: 11px; opacity: .78; }
+.gd-mock-fix { flex-direction: column; align-items: stretch; gap: 8px; }
+.gd-fix-row {
+    display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px;
+    background: color-mix(in srgb, var(--md-sys-color-surface) 78%, transparent);
+    font-size: 12.5px; font-weight: 700;
+}
+.gd-fix-row .material-symbols-rounded { font-size: 18px; color: var(--md-sys-color-primary); }
+.gd-fix-row .gd-fix-ok { margin-left: auto; color: #3fae86; }
 @keyframes gdFlash {
     0%, 100% { background: transparent; }
     35% { background: color-mix(in srgb, var(--md-sys-color-primary) 22%, transparent); border-radius: 16px; }
