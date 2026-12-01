@@ -375,6 +375,7 @@
                             }
                             // Đang ở trong một mục Changelog/About hoặc What's New/More apps -> thoát lớp đó trước
                             if (window.__clSmartBack && window.__clSmartBack()) return true;
+                            if (window.__guideSmartBack && window.__guideSmartBack()) return true;
                             if (stDlg && stDlg.classList.contains('st-m-detail')) {
                                 if (window.__stLeaveDetail) { window.__stLeaveDetail(); return true; }
                                 const mBack = document.getElementById('st-m-back');
@@ -1509,7 +1510,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_12_01_mobile_3dot_sheet', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_12_01_how_to_use_guide', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
