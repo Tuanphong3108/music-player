@@ -103,20 +103,60 @@
         return loadingPromise;
     }
 
-    // Mini-UI minh họa theo chuẩn Material 3 Expressive, tự ăn theo màu Theme & Accent hiện tại
+    // Mini-UI minh họa khớp giao diện thật của app (Android & PC), có animation mượt theo chuẩn Material 3 Expressive
     function buildMockup(type, lang) {
         const en = lang === 'en';
+        const isAnd = effectiveGroup() === 'android';
+        const wavySvg = `
+            <div class="gd-wavy">
+                <div class="gd-wavy-act">
+                    <svg class="gd-wavy-svg" viewBox="0 0 120 12" preserveAspectRatio="none">
+                        <path d="M0 6 Q 7.5 1, 15 6 T 30 6 T 45 6 T 60 6 T 75 6 T 90 6 T 105 6 T 120 6 T 135 6 T 150 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="gd-wavy-thumb"></span>
+                <div class="gd-wavy-rest"></div>
+            </div>`;
         switch (type) {
             case 'player':
+                if (isAnd) {
+                    return `
+                    <div class="gd-mock gd-mock-player-and" aria-hidden="true">
+                        <div class="gd-and-mini">
+                            <div class="gd-mp-art"><span class="material-symbols-rounded">music_note</span></div>
+                            <div class="gd-mp-info">
+                                <div class="gd-mp-title">${en ? 'Now Playing' : 'Đang phát nhạc'}</div>
+                                <div class="gd-mp-sub">${en ? 'Tap to expand player' : 'Chạm để mở toàn màn hình'}</div>
+                            </div>
+                            <span class="material-symbols-rounded gd-mp-heart">favorite</span>
+                            <div class="gd-mp-play gd-morph"><span class="material-symbols-rounded">pause</span></div>
+                        </div>
+                        ${wavySvg}
+                    </div>`;
+                }
                 return `
-                <div class="gd-mock gd-mock-player" aria-hidden="true">
-                    <div class="gd-mp-art"><span class="material-symbols-rounded">music_note</span></div>
-                    <div class="gd-mp-info">
-                        <div class="gd-mp-bar w70"></div>
-                        <div class="gd-mp-bar w45 dim"></div>
-                        <div class="gd-mp-wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="gd-mock gd-mock-player-pc" aria-hidden="true">
+                    <div class="gd-pc-bar">
+                        <div class="gd-pc-left">
+                            <div class="gd-mp-art sm"><span class="material-symbols-rounded">music_note</span></div>
+                            <div class="gd-mp-info">
+                                <div class="gd-mp-bar w75"></div>
+                                <div class="gd-mp-bar w45 dim"></div>
+                            </div>
+                        </div>
+                        <div class="gd-pc-ctrls">
+                            <span class="material-symbols-rounded dim">shuffle</span>
+                            <span class="material-symbols-rounded">skip_previous</span>
+                            <div class="gd-mp-play sm gd-morph"><span class="material-symbols-rounded">pause</span></div>
+                            <span class="material-symbols-rounded">skip_next</span>
+                            <span class="material-symbols-rounded dim">repeat</span>
+                        </div>
+                        <div class="gd-pc-right">
+                            <span class="gd-pc-spd">1x</span>
+                            <span class="material-symbols-rounded">picture_in_picture_alt</span>
+                        </div>
                     </div>
-                    <div class="gd-mp-play"><span class="material-symbols-rounded">pause</span></div>
+                    ${wavySvg}
                 </div>`;
             case 'library':
                 return `
@@ -124,11 +164,20 @@
                     <div class="gd-lib-chips">
                         <span class="on">${en ? 'Songs' : 'Bài hát'}</span>
                         <span>${en ? 'Playlists' : 'Danh sách phát'}</span>
+                        <span>${en ? 'Artists' : 'Nghệ sĩ'}</span>
                         <span>${en ? 'Liked' : 'Yêu thích'}</span>
                     </div>
                     <div class="gd-lib-rows">
-                        <div class="gd-lib-row"><i class="gd-dot"></i><div class="gd-mp-bar w60"></div><span class="material-symbols-rounded">favorite</span></div>
-                        <div class="gd-lib-row"><i class="gd-dot alt"></i><div class="gd-mp-bar w75"></div><span class="material-symbols-rounded">more_vert</span></div>
+                        <div class="gd-lib-row active">
+                            <i class="gd-dot"><span class="gd-eq-mini"><i></i><i></i><i></i></span></i>
+                            <div class="gd-mp-info"><div class="gd-mp-bar w60"></div><div class="gd-mp-bar w45 dim"></div></div>
+                            <span class="material-symbols-rounded gd-heart-pop">favorite</span>
+                        </div>
+                        <div class="gd-lib-row">
+                            <i class="gd-dot alt"><span class="material-symbols-rounded">music_note</span></i>
+                            <div class="gd-mp-info"><div class="gd-mp-bar w75"></div><div class="gd-mp-bar w45 dim"></div></div>
+                            <span class="material-symbols-rounded gd-more-pulse">more_vert</span>
+                        </div>
                     </div>
                 </div>`;
             case 'queue_pc':
@@ -138,38 +187,59 @@
                         <span class="material-symbols-rounded">search</span>
                         <span>${en ? 'Search queue...' : 'Tìm trong hàng đợi...'}</span>
                         <kbd>Ctrl+F</kbd>
-                        <span class="material-symbols-rounded">sort</span>
+                        <span class="material-symbols-rounded gd-qpc-ic">my_location</span>
+                        <span class="material-symbols-rounded gd-qpc-ic on">sort</span>
                     </div>
                     <div class="gd-lib-rows">
-                        <div class="gd-lib-row"><i class="gd-dot"></i><div class="gd-mp-bar w70"></div><span class="material-symbols-rounded">my_location</span></div>
-                        <div class="gd-lib-row"><i class="gd-dot alt"></i><div class="gd-mp-bar w60"></div><span class="material-symbols-rounded">drag_indicator</span></div>
+                        <div class="gd-lib-row active">
+                            <i class="gd-dot"><span class="gd-eq-mini"><i></i><i></i><i></i></span></i>
+                            <div class="gd-mp-bar w70"></div>
+                            <span class="material-symbols-rounded">drag_indicator</span>
+                        </div>
+                        <div class="gd-lib-row gd-drag-row">
+                            <i class="gd-dot alt"><span class="material-symbols-rounded">music_note</span></i>
+                            <div class="gd-mp-bar w60"></div>
+                            <span class="material-symbols-rounded">drag_indicator</span>
+                        </div>
                     </div>
                 </div>`;
             case 'connect':
                 return `
-                <div class="gd-mock gd-mock-cd" aria-hidden="true">
-                    <div class="gd-cd-card">
-                        <span class="material-symbols-rounded">cast_connected</span>
-                        <div class="gd-cd-txt">
-                            <b>${en ? 'Living Room TV' : 'TV Phòng khách'}</b>
-                            <span>Google Cast • 68%</span>
+                <div class="gd-mock gd-mock-cd-real" aria-hidden="true">
+                    <div class="gd-cd-now">
+                        <div class="gd-cd-now-top">
+                            <span class="gd-cd-ico"><span class="material-symbols-rounded">cast_connected</span></span>
+                            <div class="gd-cd-txt">
+                                <b>${en ? 'Living Room TV' : 'TV Phòng khách'}</b>
+                                <span>Google Cast • ${en ? 'Connected' : 'Đã kết nối'}</span>
+                            </div>
+                            <span class="gd-cd-stop"><span class="material-symbols-rounded">cast_connected</span></span>
+                        </div>
+                        <div class="gd-cd-vol-anim">
+                            <div class="gd-cd-vol-act"><span class="material-symbols-rounded">volume_up</span></div>
+                            <div class="gd-cd-vol-handle"></div>
+                            <div class="gd-cd-vol-inact"><span class="gd-cd-vol-dot"></span></div>
                         </div>
                     </div>
-                    <div class="gd-cd-vol"><div class="gd-cd-fill"><span class="material-symbols-rounded">volume_up</span></div><div class="gd-cd-thumb"></div></div>
+                    <div class="gd-cd-tabs">
+                        <span class="on"><span class="material-symbols-rounded">tune</span>${en ? 'Controls' : 'Điều khiển'}</span>
+                        <span><span class="material-symbols-rounded">devices</span>${en ? 'Devices' : 'Thiết bị'}</span>
+                    </div>
                 </div>`;
             case 'output_pc':
                 return `
                 <div class="gd-mock gd-mock-cd" aria-hidden="true">
-                    <div class="gd-cd-card">
-                        <span class="material-symbols-rounded">headphones</span>
+                    <div class="gd-out-row on">
+                        <span class="gd-out-ic"><span class="material-symbols-rounded">headphones</span></span>
                         <div class="gd-cd-txt">
                             <b>${en ? 'Headphones (Bluetooth)' : 'Tai nghe (Bluetooth)'}</b>
                             <span>${en ? 'Active output' : 'Đang xuất âm thanh'}</span>
                         </div>
-                        <span class="material-symbols-rounded" style="margin-left:auto;font-size:18px;color:var(--md-sys-color-primary);">check_circle</span>
+                        <span class="gd-eq-mini lg"><i></i><i></i><i></i></span>
+                        <span class="material-symbols-rounded gd-out-chk">check_circle</span>
                     </div>
-                    <div class="gd-cd-card dim">
-                        <span class="material-symbols-rounded">speaker</span>
+                    <div class="gd-out-row">
+                        <span class="gd-out-ic"><span class="material-symbols-rounded">speaker</span></span>
                         <div class="gd-cd-txt">
                             <b>${en ? 'PC Speakers' : 'Loa máy tính'}</b>
                             <span>${en ? 'System default' : 'Mặc định hệ thống'}</span>
@@ -178,26 +248,35 @@
                 </div>`;
             case 'mixer':
                 return `
-                <div class="gd-mock gd-mock-eq" aria-hidden="true">
-                    <div class="gd-eq-col"><div class="gd-eq-track"><div class="gd-eq-fill" style="height:72%"></div></div><span>60</span></div>
-                    <div class="gd-eq-col"><div class="gd-eq-track"><div class="gd-eq-fill" style="height:56%"></div></div><span>230</span></div>
-                    <div class="gd-eq-col"><div class="gd-eq-track"><div class="gd-eq-fill" style="height:44%"></div></div><span>910</span></div>
-                    <div class="gd-eq-col"><div class="gd-eq-track"><div class="gd-eq-fill" style="height:68%"></div></div><span>3.6k</span></div>
-                    <div class="gd-eq-col"><div class="gd-eq-track"><div class="gd-eq-fill" style="height:82%"></div></div><span>14k</span></div>
+                <div class="gd-mock gd-mock-eq-wrap" aria-hidden="true">
+                    <div class="gd-eq-presets">
+                        <span class="on">${en ? 'Bass boost' : 'Bass mạnh'}</span>
+                        <span>${en ? 'Flat' : 'Phẳng'}</span>
+                        <span>${en ? 'Vocal' : 'Giọng hát'}</span>
+                    </div>
+                    <div class="gd-eq-bars">
+                        <div class="gd-eq-col"><div class="gd-eq-track"><div class="gd-eq-fill b1"></div></div><span>60</span></div>
+                        <div class="gd-eq-col"><div class="gd-eq-track"><div class="gd-eq-fill b2"></div></div><span>230</span></div>
+                        <div class="gd-eq-col"><div class="gd-eq-track"><div class="gd-eq-fill b3"></div></div><span>910</span></div>
+                        <div class="gd-eq-col"><div class="gd-eq-track"><div class="gd-eq-fill b4"></div></div><span>3.6k</span></div>
+                        <div class="gd-eq-col"><div class="gd-eq-track"><div class="gd-eq-fill b5"></div></div><span>14k</span></div>
+                    </div>
                 </div>`;
             case 'lyrics':
                 return `
                 <div class="gd-mock gd-mock-lrc" aria-hidden="true">
-                    <div class="gd-lrc-line dim">${en ? 'Feel the rhythm in the air...' : 'Cảm nhận giai điệu vang lên...'}</div>
-                    <div class="gd-lrc-line active">${en ? 'Every beat lights up the night' : 'Từng nhịp trống sáng bừng màn đêm'}</div>
-                    <div class="gd-lrc-line dim">${en ? 'Synced live from LRCLIB' : 'Đồng bộ trực tiếp từ LRCLIB'}</div>
+                    <div class="gd-lrc-pill"><span class="material-symbols-rounded">lyrics</span><span>LRCLIB • .lrc</span></div>
+                    <div class="gd-lrc-stage">
+                        <div class="gd-lrc-line l1">${en ? 'Feel the rhythm in the air...' : 'Cảm nhận giai điệu vang lên...'}</div>
+                        <div class="gd-lrc-line l2">${en ? 'Every beat lights up the night' : 'Từng nhịp trống sáng bừng màn đêm'}</div>
+                        <div class="gd-lrc-line l3">${en ? 'Dancing till the morning light' : 'Hoà cùng ánh sáng sớm mai'}</div>
+                    </div>
                 </div>`;
-            case 'ai': {
-                const isAnd = effectiveGroup() === 'android';
+            case 'ai':
                 return `
                 <div class="gd-mock gd-mock-ai" aria-hidden="true">
                     <div class="gd-ai-head">
-                        <span class="gd-ai-badge"><span class="material-symbols-rounded">auto_awesome</span><span>Google Gemini</span></span>
+                        <span class="gd-ai-badge"><span class="material-symbols-rounded gd-ai-spin">auto_awesome</span><span>Google Gemini</span></span>
                         ${isAnd ? `<span class="gd-ai-chip">${en ? 'AI Playlist Lab' : 'Tạo Playlist AI'}</span>` : ''}
                         <span class="gd-ai-chip">${en ? 'Bilingual Lyrics' : 'Dịch lời song ngữ'}</span>
                     </div>
@@ -206,41 +285,91 @@
                         <div class="gd-ai-tr">${en ? 'Every beat lights up the night' : 'Từng nhịp trống sáng bừng màn đêm'}</div>
                     </div>
                 </div>`;
-            }
             case 'backup':
                 return `
                 <div class="gd-mock gd-mock-bk" aria-hidden="true">
-                    <div class="gd-bk-node"><span class="material-symbols-rounded">${effectiveGroup() === 'android' ? 'smartphone' : 'computer'}</span></div>
-                    <div class="gd-bk-arrow"><span class="gd-bk-pill">.json</span><span class="material-symbols-rounded">sync_alt</span></div>
-                    <div class="gd-bk-node on"><span class="material-symbols-rounded">settings_backup_restore</span></div>
+                    <div class="gd-bk-node"><span class="material-symbols-rounded">${isAnd ? 'smartphone' : 'computer'}</span></div>
+                    <div class="gd-bk-flow">
+                        <div class="gd-bk-track"></div>
+                        <span class="gd-bk-packet">.json</span>
+                    </div>
+                    <div class="gd-bk-node on">
+                        <span class="material-symbols-rounded">settings_backup_restore</span>
+                        <span class="gd-bk-ok"><span class="material-symbols-rounded">check</span></span>
+                    </div>
                 </div>`;
             case 'shortcuts':
                 return `
                 <div class="gd-mock gd-mock-kbd" aria-hidden="true">
-                    <div class="gd-kbd-grid"><kbd>Space</kbd><kbd>← / →</kbd><kbd>Ctrl+F</kbd><kbd>F11</kbd><kbd>Alt+F</kbd></div>
-                    <div class="gd-pip-pill"><span class="material-symbols-rounded">picture_in_picture_alt</span><span>${en ? 'Floating PiP Window' : 'Cửa sổ nổi PiP'}</span></div>
+                    <div class="gd-kbd-grid">
+                        <kbd class="k1">Space</kbd><kbd class="k2">← / →</kbd><kbd class="k3">Ctrl+F</kbd><kbd class="k4">F11</kbd>
+                    </div>
+                    <div class="gd-pip-win">
+                        <div class="gd-pip-top">
+                            <span class="material-symbols-rounded">picture_in_picture_alt</span>
+                            <span>Media Player • PiP</span>
+                        </div>
+                        <div class="gd-pip-body">
+                            <div class="gd-mp-art xs"><span class="material-symbols-rounded">music_note</span></div>
+                            <div class="gd-mp-info"><div class="gd-mp-bar w70"></div><div class="gd-mp-bar w45 dim"></div></div>
+                            <span class="gd-eq-mini"><i></i><i></i><i></i></span>
+                            <span class="gd-pip-btn"><span class="material-symbols-rounded">pause</span></span>
+                        </div>
+                    </div>
                 </div>`;
             case 'widgets':
                 return `
                 <div class="gd-mock gd-mock-wid" aria-hidden="true">
-                    <div class="gd-wid-tile"><span class="material-symbols-rounded">widgets</span><div><b>${en ? 'Home Widgets' : 'Widget màn hình'}</b><span>${en ? '3 Material You sizes' : '3 kiểu Material You'}</span></div></div>
-                    <div class="gd-wid-tile alt"><span class="material-symbols-rounded">bolt</span><div><b>Quick Play</b><span>${en ? 'Open With & Ringtone' : 'Mở nhanh & Nhạc chuông'}</span></div></div>
+                    <div class="gd-wid-card">
+                        <div class="gd-wid-art"><span class="material-symbols-rounded">music_note</span></div>
+                        <div class="gd-wid-info">
+                            <div class="gd-mp-bar w75"></div>
+                            <div class="gd-wid-ctrls">
+                                <span class="material-symbols-rounded">skip_previous</span>
+                                <span class="gd-wid-play"><span class="material-symbols-rounded">pause</span></span>
+                                <span class="material-symbols-rounded">skip_next</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="gd-qp-sheet">
+                        <span class="gd-qp-grab"></span>
+                        <div class="gd-qp-row">
+                            <span class="material-symbols-rounded">bolt</span>
+                            <div><b>Quick Play</b><span>${en ? 'Instant sheet' : 'Phát nhanh'}</span></div>
+                        </div>
+                    </div>
                 </div>`;
             case 'troubleshoot':
                 return `
                 <div class="gd-mock gd-mock-fix" aria-hidden="true">
-                    <div class="gd-fix-row"><span class="material-symbols-rounded">battery_saver</span><span>${en ? 'Unrestricted background battery' : 'Pin không hạn chế chạy nền'}</span><span class="material-symbols-rounded gd-fix-ok">check_circle</span></div>
-                    <div class="gd-fix-row"><span class="material-symbols-rounded">feedback</span><span>${en ? 'Direct bug report & diagnostics' : 'Báo lỗi trực tiếp & chẩn đoán'}</span><span class="material-symbols-rounded gd-fix-ok">send</span></div>
+                    <div class="gd-fix-row">
+                        <span class="material-symbols-rounded">${isAnd ? 'battery_saver' : 'headphones'}</span>
+                        <span>${isAnd ? (en ? 'Unrestricted battery' : 'Pin không hạn chế') : (en ? 'Chromium audio output' : 'Đầu ra âm thanh Chromium')}</span>
+                        ${isAnd
+                            ? '<span class="gd-sw"><span class="gd-sw-thumb"><span class="material-symbols-rounded">check</span></span></span>'
+                            : '<span class="material-symbols-rounded gd-fix-ok">check_circle</span>'}
+                    </div>
+                    <div class="gd-fix-row">
+                        <span class="material-symbols-rounded">feedback</span>
+                        <span>${en ? 'Bug report & diagnostics' : 'Gửi phản hồi & chẩn đoán'}</span>
+                        <span class="material-symbols-rounded gd-fix-send">send</span>
+                    </div>
                 </div>`;
             case 'theme':
             default:
                 return `
-                <div class="gd-mock gd-mock-theme" aria-hidden="true">
-                    <span class="gd-swatch" style="--sw:#d0bcff"></span>
-                    <span class="gd-swatch" style="--sw:#7ddc84"></span>
-                    <span class="gd-swatch on" style="--sw:var(--md-sys-color-primary)"></span>
-                    <span class="gd-swatch" style="--sw:#ffb4a2"></span>
-                    <span class="gd-swatch" style="--sw:#74d1ea"></span>
+                <div class="gd-mock gd-mock-theme-wrap" aria-hidden="true">
+                    <div class="gd-theme-preview">
+                        <div class="gd-tp-art"><span class="material-symbols-rounded">palette</span></div>
+                        <div class="gd-mp-info"><div class="gd-mp-bar w70"></div><div class="gd-mp-bar w45 dim"></div></div>
+                        <span class="gd-tp-btn"><span class="material-symbols-rounded">play_arrow</span></span>
+                    </div>
+                    <div class="gd-swatch-row">
+                        <span class="gd-swatch s1" style="--sw:#d0bcff"></span>
+                        <span class="gd-swatch s2" style="--sw:#7ddc84"></span>
+                        <span class="gd-swatch s3" style="--sw:#ffb4a2"></span>
+                        <span class="gd-swatch s4" style="--sw:#74d1ea"></span>
+                    </div>
                 </div>`;
         }
     }
