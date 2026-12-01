@@ -871,3 +871,5 @@ settings.export_guide_s3=Đặt tên tệp có đuôi .json, ví dụ:
 settings.export_guide_s4=Mở tệp vừa tạo, bấm "Sao chép dữ liệu" ở đây rồi dán nội dung vào và lưu lại.
 settings.export_guide_s5=Khi cần khôi phục, vào Cài đặt → Nhập dữ liệu và chọn tệp đó.
 settings.export_guide_intro=Bạn có thể tạo tệp sao lưu thủ công bằng ứng dụng quản lý tệp theo các bước sau, hoặc cập nhật app lên bản mới nhất để lưu thẳng vào Downloads/MediaPlayer.
+settings.cat_guide=Hướng dẫn sử dụng
+settings.desc_guide=Tìm hiểu từng tính năng theo từng bước
