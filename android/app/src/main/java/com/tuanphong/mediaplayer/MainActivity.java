@@ -2837,7 +2837,7 @@ public class MainActivity extends Activity {
             String nm = ch.getName();
             if (nm == null || nm.startsWith(".")) continue;
             if (ch.isDirectory()) {
-                if (new File(ch, ".nomedia").exists()) continue;
+                // Không bỏ qua thư mục có .nomedia: nhiều app (vd. Minecraft) tự tạo tệp này dù thư mục chứa nhạc người dùng cần thấy
                 walkStorageForAudio(ch, depth + 1, excluded, autoScanLrc, lrcByStem, outAudio, visitedDirs);
             } else if (ch.isFile() && ch.length() > 0) {
                 String ln = nm.toLowerCase();
