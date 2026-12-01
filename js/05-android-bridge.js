@@ -1510,7 +1510,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_12_01_gs_guide_prompt', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_12_01_guide_mockups_anim', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
