@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Changelog: thanh đầu có nút quay lại dính chắc trên cùng, nội dung cuộn không còn lọt lên phía trên",
+      "icon": "push_pin"
+    },
+    {
       "content": "Quản lý nhạc: thêm công tắc \"Quét cả thư mục có .nomedia\" (mặc định Tắt). Bottom sheet: đổi tab trượt cả khung nội dung xuống, thanh tab và khung nền nằm trên nên không bị đè",
       "icon": "folder_off"
     },
@@ -135,6 +139,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Changelog: the header with the back button now sticks firmly to the top, so scrolling content no longer shows above it",
+      "icon": "push_pin"
+    },
     {
       "content": "Library: added \"Scan folders with .nomedia\" switch (off by default). Bottom sheets: tab switches slide the whole content frame down, with the tab bar and frame layered above so nothing overlaps",
       "icon": "folder_off"
