@@ -73,14 +73,14 @@
     function isTryActionAvailableOnDevice(actionId) {
         const isMobileUI = document.documentElement.classList.contains('m-ui') || !!window.IS_ANDROID_APP;
         if (actionId === 'open_connect_device' || actionId === 'open_library_settings') return isMobileUI;
-        if (actionId === 'open_add_music_pc' || actionId === 'open_output_device_pc') return !isMobileUI;
+        if (actionId === 'open_add_music_pc' || actionId === 'open_output_device_pc' || actionId === 'open_pip_pc') return !isMobileUI;
         return true;
     }
 
     async function ensureData() {
         if (guideData) return guideData;
         if (loadingPromise) return loadingPromise;
-        const CACHE_KEY = 'mp_guide_data_cache_v2';
+        const CACHE_KEY = 'mp_guide_data_cache_v3';
         loadingPromise = (async () => {
             try {
                 const res = await fetch('./guide-data.json', { cache: 'no-cache' });
@@ -201,6 +201,24 @@
                     <div class="gd-bk-arrow"><span class="gd-bk-pill">.json</span><span class="material-symbols-rounded">sync_alt</span></div>
                     <div class="gd-bk-node on"><span class="material-symbols-rounded">settings_backup_restore</span></div>
                 </div>`;
+            case 'shortcuts':
+                return `
+                <div class="gd-mock gd-mock-kbd" aria-hidden="true">
+                    <div class="gd-kbd-grid"><kbd>Space</kbd><kbd>← / →</kbd><kbd>Ctrl+F</kbd><kbd>F11</kbd><kbd>Alt+F</kbd></div>
+                    <div class="gd-pip-pill"><span class="material-symbols-rounded">picture_in_picture_alt</span><span>${en ? 'Floating PiP Window' : 'Cửa sổ nổi PiP'}</span></div>
+                </div>`;
+            case 'widgets':
+                return `
+                <div class="gd-mock gd-mock-wid" aria-hidden="true">
+                    <div class="gd-wid-tile"><span class="material-symbols-rounded">widgets</span><div><b>${en ? 'Home Widgets' : 'Widget màn hình'}</b><span>${en ? '3 Material You sizes' : '3 kiểu Material You'}</span></div></div>
+                    <div class="gd-wid-tile alt"><span class="material-symbols-rounded">bolt</span><div><b>Quick Play</b><span>${en ? 'Open With & Ringtone' : 'Mở nhanh & Nhạc chuông'}</span></div></div>
+                </div>`;
+            case 'troubleshoot':
+                return `
+                <div class="gd-mock gd-mock-fix" aria-hidden="true">
+                    <div class="gd-fix-row"><span class="material-symbols-rounded">battery_saver</span><span>${en ? 'Unrestricted background battery' : 'Pin không hạn chế chạy nền'}</span><span class="material-symbols-rounded gd-fix-ok">check_circle</span></div>
+                    <div class="gd-fix-row"><span class="material-symbols-rounded">feedback</span><span>${en ? 'Direct bug report & diagnostics' : 'Báo lỗi trực tiếp & chẩn đoán'}</span><span class="material-symbols-rounded gd-fix-ok">send</span></div>
+                </div>`;
             case 'theme':
             default:
                 return `
@@ -285,6 +303,20 @@
                 break;
             case 'open_appearance':
                 goTab('appearance');
+                break;
+            case 'open_pip_pc':
+                closeSettings();
+                setTimeout(() => {
+                    const pb = document.getElementById('pip-btn');
+                    if (pb) pb.click();
+                }, 320);
+                break;
+            case 'open_feedback_dialog':
+                closeSettings();
+                setTimeout(() => {
+                    const fb = document.getElementById('feedback-btn');
+                    if (fb) fb.click();
+                }, 220);
                 break;
         }
     }
@@ -384,11 +416,12 @@
                 ${topics.map(t => {
                     const r = resolveTopic(t, lang, group);
                     const onlyAndroid = Array.isArray(t.platforms) && t.platforms.length === 1 && t.platforms[0] === 'android';
+                    const onlyDesktop = Array.isArray(t.platforms) && t.platforms.length === 1 && t.platforms[0] === 'desktop';
                     return `
                     <button type="button" class="gd-topic-card" data-gd-topic="${esc(r.id)}" style="--gd-hue:${esc(r.hue)}">
                         <span class="gd-topic-ic"><span class="material-symbols-rounded">${esc(r.icon)}</span></span>
                         <span class="gd-topic-tx">
-                            <span class="gd-topic-t">${esc(r.title)}${onlyAndroid ? '<em class="gd-tag">Android</em>' : ''}</span>
+                            <span class="gd-topic-t">${esc(r.title)}${onlyAndroid ? '<em class="gd-tag">Android</em>' : (onlyDesktop ? '<em class="gd-tag">PC</em>' : '')}</span>
                             <span class="gd-topic-d">${esc(r.subtitle)}</span>
                         </span>
                         <span class="gd-topic-meta">${r.steps.length}</span>
