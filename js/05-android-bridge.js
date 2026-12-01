@@ -8,6 +8,41 @@
                 window.IS_ANDROID_APP = true;
                 document.documentElement.classList.add('is-android-app');
             }
+            const applyNavBarMode = (mode) => {
+                const isBtn = mode === 'buttons';
+                const norm = isBtn ? 'buttons' : 'gesture';
+                const docEl = document.documentElement;
+                docEl.classList.toggle('nav-buttons', isBtn);
+                docEl.classList.toggle('nav-gesture', !isBtn);
+                docEl.dataset.navMode = norm;
+                window.__androidNavMode = norm;
+            };
+            window.__onAndroidNavModeChange = function (mode) {
+                try { applyNavBarMode(mode); } catch (e) {}
+            };
+            (function initNavBarMode() {
+                try {
+                    if (typeof AB.getNavBarMode === 'function') {
+                        applyNavBarMode(AB.getNavBarMode());
+                        return;
+                    }
+                } catch (e) {}
+                // Fallback cho APK cũ chưa có getNavBarMode(): đo env(safe-area-inset-bottom) bị truyền trùng từ thanh 3 nút (>= 36px)
+                const probeNavMode = () => {
+                    try {
+                        if (!document.body) return;
+                        const p = document.createElement('div');
+                        p.style.cssText = 'position:fixed;left:-9999px;bottom:0;height:env(safe-area-inset-bottom,0px);width:1px;pointer-events:none;visibility:hidden;';
+                        document.body.appendChild(p);
+                        const h = p.getBoundingClientRect().height || 0;
+                        p.remove();
+                        applyNavBarMode(h >= 36 ? 'buttons' : 'gesture');
+                    } catch (e) {}
+                };
+                if (document.body) probeNavMode();
+                else document.addEventListener('DOMContentLoaded', probeNavMode, { once: true });
+                window.addEventListener('resize', probeNavMode, { passive: true });
+            })();
             window.__nativeOpenFiles = async function (list) {
                 window.__ingestBusy = (window.__ingestBusy || 0) + 1;
                 try {
@@ -1474,7 +1509,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_12_01_tab_slide_up_fix', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_12_01_nav_mode_inset_fix', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
