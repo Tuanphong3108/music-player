@@ -861,6 +861,7 @@
                     }
                 ]);
             }
+            window.__openQueueTrackSheet = openQueueLongPressSheet;
             window.__bindQueueItemLongPress = function (row, tr) {
                 if (!row || !tr) return;
                 let lpT = null, sx = 0, sy = 0;
@@ -979,17 +980,7 @@
                     const mb = row.querySelector('.m-lib-more');
                     mb.addEventListener('click', (ev) => {
                         ev.stopPropagation();
-                        // Bài từ màn hình chính không cho loại bỏ khỏi thư viện (chỉ loại bỏ được trong Playlist/Queue)
-                        const qIdx = playlist.indexOf(tr);
-                        targetMenuIndex = qIdx >= 0 ? qIdx : -1;
-                        if (cmDelete) cmDelete.style.display = 'none';
-                        if (qIdx < 0) {
-                            // Đảm bảo nạp lẻ .lrc vẫn trỏ đúng bài nếu bài chưa có trong queue
-                            window.__lrcFallbackTrack = tr;
-                        }
-                        contextMenu.style.display = 'flex';
-                        const r = mb.getBoundingClientRect();
-                        window.__placeMenu(contextMenu, r.right, r.bottom + 4);
+                        openTrackLongPressSheet(tr, row);
                     });
                     return row;
                 };
