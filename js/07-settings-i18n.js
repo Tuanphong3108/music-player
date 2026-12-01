@@ -245,6 +245,7 @@
             try { if (window.AndroidBridge && typeof window.AndroidBridge.cancelLibraryScan === 'function') window.AndroidBridge.cancelLibraryScan(); } catch (err) {}
             try { if (typeof window.__setMobileLibRefreshing === 'function') ['native', 'manual', 'ptr'].forEach(k => window.__setMobileLibRefreshing(false, k)); } catch (err) {}
             try { if (typeof audio !== 'undefined' && audio && !audio.paused) audio.pause(); } catch (err) {}
+            try { if (window.AndroidBridge && typeof window.AndroidBridge.nativePause === 'function') window.AndroidBridge.nativePause(); } catch (err) {}
             if (typeof window.__hideLoadingImmediate === 'function') window.__hideLoadingImmediate();
         }
         function openAndroidPermGateIfNeeded() {
