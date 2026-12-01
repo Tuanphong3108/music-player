@@ -7,6 +7,55 @@
     const LYRIC_SHOW_KEY = 'mp_ai_lyric_show_v1';
     const CUSTOM_LANG_VAL = '__custom__';
     const TRANSLATE_LANGS = ['Tiếng Việt', 'English', '日本語', '한국어', '中文 (简体)', 'Français', 'Español', 'Deutsch', CUSTOM_LANG_VAL];
+    const PRESET_LANG_BY_CODE = {
+        vi: 'Tiếng Việt',
+        en: 'English',
+        ja: '日本語',
+        ko: '한국어',
+        zh: '中文 (简体)',
+        fr: 'Français',
+        es: 'Español',
+        de: 'Deutsch'
+    };
+
+    function detectDeviceTranslateLang() {
+        let raw = '';
+        try {
+            const list = Array.isArray(navigator.languages) && navigator.languages.length
+                ? navigator.languages
+                : [navigator.language || navigator.userLanguage || ''];
+            raw = String(list.find(Boolean) || '').trim();
+        } catch (e) {}
+        if (!raw) return 'English';
+
+        const norm = raw.replace(/_/g, '-');
+        const lower = norm.toLowerCase();
+        const base = lower.split('-')[0];
+
+        if (base === 'zh') {
+            if (/(^|-)hant($|-)|(^|-)(tw|hk|mo)($|-)/.test(lower)) {
+                return '中文 (繁體)';
+            }
+            return '中文 (简体)';
+        }
+
+        if (PRESET_LANG_BY_CODE[base]) {
+            return PRESET_LANG_BY_CODE[base];
+        }
+
+        if (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') {
+            for (const displayLocale of [norm, 'en']) {
+                try {
+                    const dn = new Intl.DisplayNames([displayLocale], { type: 'language' });
+                    const name = dn.of(norm) || dn.of(base);
+                    if (name && name.toLowerCase() !== lower && name.toLowerCase() !== base) {
+                        return name.charAt(0).toUpperCase() + name.slice(1);
+                    }
+                } catch (e) {}
+            }
+        }
+        return base ? base.toUpperCase() : 'English';
+    }
     const DEFAULT_PROMPTS = {
         curator: "You are 'Vibe-Engine', a professional music curator. Analyze the user's request and listening profile to provide smart music recommendations from the local library. Always prioritize flow, emotional coherence, and exact metadata matching. Respond strictly in valid JSON.",
         creative: "You are 'Vibe-Engine' in creative discovery mode. Craft adventurous, mood-rich local playlists with unexpected transitions while honoring every constraint. Respond strictly in valid JSON."
@@ -57,7 +106,7 @@
         const model = apiKey && savedModel && (!cachedModels.length || cachedModels.includes(savedModel))
             ? savedModel
             : (apiKey && cachedModels.length ? cachedModels[0] : '');
-        const defaultLang = 'Tiếng Việt';
+        const defaultLang = detectDeviceTranslateLang();
         return {
             provider: 'Google Gemini',
             safeToken: saved.safeToken !== false,
