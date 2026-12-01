@@ -357,7 +357,7 @@ public class MainActivity extends Activity {
                 navBarBottomDp = bDp;
                 if (changed) pushNavBarModeToJs();
             } catch (Throwable ignored) {}
-            return insets;
+            return androidx.core.view.WindowInsetsCompat.CONSUMED;
         });
         applyTheme(themeColor);
         NativeAudio.warmUp(this);
@@ -5112,7 +5112,7 @@ public class MainActivity extends Activity {
 
     private void pushNavBarModeToJs() {
         if (!pageReady) return;
-        callJs("window.__onAndroidNavModeChanged&&window.__onAndroidNavModeChanged("
+        callJs("window.__onAndroidNavModeChange&&window.__onAndroidNavModeChange("
                 + JSONObject.quote(navBarMode) + "," + navBarBottomDp + ")");
     }
 
