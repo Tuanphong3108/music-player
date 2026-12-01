@@ -304,7 +304,8 @@
                                 el.removeAttribute('open');
                             } else {
                                 const fin = () => { el.classList.remove('show', 'open'); el.style.display = 'none'; el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; el.style.transformOrigin = ''; };
-                                if (el.animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+                                const reduceMenu = document.documentElement.classList.contains('reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+                                if (el.animate && !reduceMenu) {
                                     el.style.transformOrigin = el.style.transformOrigin || 'top right';
                                     const a = el.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.85)', opacity: 0 }], { duration: 160, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
                                     a.onfinish = () => { fin(); try { a.cancel(); } catch (e) {} };
@@ -445,7 +446,8 @@
                         const sub = inAbout && ((dlg.classList.contains('st-embed-detail')) || (typeof clPage !== 'undefined' && clPage !== 'about'));
                         const isOpen = () => ov.classList.contains('open');
                         if (dlg.classList.contains('searching')) return mk(document.querySelector('.st-body') || dlg, 'inner', { isOpen: () => dlg.classList.contains('searching') });
-                        if (sub) return mk(document.querySelector('.st-pane-about .cl-iframe-wrap') || dlg, 'inner', { isOpen: () => true });
+                        const wasEmbedDetail = dlg.classList.contains('st-embed-detail');
+                        if (sub) return mk(document.querySelector('.st-pane-about .cl-iframe-wrap') || dlg, 'inner', { isOpen: () => wasEmbedDetail ? dlg.classList.contains('st-embed-detail') : (typeof clPage !== 'undefined' && clPage !== 'about') });
                         if (dlg.classList.contains('st-m-detail')) {
                             const pane = document.querySelector('.st-pane.active');
                             if (pane) return mk(pane, 'detail', { peek: dlg, extra: [$id('st-m-list'), $id('st-m-bigtitle')].filter(Boolean) });
@@ -1472,7 +1474,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_11_30_pip_splash_f', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_12_01_claude_logic_fixes', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
