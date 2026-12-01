@@ -21,6 +21,7 @@
             --md-sys-typescale-headline-small-size: calc(24px * var(--font-scale-factor));
             --vw: calc(100vw / var(--ui-scale));
             --vh: calc(100vh / var(--ui-scale));
+            --safe-b: env(safe-area-inset-bottom, 0px);
             /* Default Dark Mode colors */
             --md-sys-color-primary: #D0BCFF;
             --md-sys-color-on-primary: #381E72;
@@ -1673,12 +1674,12 @@
         #st-sheet { position: fixed; inset: 0; z-index: 9600; align-items: flex-end; justify-content: center; background: rgba(0,0,0,0); transition: background .25s; }
         #st-sheet.open { display: flex; background: rgba(0,0,0,.5); }
         #st-sheet.show { background: rgba(0,0,0,.5); }
-        #st-sheet .st-sheet-box { width: 100%; max-width: 560px; max-height: 80%; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px calc(20px + env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface)); color: var(--md-sys-color-on-surface); transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); overflow-y: auto; }
+        #st-sheet .st-sheet-box { width: 100%; max-width: 560px; max-height: 80%; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px calc(20px + var(--safe-b, 0px)); border-radius: 28px 28px 0 0; background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface)); color: var(--md-sys-color-on-surface); transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); overflow-y: auto; }
         #st-sheet.show .st-sheet-box { transform: translateY(0); }
         #share-sheet { display: none; position: fixed; inset: 0; z-index: 9700; align-items: flex-end; justify-content: center; background: rgba(0,0,0,0); transition: background .25s; }
         #share-sheet.open { display: flex; }
         #share-sheet.show { background: rgba(0,0,0,.5); }
-        #share-sheet .share-sheet-box { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 28px 24px calc(32px + env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface)); color: var(--md-sys-color-on-surface); transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); text-align: center; box-shadow: 0 -8px 32px rgba(0,0,0,.35); }
+        #share-sheet .share-sheet-box { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 28px 24px calc(32px + var(--safe-b, 0px)); border-radius: 28px 28px 0 0; background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface)); color: var(--md-sys-color-on-surface); transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); text-align: center; box-shadow: 0 -8px 32px rgba(0,0,0,.35); }
         #share-sheet.show .share-sheet-box { transform: translateY(0); }
         #share-sheet-text { font-family: var(--app-font); font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700; color: var(--md-sys-color-on-surface); }
         .st-sheet-grip { width: 36px; height: 4px; border-radius: 2px; background: currentColor; opacity: .3; margin: 0 auto 8px; flex: 0 0 auto; }
@@ -2049,7 +2050,7 @@
 
         /* Mini Player Pill ở đáy màn hình Mobile */
         html.m-ui body.m-mini-visible:not(.m-player-expanded):not(.no-track:not(.m-early-card)):not(.m-playlist-open):not(.lyrics-open):not(.reorder-active):not(.m-selecting) #m-mini-player {
-            display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+            display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(12px + var(--safe-b, 0px));
             z-index: 2200; align-items: center; gap: 10px; padding: 8px 10px 8px 10px; border-radius: 28px;
             background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
             box-shadow: 0 8px 28px rgba(0,0,0,.28); cursor: pointer; touch-action: pan-y; user-select: none;
@@ -2238,7 +2239,7 @@
         html.m-ui body.m-q-selecting #m-pl-footer #m-pl-sel-bar { display: flex; }
         html.m-ui body.m-playlist-open #m-pl-footer {
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+            padding: 12px 16px calc(14px + var(--safe-b, 0px));
             background: color-mix(in srgb, var(--md-sys-color-surface-variant) 35%, var(--md-sys-color-surface));
             border-top: 1px solid var(--playlist-border); flex-shrink: 0;
         }
@@ -2265,7 +2266,7 @@
         #m-pl-more-popup { display: none; }
         html.m-ui #m-pl-more-popup.open {
             display: flex; flex-direction: column; align-items: center; gap: 10px;
-            position: absolute; left: 16px; right: 16px; bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+            position: absolute; left: 16px; right: 16px; bottom: calc(82px + var(--safe-b, 0px));
             z-index: 3200; pointer-events: auto;
             animation: pgInUp .22s cubic-bezier(.2,0,0,1) both;
         }
@@ -2461,7 +2462,7 @@ html:not(.m-ui) #like-btn { display: none !important; }
 /* Chừa khoảng trống dưới cùng mọi danh sách ở trang chính/phụ để bài cuối không bị Mini Player đè lên */
 html.m-ui body.m-mini-visible:not(.m-player-expanded):not(.no-track:not(.m-early-card)) .m-lib-list,
 html.m-ui body.m-mini-visible:not(.m-player-expanded):not(.no-track:not(.m-early-card)) #m-lib-list {
-    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(104px + var(--safe-b, 0px));
 }
 
 @keyframes mLocateFlash { 0%,100% { background: transparent; } 30% { background: color-mix(in srgb, var(--md-sys-color-primary) 24%, transparent); } }
@@ -2482,7 +2483,7 @@ html.m-ui #m-lib-list.m-locating .m-lib-item { content-visibility: visible; }
         #ss-root .ss-box {
             position: absolute; left: 0; right: 0; bottom: 0; max-height: 92%; display: flex; flex-direction: column;
             background: var(--md-sys-color-surface-container-low, var(--md-sys-color-surface)); color: var(--md-sys-color-on-surface);
-            border-radius: 32px 32px 0 0; padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+            border-radius: 32px 32px 0 0; padding: 10px 16px calc(14px + var(--safe-b, 0px));
             transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.9,.25,1);
             outline: none;
         }
@@ -2529,7 +2530,7 @@ html.m-ui #m-lib-list.m-locating .m-lib-item { content-visibility: visible; }
         #ss-root .ss-info-val { font-size: calc(13.5px * var(--font-scale-factor, 1)); font-weight: 500; color: var(--md-sys-color-on-surface-variant); opacity: .82; line-height: 1.38; word-break: break-word; user-select: text; }
         #ss-root .ss-info-sec { font-size: calc(13px * var(--font-scale-factor, 1)); font-weight: 700; color: var(--md-sys-color-primary); padding: 4px 6px 0; letter-spacing: .2px; }
 
-        #ss-pl-screen { pointer-events: none; display: none; position: fixed; inset: 0; z-index: 9500; flex-direction: column; padding: 8px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.9,.25,1); }
+        #ss-pl-screen { pointer-events: none; display: none; position: fixed; inset: 0; z-index: 9500; flex-direction: column; padding: 8px 16px calc(14px + var(--safe-b, 0px)); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.9,.25,1); }
         #ss-pl-screen.open { transform: translateY(0); pointer-events: auto; }
         #ss-pl-screen .ssp-title { margin: 28px 4px 18px; font-size: calc(32px * var(--font-scale-factor, 1)); font-weight: 500; }
         #ss-pl-screen .ssp-search { display: block; margin-bottom: 14px; }
@@ -2546,7 +2547,7 @@ html.m-ui #m-lib-list.m-locating .m-lib-item { content-visibility: visible; }
         #ss-pl-screen .ssp-check.on { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
         #ss-pl-screen .ssp-check .material-symbols-rounded { font-size: 22px; }
         #ss-pl-screen .ssp-empty { padding: 30px 10px; text-align: center; opacity: .7; }
-        #ss-pl-screen .ssp-actions { position: absolute; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; }
+        #ss-pl-screen .ssp-actions { position: absolute; right: 16px; bottom: calc(18px + var(--safe-b, 0px)); display: flex; align-items: center; gap: 10px; }
         #ss-pl-screen .ssp-cancel, #ss-pl-screen .ssp-save { height: 60px; padding: 0 24px; border: none; border-radius: 30px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: calc(18px * var(--font-scale-factor, 1)); box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .14s ease, border-radius .2s ease; }
         #ss-pl-screen .ssp-cancel:active, #ss-pl-screen .ssp-save:active { transform: scale(.96); }
         #ss-pl-screen .ssp-cancel { background: var(--md-sys-color-surface-container-highest, var(--md-sys-color-surface-variant)); color: var(--md-sys-color-on-surface); }
@@ -2706,7 +2707,7 @@ html.m-ui:not(.no-glass) #st-sheet.open, html.m-ui:not(.no-glass) #st-sheet.show
 html.m-ui:not(.no-glass) #share-sheet, html.m-ui:not(.no-glass) #m-pl-more-popup.open { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 
 /* Banner "Có bản cập nhật mới" */
-#sw-update-banner { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 9400; display: flex; align-items: center; gap: 10px;
+#sw-update-banner { position: fixed; left: 50%; bottom: calc(96px + var(--safe-b, 0px)); z-index: 9400; display: flex; align-items: center; gap: 10px;
   max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px; border-radius: 20px; background: var(--md-sys-color-inverse-surface, #313033); color: var(--md-sys-color-inverse-on-surface, #f4eff4);
   box-shadow: 0 8px 28px rgba(0,0,0,.35); font: 600 14px/1.2 'Google Sans Flex', sans-serif; font-variation-settings: "ROND" 100;
   opacity: 0; transform: translate(-50%, 24px) scale(.9); transition: opacity .25s ease, transform .4s cubic-bezier(.34,1.56,.64,1); }
@@ -2743,7 +2744,7 @@ html:not(.no-glass) #cd-sheet .cd-scrim { -webkit-backdrop-filter: blur(8px); ba
 #cd-sheet .cd-ico .material-symbols-rounded { font-size: 21px; }
 #cd-sheet .cd-ico.big { width: 48px; height: 48px; }
 #cd-sheet .cd-ico.big .material-symbols-rounded { font-size: 24px; }
-#cd-sheet .cd-perm { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+#cd-sheet .cd-perm { padding-bottom: calc(16px + var(--safe-b, 0px)); }
 #cd-sheet .cd-perm-row { display: flex; gap: 14px; align-items: center; }
 #cd-sheet .cd-perm-row b { display: block; font-size: 15.5px; font-weight: 700; }
 #cd-sheet .cd-perm-row span:not(.cd-ico):not(.material-symbols-rounded) { display: block; font-size: 13px; line-height: 1.4; color: var(--md-sys-color-on-surface-variant, #cac4d0); margin-top: 2px; }
@@ -2855,7 +2856,7 @@ html:not(.no-glass) #cd-sheet .cd-scrim { -webkit-backdrop-filter: blur(8px); ba
 #cd-sheet .cd-empty span:not(.material-symbols-rounded) { font-size: 13px; line-height: 1.45; }
 
 /* Pinned Bottom MD3E Connected Button Group (sentence case, morphing pill) */
-#cd-sheet .cd-foot-bar { flex: none; padding: 10px 18px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--md-sys-color-surface-container-low, var(--md-sys-color-surface, #1d1b20)); }
+#cd-sheet .cd-foot-bar { flex: none; padding: 10px 18px calc(14px + var(--safe-b, 0px)); background: var(--md-sys-color-surface-container-low, var(--md-sys-color-surface, #1d1b20)); }
 #cd-sheet .cd-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 28px; background: var(--md-sys-color-surface-container-high, #2b2930); }
 #cd-sheet .cd-tabs button {
   flex: 1; height: 46px; border: none; border-radius: 22px 10px 10px 22px;
@@ -2894,6 +2895,14 @@ html.reduce-motion #settings-dialog #settings-header, html.reduce-motion.st-mui 
 #cd-sheet .cd-body { position: relative; z-index: 1; }
 #cd-sheet .cd-foot-bar { position: relative; z-index: 3; }
 #cd-sheet .cd-head { position: relative; z-index: 3; }
+
+/* Điều hướng bằng Nút (3 nút / 2 nút): WebView đã nằm trên thanh nút nên bỏ khoảng safe-area đáy thừa để bottom sheet không bị đẩy cao */
+html.nav-buttons { --safe-b: 0px; }
+html.is-android-app.nav-buttons #ss-root .ss-box { padding-bottom: 10px; }
+html.is-android-app.nav-buttons #cd-sheet .cd-foot-bar { padding-bottom: 10px; }
+html.is-android-app.nav-buttons #st-sheet .st-sheet-box { padding-bottom: 14px; }
+html.is-android-app.nav-buttons #share-sheet .share-sheet-box { padding-bottom: 22px; }
+html.is-android-app.nav-buttons body.m-playlist-open #m-pl-footer { padding-bottom: 10px; }
 
 /* ===== Điều hướng bằng Nút (3/2 nút trên Android): root đã chừa sẵn chiều cao thanh nút nên hạ đệm đáy xuống cho đỡ bị đẩy cao ===== */
 html.m-ui.nav-buttons .app-container { padding-bottom: 6px; }
