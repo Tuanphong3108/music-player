@@ -20,8 +20,8 @@
           },
           {
             "platforms": ["desktop"],
-            "title": "Mở tệp hoặc cả thư mục nhạc/video",
-            "desc": "Nhấn nút + (Thêm nhạc / video) trên thanh công cụ hoặc kéo thả trực tiếp tệp âm thanh, video (.mp4, .mkv) và lời .lrc từ máy tính vào cửa sổ ứng dụng."
+            "title": "Mở tệp, thư mục hoặc kéo thả trực tiếp",
+            "desc": "Nhấn nút + (Thêm nhạc / video) trên thanh trên cùng hoặc nhấn Ctrl + O để chọn tệp lẻ hay cả thư mục nhạc, video (.mp4, .mkv) và lời .lrc. Bạn cũng có thể kéo thả tệp trực tiếp vào cửa sổ, hoặc nhấn nút Cài đặt ứng dụng (PWA) để mở tệp thẳng từ máy tính."
           },
           {
             "platforms": ["android"],
@@ -31,20 +31,25 @@
           {
             "platforms": ["desktop"],
             "title": "Điều khiển nhanh bằng phím tắt & PiP",
-            "desc": "Nhấn Space để Phát/Tạm dừng, phím mũi tên Trái/Phải để tua, Lên/Xuống để chỉnh âm lượng, F để bật Toàn màn hình và nút PiP để thu nhỏ trình phát nổi góc màn hình.",
-            "kbd": ["Space", "← / →", "↑ / ↓", "F"]
+            "desc": "Space: Phát/Tạm dừng • ← / →: Tua 5 giây • Ctrl + ← / →: Bài trước/tiếp • ↑ / ↓: Âm lượng • M: Tắt tiếng • F11: Toàn màn hình Immersive • Ctrl + F: Tìm bài • Alt + F: Cài đặt. Nhấn nút PiP để mở trình phát nổi góc màn hình.",
+            "kbd": ["Space", "← / →", "Ctrl + ← / →", "↑ / ↓", "M", "F11", "Ctrl + O", "Ctrl + F", "Alt + F"]
           },
           {
-            "platforms": ["android", "desktop"],
-            "title": "Quản lý Hàng đợi (Queue)",
+            "platforms": ["android"],
+            "title": "Quản lý Hàng đợi & Hẹn giờ ngủ",
             "desc": "Kéo biểu tượng tay nắm để sắp xếp lại thứ tự bài sắp phát, bật trộn bài (Shuffle), lặp lại (1 bài / toàn bộ) hoặc đặt Hẹn giờ tạm dừng khi nghe trước lúc ngủ."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Tốc độ phát, Toàn màn hình & Hẹn giờ ngủ",
+            "desc": "Chỉnh tốc độ phát từ 0.25x đến 2x ở nút 1x, đặt Hẹn giờ tạm dừng (theo phút hoặc theo số bài) bằng biểu tượng đồng hồ trên thanh trên cùng, và bật Toàn màn hình (F11) để ẩn thanh điều khiển tự động sau 5 giây."
           }
         ]
       },
       "en": {
         "title": "Getting started",
         "subtitle": "Open music, playback, Queue and basic controls",
-        "intro": "Get familiar with Media Player, add your media and control the playback queue in just a few taps.",
+        "intro": "Get familiar with Media Player, add your media and control playback in just a few clicks.",
         "steps": [
           {
             "platforms": ["android"],
@@ -53,8 +58,8 @@
           },
           {
             "platforms": ["desktop"],
-            "title": "Open files or entire folders",
-            "desc": "Click the + (Add music / video) button on the top bar or drag and drop audio, video (.mp4, .mkv) and .lrc files straight into the window."
+            "title": "Open files, folders or drag & drop",
+            "desc": "Click the + (Add music / video) button on the top bar or press Ctrl + O to pick individual files or an entire folder of audio, video (.mp4, .mkv) and .lrc files. You can also drag and drop straight into the window, or install the PWA to open files directly from your computer."
           },
           {
             "platforms": ["android"],
@@ -64,13 +69,18 @@
           {
             "platforms": ["desktop"],
             "title": "Keyboard shortcuts & Picture-in-Picture",
-            "desc": "Press Space to Play/Pause, Left/Right arrows to seek, Up/Down for volume, F for Fullscreen, or open Picture-in-Picture (PiP) for a floating mini player.",
-            "kbd": ["Space", "← / →", "↑ / ↓", "F"]
+            "desc": "Space: Play/Pause • ← / →: Seek 5s • Ctrl + ← / →: Prev/Next • ↑ / ↓: Volume • M: Mute • F11: Immersive Fullscreen • Ctrl + F: Search • Alt + F: Settings. Click the PiP button for a floating mini player.",
+            "kbd": ["Space", "← / →", "Ctrl + ← / →", "↑ / ↓", "M", "F11", "Ctrl + O", "Ctrl + F", "Alt + F"]
           },
           {
-            "platforms": ["android", "desktop"],
-            "title": "Master the Playback Queue",
+            "platforms": ["android"],
+            "title": "Master the Playback Queue & Sleep Timer",
             "desc": "Drag the reorder handle to rearrange upcoming tracks, toggle Shuffle or Repeat modes, and set a Sleep Timer to pause automatically."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Playback speed, Fullscreen & Sleep Timer",
+            "desc": "Adjust playback speed from 0.25x to 2x via the 1x button, set a Sleep Timer (by minutes or track count) from the top bar clock icon, and use Fullscreen (F11) for an uncluttered view that auto-hides controls after 5 seconds."
           }
         ]
       },
@@ -87,6 +97,26 @@
       "hue": "#4c8bf5",
       "platforms": ["android", "desktop"],
       "mockup": "library",
+      "desktop": {
+        "icon": "queue_music",
+        "mockup": "queue_pc",
+        "vi": {
+          "title": "Hàng đợi & Tìm kiếm",
+          "subtitle": "Quản lý hàng đợi, tìm kiếm nhanh (Ctrl + F), sắp xếp & tab Shuffle",
+          "intro": "Trên máy tính, Media Player làm việc trực tiếp với Hàng đợi (Queue) gọn nhẹ — mở là phát ngay, tìm kiếm tức thì và sắp xếp lại bài chỉ bằng kéo thả."
+        },
+        "en": {
+          "title": "Queue & Search",
+          "subtitle": "Manage the queue, instant search (Ctrl + F), reorder & Shuffle tab",
+          "intro": "On PC, Media Player works around a fast, lightweight Queue — open files or folders directly, filter instantly and drag to reorder tracks."
+        },
+        "tryAction": {
+          "id": "open_add_music_pc",
+          "icon": "add_circle",
+          "label_vi": "Thêm nhạc / video ngay",
+          "label_en": "Add music / video"
+        }
+      },
       "vi": {
         "title": "Thư viện & Danh sách phát",
         "subtitle": "Quản lý thư viện, danh sách phát và bài yêu thích",
@@ -108,14 +138,24 @@
             "desc": "Vào Cài đặt → Quản lý nhạc để ẩn thư mục ghi âm/nhạc chuông khỏi thư viện, đặt thời lượng bài tối thiểu và tùy chỉnh ký tự tách nhiều nghệ sĩ."
           },
           {
-            "platforms": ["desktop"],
-            "title": "Tìm kiếm, lọc và kéo thả trong hàng đợi",
-            "desc": "Nhập từ khóa vào ô tìm kiếm trong danh sách để lọc tức thì theo tên bài hoặc nghệ sĩ. Chuột phải vào bài hát để xem thông tin chi tiết, nạp tệp .lrc lẻ hoặc xóa khỏi danh sách."
-          },
-          {
-            "platforms": ["android", "desktop"],
+            "platforms": ["android"],
             "title": "Đánh dấu bài Yêu thích",
             "desc": "Chạm biểu tượng trái tim để lưu những bài nghe nhiều nhất vào mục Yêu thích, giúp mở nghe lại nhanh bất cứ lúc nào."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Tìm kiếm nhanh & định vị bài đang phát",
+            "desc": "Nhấn Ctrl + F hoặc gõ vào ô tìm kiếm trong Hàng đợi để lọc theo tên bài, nghệ sĩ. Nhấn nút Định vị (hình tâm ngắm) để cuộn ngay tới bài đang phát, hoặc thu gọn/mở rộng khung Hàng đợi bằng thanh tiêu đề."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Chế độ sửa thứ tự & Tab Shuffle riêng",
+            "desc": "Nhấn biểu tượng Sắp xếp (sort) để bật chế độ kéo thả đổi thứ tự bài hát (hỗ trợ tìm kết quả bằng Enter / Shift + Enter rồi bấm Hoàn tất). Khi bật Trộn bài, Hàng đợi hiện thêm tab Shuffle và nút Xáo lại để xem trước thứ tự phát ngẫu nhiên."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Menu chuột phải trên từng bài hát",
+            "desc": "Chuột phải vào bất kỳ bài nào trong Hàng đợi để xem Thông tin & tùy chọn, nạp nhanh tệp lời lẻ (.lrc) hoặc Xoá khỏi hàng đợi."
           }
         ]
       },
@@ -140,30 +180,60 @@
             "desc": "Open Settings → Music Management to hide recordings or ringtone folders, set minimum track duration, and customize multi-artist delimiters."
           },
           {
-            "platforms": ["desktop"],
-            "title": "Instant search & right-click menu",
-            "desc": "Type in the playlist search bar to filter tracks by title or artist instantly. Right-click any track to inspect metadata, attach a standalone .lrc file, or remove it from the queue."
-          },
-          {
-            "platforms": ["android", "desktop"],
+            "platforms": ["android"],
             "title": "Save your Liked songs",
             "desc": "Tap the heart button on any song to bookmark it to your Liked collection for quick access."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Instant search & locate current track",
+            "desc": "Press Ctrl + F or type into the Queue search box to filter by title or artist. Click the Locate icon to jump straight to the playing track, or click the Queue header to collapse/expand the panel."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Reorder mode & dedicated Shuffle tab",
+            "desc": "Click the Sort button to enter drag-and-drop reorder mode (jump between search matches with Enter / Shift + Enter, then click Done). When Shuffle is on, a Shuffle tab and Reshuffle button appear so you can preview upcoming random tracks."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Right-click track menu",
+            "desc": "Right-click any track in the Queue to inspect Info & options, attach a standalone .lrc file, or remove it from the queue."
           }
         ]
       },
       "tryAction": {
-        "id": "open_library_or_playlist",
-        "icon": "queue_music",
-        "label_vi": "Thử ngay",
-        "label_en": "Try it"
+        "id": "open_library_settings",
+        "icon": "library_music",
+        "label_vi": "Mở Quản lý nhạc",
+        "label_en": "Open Music Management"
       }
     },
     {
       "id": "connect_devices",
       "icon": "cast",
       "hue": "#26a69a",
-      "platforms": ["android"],
+      "platforms": ["android", "desktop"],
       "mockup": "connect",
+      "desktop": {
+        "icon": "headphones",
+        "mockup": "output_pc",
+        "vi": {
+          "title": "Thiết bị phát âm thanh",
+          "subtitle": "Chuyển loa máy tính, tai nghe & màn hình ngoài",
+          "intro": "Chuyển nhanh đầu ra âm thanh của Media Player sang loa, tai nghe cắm dây, tai nghe Bluetooth hoặc loa màn hình mà không cần đổi thiết bị mặc định của cả hệ điều hành."
+        },
+        "en": {
+          "title": "Audio output device",
+          "subtitle": "Switch between speakers, headphones & monitors",
+          "intro": "Route Media Player audio directly to your speakers, wired/Bluetooth headphones or monitor audio without changing your OS default device."
+        },
+        "tryAction": {
+          "id": "open_output_device_pc",
+          "icon": "headphones",
+          "label_vi": "Chọn thiết bị phát",
+          "label_en": "Choose output device"
+        }
+      },
       "vi": {
         "title": "Kết nối thiết bị",
         "subtitle": "Google Cast, kết nối TV, loa và tai nghe Bluetooth",
@@ -183,6 +253,16 @@
             "platforms": ["android"],
             "title": "Chuyển đổi & điều chỉnh âm lượng đồng bộ",
             "desc": "Chuyển sang tab Thiết bị để chạm chọn loa/TV cần phát, sau đó kéo thanh âm lượng dày chuẩn Material 3 Expressive ngay trong tab Điều khiển — âm lượng tự đồng bộ hai chiều khi bạn bấm remote TV."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Mở menu Thiết bị phát âm thanh",
+            "desc": "Nhấn biểu tượng tai nghe có mũi tên ở thanh trên cùng để xem danh sách toàn bộ loa và tai nghe đang kết nối với máy tính."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Chọn thiết bị xuất âm thanh tức thì",
+            "desc": "Nhấn vào thiết bị mong muốn để chuyển luồng âm thanh ngay lập tức (hoạt động trên trình duyệt nền Chromium như Chrome, Edge, Brave). Thiết bị mới cắm vào sẽ tự cập nhật vào danh sách."
           }
         ]
       },
@@ -205,6 +285,16 @@
             "platforms": ["android"],
             "title": "Switch output & sync volume",
             "desc": "Pick a speaker or TV from the Devices tab, then adjust the thick MD3 Expressive volume slider under Controls — volume stays synced even when changed from a TV remote."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Open the Audio output menu",
+            "desc": "Click the headphone dropdown button on the top bar to list all speakers and headphones currently connected to your computer."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Switch playback output instantly",
+            "desc": "Click any listed device to route audio straight to it (supported on Chromium browsers such as Chrome, Edge and Brave). Newly plugged devices appear automatically."
           }
         ]
       },
@@ -284,24 +374,29 @@
         "intro": "Sửa thẻ bài hát trực tiếp vào tệp MP3, thay ảnh bìa sắc nét và đồng bộ lời bài hát theo từng câu hát.",
         "steps": [
           {
-            "platforms": ["android", "desktop"],
+            "platforms": ["android"],
             "title": "Mở trình chỉnh sửa Metadata",
             "desc": "Nhấn biểu tượng cây bút ở trình phát hoặc bảng Thông tin bài hát để sửa Tên bài, Nghệ sĩ, Album, Thể loại, Nhà soạn nhạc và lời nhúng (Lyric Embed)."
           },
           {
-            "platforms": ["android", "desktop"],
-            "title": "Tìm lời tự động trên LRCLIB & nạp tệp .lrc",
-            "desc": "Trong trình sửa Metadata, bấm Tìm kiếm để tra lời đồng bộ từ lrclib.net rồi chèn ngay chỉ bằng một chạm, hoặc tải tệp .lrc có sẵn từ máy."
+            "platforms": ["desktop"],
+            "title": "Sửa Metadata & ảnh bìa trực tiếp từ trình phát",
+            "desc": "Nhấn biểu tượng cây bút (Sửa) ngay cạnh tên bài hát trên thanh phát để chọn Sửa Thumbnail (tải lên, cắt/xoay ảnh bìa) hoặc Sửa thông tin bài hát (Tên, Nghệ sĩ, Album, Thể loại, Nhà soạn nhạc, lời nhúng). Nhấn nút chữ i cạnh đó để xem chi tiết chất lượng tệp."
           },
           {
             "platforms": ["android", "desktop"],
+            "title": "Tìm lời tự động trên LRCLIB & nạp tệp .lrc",
+            "desc": "Bấm thanh Tìm lời trên LRCLIB hoặc nút Tìm kiếm trong trình sửa Metadata để lấy lời đồng bộ chỉ bằng một chạm, hay nạp tệp .lrc có sẵn từ máy (và dùng nút Dịch bằng AI khi cần)."
+          },
+          {
+            "platforms": ["android"],
             "title": "Đổi ảnh bìa & tùy chỉnh hiển thị lời",
-            "desc": "Chạm vào ảnh bìa trong bảng Thông tin để cắt và thay ảnh mới. Vào Cài đặt → Lyric để bật/tắt lời ở trình phát chính, chế độ Toàn màn hình hoặc cửa sổ PiP."
+            "desc": "Chạm vào ảnh bìa trong bảng Thông tin để cắt và thay ảnh mới. Vào Cài đặt → Lyric để tùy chỉnh cách hiển thị lời bài hát."
           },
           {
             "platforms": ["desktop"],
-            "title": "Xem trước lời trên thanh tua",
-            "desc": "Khi di chuột lên thanh tua của bài có lời đồng bộ, tooltip sẽ hiển thị ngay câu hát tại mốc thời gian đó để bạn tua chính xác từng đoạn."
+            "title": "Hiển thị lời đa chế độ & xem trước trên thanh tua",
+            "desc": "Vào Cài đặt → Lyric để bật/tắt lời ở trình phát chính, chế độ Toàn màn hình hoặc cửa sổ PiP. Khi di chuột lên thanh tua của bài có lời đồng bộ, tooltip sẽ hiện ngay câu hát tại mốc thời gian đó."
           }
         ]
       },
@@ -311,24 +406,29 @@
         "intro": "Update ID3 tags directly on your MP3 files, swap album art, and enjoy real-time synced lyrics.",
         "steps": [
           {
-            "platforms": ["android", "desktop"],
+            "platforms": ["android"],
             "title": "Edit track metadata",
             "desc": "Tap the edit pencil icon in the player or track Info sheet to update Title, Artist, Album, Genre, Composer and embedded lyrics."
           },
           {
-            "platforms": ["android", "desktop"],
-            "title": "Search LRCLIB & import .lrc files",
-            "desc": "Inside the Metadata Editor, tap Search to fetch synced lyrics from lrclib.net in one click, or load a local .lrc file."
+            "platforms": ["desktop"],
+            "title": "Edit metadata & cover art right from the player",
+            "desc": "Click the pencil icon next to the track title on the bottom bar to Edit Thumbnail (upload, crop & rotate) or Edit track metadata (Title, Artist, Album, Genre, Composer, embedded lyrics). Click the i button below it to inspect file specs."
           },
           {
             "platforms": ["android", "desktop"],
+            "title": "Search LRCLIB & import .lrc files",
+            "desc": "Use the LRCLIB search bar or Metadata Editor to fetch synced lyrics in one click, attach a local .lrc file, or translate lyrics with AI."
+          },
+          {
+            "platforms": ["android"],
             "title": "Custom cover art & lyric display",
-            "desc": "Tap the cover art inside Info to crop and replace it. Visit Settings → Lyrics to toggle lyrics in the main player, Fullscreen or PiP."
+            "desc": "Tap the cover art inside Info to crop and replace it. Visit Settings → Lyrics to customize how lyrics appear."
           },
           {
             "platforms": ["desktop"],
-            "title": "Lyric preview on seek hover",
-            "desc": "Hover anywhere along the seek bar on tracks with synced lyrics to preview the exact line at that timestamp before clicking."
+            "title": "Multi-mode lyrics & seek-bar preview",
+            "desc": "Open Settings → Lyrics to toggle lyrics in the main player, Fullscreen or PiP window. Hover anywhere along the seek bar on synced tracks to preview the exact line at that timestamp."
           }
         ]
       },
@@ -345,6 +445,18 @@
       "hue": "#ff7043",
       "platforms": ["android", "desktop"],
       "mockup": "backup",
+      "desktop": {
+        "vi": {
+          "title": "Sao lưu & Khôi phục",
+          "subtitle": "Xuất và nhập cài đặt ứng dụng (.json)",
+          "intro": "Giữ an toàn toàn bộ cài đặt giao diện, phông chữ tùy chỉnh, cấu hình Audio Mixer, Lyric và tùy chọn nâng cao khi đổi trình duyệt hoặc sang máy tính mới."
+        },
+        "en": {
+          "title": "Backup & Restore",
+          "subtitle": "Export and import app settings (.json)",
+          "intro": "Keep your theme, custom fonts, Audio Mixer presets, lyrics settings and preferences safe when switching browsers or computers."
+        }
+      },
       "vi": {
         "title": "Sao lưu & Khôi phục",
         "subtitle": "Xuất và nhập dữ liệu ứng dụng (.json)",
@@ -367,7 +479,7 @@
           },
           {
             "platforms": ["desktop"],
-            "title": "Khôi phục nhanh trên máy mới",
+            "title": "Khôi phục nhanh trên trình duyệt / máy mới",
             "desc": "Vào Cài đặt → Chung → bấm Nhập dữ liệu, chọn tệp .json đã sao lưu và xác nhận. Ứng dụng sẽ tự tải lại để áp dụng toàn bộ cấu hình."
           }
         ]
@@ -436,6 +548,11 @@
             "platforms": ["android", "desktop"],
             "title": "Tối ưu Hiệu năng & hiệu ứng",
             "desc": "Trong Hiệu năng & hiệu ứng, chọn nhanh mức Đầy đủ, Cân bằng, Tiết kiệm hoặc bật \"Theo cài đặt hệ thống\" để tự đồng bộ tùy chọn giảm chuyển động của máy."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Trải nghiệm giao diện mới trong Experimental",
+            "desc": "Mở tab Experimental trong Cài đặt trên PC nếu bạn muốn bật thử giao diện Cài đặt Material 3 Expressive 2 cột hoặc Menu thông tin bài hát dạng bottom sheet."
           }
         ]
       },
@@ -463,6 +580,11 @@
             "platforms": ["android", "desktop"],
             "title": "Performance & motion presets",
             "desc": "Use Performance & effects to toggle blur, backdrop and visualizer, or keep \"Follow system setting\" enabled to match your OS reduced-motion preference."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Try upcoming layouts in Experimental",
+            "desc": "Visit the Experimental tab on PC to test the 2-column Material 3 Expressive Settings layout or the bottom-sheet track Info menu."
           }
         ]
       },
