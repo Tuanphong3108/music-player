@@ -618,6 +618,84 @@
   .and-dir-item .d-info { flex: 1; min-width: 0; }
   .and-dir-item .d-name { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .and-dir-item .d-path { font-size: 11.5px; color: var(--on-surface-variant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+
+  /* Guide Prompt Dialog (Material 3 Expressive) */
+  .gs-dlg-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 260;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, .56);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s var(--ease);
+  }
+  .gs-dlg-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .gs-dlg-card {
+    width: min(400px, 100%);
+    border-radius: 28px;
+    padding: 24px 24px 20px;
+    background: var(--surface-2);
+    color: var(--on-surface);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .42);
+    border: 1px solid color-mix(in srgb, var(--outline) 22%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transform: translateY(14px) scale(.94);
+    transition: transform .32s var(--spring);
+  }
+  .gs-dlg-backdrop.open .gs-dlg-card {
+    transform: translateY(0) scale(1);
+  }
+  .gs-dlg-ico {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    display: grid;
+    place-items: center;
+    margin: 0 auto 2px;
+  }
+  .gs-dlg-ico .ms { font-size: 26px; }
+  .gs-dlg-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--on-surface);
+  }
+  .gs-dlg-desc {
+    margin: 0;
+    font-size: 13.8px;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--on-surface-variant);
+  }
+  .gs-dlg-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .gs-dlg-actions .btn {
+    min-height: 42px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+  }
   .and-dir-item .d-cnt { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--secondary-container); color: var(--primary); }
   .and-dir-footer {
     padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
@@ -1028,6 +1106,19 @@
     </div>
   </div>
 
+  <!-- Finish -> Ask to open User Guide Dialog -->
+  <div class="gs-dlg-backdrop" id="gs-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="gs-guide-title" aria-hidden="true">
+    <div class="gs-dlg-card">
+      <div class="gs-dlg-ico"><span class="ms">menu_book</span></div>
+      <h3 class="gs-dlg-title" id="gs-guide-title" data-i="guide_dlg_title">Bạn có muốn vào Hướng dẫn sử dụng không?</h3>
+      <p class="gs-dlg-desc" data-i="guide_dlg_desc">Xem nhanh các tính năng nổi bật của Media Player theo từng bước. Bạn vẫn có thể mở lại bất cứ lúc nào trong Cài đặt → Hướng dẫn sử dụng.</p>
+      <div class="gs-dlg-actions">
+        <button type="button" class="btn tonal" id="gs-guide-skip"><span data-i="guide_dlg_skip">Bỏ qua</span></button>
+        <button type="button" class="btn filled" id="gs-guide-open"><span class="ms">menu_book</span><span data-i="guide_dlg_open">Mở</span></button>
+      </div>
+    </div>
+  </div>
+
   <footer>
     <button class="btn tonal" id="btn-back"><span class="ms">arrow_back</span><span data-i="back">Quay lại</span></button>
     <div class="dots" id="dots"></div>
@@ -1135,7 +1226,11 @@
       and_bat_d:'Một số máy Android tự đóng ứng dụng chạy nền. Hãy tắt tối ưu hóa pin cho Media Player để nhạc không bị ngắt đột ngột.',
       and_bat_btn:'Tắt tối ưu hóa pin',
       and_done_t:'Mọi thứ đã sẵn sàng!',
-      and_done_d:'Nhấn nút bên dưới để quét toàn bộ nhạc trên thiết bị và bắt đầu thưởng thức.'
+      and_done_d:'Nhấn nút bên dưới để quét toàn bộ nhạc trên thiết bị và bắt đầu thưởng thức.',
+      guide_dlg_title:'Bạn có muốn vào Hướng dẫn sử dụng không?',
+      guide_dlg_desc:'Xem nhanh các tính năng nổi bật của Media Player theo từng bước. Bạn vẫn có thể mở lại bất cứ lúc nào trong Cài đặt → Hướng dẫn sử dụng.',
+      guide_dlg_open:'Mở',
+      guide_dlg_skip:'Bỏ qua'
     },
     en: {
       hdr_sub:'Getting started', skip:'Skip', back:'Back', next:'Next', finish:'Start listening',
@@ -1223,7 +1318,11 @@
       and_bat_d:'Some Android devices aggressively kill background apps. Disable battery optimization for Media Player to prevent unexpected playback interruptions.',
       and_bat_btn:'Disable Battery Optimization',
       and_done_t:"You're all set!",
-      and_done_d:'Tap the button below to scan all audio files on your device and start listening.'
+      and_done_d:'Tap the button below to scan all audio files on your device and start listening.',
+      guide_dlg_title:'Do you want to open How to use?',
+      guide_dlg_desc:'Take a quick step-by-step tour of Media Player features. You can also open it anytime in Settings → How to use.',
+      guide_dlg_open:'Open',
+      guide_dlg_skip:'Skip'
     }
   };
 
@@ -1542,7 +1641,24 @@
     saveDraft();
   }
 
-  function finish() {
+  var guideDlg = $('#gs-guide-dialog');
+  function openGuidePrompt() {
+    if (!guideDlg) { finish(false); return; }
+    guideDlg.classList.add('open');
+    guideDlg.setAttribute('aria-hidden', 'false');
+  }
+  function closeGuidePrompt() {
+    if (!guideDlg) return;
+    guideDlg.classList.remove('open');
+    guideDlg.setAttribute('aria-hidden', 'true');
+  }
+  if (guideDlg) {
+    guideDlg.addEventListener('click', function (e) { if (e.target === guideDlg) closeGuidePrompt(); });
+    $('#gs-guide-skip').addEventListener('click', function () { closeGuidePrompt(); finish(false); });
+    $('#gs-guide-open').addEventListener('click', function () { closeGuidePrompt(); finish(true); });
+  }
+
+  function finish(openGuide) {
     clearDraft();
     var outAccent = st.accent;
     if (outAccent === 'system' && !isAndroidApp) outAccent = 'purple';
@@ -1550,14 +1666,13 @@
     if (ab && typeof ab.setSetupDoneNative === 'function') {
       try { ab.setSetupDoneNative(true); } catch (e) {}
     }
-    toParent({ type: 'gs-done', settings: { lang: st.lang, theme: st.theme, accent: outAccent, scale: st.scale, scanLibrary: isAndroidApp } });
-    toParent('tutorial done');
+    toParent({ type: 'gs-done', openGuide: !!openGuide, settings: { lang: st.lang, theme: st.theme, accent: outAccent, scale: st.scale, scanLibrary: isAndroidApp } });
   }
 
   /* ---------- PC Events ---------- */
-  $('#btn-next').addEventListener('click', function () { if (st.step === TOTAL - 1) finish(); else go(st.step + 1); });
+  $('#btn-next').addEventListener('click', function () { if (st.step === TOTAL - 1) openGuidePrompt(); else go(st.step + 1); });
   $('#btn-back').addEventListener('click', function () { go(st.step - 1); });
-  $('#btn-skip').addEventListener('click', finish);
+  $('#btn-skip').addEventListener('click', function () { finish(false); });
   $$('.lang-card').forEach(function (b) { b.addEventListener('click', function () { st.lang = b.dataset.lang; applyLang(); saveDraft(); }); });
   $$('#seg-theme button').forEach(function (b) { b.addEventListener('click', function () { st.theme = b.dataset.theme; renderSwatches(); saveDraft(); }); });
   var scaleEl = $('#scale');
@@ -1568,7 +1683,9 @@
   $('#scale-plus').addEventListener('click', function () { bump(5); });
   $('#scale-reset').addEventListener('click', function () { st.scale = 100; applyScale(); saveDraft(); });
   window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && guideDlg && guideDlg.classList.contains('open')) { closeGuidePrompt(); return; }
     if (isAndroid) return;
+    if (guideDlg && guideDlg.classList.contains('open')) return;
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'range') return;
     if (e.key === 'ArrowRight' && st.step < TOTAL - 1 && e.target.type !== 'range') go(st.step + 1);
     else if (e.key === 'ArrowLeft' && st.step > 0 && e.target.type !== 'range') go(st.step - 1);
@@ -1582,7 +1699,7 @@
       toParent({ type: 'gs-perm-gate-done' });
       return;
     }
-    if (st.step === TOTAL - 1) finish();
+    if (st.step === TOTAL - 1) openGuidePrompt();
     else go(st.step + 1);
   });
   $('#and-btn-media').addEventListener('click', function () {
@@ -1768,6 +1885,10 @@
   window.__gsAndroidBack = function () {
     if (!isAndroid) return false;
     if (st.permGateOnly) return true;
+    if (guideDlg && guideDlg.classList.contains('open')) {
+      closeGuidePrompt();
+      return true;
+    }
     if (dirModal && dirModal.classList.contains('open')) {
       closeAndroidDirModal(false);
       return true;
