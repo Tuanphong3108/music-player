@@ -114,37 +114,39 @@
         box.__tabBusy = true;
         const d0 = Math.max(80, box.offsetHeight - (tabs0.offsetHeight || 0));
         const ease = 'cubic-bezier(.4,0,1,1)';
-        const cleanup = (t1) => {
-            try { box.getAnimations().forEach(a => a.cancel()); } catch (e) {}
-            try { tabs0.getAnimations().forEach(a => a.cancel()); } catch (e) {}
-            if (t1 && t1 !== tabs0) { try { t1.getAnimations().forEach(a => a.cancel()); } catch (e) {} }
+        const anims = [];
+        const track = (a) => { if (a) anims.push(a); return a; };
+        const clearTracked = () => {
+            while (anims.length) {
+                const a = anims.pop();
+                try { a.oncancel = null; a.onfinish = null; a.cancel(); } catch (e) {}
+            }
+        };
+        const cleanup = () => {
+            clearTracked();
             box.__tabBusy = false;
         };
-        const a1 = box.animate([{ translate: '0 0' }, { translate: '0 ' + d0 + 'px' }], { duration: 230, easing: ease, fill: 'forwards' });
-        const a2 = tabs0.animate([{ translate: '0 0' }, { translate: '0 ' + (-d0) + 'px' }], { duration: 230, easing: ease, fill: 'forwards' });
-        a1.oncancel = () => cleanup(getTabs());
+        const a1 = track(box.animate([{ translate: '0 0' }, { translate: '0 ' + d0 + 'px' }], { duration: 230, easing: ease, fill: 'forwards' }));
+        track(tabs0.animate([{ translate: '0 0' }, { translate: '0 ' + (-d0) + 'px' }], { duration: 230, easing: ease, fill: 'forwards' }));
+        a1.oncancel = cleanup;
         a1.onfinish = async () => {
-            let tabs1 = tabs0;
+            a1.oncancel = null;
             try {
                 swap();
-                tabs1 = getTabs() || tabs0;
+                const tabs1 = getTabs() || tabs0;
                 const d1 = Math.max(80, box.offsetHeight - (tabs1.offsetHeight || 0));
-                try { box.getAnimations().forEach(a => a.cancel()); } catch (e) {}
-                try { tabs0.getAnimations().forEach(a => a.cancel()); } catch (e) {}
-                if (tabs1 !== tabs0) { try { tabs1.getAnimations().forEach(a => a.cancel()); } catch (e) {} }
-                try { box.animate([{ translate: '0 ' + d1 + 'px' }, { translate: '0 ' + d1 + 'px' }], { duration: 1, fill: 'forwards' }); } catch (e) {}
-                try { tabs1.animate([{ translate: '0 ' + (-d1) + 'px' }, { translate: '0 ' + (-d1) + 'px' }], { duration: 1, fill: 'forwards' }); } catch (e) {}
+                clearTracked();
+                try { track(box.animate([{ translate: '0 ' + d1 + 'px' }, { translate: '0 ' + d1 + 'px' }], { duration: 1, fill: 'forwards' })); } catch (e) {}
+                try { track(tabs1.animate([{ translate: '0 ' + (-d1) + 'px' }, { translate: '0 ' + (-d1) + 'px' }], { duration: 1, fill: 'forwards' })); } catch (e) {}
                 try { if (ready) await Promise.race([Promise.resolve(ready()), new Promise(r => setTimeout(r, 1200))]); } catch (e) {}
                 const d2 = Math.max(80, box.offsetHeight - (tabs1.offsetHeight || 0));
                 const e2 = 'cubic-bezier(.2,.9,.25,1)';
-                box.getAnimations().forEach(a => a.cancel());
-                tabs0.getAnimations().forEach(a => a.cancel());
-                tabs1.getAnimations().forEach(a => a.cancel());
+                clearTracked();
                 const b = box.animate([{ translate: '0 ' + d2 + 'px' }, { translate: '0 0' }], { duration: 400, easing: e2 });
                 tabs1.animate([{ translate: '0 ' + (-d2) + 'px' }, { translate: '0 0' }], { duration: 400, easing: e2 });
                 b.onfinish = b.oncancel = () => { box.__tabBusy = false; };
             } catch (e) {
-                cleanup(tabs1);
+                cleanup();
             }
         };
     };
