@@ -440,6 +440,105 @@
       }
     },
     {
+      "id": "ai_features",
+      "icon": "auto_awesome",
+      "hue": "#8b5cf6",
+      "platforms": ["android", "desktop"],
+      "mockup": "ai",
+      "desktop": {
+        "vi": {
+          "title": "Tính năng AI (Google Gemini)",
+          "subtitle": "Dịch lời bài hát song ngữ tự động và quản lý mô hình Gemini",
+          "intro": "Kết nối Google Gemini API Key của riêng bạn để dịch lời bài hát đồng bộ trực tiếp trên máy tính, hỗ trợ hiển thị song ngữ và lưu bản dịch cục bộ."
+        },
+        "en": {
+          "title": "AI Features (Google Gemini)",
+          "subtitle": "Automatic bilingual lyric translation and Gemini model setup",
+          "intro": "Connect your own Google Gemini API key to translate synced lyrics directly on PC, with bilingual display and local caching."
+        }
+      },
+      "vi": {
+        "title": "Tính năng AI (Google Gemini)",
+        "subtitle": "AI Playlist Lab, dịch lời bài hát song ngữ và tùy chỉnh prompt",
+        "intro": "Kết nối Google Gemini API Key để tự động tạo danh sách phát theo tâm trạng (AI Playlist Lab) và dịch lời bài hát song ngữ ngay trên điện thoại.",
+        "steps": [
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Thiết lập Google Gemini API Key & chọn mô hình",
+            "desc": "Vào Cài đặt → Tích hợp AI, dán API Key lấy miễn phí từ Google AI Studio (aistudio.google.com) rồi bấm Lưu & tải mô hình. Ứng dụng sẽ tự tải danh sách mô hình Gemini khả dụng để bạn chọn."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Tạo danh sách phát bằng AI Playlist Lab",
+            "desc": "Mở tab Danh sách phát → chạm nút AI để mở AI Playlist Lab. Nhập mô tả hoặc chọn Tâm trạng, Hoạt động, Thập niên, mức Năng lượng, độ Khám phá, số lượng bài và thể loại ưu tiên/tránh — AI sẽ tuyển chọn playlist từ chính kho nhạc trên máy."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Dịch lời bài hát song ngữ & đổi nhanh ngôn ngữ",
+            "desc": "Khi xem Lời bài hát, chạm nút Dịch để AI dịch từng câu (tự bỏ qua nếu lời đã đúng ngôn ngữ đích) và bật/tắt chế độ song ngữ. Nhấn giữ nút Dịch để đổi nhanh ngôn ngữ đích."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Dịch lời bài hát song ngữ & đổi nhanh ngôn ngữ",
+            "desc": "Khi mở bảng Lời bài hát, nhấn nút Dịch ở góc trên bên phải để AI dịch từng dòng (tự bỏ qua nếu bài đã ở đúng ngôn ngữ đích) và hiển thị song ngữ hoặc chỉ bản dịch. Chuột phải vào nút Dịch để đổi nhanh ngôn ngữ đích."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Chế độ tiết kiệm token & tùy chỉnh System Prompt",
+            "desc": "Trong Cài đặt → Tích hợp AI, bật Chế độ tiết kiệm token để chỉ gửi metadata rút gọn giúp tạo playlist nhanh và tiết kiệm hơn, hoặc chuyển preset Giám tuyển chuyên nghiệp / Sáng tạo và tự chỉnh System Prompt."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Lưu bản dịch cục bộ & theo dõi mức sử dụng",
+            "desc": "Các bản dịch lời được lưu ngay trong ứng dụng (tối đa ~80 bài) để bật/tắt lại tức thì mà không tốn thêm token. Bạn có thể xem ước tính token và xóa bản dịch đã lưu bất cứ lúc nào trong Cài đặt → Tích hợp AI."
+          }
+        ]
+      },
+      "en": {
+        "title": "AI Features (Google Gemini)",
+        "subtitle": "AI Playlist Lab, bilingual lyric translation & custom prompts",
+        "intro": "Connect your Google Gemini API key to curate mood-based playlists in AI Playlist Lab and translate synced lyrics on your phone.",
+        "steps": [
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Set up Google Gemini API Key & pick a model",
+            "desc": "Open Settings → AI Integration, paste your API key from Google AI Studio (aistudio.google.com) and click Save & fetch models. Available Gemini models will load automatically."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Curate playlists with AI Playlist Lab",
+            "desc": "In the Playlists tab, tap the AI button to launch AI Playlist Lab. Enter a prompt or pick Moods, Activities, Era, Energy, Discovery level, song count and preferred/avoided genres — Gemini builds a playlist straight from your local library."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Bilingual lyric translation & quick language switch",
+            "desc": "While viewing Lyrics, tap Translate to translate line by line (automatically skips if already in the target language) and toggle bilingual display. Long-press the Translate button to switch target languages quickly."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Bilingual lyric translation & quick language switch",
+            "desc": "In the Lyrics panel, click Translate at the top-right to translate line by line (automatically skips if already in the target language) with optional bilingual display. Right-click the Translate button to switch target languages quickly."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Safe Token Mode & custom System Prompt",
+            "desc": "In Settings → AI Integration, enable Safe Token Mode to send compact metadata for faster, cheaper playlist generation, or switch between Professional Curator / Creative presets and edit the System Prompt."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Local translation cache & usage tracking",
+            "desc": "Translated lyrics are cached locally (up to ~80 tracks) so toggling translations never re-uses tokens. Check estimated usage or clear saved translations anytime in Settings → AI Integration."
+          }
+        ]
+      },
+      "tryAction": {
+        "id": "open_ai_settings",
+        "icon": "auto_awesome",
+        "label_vi": "Mở Tích hợp AI",
+        "label_en": "Open AI Integration"
+      }
+    },
+    {
       "id": "backup_restore",
       "icon": "settings_backup_restore",
       "hue": "#ff7043",
