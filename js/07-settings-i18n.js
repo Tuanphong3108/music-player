@@ -392,15 +392,22 @@
                     gsStore.set('getting_started_done', 'true');
                     gsStore.del('getting_started_pending');
                     const shouldScan = !!(d.settings && d.settings.scanLibrary);
+                    const openGuide = !!d.openGuide;
                     const hadImport = !!window.__mpGsImportedBackup;
                     window.__mpGsImportedBackup = false;
                     closeGettingStarted(() => {
                         if (hadImport) {
+                            if (openGuide) {
+                                try { sessionStorage.setItem('mp_open_guide_after_reload', '1'); } catch (err) {}
+                            }
                             location.reload();
                             return;
                         }
                         if (shouldScan && window.AndroidBridge && typeof window.AndroidBridge.scanAllDeviceAudio === 'function') {
                             try { window.AndroidBridge.scanAllDeviceAudio(true); } catch (err) {}
+                        }
+                        if (openGuide && typeof window.__openSettingsGuide === 'function') {
+                            setTimeout(() => { try { window.__openSettingsGuide(); } catch (err) {} }, 60);
                         }
                     });
                 }
@@ -411,7 +418,9 @@
             } else if (d === 'tutorial done' && fromGs) {
                 gsStore.set('getting_started_done', 'true');
                 gsStore.del('getting_started_pending');
-                closeGettingStarted();
+                if (gettingStartedOverlay && gettingStartedOverlay.style.display !== 'none' && !gettingStartedOverlay.classList.contains('gs-closing')) {
+                    closeGettingStarted();
+                }
             }
         });
 
@@ -1311,6 +1320,22 @@
                 refreshPills();
                 requestAnimationFrame(syncMobileHeaderScroll);
             }
+            window.__stOpenDetail = openDetail;
+            window.__openSettingsGuide = function () {
+                settingsDialog.style.transformOrigin = '50% 50%';
+                settingsOverlay.classList.add('open');
+                if (document.documentElement.classList.contains('st-mui')) {
+                    openDetail('guide');
+                } else {
+                    switchSettingsTab('guide');
+                }
+            };
+            try {
+                if (sessionStorage.getItem('mp_open_guide_after_reload') === '1') {
+                    sessionStorage.removeItem('mp_open_guide_after_reload');
+                    setTimeout(() => { try { window.__openSettingsGuide(); } catch (e) {} }, 250);
+                }
+            } catch (e) {}
             // Bố cục 2 cột (máy tính bảng / PC bật New Settings): mở sẵn mục đầu tiên cho khung bên phải khỏi trống
             window.__stAutoDetail = function () {
                 if (document.documentElement.classList.contains('st-mui') && !dlg.classList.contains('st-m-detail')
