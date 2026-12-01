@@ -350,6 +350,7 @@
                     <button class="st-tab" data-tab="developer"><span class="material-symbols-rounded">code</span><span data-i18n="settings.cat_developer">Developer Features</span></button>
                     <button class="st-tab" data-tab="experimental"><span class="material-symbols-rounded">science</span><span data-i18n="settings.cat_experimental">Experimental</span></button>
                     <button class="st-tab st-tab-link" id="st-android-apk-btn" data-tab="android"><span class="material-symbols-rounded">android</span><span data-i18n="settings.download_android">Tải bản Android</span></button>
+                    <button class="st-tab" data-tab="guide"><span class="material-symbols-rounded">menu_book</span><span data-i18n="settings.cat_guide">Hướng dẫn sử dụng</span></button>
                     <button class="st-tab" data-tab="about"><span class="material-symbols-rounded">info</span><span data-i18n="about.title">About</span></button>
                 </nav>
                 <div class="st-content">
@@ -911,6 +912,10 @@
                             <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="android.github_note">Mở trang GitHub Releases chính thức để tải tệp MediaPlayer.apk</span>
                         </div>
                     </div>
+                </div>
+                <div class="st-pane" data-pane="guide">
+                    <h3 class="st-pane-title" data-i18n="settings.cat_guide">Hướng dẫn sử dụng</h3>
+                    <div id="guide-root"></div>
                 </div>
                 <div class="st-pane st-pane-about" data-pane="about">
                     <div class="cl-header">
@@ -2572,6 +2577,7 @@
     <script src="js/16-dev-console.js"></script>
     <script src="js/18-wavy-progress.js"></script>
     <script src="js/17-connect-device.js"></script>
+    <script src="js/19-user-guide.js"></script>
 
     <!--
       Script ĐỘC LẬP, tách hẳn khỏi script chính phía trên: dù script chính có ném lỗi
