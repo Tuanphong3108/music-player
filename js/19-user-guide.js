@@ -110,8 +110,8 @@
         const wavySvg = `
             <div class="gd-wavy">
                 <div class="gd-wavy-act">
-                    <svg class="gd-wavy-svg" viewBox="0 0 120 12" preserveAspectRatio="none">
-                        <path d="M0 6 Q 7.5 1, 15 6 T 30 6 T 45 6 T 60 6 T 75 6 T 90 6 T 105 6 T 120 6 T 135 6 T 150 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <svg class="gd-wavy-svg" viewBox="0 0 600 12" width="600" height="12" preserveAspectRatio="none">
+                        <path d="M0 6 Q 6 1.5, 12 6 T 24 6 T 36 6 T 48 6 T 60 6 T 72 6 T 84 6 T 96 6 T 108 6 T 120 6 T 132 6 T 144 6 T 156 6 T 168 6 T 180 6 T 192 6 T 204 6 T 216 6 T 228 6 T 240 6 T 252 6 T 264 6 T 276 6 T 288 6 T 300 6 T 312 6 T 324 6 T 336 6 T 348 6 T 360 6 T 372 6 T 384 6 T 396 6 T 408 6 T 420 6 T 432 6 T 444 6 T 456 6 T 468 6 T 480 6 T 492 6 T 504 6 T 516 6 T 528 6 T 540 6 T 552 6 T 564 6 T 576 6 T 588 6 T 600 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
                     </svg>
                 </div>
                 <span class="gd-wavy-thumb"></span>
