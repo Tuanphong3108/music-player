@@ -594,6 +594,205 @@
         "label_vi": "Mở Cài đặt giao diện",
         "label_en": "Open Appearance"
       }
+    },
+    {
+      "id": "shortcuts_pip",
+      "icon": "picture_in_picture_alt",
+      "hue": "#7c6ef6",
+      "platforms": ["desktop"],
+      "mockup": "shortcuts",
+      "vi": {
+        "title": "Phím tắt & Cửa sổ nổi (PiP)",
+        "subtitle": "Điều khiển siêu nhanh bằng bàn phím và trình phát thu nhỏ góc màn hình",
+        "intro": "Tận dụng trọn bộ phím tắt của bản PC và cửa sổ Picture-in-Picture nổi trên mọi ứng dụng để vừa làm việc vừa nghe nhạc.",
+        "steps": [
+          {
+            "platforms": ["desktop"],
+            "title": "Điều khiển phát nhạc bằng bàn phím",
+            "desc": "Nhấn Space để Phát/Tạm dừng, ← / → để tua 5 giây, Ctrl + ← / → để chuyển bài trước hoặc tiếp theo, ↑ / ↓ để chỉnh âm lượng và M để tắt/bật tiếng nhanh.",
+            "kbd": ["Space", "← / →", "Ctrl + ← / →", "↑ / ↓", "M"]
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Mở tệp, tìm kiếm & toàn màn hình tức thì",
+            "desc": "Nhấn Ctrl + O để mở nhạc/video, Ctrl + F để tìm bài trong Hàng đợi, F11 để vào Toàn màn hình Immersive và Alt + F để mở Cài đặt.",
+            "kbd": ["Ctrl + O", "Ctrl + F", "F11", "Alt + F"]
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Bật cửa sổ nổi Picture-in-Picture (PiP)",
+            "desc": "Nhấn biểu tượng PiP ở thanh phát dưới cùng để tách trình phát thành cửa sổ nổi luôn hiện trên các ứng dụng khác. Cửa sổ PiP đồng bộ theme, ảnh bìa và lời bài hát trực tiếp."
+          }
+        ]
+      },
+      "en": {
+        "title": "Shortcuts & Picture-in-Picture",
+        "subtitle": "Fast keyboard controls and floating mini player window",
+        "intro": "Master PC keyboard shortcuts and the floating Picture-in-Picture window to control playback while working in other apps.",
+        "steps": [
+          {
+            "platforms": ["desktop"],
+            "title": "Playback & volume shortcuts",
+            "desc": "Press Space to Play/Pause, ← / → to seek 5s, Ctrl + ← / → for Previous/Next track, ↑ / ↓ to adjust volume, and M to mute/unmute.",
+            "kbd": ["Space", "← / →", "Ctrl + ← / →", "↑ / ↓", "M"]
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Open files, search & fullscreen instantly",
+            "desc": "Use Ctrl + O to open media, Ctrl + F to search the Queue, F11 for Immersive Fullscreen, and Alt + F to open Settings.",
+            "kbd": ["Ctrl + O", "Ctrl + F", "F11", "Alt + F"]
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Floating Picture-in-Picture (PiP)",
+            "desc": "Click the PiP button on the player bar to pop out an always-on-top mini player with synced theme, cover art and live lyrics."
+          }
+        ]
+      },
+      "tryAction": {
+        "id": "open_pip_pc",
+        "icon": "picture_in_picture_alt",
+        "label_vi": "Mở cửa sổ PiP ngay",
+        "label_en": "Open PiP window"
+      }
+    },
+    {
+      "id": "widgets_quickplay",
+      "icon": "widgets",
+      "hue": "#22b8cf",
+      "platforms": ["android"],
+      "mockup": "widgets",
+      "vi": {
+        "title": "Tiện ích & Phát nhanh",
+        "subtitle": "3 kiểu Widget màn hình chính, Quick Play và đặt làm nhạc chuông",
+        "intro": "Điều khiển nhạc ngay ngoài màn hình chính, mở nhanh tệp âm thanh từ ứng dụng khác và cài bài hát yêu thích làm âm thanh hệ thống.",
+        "steps": [
+          {
+            "platforms": ["android"],
+            "title": "Thêm 3 kiểu Widget màn hình chính",
+            "desc": "Nhấn giữ vùng trống trên màn hình chính Android → Tiện ích (Widgets) → chọn Media Player. Bạn có thể chọn kích thước nhỏ gọn, thanh ngang hoặc widget lớn có ảnh bìa và nút điều khiển."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Mở nhanh bằng Quick Play từ app khác",
+            "desc": "Khi chạm vào một tệp âm thanh trong Tệp (Files), Zalo hoặc trình duyệt và chọn mở bằng Media Player, bảng Quick Play nhỏ gọn sẽ hiện lên ngay để nghe thử mà không làm mất hàng đợi chính."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Đặt bài hát làm nhạc chuông, thông báo hoặc báo thức",
+            "desc": "Bấm nút 3 chấm cạnh bất kỳ bài hát nào → chọn Đặt làm âm thanh (Set as sound) → chọn Nhạc chuông, Thông báo hoặc Báo thức (chỉ cần cấp quyền Sửa đổi cài đặt hệ thống một lần)."
+          }
+        ]
+      },
+      "en": {
+        "title": "Widgets & Quick Play",
+        "subtitle": "3 home-screen widgets, Quick Play sheet & set as ringtone",
+        "intro": "Control music right from your home screen, preview audio files opened from other apps, and set songs as system sounds.",
+        "steps": [
+          {
+            "platforms": ["android"],
+            "title": "Add 3 home-screen widgets",
+            "desc": "Long-press your Android home screen → Widgets → Media Player. Pick from 3 Material You layouts with album art and playback controls."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Instant preview with Quick Play",
+            "desc": "Tap any audio file in Files, Zalo or your browser and open it with Media Player to launch the lightweight Quick Play bottom sheet without interrupting your main queue."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Set as ringtone, notification or alarm",
+            "desc": "Tap the 3-dot menu on any track → Set as sound → pick Phone ringtone, Notification sound or Alarm sound (requires Modify system settings permission)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "troubleshooting",
+      "icon": "troubleshoot",
+      "hue": "#f06595",
+      "platforms": ["android", "desktop"],
+      "mockup": "troubleshoot",
+      "vi": {
+        "title": "Khắc phục sự cố",
+        "subtitle": "Xử lý lỗi thường gặp và gửi phản hồi cho nhà phát triển",
+        "intro": "Tổng hợp nhanh cách giải quyết các lỗi phổ biến nhất trên Media Player. Nếu vẫn chưa khắc phục được, hãy bấm Gửi phản hồi ở cuối trang.",
+        "steps": [
+          {
+            "platforms": ["android"],
+            "title": "Nhạc bị tự dừng khi tắt màn hình",
+            "desc": "Vào Cài đặt điện thoại → Ứng dụng → Media Player → Pin và chuyển sang Không hạn chế (Unrestricted) để hệ thống không tự ngắt dịch vụ phát nền."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Không thấy bài hát mới hoặc thiếu thư mục",
+            "desc": "Kéo xuống ở tab Bài hát để quét lại thư viện. Kiểm tra thêm Cài đặt → Quản lý nhạc → Thư mục loại trừ và Thời lượng bài tối thiểu xem thư mục đó có đang bị ẩn không."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Không cài đè được bản APK mới (lỗi xung đột gói)",
+            "desc": "Khi chuyển từ bản cũ sang bản dùng khóa ký mới, hãy vào Cài đặt → Chung → Xuất dữ liệu (.json), gỡ bản cũ rồi cài APK mới và nhập lại tệp sao lưu (nhạc trên máy vẫn giữ nguyên)."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Không đổi được loa / tai nghe trong trình duyệt",
+            "desc": "Tính năng chọn thiết bị phát âm thanh cần trình duyệt nền Chromium (Chrome, Edge, Brave). Nếu mới cắm tai nghe mà chưa thấy, hãy đóng mở lại menu Thiết bị phát."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Không ghi đè trực tiếp khi sửa Metadata MP3",
+            "desc": "Nếu trình duyệt chưa có quyền ghi trực tiếp lên tệp gốc (hoặc bạn mở tệp theo kiểu chọn file thường), Media Player sẽ tự tải về bản MP3 đã cập nhật thẻ để bạn thay thế tệp cũ."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Vẫn gặp lỗi? Gửi phản hồi ngay trong app",
+            "desc": "Nhấn nút Gửi phản hồi bên dưới để mở hộp thoại gửi báo lỗi kèm thông tin phiên bản và môi trường (trên Android có thể đính kèm thông tin chẩn đoán khi bạn cho phép)."
+          }
+        ]
+      },
+      "en": {
+        "title": "Troubleshooting",
+        "subtitle": "Fix common issues and send feedback directly",
+        "intro": "Quick fixes for the most common Media Player issues. Still stuck? Tap Send feedback at the bottom to reach the developer.",
+        "steps": [
+          {
+            "platforms": ["android"],
+            "title": "Playback stops when the screen turns off",
+            "desc": "Open Android Settings → Apps → Media Player → Battery and set it to Unrestricted so the system does not kill background playback."
+          },
+          {
+            "platforms": ["android"],
+            "title": "New songs or folders are missing",
+            "desc": "Pull down on the Songs tab to rescan your library. Also check Settings → Music Management → Excluded folders and Minimum track duration."
+          },
+          {
+            "platforms": ["android"],
+            "title": "APK update fails to install (package conflict)",
+            "desc": "When upgrading across a signing key change, go to Settings → General → Export data (.json), uninstall the old APK, install the new one, and import your backup (your music files stay untouched)."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Cannot switch speakers or headphones in browser",
+            "desc": "Switching output devices requires a Chromium-based browser (Chrome, Edge, Brave). If a newly plugged headset is missing, reopen the Audio output menu."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Metadata changes don't overwrite the original MP3",
+            "desc": "When the browser doesn't have direct file-write access, Media Player automatically downloads an updated MP3 copy so you can replace the original file."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Still having trouble? Send feedback",
+            "desc": "Click Send feedback below to open the feedback dialog and report bugs or suggestions directly (Android can optionally include system diagnostics)."
+          }
+        ]
+      },
+      "tryAction": {
+        "id": "open_feedback_dialog",
+        "icon": "feedback",
+        "label_vi": "Gửi phản hồi",
+        "label_en": "Send feedback"
+      }
     }
   ]
 }
