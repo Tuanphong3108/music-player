@@ -1,0 +1,477 @@
+{
+  "version": "2026.12.01",
+  "updatedAt": "2026-12-01",
+  "topics": [
+    {
+      "id": "getting_started",
+      "icon": "rocket_launch",
+      "hue": "#5b8def",
+      "platforms": ["android", "desktop"],
+      "mockup": "player",
+      "vi": {
+        "title": "Bắt đầu nhanh",
+        "subtitle": "Mở nhạc, phát, Hàng đợi (Queue) và điều khiển cơ bản",
+        "intro": "Làm quen nhanh với giao diện Media Player, cách thêm nhạc và làm chủ hàng đợi phát nhạc chỉ trong vài thao tác.",
+        "steps": [
+          {
+            "platforms": ["android"],
+            "title": "Quét nhạc tự động trên máy",
+            "desc": "Sau khi cấp quyền truy cập bộ nhớ ở màn hình Bắt đầu, ứng dụng sẽ tự quét toàn bộ tệp âm thanh trên điện thoại và thẻ nhớ. Bạn có thể kéo xuống ở danh sách bài hát bất cứ lúc nào để làm mới thư viện."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Mở tệp hoặc cả thư mục nhạc/video",
+            "desc": "Nhấn nút + (Thêm nhạc / video) trên thanh công cụ hoặc kéo thả trực tiếp tệp âm thanh, video (.mp4, .mkv) và lời .lrc từ máy tính vào cửa sổ ứng dụng."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Trình phát thu nhỏ & Toàn màn hình",
+            "desc": "Chạm vào thanh Mini Player ở cạnh dưới để mở trình phát đầy đủ. Vuốt thanh tiến trình dạng sóng để tua chính xác, chạm nút danh sách góc trên để mở Hàng đợi (Queue)."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Điều khiển nhanh bằng phím tắt & PiP",
+            "desc": "Nhấn Space để Phát/Tạm dừng, phím mũi tên Trái/Phải để tua, Lên/Xuống để chỉnh âm lượng, F để bật Toàn màn hình và nút PiP để thu nhỏ trình phát nổi góc màn hình.",
+            "kbd": ["Space", "← / →", "↑ / ↓", "F"]
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Quản lý Hàng đợi (Queue)",
+            "desc": "Kéo biểu tượng tay nắm để sắp xếp lại thứ tự bài sắp phát, bật trộn bài (Shuffle), lặp lại (1 bài / toàn bộ) hoặc đặt Hẹn giờ tạm dừng khi nghe trước lúc ngủ."
+          }
+        ]
+      },
+      "en": {
+        "title": "Getting started",
+        "subtitle": "Open music, playback, Queue and basic controls",
+        "intro": "Get familiar with Media Player, add your media and control the playback queue in just a few taps.",
+        "steps": [
+          {
+            "platforms": ["android"],
+            "title": "Automatic device library scan",
+            "desc": "Once storage permission is granted during setup, Media Player automatically scans audio files on your phone and SD card. Pull down on the song list anytime to refresh."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Open files or entire folders",
+            "desc": "Click the + (Add music / video) button on the top bar or drag and drop audio, video (.mp4, .mkv) and .lrc files straight into the window."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Mini Player & Full Player",
+            "desc": "Tap the bottom Mini Player bar to expand the full player. Drag the wavy seek bar to scrub precisely, and tap the queue icon at the top to manage upcoming tracks."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Keyboard shortcuts & Picture-in-Picture",
+            "desc": "Press Space to Play/Pause, Left/Right arrows to seek, Up/Down for volume, F for Fullscreen, or open Picture-in-Picture (PiP) for a floating mini player.",
+            "kbd": ["Space", "← / →", "↑ / ↓", "F"]
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Master the Playback Queue",
+            "desc": "Drag the reorder handle to rearrange upcoming tracks, toggle Shuffle or Repeat modes, and set a Sleep Timer to pause automatically."
+          }
+        ]
+      },
+      "tryAction": {
+        "id": "rerun_gs",
+        "icon": "play_circle",
+        "label_vi": "Mở lại Hướng dẫn bắt đầu",
+        "label_en": "Open Getting Started"
+      }
+    },
+    {
+      "id": "library_playlists",
+      "icon": "library_music",
+      "hue": "#4c8bf5",
+      "platforms": ["android", "desktop"],
+      "mockup": "library",
+      "vi": {
+        "title": "Thư viện & Danh sách phát",
+        "subtitle": "Quản lý thư viện, danh sách phát và bài yêu thích",
+        "intro": "Tổ chức kho nhạc gọn gàng theo Bài hát, Danh sách phát, Nghệ sĩ, Album, Yêu thích và Thư mục.",
+        "steps": [
+          {
+            "platforms": ["android"],
+            "title": "Chuyển nhanh giữa các tab thư viện",
+            "desc": "Dùng thanh chip trên cùng để chuyển qua lại giữa Bài hát, Danh sách phát, Nghệ sĩ, Album, Yêu thích và Thư mục. Bấm nút 3 chấm cạnh bài hát để mở bảng Thông tin & Tùy chọn (Phát tiếp theo, Thêm vào hàng đợi, Chọn nhiều, Đặt làm nhạc chuông)."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Tạo Danh sách phát thủ công, thông minh & AI",
+            "desc": "Trong tab Danh sách phát, bấm tạo mới để chọn bài thủ công, dùng quy tắc Thông minh (Nghe nhiều nhất, Nghe gần đây, Bài mới thêm) hoặc nhờ AI gợi ý danh sách theo tâm trạng."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Lọc thư mục loại trừ & phân tách nghệ sĩ",
+            "desc": "Vào Cài đặt → Quản lý nhạc để ẩn thư mục ghi âm/nhạc chuông khỏi thư viện, đặt thời lượng bài tối thiểu và tùy chỉnh ký tự tách nhiều nghệ sĩ."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Tìm kiếm, lọc và kéo thả trong hàng đợi",
+            "desc": "Nhập từ khóa vào ô tìm kiếm trong danh sách để lọc tức thì theo tên bài hoặc nghệ sĩ. Chuột phải vào bài hát để xem thông tin chi tiết, nạp tệp .lrc lẻ hoặc xóa khỏi danh sách."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Đánh dấu bài Yêu thích",
+            "desc": "Chạm biểu tượng trái tim để lưu những bài nghe nhiều nhất vào mục Yêu thích, giúp mở nghe lại nhanh bất cứ lúc nào."
+          }
+        ]
+      },
+      "en": {
+        "title": "Library & Playlists",
+        "subtitle": "Manage your library, playlists and liked songs",
+        "intro": "Keep your music neatly organized across Songs, Playlists, Artists, Albums, Liked tracks and Folders.",
+        "steps": [
+          {
+            "platforms": ["android"],
+            "title": "Browse library tabs & track actions",
+            "desc": "Switch between Songs, Playlists, Artists, Albums, Liked and Folders at the top. Tap the 3-dot button on any track for the Info & Options sheet (Play next, Add to queue, Multi-select, Set as sound)."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Manual, Smart & AI Playlists",
+            "desc": "Create playlists manually, use Smart rules (Most played, Recently played, Forgotten favorites, Newly added), or generate themed playlists with AI Integration."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Excluded folders & artist splitting",
+            "desc": "Open Settings → Music Management to hide recordings or ringtone folders, set minimum track duration, and customize multi-artist delimiters."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Instant search & right-click menu",
+            "desc": "Type in the playlist search bar to filter tracks by title or artist instantly. Right-click any track to inspect metadata, attach a standalone .lrc file, or remove it from the queue."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Save your Liked songs",
+            "desc": "Tap the heart button on any song to bookmark it to your Liked collection for quick access."
+          }
+        ]
+      },
+      "tryAction": {
+        "id": "open_library_or_playlist",
+        "icon": "queue_music",
+        "label_vi": "Thử ngay",
+        "label_en": "Try it"
+      }
+    },
+    {
+      "id": "connect_devices",
+      "icon": "cast",
+      "hue": "#26a69a",
+      "platforms": ["android"],
+      "mockup": "connect",
+      "vi": {
+        "title": "Kết nối thiết bị",
+        "subtitle": "Google Cast, kết nối TV, loa và tai nghe Bluetooth",
+        "intro": "Chuyển âm thanh tức thì giữa loa điện thoại, tai nghe Bluetooth và các thiết bị Google Cast (TV, loa thông minh) trong cùng mạng Wi‑Fi.",
+        "steps": [
+          {
+            "platforms": ["android"],
+            "title": "Mở bảng Kết nối thiết bị",
+            "desc": "Chạm biểu tượng tai nghe / thiết bị phát ở thanh trên cùng của thư viện hoặc trình phát để mở bảng Connect device."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Cấp quyền Thiết bị ở gần",
+            "desc": "Ở lần mở đầu tiên, hãy chọn Cho phép truy cập quyền Thiết bị ở gần để ứng dụng tìm thấy tai nghe Bluetooth và các thiết bị Google Cast quanh bạn."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Chuyển đổi & điều chỉnh âm lượng đồng bộ",
+            "desc": "Chuyển sang tab Thiết bị để chạm chọn loa/TV cần phát, sau đó kéo thanh âm lượng dày chuẩn Material 3 Expressive ngay trong tab Điều khiển — âm lượng tự đồng bộ hai chiều khi bạn bấm remote TV."
+          }
+        ]
+      },
+      "en": {
+        "title": "Connect Devices",
+        "subtitle": "Google Cast, TVs, speakers and Bluetooth audio",
+        "intro": "Switch playback seamlessly between your phone speaker, Bluetooth headphones and Google Cast TVs or speakers on the same Wi‑Fi network.",
+        "steps": [
+          {
+            "platforms": ["android"],
+            "title": "Open the Connect device sheet",
+            "desc": "Tap the headphone / output device button on the top bar in the library or full player to open the Connect device sheet."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Allow Nearby devices permission",
+            "desc": "On first use, grant Nearby devices access so Media Player can discover paired Bluetooth audio gear and Cast receivers on your Wi‑Fi."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Switch output & sync volume",
+            "desc": "Pick a speaker or TV from the Devices tab, then adjust the thick MD3 Expressive volume slider under Controls — volume stays synced even when changed from a TV remote."
+          }
+        ]
+      },
+      "tryAction": {
+        "id": "open_connect_device",
+        "icon": "headphones",
+        "label_vi": "Mở Kết nối thiết bị",
+        "label_en": "Open Connect device"
+      }
+    },
+    {
+      "id": "audio_settings",
+      "icon": "equalizer",
+      "hue": "#3fae86",
+      "platforms": ["android", "desktop"],
+      "mockup": "mixer",
+      "vi": {
+        "title": "Cài đặt âm thanh",
+        "subtitle": "Equalizer 5 dải, Preamp, Cân bằng & Chuẩn hoá",
+        "intro": "Tinh chỉnh chất âm theo đúng gu nghe nhạc và tai nghe của bạn bằng Bộ trộn âm thanh (Audio Mixer) tích hợp sẵn.",
+        "steps": [
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Bật Equalizer & chọn cấu hình sẵn",
+            "desc": "Bật công tắc Bộ chỉnh âm (Equalizer) rồi chọn nhanh preset Phẳng, Bass mạnh, Treble sáng, Giọng hát nổi, Rock, Pop hoặc tự kéo 5 dải tần từ 60 Hz đến 14 kHz."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Preamp & Chuẩn hoá âm lượng",
+            "desc": "Kéo thanh Khuếch đại (Preamp) từ -12 dB đến +12 dB nếu bài quá nhỏ. Bật Chuẩn hoá âm lượng (Normalize) để nén bớt chênh lệch giữa đoạn nhỏ và đoạn lớn, hạn chế vỡ tiếng."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Cân bằng Trái/Phải & Âm thanh Mono",
+            "desc": "Dịch chuyển âm thanh sang trái/phải khi một bên tai nghe bị nhỏ, hoặc bật Âm thanh mono để gộp hai kênh thành một khi chỉ đeo một bên tai nghe."
+          }
+        ]
+      },
+      "en": {
+        "title": "Audio settings",
+        "subtitle": "5-band Equalizer, Preamp, Balance & Normalize",
+        "intro": "Shape the sound to match your headphones and music taste with the built-in Audio Mixer.",
+        "steps": [
+          {
+            "platforms": ["android", "desktop"],
+            "title": "5-band Equalizer & presets",
+            "desc": "Enable the Equalizer toggle and pick Flat, Bass boost, Bright treble, Vocal boost, Rock, or Pop — or fine-tune each band from 60 Hz to 14 kHz."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Preamp & Normalize volume",
+            "desc": "Adjust Preamp (-12 to +12 dB) for quiet recordings, and enable Normalize volume to even out quiet and loud passages while preventing clipping."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Left/Right Balance & Mono audio",
+            "desc": "Shift balance left or right if one earbud sounds quieter, or turn on Mono audio when listening with a single earbud."
+          }
+        ]
+      },
+      "tryAction": {
+        "id": "open_mixer",
+        "icon": "equalizer",
+        "label_vi": "Mở Bộ trộn âm thanh",
+        "label_en": "Open Audio mixer"
+      }
+    },
+    {
+      "id": "metadata_lyrics",
+      "icon": "lyrics",
+      "hue": "#e8a33d",
+      "platforms": ["android", "desktop"],
+      "mockup": "lyrics",
+      "vi": {
+        "title": "Metadata & Lời bài hát",
+        "subtitle": "Chỉnh thông tin bài hát, ảnh bìa và lời đồng bộ (.lrc)",
+        "intro": "Sửa thẻ bài hát trực tiếp vào tệp MP3, thay ảnh bìa sắc nét và đồng bộ lời bài hát theo từng câu hát.",
+        "steps": [
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Mở trình chỉnh sửa Metadata",
+            "desc": "Nhấn biểu tượng cây bút ở trình phát hoặc bảng Thông tin bài hát để sửa Tên bài, Nghệ sĩ, Album, Thể loại, Nhà soạn nhạc và lời nhúng (Lyric Embed)."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Tìm lời tự động trên LRCLIB & nạp tệp .lrc",
+            "desc": "Trong trình sửa Metadata, bấm Tìm kiếm để tra lời đồng bộ từ lrclib.net rồi chèn ngay chỉ bằng một chạm, hoặc tải tệp .lrc có sẵn từ máy."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Đổi ảnh bìa & tùy chỉnh hiển thị lời",
+            "desc": "Chạm vào ảnh bìa trong bảng Thông tin để cắt và thay ảnh mới. Vào Cài đặt → Lyric để bật/tắt lời ở trình phát chính, chế độ Toàn màn hình hoặc cửa sổ PiP."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Xem trước lời trên thanh tua",
+            "desc": "Khi di chuột lên thanh tua của bài có lời đồng bộ, tooltip sẽ hiển thị ngay câu hát tại mốc thời gian đó để bạn tua chính xác từng đoạn."
+          }
+        ]
+      },
+      "en": {
+        "title": "Metadata & Lyrics",
+        "subtitle": "Edit track tags, cover art and synced lyrics (.lrc)",
+        "intro": "Update ID3 tags directly on your MP3 files, swap album art, and enjoy real-time synced lyrics.",
+        "steps": [
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Edit track metadata",
+            "desc": "Tap the edit pencil icon in the player or track Info sheet to update Title, Artist, Album, Genre, Composer and embedded lyrics."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Search LRCLIB & import .lrc files",
+            "desc": "Inside the Metadata Editor, tap Search to fetch synced lyrics from lrclib.net in one click, or load a local .lrc file."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Custom cover art & lyric display",
+            "desc": "Tap the cover art inside Info to crop and replace it. Visit Settings → Lyrics to toggle lyrics in the main player, Fullscreen or PiP."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Lyric preview on seek hover",
+            "desc": "Hover anywhere along the seek bar on tracks with synced lyrics to preview the exact line at that timestamp before clicking."
+          }
+        ]
+      },
+      "tryAction": {
+        "id": "open_lyrics_settings",
+        "icon": "lyrics",
+        "label_vi": "Mở cài đặt Lyric",
+        "label_en": "Open Lyrics settings"
+      }
+    },
+    {
+      "id": "backup_restore",
+      "icon": "settings_backup_restore",
+      "hue": "#ff7043",
+      "platforms": ["android", "desktop"],
+      "mockup": "backup",
+      "vi": {
+        "title": "Sao lưu & Khôi phục",
+        "subtitle": "Xuất và nhập dữ liệu ứng dụng (.json)",
+        "intro": "Giữ an toàn toàn bộ cài đặt, danh sách phát, bài yêu thích, cấu hình EQ và thư mục loại trừ khi đổi máy hoặc cài lại ứng dụng.",
+        "steps": [
+          {
+            "platforms": ["android"],
+            "title": "Xuất tệp sao lưu (.json)",
+            "desc": "Vào Cài đặt → Chung → bấm Xuất dữ liệu. Ứng dụng sẽ lưu thẳng tệp sao lưu vào thư mục Downloads/MediaPlayer/ trên điện thoại."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Xuất tệp sao lưu (.json)",
+            "desc": "Vào Cài đặt → Chung → bấm Xuất dữ liệu để tải tệp mediaplayer-backup-*.json về máy tính."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Khôi phục ngay lúc cài mới hoặc trong Cài đặt",
+            "desc": "Khi cài mới app trên điện thoại, bạn có thể chọn tệp .json ngay ở bước Khôi phục dữ liệu của màn hình Getting Started (sau bước cấp quyền) để nhảy thẳng sang bước Tối ưu pin — hoặc nhập lại bất cứ lúc nào trong Cài đặt → Chung → Nhập dữ liệu."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Khôi phục nhanh trên máy mới",
+            "desc": "Vào Cài đặt → Chung → bấm Nhập dữ liệu, chọn tệp .json đã sao lưu và xác nhận. Ứng dụng sẽ tự tải lại để áp dụng toàn bộ cấu hình."
+          }
+        ]
+      },
+      "en": {
+        "title": "Backup & Restore",
+        "subtitle": "Export and import app data (.json)",
+        "intro": "Keep your settings, playlists, liked songs, equalizer presets and excluded folders safe when switching devices or reinstalling.",
+        "steps": [
+          {
+            "platforms": ["android"],
+            "title": "Export backup file (.json)",
+            "desc": "Go to Settings → General → Export data. Media Player saves the backup file straight into Downloads/MediaPlayer/ on your phone."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Export backup file (.json)",
+            "desc": "Go to Settings → General → Export data to download a mediaplayer-backup-*.json file to your computer."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Restore during setup or in Settings",
+            "desc": "On a fresh install, pick your .json file right on the Import Backup Data step of Getting Started (right after permissions) to jump ahead to Battery Optimization — or import anytime via Settings → General → Import data."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Restore on another browser or PC",
+            "desc": "Go to Settings → General → Import data, choose your saved .json file and confirm. The app will reload with your settings restored."
+          }
+        ]
+      },
+      "tryAction": {
+        "id": "open_backup",
+        "icon": "settings_backup_restore",
+        "label_vi": "Mở Sao lưu & khôi phục",
+        "label_en": "Open Backup & restore"
+      }
+    },
+    {
+      "id": "settings_customization",
+      "icon": "palette",
+      "hue": "#e0709a",
+      "platforms": ["android", "desktop"],
+      "mockup": "theme",
+      "vi": {
+        "title": "Cài đặt & Tùy chỉnh",
+        "subtitle": "Giao diện, màu chủ đạo, phông chữ và hiệu năng",
+        "intro": "Cá nhân hóa Media Player theo phong cách Material 3 Expressive: đổi màu theo ảnh bìa, cài phông chữ riêng và tối ưu độ mượt cho máy của bạn.",
+        "steps": [
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Tông màu Sáng/Tối & Màu chủ đạo động",
+            "desc": "Vào Cài đặt → Giao diện để chọn chế độ Sáng, Tối hoặc Theo hệ thống. Bật \"Thay đổi màu chủ đạo dựa trên bài đang phát\" để toàn bộ giao diện tự đổi màu theo ảnh bìa."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Đồng bộ Material You trên Android 12+",
+            "desc": "Chọn màu chủ đạo \"Hệ thống\" để ứng dụng tự ăn theo tông màu hình nền điện thoại của bạn."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Tỉ lệ giao diện, cỡ chữ & Phông chữ tùy chỉnh",
+            "desc": "Điều chỉnh kích thước giao diện/cỡ chữ từ 50% đến 200%, hoặc thêm phông Google Fonts / tệp .ttf, .woff2 yêu thích của riêng bạn."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Tối ưu Hiệu năng & hiệu ứng",
+            "desc": "Trong Hiệu năng & hiệu ứng, chọn nhanh mức Đầy đủ, Cân bằng, Tiết kiệm hoặc bật \"Theo cài đặt hệ thống\" để tự đồng bộ tùy chọn giảm chuyển động của máy."
+          }
+        ]
+      },
+      "en": {
+        "title": "Settings & Customization",
+        "subtitle": "Themes, dynamic colors, custom fonts & performance",
+        "intro": "Personalize Media Player with Material 3 Expressive themes, dynamic album-art colors, custom fonts and performance presets.",
+        "steps": [
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Light/Dark theme & Dynamic Accent",
+            "desc": "Open Settings → Appearance to pick Light, Dark or System theme. Turn on Dynamic accent to tint the whole interface from the current song's cover art."
+          },
+          {
+            "platforms": ["android"],
+            "title": "Material You wallpaper sync (Android 12+)",
+            "desc": "Choose the System accent color so Media Player automatically matches your Android wallpaper palette."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "UI scale, text size & custom fonts",
+            "desc": "Scale the interface and font size from 50% to 200%, or import your own Google Fonts embed or local .ttf/.woff2 font files."
+          },
+          {
+            "platforms": ["android", "desktop"],
+            "title": "Performance & motion presets",
+            "desc": "Use Performance & effects to toggle blur, backdrop and visualizer, or keep \"Follow system setting\" enabled to match your OS reduced-motion preference."
+          }
+        ]
+      },
+      "tryAction": {
+        "id": "open_appearance",
+        "icon": "palette",
+        "label_vi": "Mở Cài đặt giao diện",
+        "label_en": "Open Appearance"
+      }
+    }
+  ]
+}
