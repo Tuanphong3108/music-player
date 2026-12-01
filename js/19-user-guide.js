@@ -51,10 +51,36 @@
         return detectOS().group;
     }
 
+    // Trả về metadata (title, subtitle, intro, icon, mockup, tryAction) đã áp dụng override cho nhóm nền tảng hiện tại
+    function resolveTopic(topic, lang, group) {
+        const baseLoc = topic[lang] || topic.vi || {};
+        const platOv = (group === 'desktop' && topic.desktop) ? topic.desktop : null;
+        const ovLoc = platOv ? (platOv[lang] || platOv.vi || {}) : {};
+        return {
+            id: topic.id,
+            hue: (platOv && platOv.hue) || topic.hue || '#5b8def',
+            icon: (platOv && platOv.icon) || topic.icon || 'menu_book',
+            mockup: (platOv && platOv.mockup) || topic.mockup || 'theme',
+            title: ovLoc.title || baseLoc.title || '',
+            subtitle: ovLoc.subtitle || baseLoc.subtitle || '',
+            intro: ovLoc.intro || baseLoc.intro || '',
+            steps: (baseLoc.steps || []).filter(s => !Array.isArray(s.platforms) || s.platforms.includes(group)),
+            tryAction: (platOv && platOv.tryAction) ? platOv.tryAction : (topic.tryAction || null)
+        };
+    }
+
+    // Kiểm tra action Try it có khả dụng trên thiết bị thực đang chạy không (khi user chuyển xem chéo Android/PC)
+    function isTryActionAvailableOnDevice(actionId) {
+        const isMobileUI = document.documentElement.classList.contains('m-ui') || !!window.IS_ANDROID_APP;
+        if (actionId === 'open_connect_device' || actionId === 'open_library_settings') return isMobileUI;
+        if (actionId === 'open_add_music_pc' || actionId === 'open_output_device_pc') return !isMobileUI;
+        return true;
+    }
+
     async function ensureData() {
         if (guideData) return guideData;
         if (loadingPromise) return loadingPromise;
-        const CACHE_KEY = 'mp_guide_data_cache_v1';
+        const CACHE_KEY = 'mp_guide_data_cache_v2';
         loadingPromise = (async () => {
             try {
                 const res = await fetch('./guide-data.json', { cache: 'no-cache' });
@@ -107,6 +133,20 @@
                         <div class="gd-lib-row"><i class="gd-dot alt"></i><div class="gd-mp-bar w75"></div><span class="material-symbols-rounded">more_vert</span></div>
                     </div>
                 </div>`;
+            case 'queue_pc':
+                return `
+                <div class="gd-mock gd-mock-lib" aria-hidden="true">
+                    <div class="gd-qpc-search">
+                        <span class="material-symbols-rounded">search</span>
+                        <span>${en ? 'Search queue...' : 'Tìm trong hàng đợi...'}</span>
+                        <kbd>Ctrl+F</kbd>
+                        <span class="material-symbols-rounded">sort</span>
+                    </div>
+                    <div class="gd-lib-rows">
+                        <div class="gd-lib-row"><i class="gd-dot"></i><div class="gd-mp-bar w70"></div><span class="material-symbols-rounded">my_location</span></div>
+                        <div class="gd-lib-row"><i class="gd-dot alt"></i><div class="gd-mp-bar w60"></div><span class="material-symbols-rounded">drag_indicator</span></div>
+                    </div>
+                </div>`;
             case 'connect':
                 return `
                 <div class="gd-mock gd-mock-cd" aria-hidden="true">
@@ -118,6 +158,25 @@
                         </div>
                     </div>
                     <div class="gd-cd-vol"><div class="gd-cd-fill"><span class="material-symbols-rounded">volume_up</span></div><div class="gd-cd-thumb"></div></div>
+                </div>`;
+            case 'output_pc':
+                return `
+                <div class="gd-mock gd-mock-cd" aria-hidden="true">
+                    <div class="gd-cd-card">
+                        <span class="material-symbols-rounded">headphones</span>
+                        <div class="gd-cd-txt">
+                            <b>${en ? 'Headphones (Bluetooth)' : 'Tai nghe (Bluetooth)'}</b>
+                            <span>${en ? 'Active output' : 'Đang xuất âm thanh'}</span>
+                        </div>
+                        <span class="material-symbols-rounded" style="margin-left:auto;font-size:18px;color:var(--md-sys-color-primary);">check_circle</span>
+                    </div>
+                    <div class="gd-cd-card dim">
+                        <span class="material-symbols-rounded">speaker</span>
+                        <div class="gd-cd-txt">
+                            <b>${en ? 'PC Speakers' : 'Loa máy tính'}</b>
+                            <span>${en ? 'System default' : 'Mặc định hệ thống'}</span>
+                        </div>
+                    </div>
                 </div>`;
             case 'mixer':
                 return `
@@ -138,7 +197,7 @@
             case 'backup':
                 return `
                 <div class="gd-mock gd-mock-bk" aria-hidden="true">
-                    <div class="gd-bk-node"><span class="material-symbols-rounded">smartphone</span></div>
+                    <div class="gd-bk-node"><span class="material-symbols-rounded">${effectiveGroup() === 'android' ? 'smartphone' : 'computer'}</span></div>
                     <div class="gd-bk-arrow"><span class="gd-bk-pill">.json</span><span class="material-symbols-rounded">sync_alt</span></div>
                     <div class="gd-bk-node on"><span class="material-symbols-rounded">settings_backup_restore</span></div>
                 </div>`;
@@ -175,16 +234,22 @@
             case 'rerun_gs':
                 if (typeof window.__rerunGettingStarted === 'function') window.__rerunGettingStarted();
                 break;
-            case 'open_library_or_playlist':
-                if (document.documentElement.classList.contains('m-ui')) {
-                    if (!goTab('library')) closeSettings();
-                } else {
-                    closeSettings();
-                    setTimeout(() => {
-                        const addBtn = document.getElementById('add-music-btn') || document.getElementById('m-empty-add');
-                        if (addBtn) addBtn.focus();
-                    }, 350);
-                }
+            case 'open_library_settings':
+                if (!goTab('library')) closeSettings();
+                break;
+            case 'open_add_music_pc':
+                closeSettings();
+                setTimeout(() => {
+                    const trig = document.getElementById('add-music-trigger');
+                    if (trig) trig.click();
+                }, 320);
+                break;
+            case 'open_output_device_pc':
+                closeSettings();
+                setTimeout(() => {
+                    const ob = document.getElementById('output-device-btn');
+                    if (ob) ob.click();
+                }, 320);
                 break;
             case 'open_connect_device':
                 closeSettings();
@@ -240,10 +305,14 @@
         if (!activePane || activePane.dataset.pane !== 'guide') return;
         if (activeTopicId && guideData) {
             const lang = isEn() ? 'en' : 'vi';
+            const group = effectiveGroup();
             const topic = guideData.topics.find(t => t.id === activeTopicId);
-            if (topic && topic[lang]) {
-                window.__stSetMTitle(topic[lang].title);
-                return;
+            if (topic) {
+                const resolved = resolveTopic(topic, lang, group);
+                if (resolved.title) {
+                    window.__stSetMTitle(resolved.title);
+                    return;
+                }
             }
         }
         window.__stSetMTitle(null);
@@ -313,17 +382,16 @@
             ${renderPlatformBar(lang, os)}
             <div class="gd-topic-list">
                 ${topics.map(t => {
-                    const loc = t[lang] || t.vi;
-                    const stepCount = (loc.steps || []).filter(s => !Array.isArray(s.platforms) || s.platforms.includes(group)).length;
+                    const r = resolveTopic(t, lang, group);
                     const onlyAndroid = Array.isArray(t.platforms) && t.platforms.length === 1 && t.platforms[0] === 'android';
                     return `
-                    <button type="button" class="gd-topic-card" data-gd-topic="${esc(t.id)}" style="--gd-hue:${esc(t.hue || '#5b8def')}">
-                        <span class="gd-topic-ic"><span class="material-symbols-rounded">${esc(t.icon)}</span></span>
+                    <button type="button" class="gd-topic-card" data-gd-topic="${esc(r.id)}" style="--gd-hue:${esc(r.hue)}">
+                        <span class="gd-topic-ic"><span class="material-symbols-rounded">${esc(r.icon)}</span></span>
                         <span class="gd-topic-tx">
-                            <span class="gd-topic-t">${esc(loc.title)}${onlyAndroid ? '<em class="gd-tag">Android</em>' : ''}</span>
-                            <span class="gd-topic-d">${esc(loc.subtitle)}</span>
+                            <span class="gd-topic-t">${esc(r.title)}${onlyAndroid ? '<em class="gd-tag">Android</em>' : ''}</span>
+                            <span class="gd-topic-d">${esc(r.subtitle)}</span>
                         </span>
-                        <span class="gd-topic-meta">${stepCount}</span>
+                        <span class="gd-topic-meta">${r.steps.length}</span>
                         <span class="material-symbols-rounded gd-topic-arr">chevron_right</span>
                     </button>`;
                 }).join('')}
@@ -344,14 +412,19 @@
     }
 
     function renderDetail(topic, lang, os, group) {
-        const loc = topic[lang] || topic.vi;
-        const steps = (loc.steps || []).filter(s => !Array.isArray(s.platforms) || s.platforms.includes(group));
+        const r = resolveTopic(topic, lang, group);
         const backText = lang === 'en' ? 'All topics' : 'Tất cả chủ đề';
-        const tryBtn = topic.tryAction;
+        const tryBtn = r.tryAction;
+        const canTry = tryBtn && isTryActionAvailableOnDevice(tryBtn.id);
         const tryLabel = tryBtn ? (lang === 'en' ? tryBtn.label_en : tryBtn.label_vi) : '';
+        const otherPlatNote = tryBtn && !canTry
+            ? (lang === 'en'
+                ? `Available on ${group === 'android' ? 'Android' : 'PC'} only`
+                : `Chỉ khả dụng trên ${group === 'android' ? 'Android' : 'PC'}`)
+            : '';
 
         root.innerHTML = `
-        <div class="gd-wrap gd-detail" style="--gd-hue:${esc(topic.hue || '#5b8def')}">
+        <div class="gd-wrap gd-detail" style="--gd-hue:${esc(r.hue)}">
             <div class="gd-detail-top">
                 <button type="button" class="gd-back-chip" id="gd-back-btn">
                     <span class="material-symbols-rounded">arrow_back</span>
@@ -361,17 +434,17 @@
             </div>
 
             <div class="gd-detail-head">
-                <div class="gd-topic-ic big"><span class="material-symbols-rounded">${esc(topic.icon)}</span></div>
+                <div class="gd-topic-ic big"><span class="material-symbols-rounded">${esc(r.icon)}</span></div>
                 <div class="gd-detail-htxt">
-                    <h4>${esc(loc.title)}</h4>
-                    <p>${esc(loc.intro)}</p>
+                    <h4>${esc(r.title)}</h4>
+                    <p>${esc(r.intro)}</p>
                 </div>
             </div>
 
-            ${buildMockup(topic.mockup, lang)}
+            ${buildMockup(r.mockup, lang)}
 
             <ol class="gd-steps">
-                ${steps.map((st, idx) => `
+                ${r.steps.map((st, idx) => `
                 <li class="gd-step">
                     <span class="gd-step-num">${idx + 1}</span>
                     <div class="gd-step-body">
@@ -382,19 +455,19 @@
                 </li>`).join('')}
             </ol>
 
-            ${tryBtn ? `
+            ${canTry ? `
             <div class="gd-try-bar">
                 <md-filled-button type="button" id="gd-try-btn" style="font-family:var(--app-font); --md-filled-button-label-text-font:var(--app-font);">
                     <span class="material-symbols-rounded" slot="icon">${esc(tryBtn.icon || 'arrow_forward')}</span>
                     <span>${esc(tryLabel)}</span>
                 </md-filled-button>
-            </div>` : ''}
+            </div>` : (otherPlatNote ? `<div class="gd-try-note"><span class="material-symbols-rounded">info</span><span>${esc(otherPlatNote)}</span></div>` : '')}
         </div>`;
 
         const backBtn = root.querySelector('#gd-back-btn');
         if (backBtn) backBtn.addEventListener('click', () => { activeTopicId = null; render(); });
         const tryEl = root.querySelector('#gd-try-btn');
-        if (tryEl && tryBtn) tryEl.addEventListener('click', () => runTryAction(tryBtn.id));
+        if (tryEl && canTry) tryEl.addEventListener('click', () => runTryAction(tryBtn.id));
     }
 
     function bindPlatformSwitch() {
