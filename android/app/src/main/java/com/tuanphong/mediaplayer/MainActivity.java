@@ -60,6 +60,8 @@ public class MainActivity extends Activity {
     private final java.util.concurrent.atomic.AtomicInteger scanGen = new java.util.concurrent.atomic.AtomicInteger(0);
     private final java.util.concurrent.atomic.AtomicInteger nextId = new java.util.concurrent.atomic.AtomicInteger(1);
     private boolean pageReady = false;
+    private volatile String navBarMode = "gesture";
+    private volatile int navBarBottomDp = 0;
     private final List<JSONObject> pending = new ArrayList<>();
     private final android.os.Handler pingHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private boolean appLeftHome = false;
@@ -333,6 +335,7 @@ public class MainActivity extends Activity {
         contentStack.addView(devConsole.getView(), devConsole.createLayoutParams());
         root.addView(contentStack, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
+        navBarMode = detectNavBarMode(null);
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             if (customView != null) {
                 v.setPadding(0, 0, 0, 0);
@@ -343,6 +346,17 @@ public class MainActivity extends Activity {
                             | androidx.core.view.WindowInsetsCompat.Type.displayCutout()
                             | androidx.core.view.WindowInsetsCompat.Type.ime());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            try {
+                androidx.core.graphics.Insets nav = insets.getInsets(
+                        androidx.core.view.WindowInsetsCompat.Type.navigationBars());
+                float d = getResources().getDisplayMetrics().density;
+                int bDp = d > 0f ? Math.round(nav.bottom / d) : 0;
+                String mode = detectNavBarMode(insets);
+                boolean changed = !mode.equals(navBarMode) || bDp != navBarBottomDp;
+                navBarMode = mode;
+                navBarBottomDp = bDp;
+                if (changed) pushNavBarModeToJs();
+            } catch (Throwable ignored) {}
             return insets;
         });
         applyTheme(themeColor);
@@ -455,6 +469,7 @@ public class MainActivity extends Activity {
                 pingHandler.removeCallbacks(showLoadingOverlayRunnable);
                 if (url.startsWith("https://tuanphong3108.github.io/")) {
                     pageReady = true;
+                    pushNavBarModeToJs();
                     flushPending();
                     if (pendingWidgetCmd != null && !pendingWidgetCmd.isEmpty()) {
                         final String wcmd = pendingWidgetCmd;
@@ -5034,6 +5049,21 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String getNavBarMode() {
+            return navBarMode;
+        }
+
+        @JavascriptInterface
+        public boolean isGestureNavigation() {
+            return "gesture".equals(navBarMode);
+        }
+
+        @JavascriptInterface
+        public int getNavBarBottomDp() {
+            return navBarBottomDp;
+        }
+
+        @JavascriptInterface
         public void setExcludedDirectoriesJson(String jsonArr) {
             try {
                 JSONArray arr = new JSONArray(jsonArr == null ? "[]" : jsonArr);
@@ -5045,6 +5075,45 @@ public class MainActivity extends Activity {
                 getSharedPreferences("app", MODE_PRIVATE).edit().putStringSet("excluded_dirs", set).apply();
             } catch (Throwable ignored) {}
         }
+    }
+
+    /** Phát hiện máy đang dùng thanh điều hướng Cử chỉ ("gesture") hay 3/2 nút ("buttons"). */
+    private String detectNavBarMode(androidx.core.view.WindowInsetsCompat insets) {
+        try {
+            int mode = android.provider.Settings.Secure.getInt(getContentResolver(), "navigation_mode", -1);
+            if (mode == 2) return "gesture";
+            if (mode == 0 || mode == 1) return "buttons";
+        } catch (Throwable ignored) {}
+        if (insets != null) {
+            try {
+                androidx.core.graphics.Insets tap = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.tappableElement());
+                androidx.core.graphics.Insets nav = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars());
+                androidx.core.graphics.Insets gest = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemGestures());
+                float density = getResources().getDisplayMetrics().density;
+                if (density <= 0f) density = 1f;
+                int tapBottomDp = Math.round(tap.bottom / density);
+                int navBottomDp = Math.round(nav.bottom / density);
+                if (tapBottomDp >= 32) return "buttons";
+                if (tapBottomDp == 0 && (gest.left > 0 || gest.right > 0)) return "gesture";
+                if (navBottomDp >= 40) return "buttons";
+                if (navBottomDp > 0 && navBottomDp < 36) return "gesture";
+            } catch (Throwable ignored) {}
+        }
+        try {
+            int resId = getResources().getIdentifier("config_navBarInteractionMode", "integer", "android");
+            if (resId > 0) {
+                int resMode = getResources().getInteger(resId);
+                if (resMode == 2) return "gesture";
+                if (resMode == 0 || resMode == 1) return "buttons";
+            }
+        } catch (Throwable ignored) {}
+        return "gesture";
+    }
+
+    private void pushNavBarModeToJs() {
+        if (!pageReady) return;
+        callJs("window.__onAndroidNavModeChanged&&window.__onAndroidNavModeChanged("
+                + JSONObject.quote(navBarMode) + "," + navBarBottomDp + ")");
     }
 
     private static final String SCAN_NOTIF_CHANNEL = "mp_scan_progress";
