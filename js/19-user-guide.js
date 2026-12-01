@@ -202,8 +202,8 @@
                         <span class="gd-ai-chip">${en ? 'Bilingual Lyrics' : 'Dịch lời song ngữ'}</span>
                     </div>
                     <div class="gd-ai-card">
-                        <div class="gd-ai-orig">Every beat lights up the night</div>
-                        <div class="gd-ai-tr">${en ? 'Translated & cached locally' : 'Từng nhịp trống sáng bừng màn đêm'}</div>
+                        <div class="gd-ai-orig">${en ? 'Từng nhịp trống sáng bừng màn đêm' : 'Every beat lights up the night'}</div>
+                        <div class="gd-ai-tr">${en ? 'Every beat lights up the night' : 'Từng nhịp trống sáng bừng màn đêm'}</div>
                     </div>
                 </div>`;
             }
