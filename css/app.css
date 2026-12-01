@@ -3097,7 +3097,7 @@ html.reduce-motion .gd-wrap { animation: none; }
     animation: gdSeekGrow 5.5s ease-in-out infinite;
 }
 .gd-wavy-svg {
-    width: 600px; height: 12px; display: block; flex-shrink: 0;
+    width: calc(100% + 48px); height: 12px; display: block; flex-shrink: 0;
     animation: gdWaveSlide 1.2s linear infinite;
 }
 @keyframes gdWaveSlide { from { transform: translateX(0); } to { transform: translateX(-24px); } }
