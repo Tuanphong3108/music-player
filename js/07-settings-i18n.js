@@ -157,7 +157,9 @@
             'sel.del_choose_title': 'Delete selected files',
             'sel.rem_queue_done': 'Removed {n} file(s) from queue',
             'dev.always_update': 'Always get up-to-date first',
-            'dev.always_update_desc': 'Auto-reload when a new version is found. When off, the update applies on next launch.'
+            'dev.always_update_desc': 'Auto-reload when a new version is found. When off, the update applies on next launch.',
+            'settings.cat_guide': 'How to use',
+            'settings.desc_guide': 'Learn the features step by step'
         };
         async function loadLanguage(lang) {
             try {
@@ -1134,6 +1136,7 @@
             const content = document.querySelector('.st-content');
             if (content) content.scrollTop = 0;
             if (key === 'about') onAboutTabShown();
+            if (key === 'guide' && typeof window.__onGuideTabShown === 'function') window.__onGuideTabShown();
         }
         document.querySelectorAll('.st-tab').forEach(t => t.addEventListener('click', () => switchSettingsTab(t.dataset.tab)));
 
@@ -1193,6 +1196,7 @@
             exitSettingsSearch();
             clSetEmbedDetail(false);
             if (clPage !== 'about') clNavigateTo('about');
+            if (typeof window.__resetGuideNavigation === 'function') window.__resetGuideNavigation();
             switchSettingsTab('general');
             if (window.__stMobileReset) window.__stMobileReset();
         }
@@ -1245,6 +1249,7 @@
                 experimental: ['#ff7043', 'settings.desc_experimental', 'Tùy chọn giao diện thử nghiệm'],
                 developer: ['#00b894', 'settings.desc_developer', 'Bảng điều khiển (Console) và công cụ gỡ lỗi'],
                 android: ['#3ddc84', 'settings.desc_android', 'Tải ứng dụng Android'],
+                guide: ['#0ea5e9', 'settings.desc_guide', 'Tìm hiểu từng tính năng theo từng bước'],
                 about: ['#7a8794', 'settings.desc_about', 'Thông tin về Media Player']
             };
             document.querySelectorAll('.st-tab').forEach(tab => {
@@ -1348,6 +1353,7 @@
             window.__stSetMTitle = (t) => { mTitle.textContent = t == null ? paneTitle(currentSettingsTab) : t; };
             document.getElementById('st-m-back').addEventListener('click', () => {
                 if (window.__clSmartBack && window.__clSmartBack()) return;
+                if (window.__guideSmartBack && window.__guideSmartBack()) return;
                 if (dlg.classList.contains('st-m-detail')) leaveDetail();
                 else settingsCloseBtn.click();
             });
