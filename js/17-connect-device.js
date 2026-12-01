@@ -203,7 +203,13 @@
     function onAct(e) {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const act = b.dataset.act, ab = AB();
-        if (act === 'tab') { tab = b.dataset.tab; lastSig = ''; render(true); if (tab === 'devices') startScan(); return; }
+        if (act === 'tab') {
+            if (b.dataset.tab === tab) return;
+            const go = () => { tab = b.dataset.tab; lastSig = ''; render(true); if (tab === 'devices') startScan(); };
+            if (window.__tabSlide) window.__tabSlide(() => root.querySelector('#cd-body'), go, () => new Promise(r => setTimeout(r, 120)));
+            else go();
+            return;
+        }
         if (act === 'rescan') { startScan(); return; }
         if (act === 'wifi') { try { ab.openConnectivitySettings('wifi'); } catch (x) {} return; }
         if (act === 'bt') { try { ab.openConnectivitySettings('bluetooth'); } catch (x) {} return; }

@@ -906,6 +906,10 @@
                 document.body.classList.add('screen-animating');
                 setTimeout(() => document.body.classList.remove('screen-animating'), 450);
             }
+            // Thu nhỏ về giữa rồi đóng (kể cả khi bấm nút đóng/quay lại trong trang hoặc vuốt back)
+            settingsDialog.style.transformOrigin = '50% 50%';
+            settingsOverlay.classList.add('closing');
+            setTimeout(() => settingsOverlay.classList.remove('closing'), 520);
             settingsOverlay.classList.remove('open');
             setTimeout(() => { if (typeof resetSettingsNavigation === 'function') resetSettingsNavigation(); }, reduceAnim ? 0 : 450);
             setTimeout(() => {
@@ -1042,6 +1046,9 @@
             if (pageKey !== 'whatsnew') clNewForPage = [];
 
             clTitle.innerText = page.title;
+            clSetEmbedDetail(false);
+            // Giao diện điện thoại: dùng luôn thanh đầu của Settings (tiêu đề + nút quay lại) thay vì dựng thêm một thanh nữa
+            if (window.__stSetMTitle) window.__stSetMTitle(pageKey === 'about' ? null : page.title);
             clBackBtnWrap.classList.toggle('show', page.showBack);
             clMadeByBar.classList.toggle('show', page.showMadeBy);
             clLoadingErrorText.innerText = 'Không thể tải ' + page.errorLabel + ', vui lòng thử lại bằng cách khởi động lại ứng dụng hoặc liên hệ với Phong VN qua tính năng "Gửi phản hồi"';
@@ -1057,12 +1064,36 @@
             }, 5000);
         }
 
-        clBackBtn.addEventListener('click', () => clNavigateTo('about'));
+        // Trang con (Changelog / About) đang mở chi tiết một mục -> ẩn thanh đầu của Settings để hiện thanh của chính trang đó
+        let clEmbedDetail = false;
+        function clSetEmbedDetail(on) {
+            on = !!on;
+            const dlg = document.getElementById('settings-dialog');
+            if (on === clEmbedDetail && dlg.classList.contains('st-embed-detail') === on) return;
+            clEmbedDetail = on;
+            const hdr = document.getElementById('settings-header');
+            if (hdr) dlg.style.setProperty('--st-hdr-h', hdr.offsetHeight + 'px');
+            dlg.classList.toggle('st-embed-detail', on);
+        }
+        // Back thông minh: đang ở trong một mục của Changelog/About -> thoát mục đó; đang ở What's New/More apps -> về About;
+        // còn lại trả false để lớp ngoài quay về danh sách Settings hoặc đóng Settings
+        function clSmartBack() {
+            if (!settingsOverlay.classList.contains('open') || currentSettingsTab !== 'about') return false;
+            if (clEmbedDetail) {
+                try { clIframe.contentWindow.postMessage({ embedBack: true }, '*'); } catch (e) { clSetEmbedDetail(false); }
+                return true;
+            }
+            if (clPage !== 'about') { clNavigateTo('about'); return true; }
+            return false;
+        }
+        window.__clSmartBack = clSmartBack;
+        clBackBtn.addEventListener('click', () => { if (!clSmartBack()) clNavigateTo('about'); });
 
         // Nhận lệnh điều hướng từ bên trong iframe (About tự gửi ra khi người dùng bấm
         // vào mục "What's New" hoặc "Explore more" bên trong nó)
         window.addEventListener('message', (e) => {
             if (!settingsOverlay.classList.contains('open') || currentSettingsTab !== 'about') return;
+            if (e.data && typeof e.data === 'object' && 'embedDetail' in e.data) { if (e.source === clIframe.contentWindow) clSetEmbedDetail(e.data.embedDetail); return; }
             if (e.data === 'whatsnew') { clMarkSeen(); clNavigateTo('whatsnew'); }
             else if (e.data === 'explore more') clNavigateTo('more');
         });
@@ -1155,6 +1186,7 @@
         // Đóng Settings: quay về mục đầu và About quay lại trang chính để lần sau mở lại từ đầu
         function resetSettingsNavigation() {
             exitSettingsSearch();
+            clSetEmbedDetail(false);
             if (clPage !== 'about') clNavigateTo('about');
             switchSettingsTab('general');
             if (window.__stMobileReset) window.__stMobileReset();
@@ -1281,8 +1313,37 @@
                 requestAnimationFrame(syncMobileHeaderScroll);
             }
             window.__stMobileReset = closeDetail;
+            // Quay về trang chính: trang chi tiết trượt ra phải + mờ dần, danh sách hiện dần phía sau (nối tiếp animation vuốt back nếu có)
+            let leaving = false;
+            function leaveDetail() {
+                if (!dlg.classList.contains('st-m-detail')) return false;
+                if (leaving) return true;
+                const pane = document.querySelector('.st-pane.active');
+                const reduce = document.documentElement.classList.contains('reduce-motion');
+                const from = window.__pbRelease ? window.__pbRelease(pane) : null;
+                if (reduce || !pane || !pane.animate) { closeDetail(); return true; }
+                leaving = true;
+                const extra = [document.getElementById('st-m-list'), document.getElementById('st-m-bigtitle')].filter(Boolean);
+                dlg.classList.add('pb-peek');
+                const a = pane.animate([
+                    { transform: (from && from.transform !== 'none') ? from.transform : 'none', opacity: from ? from.opacity : 1, borderRadius: from ? from.borderRadius : '0px' },
+                    { transform: 'translateX(36px) scale(.92)', opacity: 0, borderRadius: '28px' }
+                ], { duration: 240, easing: 'cubic-bezier(.3,0,.8,.15)', fill: 'forwards' });
+                extra.forEach(x => x.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.25,1)' }));
+                const done = () => {
+                    leaving = false;
+                    closeDetail();
+                    dlg.classList.remove('pb-peek');
+                    try { a.cancel(); } catch (e) {}
+                };
+                a.onfinish = done; a.oncancel = () => { leaving = false; dlg.classList.remove('pb-peek'); };
+                return true;
+            }
+            window.__stLeaveDetail = leaveDetail;
+            window.__stSetMTitle = (t) => { mTitle.textContent = t == null ? paneTitle(currentSettingsTab) : t; };
             document.getElementById('st-m-back').addEventListener('click', () => {
-                if (dlg.classList.contains('st-m-detail')) closeDetail();
+                if (window.__clSmartBack && window.__clSmartBack()) return;
+                if (dlg.classList.contains('st-m-detail')) leaveDetail();
                 else settingsCloseBtn.click();
             });
             content.addEventListener('scroll', syncMobileHeaderScroll, { passive: true });

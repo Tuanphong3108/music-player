@@ -303,8 +303,12 @@
                                 try { el.open = false; } catch (e) {}
                                 el.removeAttribute('open');
                             } else {
-                                el.classList.remove('show', 'open');
-                                el.style.display = 'none';
+                                const fin = () => { el.classList.remove('show', 'open'); el.style.display = 'none'; el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; el.style.transformOrigin = ''; };
+                                if (el.animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+                                    el.style.transformOrigin = el.style.transformOrigin || 'top right';
+                                    const a = el.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.85)', opacity: 0 }], { duration: 160, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+                                    a.onfinish = () => { fin(); try { a.cancel(); } catch (e) {} };
+                                } else fin();
                             }
                         });
                         return true;
@@ -333,11 +337,10 @@
                                 exitSettingsSearch();
                                 return true;
                             }
+                            // Đang ở trong một mục Changelog/About hoặc What's New/More apps -> thoát lớp đó trước
+                            if (window.__clSmartBack && window.__clSmartBack()) return true;
                             if (stDlg && stDlg.classList.contains('st-m-detail')) {
-                                if (typeof clPage !== 'undefined' && clPage !== 'about' && typeof clNavigateTo === 'function') {
-                                    clNavigateTo('about');
-                                    return true;
-                                }
+                                if (window.__stLeaveDetail) { window.__stLeaveDetail(); return true; }
                                 const mBack = document.getElementById('st-m-back');
                                 if (mBack) mBack.click();
                                 else if (typeof window.__stMobileReset === 'function') window.__stMobileReset();
@@ -406,74 +409,149 @@
             // - Đang ở màn hình chính: TOÀN BỘ UI mờ dần và lùi ra sau; thả tay thì zoom-out + fade-out rồi hiện hộp thoại thoát;
             //   khi hộp thoại đóng (Ở lại / chạy nền) UI zoom-in + fade-in về như cũ.
             (function () {
-                let els = [], root = false, dir = 1, timer = 0;
+                let els = [], root = false, dir = 1, timer = 0, cur = null;
+                const saved = new Map();   // giá trị inline gốc của từng phần tử -> khôi phục chính xác (vd. settings-dialog có border-radius:0 inline)
                 const z = (e) => { const v = parseFloat(getComputedStyle(e).zIndex); return Number.isFinite(v) ? v : 0; };
                 const visible = (e) => { const st = getComputedStyle(e); return st.display !== 'none' && st.visibility !== 'hidden' && parseFloat(st.opacity || '1') > 0.05; };
                 const rootEls = () => ['.app-container', '#m-empty'].map(q => document.querySelector(q)).filter(Boolean);
                 const exitOv = document.getElementById('exit-confirm-overlay');
+                const $id = (i) => document.getElementById(i);
+                const hasOpen = (e) => !!e && (e.classList.contains('open') || e.classList.contains('show'));
+                const mk = (el, kind, o) => Object.assign({ el, kind, scrim: null, isOpen: null, extra: [] }, o || {});
                 function target() {
                     if (document.body.classList.contains('screen-animating')) return null;
                     const md = window.__mdTopDialog && window.__mdTopDialog();
-                    if (md) return (md.shadowRoot && md.shadowRoot.querySelector('.container')) || md;
-                    const confirmOv = document.getElementById('confirm-overwrite-modal');
-                    if (confirmOv && confirmOv.classList.contains('open')) return confirmOv.firstElementChild || confirmOv;
+                    if (md) return mk((md.shadowRoot && md.shadowRoot.querySelector('.container')) || md, 'card');
+                    const confirmOv = $id('confirm-overwrite-modal');
+                    if (confirmOv && confirmOv.classList.contains('open')) return mk(confirmOv.firstElementChild || confirmOv, 'card');
                     if (typeof window.__isMetadataEditorOpen === 'function' && window.__isMetadataEditorOpen()) {
-                        const mf = document.getElementById('metadata-iframe');
-                        if (mf) return mf;
+                        const mf = $id('metadata-iframe');
+                        if (mf) return mk(mf, 'page');
                     }
-                    const ssSound = document.getElementById('ss-sound-dlg');
-                    if (ssSound && ssSound.classList.contains('open')) return ssSound.querySelector('.ssd-card') || ssSound;
-                    const ssPl = document.getElementById('ss-pl-screen');
-                    if (ssPl && ssPl.classList.contains('open')) return ssPl;
-                    const ssRoot = document.getElementById('ss-root');
-                    if (ssRoot && ssRoot.classList.contains('open')) return ssRoot.querySelector('#ss-box') || ssRoot;
-                    const sh = document.getElementById('st-sheet');
-                    if (sh && (sh.classList.contains('open') || sh.classList.contains('show'))) return sh.querySelector('.st-sheet-box');
+                    const ssSound = $id('ss-sound-dlg');
+                    if (ssSound && ssSound.classList.contains('open')) return mk(ssSound.querySelector('.ssd-card') || ssSound, 'card');
+                    const ssPl = $id('ss-pl-screen');
+                    if (ssPl && ssPl.classList.contains('open')) return mk(ssPl, 'page');
+                    const ssRoot = $id('ss-root');
+                    if (ssRoot && ssRoot.classList.contains('open')) return mk(ssRoot.querySelector('#ss-box') || ssRoot, 'sheet', { scrim: ssRoot.querySelector('.ss-scrim'), isOpen: () => ssRoot.classList.contains('open') });
+                    const cdSheet = $id('cd-sheet');
+                    if (cdSheet && cdSheet.classList.contains('open')) return mk(cdSheet.querySelector('.cd-box') || cdSheet, 'sheet', { scrim: cdSheet.querySelector('.cd-scrim'), isOpen: () => cdSheet.classList.contains('open') });
+                    const sh = $id('st-sheet');
+                    if (hasOpen(sh)) return mk(sh.querySelector('.st-sheet-box'), 'sheet', { isOpen: () => hasOpen(sh) });
                     const ov = Array.from(document.querySelectorAll('.cl-overlay.open, dialog[open]')).filter(visible).sort((a, b) => z(b) - z(a))[0];
-                    if (ov) return ov.id === 'settings-overlay' ? document.getElementById('settings-dialog') : (ov.tagName === 'DIALOG' ? ov : (ov.firstElementChild || ov));
+                    if (ov && ov.id === 'settings-overlay') {
+                        const dlg = $id('settings-dialog');
+                        const inAbout = !!document.querySelector('.st-pane.st-pane-about.active');
+                        const sub = inAbout && ((dlg.classList.contains('st-embed-detail')) || (typeof clPage !== 'undefined' && clPage !== 'about'));
+                        const isOpen = () => ov.classList.contains('open');
+                        if (dlg.classList.contains('searching')) return mk(document.querySelector('.st-body') || dlg, 'inner', { isOpen: () => dlg.classList.contains('searching') });
+                        if (sub) return mk(document.querySelector('.st-pane-about .cl-iframe-wrap') || dlg, 'inner', { isOpen: () => true });
+                        if (dlg.classList.contains('st-m-detail')) {
+                            const pane = document.querySelector('.st-pane.active');
+                            if (pane) return mk(pane, 'detail', { peek: dlg, extra: [$id('st-m-list'), $id('st-m-bigtitle')].filter(Boolean) });
+                        }
+                        return mk(dlg, 'center', { isOpen });
+                    }
+                    if (ov) return mk(ov.tagName === 'DIALOG' ? ov : (ov.firstElementChild || ov), 'page');
                     const b = document.body.classList;
-                    if (b.contains('m-more-open')) return document.querySelector('.top-extra');
-                    if (b.contains('m-playlist-open')) return document.querySelector('.playlist-card');
-                    if (b.contains('lyrics-open')) return document.getElementById('lyric-overlay');
+                    if (b.contains('m-more-open')) return mk(document.querySelector('.top-extra'), 'page');
+                    if (b.contains('m-playlist-open')) return mk(document.querySelector('.playlist-card'), 'page');
+                    if (b.contains('lyrics-open')) return mk($id('lyric-overlay'), 'page');
                     return null;
                 }
-                const tr = (on) => els.forEach(e => { e.style.transition = on || 'none'; });
+                function begin(e, origin, keepOrigin) {
+                    if (!e) return;
+                    if (!saved.has(e)) saved.set(e, { t: e.style.transform, tr: e.style.transition, br: e.style.borderRadius, o: e.style.opacity, f: e.style.filter, wc: e.style.willChange, to: (keepOrigin && origin) ? origin : e.style.transformOrigin });
+                    e.style.transition = 'none'; e.style.willChange = 'transform, opacity, filter';
+                    if (origin) e.style.transformOrigin = origin;
+                }
+                function restoreSilent() {
+                    clearTimeout(timer);
+                    saved.forEach((v, e) => { e.style.transform = v.t; e.style.transition = v.tr; e.style.borderRadius = v.br; e.style.opacity = v.o; e.style.filter = v.f; e.style.willChange = v.wc; e.style.transformOrigin = v.to; });
+                    saved.clear();
+                    if (cur && cur.peek) cur.peek.classList.remove('pb-peek');
+                    els = []; root = false; cur = null;
+                }
                 function reset(animated) {
-                    const list = els, wasRoot = root; els = []; root = false;
-                    if (!list.length) return;
+                    const list = Array.from(new Set([...saved.keys(), ...els]));
+                    if (!list.length) { els = []; root = false; cur = null; return; }
                     clearTimeout(timer);
                     list.forEach(e => {
+                        const v = saved.get(e) || { t: '', o: '', f: '', br: '' };
                         e.style.transition = animated ? 'transform .3s cubic-bezier(.2,0,0,1), opacity .3s, filter .3s, border-radius .25s' : 'none';
-                        e.style.transform = ''; e.style.opacity = ''; e.style.filter = ''; e.style.borderRadius = '';
+                        e.style.transform = v.t; e.style.opacity = v.o; e.style.filter = v.f; e.style.borderRadius = v.br;
                     });
-                    timer = setTimeout(() => list.forEach(e => { e.style.transition = ''; e.style.willChange = ''; }), 360);
+                    timer = setTimeout(restoreSilent, animated ? 360 : 0);
+                }
+                // Chờ lớp mục tiêu đóng thật rồi mới thả style inline để animation đóng của CSS chạy tiếp từ trạng thái hiện tại
+                function whenClosed(c, ms) {
+                    const t0 = performance.now();
+                    (function chk() {
+                        if (cur !== c) return;
+                        if (!c.isOpen || !c.isOpen()) { restoreSilent(); return; }
+                        if (performance.now() - t0 > (ms || 260)) { reset(true); return; }
+                        requestAnimationFrame(chk);
+                    })();
                 }
                 window.__pbStart = function (edge) {
-                    reset(false);
+                    restoreSilent();
                     dir = edge === 1 ? -1 : 1;
                     const t = target();
-                    if (t) { els = [t]; root = false; }
-                    else { els = rootEls(); root = true; }
-                    clearTimeout(timer);
-                    els.forEach(e => { e.style.transition = 'none'; e.style.willChange = 'transform, opacity, filter'; });
+                    if (t && t.el) {
+                        cur = t; els = [t.el]; root = false;
+                        begin(t.el, t.kind === 'sheet' ? '50% 100%' : (t.kind === 'center' || t.kind === 'card' ? '50% 50%' : ''), t.kind === 'center');
+                        if (t.scrim) begin(t.scrim);
+                        t.extra.forEach(x => begin(x));
+                        if (t.peek) { t.peek.classList.add('pb-peek'); t.extra.forEach(x => { x.style.opacity = '0'; x.style.transform = 'scale(.94)'; }); }
+                    } else { cur = { kind: 'root', el: null, extra: [] }; els = rootEls(); root = true; els.forEach(e => begin(e)); }
                 };
                 window.__pbProgress = function (p) {
-                    if (!els.length) return;
-                    const k = Math.min(1, Math.max(0, p));
-                    if (root) {
-                        const t = 'scale(' + (1 - 0.08 * k).toFixed(3) + ')', o = (1 - 0.45 * k).toFixed(3), f = 'blur(' + (k * 5).toFixed(1) + 'px)';
-                        els.forEach(e => { e.style.transform = t; e.style.opacity = o; e.style.filter = f; });
-                    } else {
-                        const t = 'translateX(' + (dir * k * 24).toFixed(1) + 'px) scale(' + (1 - 0.1 * k).toFixed(3) + ')', r = Math.round(k * 28) + 'px';
-                        els.forEach(e => { e.style.transform = t; e.style.borderRadius = r; });
+                    if (!cur || !els.length) return;
+                    const k = Math.min(1, Math.max(0, p)), e0 = els[0];
+                    switch (cur.kind) {
+                        case 'root': {
+                            const t = 'scale(' + (1 - 0.08 * k).toFixed(3) + ')', o = (1 - 0.45 * k).toFixed(3), f = 'blur(' + (k * 5).toFixed(1) + 'px)';
+                            els.forEach(e => { e.style.transform = t; e.style.opacity = o; e.style.filter = f; });
+                            break;
+                        }
+                        case 'sheet':   // đáy vẫn chạm cạnh dưới màn hình, chỉ thu nhỏ theo trục đáy
+                            e0.style.transform = 'scale(' + (1 - 0.1 * k).toFixed(3) + ')';
+                            if (cur.scrim) cur.scrim.style.opacity = (1 - 0.6 * k).toFixed(3);
+                            break;
+                        case 'card':
+                            e0.style.transform = 'scale(' + (1 - 0.12 * k).toFixed(3) + ')'; e0.style.opacity = (1 - 0.3 * k).toFixed(3);
+                            break;
+                        case 'center':  // thu nhỏ về giữa, góc bo dần
+                            e0.style.transform = 'scale(' + (1 - 0.14 * k).toFixed(3) + ')'; e0.style.borderRadius = Math.round(k * 32) + 'px'; e0.style.opacity = (1 - 0.25 * k).toFixed(3);
+                            break;
+                        case 'detail':  // trang chi tiết trượt ra, trang chính hiện dần phía sau
+                            e0.style.transform = 'translateX(' + (dir * k * 56).toFixed(1) + 'px) scale(' + (1 - 0.14 * k).toFixed(3) + ')'; e0.style.borderRadius = Math.round(k * 28) + 'px';
+                            e0.style.opacity = (1 - 0.25 * k).toFixed(3);
+                            cur.extra.forEach(x => { x.style.opacity = k.toFixed(3); x.style.transform = 'scale(' + (0.94 + 0.06 * k).toFixed(3) + ')'; });
+                            break;
+                        case 'inner':
+                            e0.style.transform = 'translateX(' + (dir * k * 32).toFixed(1) + 'px) scale(' + (1 - 0.06 * k).toFixed(3) + ')'; e0.style.opacity = (1 - 0.3 * k).toFixed(3);
+                            break;
+                        default: {
+                            const t = 'translateX(' + (dir * k * 24).toFixed(1) + 'px) scale(' + (1 - 0.1 * k).toFixed(3) + ')', r = Math.round(k * 28) + 'px';
+                            els.forEach(e => { e.style.transform = t; e.style.borderRadius = r; });
+                        }
                     }
                 };
                 window.__pbCancel = function () { reset(true); };
                 function restoreRoot() { document.body.classList.remove('pb-receded'); reset(true); }
+                // Trang chi tiết Settings lấy trạng thái hiện tại để tự chạy tiếp animation thoát rồi trả phần tử về nguyên trạng
+                window.__pbRelease = function (el) {
+                    let from = null;
+                    try { if (el) { const cs = getComputedStyle(el); from = { transform: cs.transform, opacity: cs.opacity, borderRadius: cs.borderRadius }; } } catch (e) {}
+                    if (cur) restoreSilent();
+                    return from;
+                };
                 window.__pbCommit = function () {
-                    if (!els.length) return;
+                    if (!cur) return;
                     clearTimeout(timer);
-                    if (root) {
+                    const c = cur;
+                    if (c.kind === 'root') {
                         // Toàn bộ UI zoom-out + fade-out; hộp thoại thoát hiện ra từ phía Java ngay sau đó
                         els.forEach(e => {
                             e.style.transition = 'transform .28s cubic-bezier(.3,0,.8,.15), opacity .28s, filter .28s';
@@ -482,9 +560,24 @@
                         document.body.classList.add('pb-receded');
                         // Back được xử lý theo cách khác (menu, banner...) và không hiện hộp thoại -> trả UI về
                         timer = setTimeout(() => { if (!exitOv || !exitOv.classList.contains('open')) restoreRoot(); }, 700);
+                    } else if (c.kind === 'sheet') {
+                        // Bottom sheet: trượt xuống khỏi màn hình (thay vì biến mất), nền tối mờ dần
+                        c.el.style.transition = 'transform .3s cubic-bezier(.3,0,.8,.15)';
+                        c.el.style.transform = 'translateY(100%)';
+                        if (c.scrim) { c.scrim.style.transition = 'opacity .3s ease'; c.scrim.style.opacity = '0'; }
+                        timer = setTimeout(() => {
+                            if (cur !== c) return;
+                            if (c.isOpen && c.isOpen()) reset(true);          // back không đóng sheet này -> trả về
+                            else timer = setTimeout(() => { if (cur === c) restoreSilent(); }, 420);
+                        }, 140);
+                    } else if (c.kind === 'center' || (c.isOpen && c.kind !== 'detail')) {
+                        whenClosed(c, 320);
+                    } else if (c.kind === 'detail') {
+                        // __stLeaveDetail() gọi __pbRelease để lấy trạng thái hiện tại; nếu không ai gọi thì trả về sau 400ms
+                        timer = setTimeout(() => { if (cur === c) reset(true); }, 400);
                     } else {
-                        const keep = els;
-                        timer = setTimeout(() => { if (els === keep) reset(true); }, 140);
+                        const keep = c;
+                        timer = setTimeout(() => { if (cur === keep) reset(true); }, 140);
                     }
                 };
                 // Thoát có animation: UI zoom-out + fade-out, cả cửa sổ mờ dần về nền tối rồi mới gọi lệnh thoát (cb).
@@ -506,7 +599,7 @@
                         h.style.transition = 'none'; h.style.opacity = '';
                         window.__pbExiting = false;
                         els.forEach(e => { e.style.transition = 'none'; e.style.transform = ''; e.style.opacity = ''; e.style.filter = ''; });
-                        document.body.classList.remove('pb-receded'); els = [];
+                        document.body.classList.remove('pb-receded'); restoreSilent();
                     }, 900);
                 };
                 // Hộp thoại thoát đóng (Ở lại / Chạy nền / bấm ra ngoài) -> UI zoom-in + fade-in
@@ -1379,7 +1472,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_11_30_pip_splash', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_11_30_pip_splash_b', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}

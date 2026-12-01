@@ -91,7 +91,7 @@
     .vcard:hover .chev { transform:translateX(4px) scale(1.1); border-radius:14px; }
 
     /* CHI TIẾT */
-    .dhead { display:flex; align-items:center; gap:16px; animation:pop .5s var(--spring) both; flex-wrap:wrap; }
+    .dhead { display:flex; align-items:center; gap:16px; animation:pop .5s var(--spring) both; flex-wrap:wrap; position:sticky; top:0; z-index:20; background:var(--surface); padding:8px 0; }
     .backbtn { width:60px; height:60px; border:none; cursor:pointer; display:grid; place-items:center; flex-shrink:0; border-radius:50%; background:var(--secondary-container); color:var(--on-secondary-container); transition:border-radius .4s var(--spring), transform .35s var(--spring); }
     .backbtn:hover { border-radius:20px; transform:scale(1.06); } .backbtn:active { border-radius:12px; transform:scale(.92); }
     .backbtn .ms { font-size:28px; }
@@ -311,8 +311,11 @@ function openVersion(id) {
   openedId = id; renderDetail(id);
   document.body.classList.add('in-detail');
   document.getElementById('screen-detail').scrollTop = 0;
+  notifyEmbedDetail(true);
 }
-function closeVersion() { openedId = null; document.body.classList.remove('in-detail'); }
+function closeVersion() { openedId = null; document.body.classList.remove('in-detail'); notifyEmbedDetail(false); }
+// Báo cho app cha biết đang mở/đóng chi tiết một phiên bản để cha ẩn/hiện thanh đầu của Settings
+function notifyEmbedDetail(on) { try { if (window.parent !== window) window.parent.postMessage({ embedDetail: !!on }, '*'); } catch (e) {} }
 document.getElementById('back').addEventListener('click', closeVersion);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && openedId) closeVersion(); });
 
@@ -370,6 +373,7 @@ function setLang(l) { currentLang = l === 'en' ? 'en' : 'vi'; renderStatic(); if
 function applyFontFactor(v){var n=parseFloat(v);if(!(n>0))return;document.documentElement.style.setProperty('--font-scale-factor',String(n));}
 window.addEventListener('message', ev => {
   const d = ev.data; if (!d) return;
+  if (typeof d === 'object' && d.embedBack) { if (document.body.classList.contains('in-detail')) closeVersion(); else notifyEmbedDetail(false); return; }
   if (typeof d === 'object' && Array.isArray(d.changelogNew)) { newIds = d.changelogNew.map(String); if (versionIds.length) renderList(); return; }
   if (typeof d === 'object' && d.fontScale) { applyFontFactor(d.fontScale); return; }
   if (typeof d === 'object' && d.font) applyAppFont(d.font);

@@ -762,6 +762,7 @@ SOFTWARE.</pre>
 
             // Animate Main View Out
             mainView.classList.add('opacity-0', '-translate-x-8');
+            notifyEmbedDetail(true);
             
             setTimeout(() => {
                 mainView.classList.add('hidden');
@@ -795,6 +796,7 @@ SOFTWARE.</pre>
             const detailView = document.getElementById('detailView');
 
             detailView.classList.add('opacity-0', 'translate-x-8');
+            notifyEmbedDetail(false);
 
             setTimeout(() => {
                 detailView.classList.add('hidden');
@@ -857,9 +859,12 @@ SOFTWARE.</pre>
 
         // Hệ số cỡ chữ do app cha gửi sang: { fontScale: <hệ số> } -> cỡ gốc x hệ số
         function applyFontFactor(v) { var n = parseFloat(v); if (!(n > 0)) return; document.documentElement.style.setProperty('--font-scale-factor', String(n)); }
+        // Báo cho app cha biết đang mở/đóng chi tiết một mục để cha ẩn/hiện thanh đầu của Settings
+        function notifyEmbedDetail(on) { try { if (window.parent !== window) window.parent.postMessage({ embedDetail: !!on }, '*'); } catch (e) {} }
         // PostMessage Event Listener
         window.addEventListener('message', (event) => {
             const data = event.data;
+            if (data && typeof data === 'object' && data.embedBack) { if (!document.getElementById('detailView').classList.contains('hidden')) closeFeatureDetail(); else notifyEmbedDetail(false); return; }
             if (data && typeof data === 'object' && 'changelogDot' in data) { document.getElementById('whatsNewBtn').classList.toggle('has-dot', !!data.changelogDot); return; }
             if (data && typeof data === 'object' && data.fontScale) { applyFontFactor(data.fontScale); return; }
             if (data && typeof data === 'object' && data.font) { applyAppFont(data.font); return; }

@@ -72,7 +72,7 @@
                 else close();
             }
         });
-        root.querySelectorAll('.ss-tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+        root.querySelectorAll('.ss-tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab, true)));
         $('ss-edit').addEventListener('click', editMetadata);
         $('ss-play').addEventListener('click', playNow);
         $('ss-like').addEventListener('click', () => { if (track && window.__toggleLiked) { window.__toggleLiked(track); syncLike(); } });
@@ -103,7 +103,35 @@
         grip.addEventListener('pointercancel', end);
     }
 
-    function setTab(t) {
+    // Trượt nội dung tab xuống -> đổi -> (đợi tải xong) -> trượt lên lại; giữ nguyên thanh tab và nền tối
+    window.__tabSlide = window.__tabSlide || function (getEl, swap, ready) {
+        const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const el0 = getEl();
+        if (!el0 || reduce || !el0.animate) { swap(); return; }
+        const dist = Math.max(60, Math.min(el0.offsetHeight || 200, 260));
+        const out = el0.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(' + dist + 'px)', opacity: 0 }], { duration: 180, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+        out.onfinish = async () => {
+            swap();
+            const el1 = getEl() || el0;
+            el1.style.opacity = '0';
+            try { if (ready) await Promise.race([Promise.resolve(ready()), new Promise(r => setTimeout(r, 1200))]); } catch (e) {}
+            try { out.cancel(); } catch (e) {}
+            el1.style.opacity = '';
+            el1.animate([{ transform: 'translateY(' + dist + 'px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.2,.9,.25,1)' });
+        };
+    };
+
+    function setTab(t, animate) {
+        if (animate && t !== tab) {
+            const body = root.querySelector('.ss-body');
+            let p = null;
+            window.__tabSlide(() => body, () => { applyTab(t); p = t === 'info' ? infoPromise : null; }, () => p);
+            return;
+        }
+        applyTab(t);
+    }
+    let infoPromise = null;
+    function applyTab(t) {
         tab = t;
         root.querySelectorAll('.ss-tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
         const pOpt = root.querySelector('#ss-pane-options');
@@ -114,7 +142,7 @@
         pInf.style.display = t === 'info' ? 'block' : 'none';
         const body = root.querySelector('.ss-body');
         if (body) body.scrollTop = 0;
-        if (t === 'info') loadInfo();
+        if (t === 'info') infoPromise = loadInfo();
     }
 
     function renderInfoCards(items) {

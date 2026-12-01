@@ -1644,7 +1644,7 @@
         html.reduce-motion.st-mui #settings-dialog:not(.searching) #settings-header h2 { transition: none !important; }
         html.st-mui #settings-dialog.st-m-detail:not(.searching) .st-title-normal { display: none; }
         html.st-mui #settings-dialog.st-m-detail:not(.searching) .st-title-m { display: inline; }
-        html.st-mui #settings-dialog.st-m-detail .st-pane-about .cl-header:not(:has(#cl-back-btn-wrap.show)) { display: none !important; }
+        html.st-mui #settings-dialog.st-m-detail .st-pane-about .cl-header { display: none !important; }
         html.st-mui #settings-dialog:not(.st-m-detail):not(.searching) .st-pane { display: none !important; }
         html.st-mui #settings-dialog:not(.st-m-detail):not(.searching) #st-m-list { display: flex; }
         html.st-mui #settings-dialog:not(.st-m-detail):not(.searching) #st-m-bigtitle { display: block; }
@@ -2870,3 +2870,20 @@ html:not(.no-glass) #cd-sheet .cd-scrim { -webkit-backdrop-filter: blur(8px); ba
   flex: 1.15; border-radius: 23px;
   background: var(--md-sys-color-primary, #d0bcff); color: var(--md-sys-color-on-primary, #381e72);
 }
+
+/* ===== Back / Settings animation ===== */
+/* Đóng Settings: thu nhỏ về giữa rồi biến mất (nút đóng, nút quay lại trong trang, hoặc vuốt back) */
+#settings-overlay.closing { transition: opacity .3s ease .06s, visibility 0s linear .36s; }
+#settings-overlay.closing .cl-dialog { transition: transform .3s cubic-bezier(.4,0,.9,.5), opacity .24s ease .06s; }
+html.m-ui #settings-overlay.closing .cl-dialog { transform: scale(.72); opacity: 0; }
+html.reduce-motion #settings-overlay.closing, html.reduce-motion #settings-overlay.closing .cl-dialog { transition: none; }
+/* Xem trước quay về trang chính: danh sách danh mục hiện phía sau trang chi tiết đang trượt ra */
+html.st-mui #settings-dialog.pb-peek .st-content { position: relative; overflow: hidden; }
+html.st-mui #settings-dialog.pb-peek #st-m-bigtitle { display: block !important; position: absolute; left: 0; right: 0; top: 0; z-index: 0; }
+html.st-mui #settings-dialog.pb-peek #st-m-list { display: flex !important; position: absolute; left: 0; right: 0; top: 56px; z-index: 0; }
+html.st-mui #settings-dialog.pb-peek .st-pane.active { animation: none !important; position: relative; z-index: 2; background: var(--md-sys-color-surface); min-height: 100%; }
+/* About / Changelog: khi mở chi tiết một mục thì thanh đầu của Settings trượt lên và ẩn đi */
+#settings-dialog { --st-hdr-h: 68px; }
+#settings-dialog #settings-header, html.st-mui #settings-dialog:not(.searching) #settings-header { transition: margin-top .34s cubic-bezier(.2,0,0,1), opacity .22s ease, background .22s ease; }
+#settings-dialog.st-embed-detail #settings-header { margin-top: calc(-1 * var(--st-hdr-h)); opacity: 0; pointer-events: none; }
+html.reduce-motion #settings-dialog #settings-header, html.reduce-motion.st-mui #settings-dialog:not(.searching) #settings-header { transition: none; }
