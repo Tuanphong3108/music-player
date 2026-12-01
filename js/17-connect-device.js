@@ -206,7 +206,7 @@
         if (act === 'tab') {
             if (b.dataset.tab === tab) return;
             const go = () => { tab = b.dataset.tab; lastSig = ''; render(true); if (tab === 'devices') startScan(); };
-            if (window.__tabSlide) window.__tabSlide(() => root.querySelector('#cd-body'), go, () => new Promise(r => setTimeout(r, 120)));
+            if (window.__tabSlide) window.__tabSlide(root.querySelector('.cd-box'), () => root.querySelector('.cd-foot-bar'), go, () => new Promise(r => setTimeout(r, 120)));
             else go();
             return;
         }
