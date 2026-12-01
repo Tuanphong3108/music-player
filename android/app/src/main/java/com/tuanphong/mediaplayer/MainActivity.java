@@ -58,7 +58,6 @@ public class MainActivity extends Activity {
     private final Map<String, File> cachedMediaFiles = new java.util.concurrent.ConcurrentHashMap<>();
     // Thế hệ quét thư viện: tăng lên khi bắt đầu quét mới hoặc huỷ quét -> các lượt quét cũ tự dừng và không đẩy kết quả nữa
     private final java.util.concurrent.atomic.AtomicInteger scanGen = new java.util.concurrent.atomic.AtomicInteger(0);
-    private final ThreadLocal<Integer> myScanGen = new ThreadLocal<>();
     private final java.util.concurrent.atomic.AtomicInteger nextId = new java.util.concurrent.atomic.AtomicInteger(1);
     private boolean pageReady = false;
     private final List<JSONObject> pending = new ArrayList<>();
@@ -2808,13 +2807,11 @@ public class MainActivity extends Activity {
         return "audio/mpeg";
     }
 
-    private volatile boolean scanNoMedia = false;
-
     private void walkStorageForAudio(File dir, int depth, java.util.Set<String> excluded,
-                                     boolean autoScanLrc, java.util.Map<String, String> lrcByStem,
+                                     boolean autoScanLrc, boolean scanNoMedia, int gen,
+                                     java.util.Map<String, String> lrcByStem,
                                      List<File> outAudio, java.util.Set<String> visitedDirs) {
-        Integer mg = myScanGen.get();
-        if (mg != null && mg != scanGen.get()) return;
+        if (gen != scanGen.get()) return;
         if (dir == null || depth > 24 || !dir.isDirectory() || !dir.canRead()) return;
         String dirPath = dir.getAbsolutePath();
         if (dirPath.contains("/.")) return;
@@ -2840,7 +2837,7 @@ public class MainActivity extends Activity {
             if (nm == null || nm.startsWith(".")) continue;
             if (ch.isDirectory()) {
                 if (!scanNoMedia && new File(ch, ".nomedia").exists()) continue;
-                walkStorageForAudio(ch, depth + 1, excluded, autoScanLrc, lrcByStem, outAudio, visitedDirs);
+                walkStorageForAudio(ch, depth + 1, excluded, autoScanLrc, scanNoMedia, gen, lrcByStem, outAudio, visitedDirs);
             } else if (ch.isFile() && ch.length() > 0) {
                 String ln = nm.toLowerCase();
                 if (autoScanLrc && ln.endsWith(".lrc")) {
@@ -2864,7 +2861,6 @@ public class MainActivity extends Activity {
         }
         final int gen = scanGen.incrementAndGet();
         new Thread(() -> {
-            myScanGen.set(gen);
             // Dọn trước các tệp nhạc chuông/thông báo/báo thức do Media Player tạo ra nếu không còn là mặc định của hệ thống
             cleanupUnusedManagedSoundsSync(this, null);
             java.util.Set<String> managedSoundKeys = loadManagedSoundKeys();
@@ -2875,7 +2871,7 @@ public class MainActivity extends Activity {
             int minDurSec = Math.max(0, appSp.getInt("min_duration_sec", 0));
             long minDurMs = minDurSec * 1000L;
             boolean autoScanLrc = appSp.getBoolean("auto_scan_lrc", true);
-            scanNoMedia = appSp.getBoolean("scan_nomedia", false);
+            final boolean scanNoMedia = appSp.getBoolean("scan_nomedia", false);
             java.util.Map<String, String> lrcByStem = new java.util.HashMap<>();
             if (autoScanLrc) try {
                 // Quét cả tệp .lrc qua MediaStore.Files nếu có quyền để tự ghép lời bài hát
@@ -3051,6 +3047,7 @@ public class MainActivity extends Activity {
             if (!phase1.isEmpty()) {
                 final List<JSONObject> batch1 = phase1;
                 runOnUiThread(() -> {
+                    if (gen != scanGen.get()) return;
                     if (clearedInPhase1) {
                         callJs("window.__clearLibraryTracksBeforeScan&&window.__clearLibraryTracksBeforeScan()");
                     }
@@ -3069,7 +3066,7 @@ public class MainActivity extends Activity {
                 File extRoot = android.os.Environment.getExternalStorageDirectory();
                 if (extRoot != null && extRoot.exists() && extRoot.canRead()) {
                     java.util.Set<String> visited = new java.util.HashSet<>();
-                    walkStorageForAudio(extRoot, 0, excluded, autoScanLrc, lrcByStem, fsAudioFiles, visited);
+                    walkStorageForAudio(extRoot, 0, excluded, autoScanLrc, scanNoMedia, gen, lrcByStem, fsAudioFiles, visited);
                     // Thẻ SD / ổ USB: gốc suy ra từ thư mục riêng của app trên từng volume (…/Android/data/<pkg>/files)
                     try {
                         File[] vols = getExternalFilesDirs(null);
@@ -3080,7 +3077,7 @@ public class MainActivity extends Activity {
                             if (ai <= 0) continue;
                             File vr = new File(vp.substring(0, ai));
                             if (vr.equals(extRoot)) continue;
-                            walkStorageForAudio(vr, 0, excluded, autoScanLrc, lrcByStem, fsAudioFiles, visited);
+                            walkStorageForAudio(vr, 0, excluded, autoScanLrc, scanNoMedia, gen, lrcByStem, fsAudioFiles, visited);
                         }
                     } catch (Throwable ignored) {}
                 }
