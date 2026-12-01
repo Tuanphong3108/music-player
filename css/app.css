@@ -2887,3 +2887,13 @@ html.st-mui #settings-dialog.pb-peek .st-pane.active { animation: none !importan
 #settings-dialog #settings-header, html.st-mui #settings-dialog:not(.searching) #settings-header { transition: margin-top .34s cubic-bezier(.2,0,0,1), opacity .22s ease, background .22s ease; }
 #settings-dialog.st-embed-detail #settings-header { margin-top: calc(-1 * var(--st-hdr-h)); opacity: 0; pointer-events: none; }
 html.reduce-motion #settings-dialog #settings-header, html.reduce-motion.st-mui #settings-dialog:not(.searching) #settings-header { transition: none; }
+
+/* Chuyển tab trong bottom sheet: thanh tab/nút và khung nền nằm TRÊN nội dung để nội dung trượt không đè lên */
+#ss-root .ss-body { position: relative; z-index: 1; }
+#ss-root .ss-tabs { position: relative; z-index: 3; isolation: isolate; }
+#ss-root .ss-tabs::before { content: ''; position: absolute; z-index: -1; left: -16px; right: -16px; top: -10px; bottom: calc(-14px - env(safe-area-inset-bottom, 0px)); background: var(--md-sys-color-surface-container-low, var(--md-sys-color-surface)); border-radius: 0; pointer-events: none; }
+#ss-root .ss-tabs::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--md-sys-color-surface-container, var(--md-sys-color-surface-variant)); pointer-events: none; }
+#ss-root .ss-tabs { background: transparent; }
+#cd-sheet .cd-body { position: relative; z-index: 1; }
+#cd-sheet .cd-foot-bar { position: relative; z-index: 3; }
+#cd-sheet .cd-head { position: relative; z-index: 3; }

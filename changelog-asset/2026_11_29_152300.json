@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Quản lý nhạc: thêm công tắc \"Quét cả thư mục có .nomedia\" (mặc định Tắt). Bottom sheet: đổi tab trượt cả khung nội dung xuống, thanh tab và khung nền nằm trên nên không bị đè",
+      "icon": "folder_off"
+    },
+    {
       "content": "Getting Started: khi hiện sẽ dừng quét thư viện và tạm dừng nhạc, kết thúc xong quét lại từ đầu; quét đủ hơn (không bị sót khi quét chồng, có cả thẻ SD/ổ USB)",
       "icon": "rocket_launch"
     },
@@ -131,6 +135,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Library: added \"Scan folders with .nomedia\" switch (off by default). Bottom sheets: tab switches slide the whole content frame down, with the tab bar and frame layered above so nothing overlaps",
+      "icon": "folder_off"
+    },
     {
       "content": "Getting Started: while shown, library scanning stops and playback pauses; when it ends the library is rescanned from scratch; more thorough scanning (no misses from overlapping scans, includes SD card/USB storage)",
       "icon": "rocket_launch"

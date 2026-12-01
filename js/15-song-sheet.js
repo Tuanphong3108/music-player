@@ -104,10 +104,12 @@
     }
 
     // Trượt nội dung tab xuống -> đổi -> (đợi tải xong) -> trượt lên lại; giữ nguyên thanh tab và nền tối
-    window.__tabSlide = window.__tabSlide || function (getEl, swap, ready) {
+    window.__tabSlide = window.__tabSlide || function (getEl, swap, ready, clipEl) {
         const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
         const el0 = getEl();
         if (!el0 || reduce || !el0.animate) { swap(); return; }
+        const clip = (on) => { if (clipEl) clipEl.style.clipPath = on ? 'inset(-24px -90px 0 -90px)' : ''; };
+        clip(true);
         const dist = Math.max(60, Math.min(el0.offsetHeight || 200, 260));
         const out = el0.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(' + dist + 'px)', opacity: 0 }], { duration: 180, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
         out.onfinish = async () => {
@@ -117,15 +119,17 @@
             try { if (ready) await Promise.race([Promise.resolve(ready()), new Promise(r => setTimeout(r, 1200))]); } catch (e) {}
             try { out.cancel(); } catch (e) {}
             el1.style.opacity = '';
-            el1.animate([{ transform: 'translateY(' + dist + 'px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.2,.9,.25,1)' });
+            const inA = el1.animate([{ transform: 'translateY(' + dist + 'px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.2,.9,.25,1)' });
+            inA.onfinish = inA.oncancel = () => clip(false);
         };
     };
 
+    function boxEl0() { return root && root.querySelector('#ss-box'); }
     function setTab(t, animate) {
         if (animate && t !== tab) {
             const body = root.querySelector('.ss-body');
             let p = null;
-            window.__tabSlide(() => body, () => { applyTab(t); p = t === 'info' ? infoPromise : null; }, () => p);
+            window.__tabSlide(() => body, () => { applyTab(t); p = t === 'info' ? infoPromise : null; }, () => p, boxEl0());
             return;
         }
         applyTab(t);

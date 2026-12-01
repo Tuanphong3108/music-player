@@ -2808,6 +2808,8 @@ public class MainActivity extends Activity {
         return "audio/mpeg";
     }
 
+    private volatile boolean scanNoMedia = false;
+
     private void walkStorageForAudio(File dir, int depth, java.util.Set<String> excluded,
                                      boolean autoScanLrc, java.util.Map<String, String> lrcByStem,
                                      List<File> outAudio, java.util.Set<String> visitedDirs) {
@@ -2837,7 +2839,7 @@ public class MainActivity extends Activity {
             String nm = ch.getName();
             if (nm == null || nm.startsWith(".")) continue;
             if (ch.isDirectory()) {
-                // Không bỏ qua thư mục có .nomedia: nhiều app (vd. Minecraft) tự tạo tệp này dù thư mục chứa nhạc người dùng cần thấy
+                if (!scanNoMedia && new File(ch, ".nomedia").exists()) continue;
                 walkStorageForAudio(ch, depth + 1, excluded, autoScanLrc, lrcByStem, outAudio, visitedDirs);
             } else if (ch.isFile() && ch.length() > 0) {
                 String ln = nm.toLowerCase();
@@ -2873,6 +2875,7 @@ public class MainActivity extends Activity {
             int minDurSec = Math.max(0, appSp.getInt("min_duration_sec", 0));
             long minDurMs = minDurSec * 1000L;
             boolean autoScanLrc = appSp.getBoolean("auto_scan_lrc", true);
+            scanNoMedia = appSp.getBoolean("scan_nomedia", false);
             java.util.Map<String, String> lrcByStem = new java.util.HashMap<>();
             if (autoScanLrc) try {
                 // Quét cả tệp .lrc qua MediaStore.Files nếu có quyền để tự ghép lời bài hát
@@ -4995,6 +4998,11 @@ public class MainActivity extends Activity {
             } catch (Throwable ignored) {}
             int mode = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
             return mode == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        @JavascriptInterface
+        public void setScanNoMedia(boolean on) {
+            getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean("scan_nomedia", on).apply();
         }
 
         @JavascriptInterface

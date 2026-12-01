@@ -746,6 +746,20 @@
                         </md-switch>
                     </div>
 
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:16px;">
+                        <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0;">
+                            <span class="material-symbols-rounded" style="color:var(--md-sys-color-on-surface-variant);">folder_off</span>
+                            <div style="display:flex; flex-direction:column; gap:3px; flex:1; min-width:0;">
+                                <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lib.scan_nomedia">Quét cả thư mục có .nomedia</span>
+                                <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.65;" data-i18n="lib.scan_nomedia_desc">Tìm nhạc cả trong thư mục có tệp .nomedia (vd. resource pack Minecraft). Bật xong hãy quét lại thư viện.</span>
+                            </div>
+                        </div>
+                        <md-switch icons id="lib-scan-nomedia">
+                            <span class="material-symbols-rounded" slot="on-icon">check</span>
+                            <span class="material-symbols-rounded" slot="off-icon">close</span>
+                        </md-switch>
+                    </div>
+
                     <div class="lib-sec-hdr" data-i18n="lib.sec_lyrics">Quản lý lời bài hát</div>
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:16px;">
                         <div style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:0;">

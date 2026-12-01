@@ -1537,7 +1537,7 @@
             (function initMobileMusicManagement() {
                 const LIB_KEY = 'settings_mobile_library_v1';
                 const defLib = {
-                    minDur: 0, minTracks: 1, artCache: 200, autoScanLrc: true,
+                    minDur: 0, minTracks: 1, artCache: 200, autoScanLrc: true, scanNoMedia: false,
                     lyricsPriority: 'embedded', charDelims: '/, ;, +, &',
                     wordDelims: 'featuring, feat., feat, ft., ft, vs., x',
                     extractTitle: true, groupAlbumArtist: false
@@ -1556,6 +1556,7 @@
                         if (window.AndroidBridge && typeof window.AndroidBridge.setLibraryScanPrefs === 'function') {
                             window.AndroidBridge.setLibraryScanPrefs(Number(libCfg.minDur) || 0, !!libCfg.autoScanLrc);
                         }
+                        if (window.AndroidBridge && typeof window.AndroidBridge.setScanNoMedia === 'function') window.AndroidBridge.setScanNoMedia(!!libCfg.scanNoMedia);
                         if (window.AndroidBridge && typeof window.AndroidBridge.setArtCacheLimit === 'function') {
                             window.AndroidBridge.setArtCacheLimit(Number(libCfg.artCache) || 200);
                         }
@@ -1597,6 +1598,12 @@
                     cacheSl.value = libCfg.artCache; cacheVal.textContent = libCfg.artCache + ' MB';
                     cacheSl.addEventListener('input', () => { libCfg.artCache = +cacheSl.value; cacheVal.textContent = libCfg.artCache + ' MB'; saveLibCfg(); });
                 }
+                const noMediaSw = document.getElementById('lib-scan-nomedia');
+                if (noMediaSw) {
+                    noMediaSw.selected = !!libCfg.scanNoMedia;
+                    noMediaSw.addEventListener('change', () => { libCfg.scanNoMedia = !!noMediaSw.selected; saveLibCfg(); });
+                }
+                try { if (window.AndroidBridge && typeof window.AndroidBridge.setScanNoMedia === 'function') window.AndroidBridge.setScanNoMedia(!!libCfg.scanNoMedia); } catch (e) {}
                 if (autoLrcSw) {
                     autoLrcSw.addEventListener('change', () => {
                         if (libCfg.lyricsPriority === 'local') { syncAutoLrcLock(); return; }
