@@ -1532,6 +1532,10 @@
                         moreBtn.addEventListener('click', (e) => {
                             e.stopPropagation();
                             if (isReorderMode) return;
+                            if (document.documentElement.classList.contains('m-ui') && typeof window.__openQueueTrackSheet === 'function') {
+                                window.__openQueueTrackSheet(track, item);
+                                return;
+                            }
                             const api = document.__ctxMenuApi;
                             const isSameOpen = api && api.isOpen() && targetMenuIndex === index;
                             if (isSameOpen) {
