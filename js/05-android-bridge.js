@@ -1474,7 +1474,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_12_01_claude_logic_fixes', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_12_01_tab_slide_up_fix', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
