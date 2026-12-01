@@ -241,6 +241,10 @@
         function showGettingStartedOverlay() {
             gettingStartedIframe.src = 'getting_started.html';
             gettingStartedOverlay.style.display = 'block';
+            // Đang ở màn hình Getting Started: dừng quét thư viện và tạm dừng nhạc; quét lại từ đầu khi kết thúc
+            try { if (window.AndroidBridge && typeof window.AndroidBridge.cancelLibraryScan === 'function') window.AndroidBridge.cancelLibraryScan(); } catch (err) {}
+            try { if (typeof window.__setMobileLibRefreshing === 'function') ['native', 'manual', 'ptr'].forEach(k => window.__setMobileLibRefreshing(false, k)); } catch (err) {}
+            try { if (typeof audio !== 'undefined' && audio && !audio.paused) audio.pause(); } catch (err) {}
             if (typeof window.__hideLoadingImmediate === 'function') window.__hideLoadingImmediate();
         }
         function openAndroidPermGateIfNeeded() {
@@ -372,7 +376,7 @@
                 else if (d.type === 'gs-perm-gate-done') {
                     closeGettingStarted(() => {
                         if (window.AndroidBridge && typeof window.AndroidBridge.scanAllDeviceAudio === 'function') {
-                            try { window.AndroidBridge.scanAllDeviceAudio(false); } catch (err) {}
+                            try { window.AndroidBridge.scanAllDeviceAudio(true); } catch (err) {}
                         }
                     });
                 }

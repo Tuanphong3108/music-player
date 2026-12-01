@@ -56,6 +56,9 @@ public class MainActivity extends Activity {
     }
     private final Map<String, Long> servedAlbumIds = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<String, File> cachedMediaFiles = new java.util.concurrent.ConcurrentHashMap<>();
+    // Thế hệ quét thư viện: tăng lên khi bắt đầu quét mới hoặc huỷ quét -> các lượt quét cũ tự dừng và không đẩy kết quả nữa
+    private final java.util.concurrent.atomic.AtomicInteger scanGen = new java.util.concurrent.atomic.AtomicInteger(0);
+    private final ThreadLocal<Integer> myScanGen = new ThreadLocal<>();
     private final java.util.concurrent.atomic.AtomicInteger nextId = new java.util.concurrent.atomic.AtomicInteger(1);
     private boolean pageReady = false;
     private final List<JSONObject> pending = new ArrayList<>();
@@ -2808,6 +2811,8 @@ public class MainActivity extends Activity {
     private void walkStorageForAudio(File dir, int depth, java.util.Set<String> excluded,
                                      boolean autoScanLrc, java.util.Map<String, String> lrcByStem,
                                      List<File> outAudio, java.util.Set<String> visitedDirs) {
+        Integer mg = myScanGen.get();
+        if (mg != null && mg != scanGen.get()) return;
         if (dir == null || depth > 24 || !dir.isDirectory() || !dir.canRead()) return;
         String dirPath = dir.getAbsolutePath();
         if (dirPath.contains("/.")) return;
@@ -2855,7 +2860,9 @@ public class MainActivity extends Activity {
             callJs("window.__onAndroidLibraryScanDone&&window.__onAndroidLibraryScanDone(0, true)");
             return;
         }
+        final int gen = scanGen.incrementAndGet();
         new Thread(() -> {
+            myScanGen.set(gen);
             // Dọn trước các tệp nhạc chuông/thông báo/báo thức do Media Player tạo ra nếu không còn là mặc định của hệ thống
             cleanupUnusedManagedSoundsSync(this, null);
             java.util.Set<String> managedSoundKeys = loadManagedSoundKeys();
@@ -3036,6 +3043,7 @@ public class MainActivity extends Activity {
                 }
             } catch (Throwable ignored) {}
 
+            if (gen != scanGen.get()) return;
             final boolean clearedInPhase1 = clearExisting;
             if (!phase1.isEmpty()) {
                 final List<JSONObject> batch1 = phase1;
@@ -3047,7 +3055,7 @@ public class MainActivity extends Activity {
                     final int CH = 500;
                     for (int from = 0; from < batch1.size(); from += CH) {
                         final List<JSONObject> part = new ArrayList<>(batch1.subList(from, Math.min(batch1.size(), from + CH)));
-                        pingHandler.postDelayed(() -> { pending.addAll(part); flushPending(); }, from == 0 ? 0 : (from / CH) * 60L);
+                        pingHandler.postDelayed(() -> { if (gen != scanGen.get()) return; pending.addAll(part); flushPending(); }, from == 0 ? 0 : (from / CH) * 60L);
                     }
                 });
             }
@@ -3057,10 +3065,25 @@ public class MainActivity extends Activity {
             try {
                 File extRoot = android.os.Environment.getExternalStorageDirectory();
                 if (extRoot != null && extRoot.exists() && extRoot.canRead()) {
-                    walkStorageForAudio(extRoot, 0, excluded, autoScanLrc, lrcByStem, fsAudioFiles, new java.util.HashSet<>());
+                    java.util.Set<String> visited = new java.util.HashSet<>();
+                    walkStorageForAudio(extRoot, 0, excluded, autoScanLrc, lrcByStem, fsAudioFiles, visited);
+                    // Thẻ SD / ổ USB: gốc suy ra từ thư mục riêng của app trên từng volume (…/Android/data/<pkg>/files)
+                    try {
+                        File[] vols = getExternalFilesDirs(null);
+                        if (vols != null) for (File vd : vols) {
+                            if (vd == null) continue;
+                            String vp = vd.getAbsolutePath();
+                            int ai = vp.indexOf("/Android/");
+                            if (ai <= 0) continue;
+                            File vr = new File(vp.substring(0, ai));
+                            if (vr.equals(extRoot)) continue;
+                            walkStorageForAudio(vr, 0, excluded, autoScanLrc, lrcByStem, fsAudioFiles, visited);
+                        }
+                    } catch (Throwable ignored) {}
                 }
             } catch (Throwable ignored) {}
 
+            if (gen != scanGen.get()) return;
             List<JSONObject> phase2 = new ArrayList<>();
             for (File f : fsAudioFiles) {
                 try {
@@ -3108,6 +3131,7 @@ public class MainActivity extends Activity {
             final boolean needClearHere = clearedInPhase1 && phase1.isEmpty();
             final List<JSONObject> batch2 = phase2;
             runOnUiThread(() -> {
+                if (gen != scanGen.get()) return;
                 if (needClearHere) {
                     callJs("window.__clearLibraryTracksBeforeScan&&window.__clearLibraryTracksBeforeScan()");
                 }
@@ -3115,7 +3139,7 @@ public class MainActivity extends Activity {
                     pending.addAll(batch2);
                     flushPending();
                 }
-                pingHandler.postDelayed(() -> callJs("window.__onAndroidLibraryScanDone&&window.__onAndroidLibraryScanDone(" + totalCount + ", false)"), doneDelay);
+                pingHandler.postDelayed(() -> { if (gen != scanGen.get()) return; callJs("window.__onAndroidLibraryScanDone&&window.__onAndroidLibraryScanDone(" + totalCount + ", false)"); }, doneDelay);
             });
         }).start();
     }
@@ -4805,6 +4829,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setSetupDoneNative(boolean done) {
             getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean("gs_done", done).apply();
+        }
+
+        /** Huỷ lượt quét thư viện đang chạy (vd: lúc màn hình Getting Started hiện) */
+        @JavascriptInterface
+        public void cancelLibraryScan() {
+            scanGen.incrementAndGet();
         }
 
         @JavascriptInterface

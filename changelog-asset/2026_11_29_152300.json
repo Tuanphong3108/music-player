@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Getting Started: khi hiện sẽ dừng quét thư viện và tạm dừng nhạc, kết thúc xong quét lại từ đầu; quét đủ hơn (không bị sót khi quét chồng, có cả thẻ SD/ổ USB)",
+      "icon": "rocket_launch"
+    },
+    {
       "content": "Animation back/đóng: Cài đặt xem trước khi quay về trang chính và thu nhỏ về giữa khi đóng (hết lỗi bo góc), bottom sheet (Connect Devices, Thông tin bài hát) thu nhỏ sát đáy rồi trượt xuống, đổi tab trượt nội dung xuống rồi trượt lên, menu tuỳ chỉnh thu nhỏ khi đóng. Giới thiệu/Changelog: thanh đầu ẩn khi mở mục, tiêu đề dính trên cùng, nút quay lại thoát mục đang mở trước",
       "icon": "animation"
     },
@@ -127,6 +131,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Getting Started: while shown, library scanning stops and playback pauses; when it ends the library is rescanned from scratch; more thorough scanning (no misses from overlapping scans, includes SD card/USB storage)",
+      "icon": "rocket_launch"
+    },
     {
       "content": "Back/close animations: Settings previews returning to the main page and shrinks to center on close (fixed rounded-corner bug), bottom sheets (Connect Devices, song Info) shrink at the bottom edge then slide down, tab switches slide content down and back up, custom menus shrink on close. About/Changelog: top bar hides when an item is open, header sticks to the top, back exits the open item first",
       "icon": "animation"
