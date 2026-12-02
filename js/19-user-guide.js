@@ -78,7 +78,7 @@
     async function ensureData() {
         if (guideData) return guideData;
         if (loadingPromise) return loadingPromise;
-        const CACHE_KEY = 'mp_guide_data_cache_v4';
+        const CACHE_KEY = 'mp_guide_data_cache_v5';
         loadingPromise = (async () => {
             try {
                 const res = await fetch('./guide-data.json', { cache: 'no-cache' });
@@ -296,7 +296,7 @@
                     <div class="gd-bk-node"><span class="material-symbols-rounded">${isAnd ? 'smartphone' : 'computer'}</span></div>
                     <div class="gd-bk-flow">
                         <div class="gd-bk-track"></div>
-                        <span class="gd-bk-packet">.json</span>
+                        <span class="gd-bk-packet">.mepl</span>
                     </div>
                     <div class="gd-bk-node on">
                         <span class="material-symbols-rounded">folder</span>
