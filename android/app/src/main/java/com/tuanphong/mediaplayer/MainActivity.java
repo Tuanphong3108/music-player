@@ -5083,6 +5083,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String peekNativeListeningLog(int maxCount) {
+            return ListeningLogStore.peekJson(getApplicationContext(), maxCount);
+        }
+
+        @JavascriptInterface
+        public void ackNativeListeningLog(int count) {
+            ListeningLogStore.acknowledge(getApplicationContext(), count);
+        }
+
+        @JavascriptInterface
         public void setExcludedDirectoriesJson(String jsonArr) {
             try {
                 JSONArray arr = new JSONArray(jsonArr == null ? "[]" : jsonArr);
