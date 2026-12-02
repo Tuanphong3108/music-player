@@ -469,6 +469,35 @@
         return filtered;
     }
 
+    function hasNativeHistoryStore() {
+        const ab = window.AndroidBridge;
+        return !!(window.IS_ANDROID_APP && ab && typeof ab.readNativeListeningHistory === 'function' && typeof ab.writeNativeListeningHistory === 'function');
+    }
+
+    function readHistoryNativeMepl() {
+        if (!hasNativeHistoryStore()) return null;
+        try {
+            const raw = window.AndroidBridge.readNativeListeningHistory();
+            if (!raw) return null;
+            return JSON.parse(raw);
+        } catch (e) { return null; }
+    }
+
+    function writeHistoryNativeMepl(events, sync) {
+        if (!hasNativeHistoryStore()) return false;
+        try {
+            const packed = packHistoryV2(events);
+            return !!window.AndroidBridge.writeNativeListeningHistory(JSON.stringify(packed), !!sync);
+        } catch (e) { return false; }
+    }
+
+    async function persistHistoryStore(events, immediate) {
+        if (hasNativeHistoryStore()) {
+            return writeHistoryNativeMepl(events, !!immediate);
+        }
+        return await writeHistoryIdb(events);
+    }
+
     async function writeHistoryIdb(events) {
         try {
             const db = await openHistoryDb();
@@ -521,12 +550,12 @@
             const recent = clean.length > LS_RECENT_BACKUP_LIMIT ? clean.slice(clean.length - LS_RECENT_BACKUP_LIMIT) : clean;
             localStorage.setItem(HISTORY_KEY, JSON.stringify(recent));
         } catch (e) {}
-        // Persist full 3.5-year history into IndexedDB (debounced unless immediate)
+        // Persist full 3.5-year history into Native internal .mepl (Android) or IndexedDB (Web/PC)
         clearTimeout(historySaveTimer);
         if (immediate) {
-            writeHistoryIdb(clean);
+            persistHistoryStore(clean, true);
         } else {
-            historySaveTimer = setTimeout(() => { writeHistoryIdb(historyMem || []); }, 500);
+            historySaveTimer = setTimeout(() => { persistHistoryStore(historyMem || [], false); }, 500);
         }
     }
 
@@ -605,7 +634,7 @@
                         }
                         totalMerged++;
                     }
-                    const persisted = await writeHistoryIdb(pruneHistoryInPlace(hist));
+                    const persisted = await persistHistoryStore(pruneHistoryInPlace(hist), true);
                     saveHistory(hist, !persisted);
                 }
                 // Acknowledge only after WebView has persisted this batch
@@ -625,33 +654,32 @@
     }
 
     async function hydrateHistoryFromIdb() {
-        const idbBlob = await readHistoryIdb();
+        const nativeBlob = readHistoryNativeMepl();
+        const nativeEvents = unpackHistoryV2(nativeBlob);
+        const idbBlob = nativeEvents.length ? null : await readHistoryIdb();
         const idbEvents = unpackHistoryV2(idbBlob);
         const lsEvents = loadHistoryFromLocalStorage();
-        let merged = idbEvents.length ? idbEvents : [];
+        let merged = nativeEvents.length ? nativeEvents : (idbEvents.length ? idbEvents : []);
 
-        // Merge any events present in localStorage that are newer than IDB (or initial one-time migration)
-        if (lsEvents.length) {
-            if (!merged.length) {
-                merged = lsEvents.slice();
-            } else {
-                const lastIdbTs = merged[merged.length - 1]?.ts || 0;
-                const extra = lsEvents.filter(e => e && (e.ts || 0) > lastIdbTs);
-                if (extra.length) merged = merged.concat(extra);
-            }
-        }
-        // Also keep any events logged in-memory during boot before IDB resolved
+        // One-time merge from IndexedDB / localStorage into Native internal .mepl if newer events exist
+        const mergeNewer = (base, extraList) => {
+            if (!extraList.length) return base;
+            if (!base.length) return extraList.slice();
+            const lastTs = base[base.length - 1]?.ts || 0;
+            const extra = extraList.filter(e => e && (e.ts || 0) > lastTs);
+            return extra.length ? base.concat(extra) : base;
+        };
+        if (nativeEvents.length && idbEvents.length) merged = mergeNewer(merged, idbEvents);
+        merged = mergeNewer(merged, lsEvents);
         if (Array.isArray(historyMem) && historyMem.length) {
-            const lastTs = merged.length ? (merged[merged.length - 1]?.ts || 0) : 0;
-            const newer = historyMem.filter(e => e && (e.ts || 0) > lastTs);
-            if (newer.length) merged = merged.concat(newer);
+            merged = mergeNewer(merged, historyMem);
         }
 
         merged.sort((a, b) => (a.ts || 0) - (b.ts || 0));
         historyMem = pruneHistoryInPlace(merged);
         historyIdbReady = true;
         if (historyMem.length) {
-            await writeHistoryIdb(historyMem);
+            await persistHistoryStore(historyMem, false);
         }
         await syncNativeListeningLog(false);
         if (paneHome.classList.contains('active') || (pageOverlay && pageOverlay.classList.contains('open'))) {
@@ -673,7 +701,7 @@
             if (!imported.length) return 0;
             historyMem = imported;
             historyIdbReady = true;
-            await writeHistoryIdb(imported);
+            await persistHistoryStore(imported, true);
             try {
                 const recent = imported.length > LS_RECENT_BACKUP_LIMIT ? imported.slice(imported.length - LS_RECENT_BACKUP_LIMIT) : imported;
                 localStorage.setItem(HISTORY_KEY, JSON.stringify(recent));
