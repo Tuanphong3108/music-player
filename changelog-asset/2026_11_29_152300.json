@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Khi mở app hoặc WebView vừa tải lại (sau cập nhật) mà trạng thái trước đó là tạm dừng thì giữ nguyên tạm dừng, chặn tự phát trong vài giây đầu; đang phát hoặc mở từ Quick Play thì vẫn phát tiếp",
+      "icon": "pause_circle"
+    },
+    {
       "content": "Tab Home: nút quay lại ở các trang phụ luôn dính góc trên bên trái; bài đang phát viền sáng ở các hình ngẫu nhiên và sáng nền ở danh sách Daily Mix giống tab Songs",
       "icon": "push_pin"
     },
@@ -159,6 +163,10 @@
     }
   ],
   "en": [
+    {
+      "content": "When the app opens or the WebView reloads (after an update) and playback was paused before, it now stays paused, blocking auto-play for the first seconds; if it was playing or opened from Quick Play, it keeps playing",
+      "icon": "pause_circle"
+    },
     {
       "content": "Home tab: the back button on sub-pages stays pinned top-left; the playing track gets a glowing outline on the shape collage and a highlighted row in Daily Mix lists, like the Songs tab",
       "icon": "push_pin"

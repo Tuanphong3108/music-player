@@ -541,6 +541,7 @@
                     }
                     window.__adoptNative = true;
                     window.__restoreOnce = { pos: seekSec, dur: durSec, play: rawNativePlay, fromNativeSession: true };
+                    if (!rawNativePlay) armBootPauseGuard();
                     playTrack(idx);
                     await waitFrames();
                     prioritizeTrack(idx);
@@ -563,6 +564,7 @@
                 window.__restoreStartMs = Math.round(seekSec * 1000);
                 if (playlist[idx] && playlist[idx].nativeId && seekSec > 0) window.__restoreHint = { id: playlist[idx].nativeId, ms: Math.round(seekSec * 1000) };
                 window.__restoreOnce = { pos: seekSec, dur: durSec, play: false, fromNativeSession: false };
+                armBootPauseGuard();
                 const loadedPromise = waitTrackLoaded(2500);
                 const itemEl = playlistContainer && playlistContainer.querySelector('.song-item[data-index="' + idx + '"]');
                 if (itemEl && typeof itemEl.click === 'function' && currentIndex !== idx) {
@@ -595,6 +597,23 @@
             }
         })();
         return true;
+    }
+
+    // Khi khôi phục về trạng thái TẠM DỪNG (mở app / WebView vừa tải lại sau cập nhật): trong vài giây đầu, nếu có đường nào đó
+    // tự phát nhạc mà người dùng chưa chạm vào app thì chặn lại. Mở từ Quick Play / tệp ngoài / bấm Play lúc đang khôi phục thì không chặn.
+    let bootGuardUntil = 0, bootGuardBound = false;
+    function armBootPauseGuard() {
+        bootGuardUntil = Date.now() + 9000;
+        if (bootGuardBound) return;
+        bootGuardBound = true;
+        const off = () => { bootGuardUntil = 0; };
+        ['pointerdown', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, off, { capture: true, passive: true }));
+        const guard = () => {
+            if (!bootGuardUntil || Date.now() > bootGuardUntil) return;
+            if (window.__externalOpenActive || window.__pendingMiniResume) return;
+            try { if (!audio.paused) { audio.pause(); } } catch (e) {}
+        };
+        try { audio.addEventListener('play', guard); audio.addEventListener('playing', guard); } catch (e) {}
     }
 
     window.__hasPendingRestore = function () {
