@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.01",
-  "updatedAt": "2026-12-01",
+  "version": "2026.12.02",
+  "updatedAt": "2026-12-02",
   "topics": [
     {
       "id": "getting_started",
@@ -547,66 +547,66 @@
       "desktop": {
         "vi": {
           "title": "Sao lưu & Khôi phục",
-          "subtitle": "Xuất và nhập cài đặt ứng dụng (.json)",
+          "subtitle": "Xuất và nhập cài đặt ứng dụng (.mepl)",
           "intro": "Giữ an toàn toàn bộ cài đặt giao diện, phông chữ tùy chỉnh, cấu hình Audio Mixer, Lyric và tùy chọn nâng cao khi đổi trình duyệt hoặc sang máy tính mới."
         },
         "en": {
           "title": "Backup & Restore",
-          "subtitle": "Export and import app settings (.json)",
+          "subtitle": "Export and import app settings (.mepl)",
           "intro": "Keep your theme, custom fonts, Audio Mixer presets, lyrics settings and preferences safe when switching browsers or computers."
         }
       },
       "vi": {
         "title": "Sao lưu & Khôi phục",
-        "subtitle": "Xuất và nhập dữ liệu ứng dụng (.json)",
-        "intro": "Giữ an toàn toàn bộ cài đặt, danh sách phát, bài yêu thích, cấu hình EQ và thư mục loại trừ khi đổi máy hoặc cài lại ứng dụng.",
+        "subtitle": "Xuất và nhập dữ liệu ứng dụng (.mepl)",
+        "intro": "Giữ an toàn toàn bộ cài đặt, danh sách phát, bài yêu thích, lịch sử nghe nhạc, cấu hình EQ và thư mục loại trừ khi đổi máy hoặc cài lại ứng dụng.",
         "steps": [
           {
             "platforms": ["android"],
-            "title": "Xuất tệp sao lưu (.json)",
-            "desc": "Vào Cài đặt → Chung → bấm Xuất dữ liệu. Ứng dụng sẽ lưu thẳng tệp sao lưu vào thư mục Downloads/MediaPlayer/ trên điện thoại."
+            "title": "Xuất tệp sao lưu (.mepl)",
+            "desc": "Vào Cài đặt → Chung → bấm Xuất dữ liệu. Ứng dụng sẽ lưu thẳng tệp sao lưu .mepl (Media Player) vào thư mục Downloads/MediaPlayer/ trên điện thoại."
           },
           {
             "platforms": ["desktop"],
-            "title": "Xuất tệp sao lưu (.json)",
-            "desc": "Vào Cài đặt → Chung → bấm Xuất dữ liệu để tải tệp mediaplayer-backup-*.json về máy tính."
+            "title": "Xuất tệp sao lưu (.mepl)",
+            "desc": "Vào Cài đặt → Chung → bấm Xuất dữ liệu để tải tệp mediaplayer-backup-*.mepl về máy tính."
           },
           {
             "platforms": ["android"],
             "title": "Khôi phục ngay lúc cài mới hoặc trong Cài đặt",
-            "desc": "Khi cài mới app trên điện thoại, bạn có thể chọn tệp .json ngay ở bước Khôi phục dữ liệu của màn hình Getting Started (sau bước cấp quyền) để nhảy thẳng sang bước Tối ưu pin — hoặc nhập lại bất cứ lúc nào trong Cài đặt → Chung → Nhập dữ liệu."
+            "desc": "Khi cài mới app trên điện thoại, bạn có thể chọn tệp .mepl (vẫn hỗ trợ tệp .json cũ) ngay ở bước Khôi phục dữ liệu của màn hình Getting Started (sau bước cấp quyền) để nhảy thẳng sang bước Tối ưu pin — hoặc nhập lại bất cứ lúc nào trong Cài đặt → Chung → Nhập dữ liệu."
           },
           {
             "platforms": ["desktop"],
             "title": "Khôi phục nhanh trên trình duyệt / máy mới",
-            "desc": "Vào Cài đặt → Chung → bấm Nhập dữ liệu, chọn tệp .json đã sao lưu và xác nhận. Ứng dụng sẽ tự tải lại để áp dụng toàn bộ cấu hình."
+            "desc": "Vào Cài đặt → Chung → bấm Nhập dữ liệu, chọn tệp .mepl (hoặc .json cũ) đã sao lưu và xác nhận. Ứng dụng sẽ tự tải lại để áp dụng toàn bộ cấu hình."
           }
         ]
       },
       "en": {
         "title": "Backup & Restore",
-        "subtitle": "Export and import app data (.json)",
-        "intro": "Keep your settings, playlists, liked songs, equalizer presets and excluded folders safe when switching devices or reinstalling.",
+        "subtitle": "Export and import app data (.mepl)",
+        "intro": "Keep your settings, playlists, liked songs, listening history, equalizer presets and excluded folders safe when switching devices or reinstalling.",
         "steps": [
           {
             "platforms": ["android"],
-            "title": "Export backup file (.json)",
-            "desc": "Go to Settings → General → Export data. Media Player saves the backup file straight into Downloads/MediaPlayer/ on your phone."
+            "title": "Export backup file (.mepl)",
+            "desc": "Go to Settings → General → Export data. Media Player saves the .mepl (Media Player) backup file straight into Downloads/MediaPlayer/ on your phone."
           },
           {
             "platforms": ["desktop"],
-            "title": "Export backup file (.json)",
-            "desc": "Go to Settings → General → Export data to download a mediaplayer-backup-*.json file to your computer."
+            "title": "Export backup file (.mepl)",
+            "desc": "Go to Settings → General → Export data to download a mediaplayer-backup-*.mepl file to your computer."
           },
           {
             "platforms": ["android"],
             "title": "Restore during setup or in Settings",
-            "desc": "On a fresh install, pick your .json file right on the Import Backup Data step of Getting Started (right after permissions) to jump ahead to Battery Optimization — or import anytime via Settings → General → Import data."
+            "desc": "On a fresh install, pick your .mepl file (legacy .json backups also supported) right on the Import Backup Data step of Getting Started (right after permissions) to jump ahead to Battery Optimization — or import anytime via Settings → General → Import data."
           },
           {
             "platforms": ["desktop"],
             "title": "Restore on another browser or PC",
-            "desc": "Go to Settings → General → Import data, choose your saved .json file and confirm. The app will reload with your settings restored."
+            "desc": "Go to Settings → General → Import data, choose your saved .mepl (or legacy .json) file and confirm. The app will reload with your settings restored."
           }
         ]
       },
@@ -830,7 +830,7 @@
           {
             "platforms": ["android"],
             "title": "Không cài đè được bản APK mới (lỗi xung đột gói)",
-            "desc": "Khi chuyển từ bản cũ sang bản dùng khóa ký mới, hãy vào Cài đặt → Chung → Xuất dữ liệu (.json), gỡ bản cũ rồi cài APK mới và nhập lại tệp sao lưu (nhạc trên máy vẫn giữ nguyên)."
+            "desc": "Khi chuyển từ bản cũ sang bản dùng khóa ký mới, hãy vào Cài đặt → Chung → Xuất dữ liệu (.mepl), gỡ bản cũ rồi cài APK mới và nhập lại tệp sao lưu (nhạc trên máy vẫn giữ nguyên)."
           },
           {
             "platforms": ["desktop"],
@@ -867,7 +867,7 @@
           {
             "platforms": ["android"],
             "title": "APK update fails to install (package conflict)",
-            "desc": "When upgrading across a signing key change, go to Settings → General → Export data (.json), uninstall the old APK, install the new one, and import your backup (your music files stay untouched)."
+            "desc": "When upgrading across a signing key change, go to Settings → General → Export data (.mepl), uninstall the old APK, install the new one, and import your backup (your music files stay untouched)."
           },
           {
             "platforms": ["desktop"],
