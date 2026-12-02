@@ -3638,12 +3638,12 @@ html.reduce-motion .gd-mock *::after { animation: none !important; }
 .mh-shuffle-fab:active { transform: scale(.92); border-radius: 26px; }
 .mh-shuffle-fab .material-symbols-rounded { font-size: 30px; }
 
-/* Expressive 5-Track Collage (4 dynamic PixelPlayer-inspired M3 Expressive layouts) */
+/* Expressive 5-Track Dynamic Collage (procedural shape, size, position with collision avoidance) */
 .mh-collage {
     position: relative;
-    height: 316px;
     width: 100%;
-    max-width: 348px;
+    max-width: 356px;
+    aspect-ratio: 340 / 316;
     margin: 2px auto 0;
     user-select: none;
 }
@@ -3670,155 +3670,28 @@ html.reduce-motion .gd-mock *::after { animation: none !important; }
     object-fit: cover;
     display: block;
 }
+.mh-col-item.has-crot .mh-col-inner img,
+.mh-col-item.has-crot .mh-col-inner .material-symbols-rounded {
+    transform: rotate(var(--mh-crot, 0deg)) scale(1.32);
+}
 
-/* Layout 1: Diagonal Pill + Orbs + Tilted Square (5 tracks) */
-.mh-collage.layout-pill .s0 {
-    left: 50%; top: 4px;
-    width: 156px; height: 210px;
-    transform: translateX(-46%) rotate(34deg);
-    z-index: 2;
-}
-.mh-collage.layout-pill .s0 .mh-col-inner { border-radius: 999px; }
-.mh-collage.layout-pill .s0 .mh-col-inner img,
-.mh-collage.layout-pill .s0 .mh-col-inner .material-symbols-rounded { transform: rotate(-34deg) scale(1.36); }
-.mh-collage.layout-pill .s1 {
-    left: 10px; top: 18px;
-    width: 82px; height: 82px;
-    z-index: 3;
-}
-.mh-collage.layout-pill .s1 .mh-col-inner { border-radius: 50%; }
-.mh-collage.layout-pill .s2 {
-    right: 10px; top: 122px;
-    width: 84px; height: 84px;
-    z-index: 4;
-}
-.mh-collage.layout-pill .s2 .mh-col-inner { border-radius: 50%; }
-.mh-collage.layout-pill .s3 {
-    left: 18px; bottom: 8px;
-    width: 104px; height: 104px;
-    transform: rotate(-14deg);
-    z-index: 3;
-}
-.mh-collage.layout-pill .s3 .mh-col-inner { border-radius: 26px; }
-.mh-collage.layout-pill .s4 {
-    right: 26px; bottom: 4px;
-    width: 108px; height: 108px;
-    z-index: 1;
-}
-.mh-collage.layout-pill .s4 .mh-col-inner { border-radius: 32px; }
-
-/* Layout 2: Bubble Cluster (5 circular / soft-pill tracks) */
-.mh-collage.layout-bubbles .s0 {
-    left: 6px; top: 6px;
-    width: 154px; height: 154px;
-    z-index: 2;
-}
-.mh-collage.layout-bubbles .s0 .mh-col-inner { border-radius: 50%; }
-.mh-collage.layout-bubbles .s1 {
-    right: 14px; top: 4px;
-    width: 112px; height: 112px;
-    z-index: 2;
-}
-.mh-collage.layout-bubbles .s1 .mh-col-inner { border-radius: 50%; }
-.mh-collage.layout-bubbles .s2 {
-    right: 14px; top: 124px;
-    width: 54px; height: 54px;
-    transform: rotate(-18deg);
-    z-index: 4;
-}
-.mh-collage.layout-bubbles .s2 .mh-col-inner { border-radius: 50%; }
-.mh-collage.layout-bubbles .s3 {
-    left: 20px; bottom: 16px;
-    width: 116px; height: 116px;
-    z-index: 1;
-}
-.mh-collage.layout-bubbles .s3 .mh-col-inner { border-radius: 34px; }
-.mh-collage.layout-bubbles .s4 {
-    right: 20px; bottom: 6px;
-    width: 144px; height: 144px;
-    z-index: 3;
-}
-.mh-collage.layout-bubbles .s4 .mh-col-inner { border-radius: 50%; }
-
-/* Layout 3: M3 Expressive Cookie Bloom (6-lobe & 8-lobe scalloped cookies + tilted square + orb) */
-.mh-collage.layout-cookies .s0 {
-    left: 50%; top: 12px;
-    width: 158px; height: 158px;
-    transform: translateX(-52%);
-    z-index: 2;
-}
-.mh-collage.layout-cookies .s0 .mh-col-inner {
+/* M3 Expressive Dynamic Shapes */
+.mh-shape-circle .mh-col-inner { border-radius: 50%; }
+.mh-shape-squircle .mh-col-inner { border-radius: 28%; }
+.mh-shape-pill .mh-col-inner { border-radius: 999px; }
+.mh-shape-card .mh-col-inner { border-radius: 24px; }
+.mh-shape-cookie6 .mh-col-inner {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23000' d='M50 11 Q68 3 77 14 Q86 24 87 34 Q98 44 96 50 Q98 56 87 66 Q86 76 77 86 Q68 97 50 89 Q32 97 23 86 Q14 76 13 66 Q2 56 4 50 Q2 44 13 34 Q14 24 23 14 Q32 3 50 11 Z'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23000' d='M50 11 Q68 3 77 14 Q86 24 87 34 Q98 44 96 50 Q98 56 87 66 Q86 76 77 86 Q68 97 50 89 Q32 97 23 86 Q14 76 13 66 Q2 56 4 50 Q2 44 13 34 Q14 24 23 14 Q32 3 50 11 Z'/%3E%3C/svg%3E");
     -webkit-mask-size: 100% 100%;
     mask-size: 100% 100%;
 }
-.mh-collage.layout-cookies .s1 {
-    right: 12px; top: 4px;
-    width: 74px; height: 74px;
-    transform: rotate(16deg);
-    z-index: 3;
-}
-.mh-collage.layout-cookies .s1 .mh-col-inner { border-radius: 20px; }
-.mh-collage.layout-cookies .s2 {
-    left: 12px; top: 126px;
-    width: 60px; height: 60px;
-    z-index: 4;
-}
-.mh-collage.layout-cookies .s2 .mh-col-inner { border-radius: 50%; }
-.mh-collage.layout-cookies .s3 {
-    left: 24px; bottom: 8px;
-    width: 122px; height: 122px;
-    z-index: 3;
-}
-.mh-collage.layout-cookies .s3 .mh-col-inner {
+.mh-shape-cookie8 .mh-col-inner {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23000' d='M50 4 C58 4 62 11 70 11 C78 11 85 15 88 22 C91 29 89 36 93 43 C97 50 97 50 93 57 C89 64 91 71 88 78 C85 85 78 89 70 89 C62 89 58 96 50 96 C42 96 38 89 30 89 C22 89 15 85 12 78 C9 71 11 64 7 57 C3 50 3 50 7 43 C11 36 9 29 12 22 C15 15 22 11 30 11 C38 11 42 4 50 4 Z'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23000' d='M50 4 C58 4 62 11 70 11 C78 11 85 15 88 22 C91 29 89 36 93 43 C97 50 97 50 93 57 C89 64 91 71 88 78 C85 85 78 89 70 89 C62 89 58 96 50 96 C42 96 38 89 30 89 C22 89 15 85 12 78 C9 71 11 64 7 57 C3 50 3 50 7 43 C11 36 9 29 12 22 C15 15 22 11 30 11 C38 11 42 4 50 4 Z'/%3E%3C/svg%3E");
     -webkit-mask-size: 100% 100%;
     mask-size: 100% 100%;
 }
-.mh-collage.layout-cookies .s4 {
-    right: 22px; bottom: 10px;
-    width: 118px; height: 118px;
-    transform: rotate(-8deg);
-    z-index: 1;
-}
-.mh-collage.layout-cookies .s4 .mh-col-inner { border-radius: 32px; }
-
-/* Layout 4: Editorial Cards (Tall card + Wide tilted card + Thin pill bar + Squircle + Tilted square) */
-.mh-collage.layout-cards .s0 {
-    left: 10px; top: 4px;
-    width: 122px; height: 174px;
-    z-index: 2;
-}
-.mh-collage.layout-cards .s0 .mh-col-inner { border-radius: 26px; }
-.mh-collage.layout-cards .s1 {
-    right: 10px; top: 10px;
-    width: 158px; height: 112px;
-    transform: rotate(6deg);
-    z-index: 3;
-}
-.mh-collage.layout-cards .s1 .mh-col-inner { border-radius: 22px; }
-.mh-collage.layout-cards .s2 {
-    right: 18px; top: 136px;
-    width: 148px; height: 36px;
-    transform: rotate(-5deg);
-    z-index: 4;
-}
-.mh-collage.layout-cards .s2 .mh-col-inner { border-radius: 14px; }
-.mh-collage.layout-cards .s3 {
-    left: 22px; bottom: 10px;
-    width: 112px; height: 112px;
-    z-index: 1;
-}
-.mh-collage.layout-cards .s3 .mh-col-inner { border-radius: 30px; }
-.mh-collage.layout-cards .s4 {
-    right: 18px; bottom: 6px;
-    width: 118px; height: 118px;
-    transform: rotate(-13deg);
-    z-index: 3;
-}
-.mh-collage.layout-cards .s4 .mh-col-inner { border-radius: 26px; }
 
 /* Shared Home Cards */
 .mh-card {
