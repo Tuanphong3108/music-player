@@ -1012,6 +1012,29 @@
                 : (topCategory === 'genre' ? st.topGenres : st.topSongs));
         const maxCat = Math.max(1, ...(catList.slice(0, 5).map(x => x.plays)));
 
+        const pool = getPool();
+        const coverByKey = new Map();
+        const coverByAlbum = new Map();
+        pool.forEach(t => {
+            if (!t || !t.cover) return;
+            const k = keyOf(t);
+            if (k && !coverByKey.has(k)) coverByKey.set(k, t.cover);
+            const al = String(t.album || '').trim().toLowerCase();
+            if (al && al !== 'unknown album' && !coverByAlbum.has(al)) coverByAlbum.set(al, t.cover);
+        });
+        const resolveStatCover = (item, kind) => {
+            if (!item) return '';
+            if (kind === 'song') return coverByKey.get(item.id) || (item.key ? coverByKey.get(item.key) : '') || '';
+            if (kind === 'album') return coverByAlbum.get(item.id) || (item.key ? coverByKey.get(item.key) : '') || '';
+            return '';
+        };
+        const renderRankBadge = (num, coverUrl, variant) => {
+            if (coverUrl) {
+                return `<span class="mh-rank-art ${variant}"><img src="${esc(coverUrl)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('no-art');this.remove();"><span class="mh-rank-art-num">${num}</span></span>`;
+            }
+            return `<span class="mh-rank-art ${variant} no-art"><span class="mh-rank-art-num">${num}</span></span>`;
+        };
+
         const activeDayLabel = st.mostActiveDay
             ? st.mostActiveDay.date.toLocaleDateString(isEn() ? 'en-US' : 'vi-VN', { weekday: 'short', month: 'short', day: 'numeric' })
             : '—';
@@ -1089,7 +1112,7 @@
                 <div class="mh-rank-list">
                     ${catList.slice(0, 5).map((item, i) => `
                     <div class="mh-rank-row">
-                        <span class="mh-rank-n">${i + 1}</span>
+                        ${renderRankBadge(i + 1, resolveStatCover(item, topCategory), 'cat')}
                         <div class="mh-rank-body">
                             <div class="mh-rank-top">
                                 <span class="mh-rank-name">${esc(item.name)}</span>
@@ -1196,7 +1219,7 @@
                 <div class="mh-tinted-inner">
                     ${st.topSongs.length ? st.topSongs.slice(0, 8).map((sg, idx) => `
                     <div class="mh-simple-rank clickable" data-st-play-key="${esc(sg.id)}">
-                        <span class="mh-sr-idx">${idx + 1}</span>
+                        ${renderRankBadge(idx + 1, resolveStatCover(sg, 'song'), 'track')}
                         <div class="mh-sr-col">
                             <span class="mh-sr-name">${esc(sg.name)}</span>
                             <span class="mh-sr-sub">${esc(sg.sub)}</span>
