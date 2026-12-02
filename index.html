@@ -822,6 +822,16 @@
                         </div>
                         <span class="material-symbols-rounded">chevron_right</span>
                     </div>
+                    <div id="dev-recreate-daily-mix-row" style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+                        <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="dev.recreate_daily_mix">Tạo lại Daily Mix</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="dev.recreate_daily_mix_desc">Tạo lại mix hằng ngày mới dựa trên lịch sử nghe và bài hát đã thích.</span>
+                        </div>
+                        <md-filled-tonal-button id="dev-recreate-daily-mix-btn" type="button" style="flex-shrink: 0; font-family: var(--app-font); --md-filled-tonal-button-label-text-font: var(--app-font);">
+                            <span class="material-symbols-rounded" slot="icon">refresh</span>
+                            <span data-i18n="dev.recreate_btn">Tạo lại</span>
+                        </md-filled-tonal-button>
+                    </div>
                     <div id="dev-tools" class="dev-tools"></div>
                 </div>
                 <div class="st-pane" data-pane="experimental">
