@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'media-player-';
 const LEGACY_PREFIX = 'audio-player-';   // tên cũ trước khi đổi sang Media Player, để dọn cache cũ
-const CACHE_VERSION = 'v2026_12_01_sw_banner_width_wxyz';
+const CACHE_VERSION = 'v2026_12_02_mobile_home_a1b2';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${CACHE_VERSION}`;
 
@@ -29,6 +29,7 @@ const APP_SHELL = [
   './js/17-connect-device.js',
   './js/18-wavy-progress.js',
   './js/19-user-guide.js',
+  './js/20-mobile-home.js',
   './guide-data.json',
   './index_md1.html',
   './index_indev.html',
