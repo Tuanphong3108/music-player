@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Sửa lỗi tự chuyển bài kế tiếp bị phát tiếp từ vị trí của bài trước (vd. 4:10) thay vì từ đầu",
+      "icon": "skip_next"
+    },
+    {
       "content": "Sửa lỗi bấm Next trong app bị tự tạm dừng bài kế tiếp; hộp thoại mật khẩu sao lưu dùng đúng phông Google Sans Flex",
       "icon": "skip_next"
     },
@@ -191,6 +195,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed auto-advance starting the next track at the previous track's position instead of from the start",
+      "icon": "skip_next"
+    },
     {
       "content": "Fixed in-app Next pausing the next track; the backup password dialog now uses Google Sans Flex",
       "icon": "skip_next"

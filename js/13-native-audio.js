@@ -317,8 +317,9 @@
                     if (e.ev === 'advanced' && shouldPlay) N.playGuard = now() + 1500;   // bỏ qua sự kiện pwr=false đến muộn lúc đổi bài
                     window.__adoptNative = true;
                     window.__restoreOnce = {
-                        pos: Math.max(0, Number(e.pos || 0) / 1000),
-                        dur: Math.max(0, Number(e.dur || 0) / 1000),
+                        // 'advanced': bài mới luôn bắt đầu từ 0:00; pos/dur trong sự kiện lúc này còn là của bài cũ (vd. 4:10) nên không dùng
+                        pos: e.ev === 'advanced' ? 0 : Math.max(0, Number(e.pos || 0) / 1000),
+                        dur: e.ev === 'advanced' ? 0 : Math.max(0, Number(e.dur || 0) / 1000),
                         play: shouldPlay,
                         fromNativeSession: true
                     };
