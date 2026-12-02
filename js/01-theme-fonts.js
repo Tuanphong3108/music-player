@@ -378,6 +378,7 @@
             if (!(uiPct >= 50 && uiPct <= 200)) uiPct = 100;
             document.documentElement.style.setProperty('--ui-scale', String(uiPct / 100));
             updateFontScaleFactor();
+            if (typeof window.__repositionPcTooltip === 'function') window.__repositionPcTooltip();
         }
         function applyFontScale(pct) {
             let fontPct = parseInt(pct, 10);
@@ -1216,10 +1217,23 @@ window.__installPcTooltip = function (doc, win, opts) {
         if (el && el.hasAttribute('data-tip') && !el.hasAttribute('title')) { el.setAttribute('title', el.getAttribute('data-tip')); }
         if (el) el.removeAttribute('data-tip');
     }
+    function getZoom(el) {
+        try {
+            if (el && typeof el.currentCSSZoom === 'number' && isFinite(el.currentCSSZoom) && el.currentCSSZoom > 0) {
+                return el.currentCSSZoom;
+            }
+            const z = parseFloat(win.getComputedStyle(doc.documentElement).zoom);
+            if (isFinite(z) && z > 0) return z;
+        } catch (e) {}
+        return 1;
+    }
     function place(el) {
         const r = el.getBoundingClientRect(), t = ensure();
-        const vw = win.innerWidth || doc.documentElement.clientWidth || 320;
-        const vh = win.innerHeight || doc.documentElement.clientHeight || 320;
+        const z = getZoom(t);
+        const rLeft = r.left / z, rRight = r.right / z, rTop = r.top / z, rBottom = r.bottom / z;
+        const rWidth = r.width / z, rHeight = r.height / z;
+        const vw = win.innerWidth ? (win.innerWidth / z) : (doc.documentElement.clientWidth || 320);
+        const vh = win.innerHeight ? (win.innerHeight / z) : (doc.documentElement.clientHeight || 320);
         const pad = 6, gap = 8;
         const availW = Math.max(40, vw - pad * 2);
         // Đặt về góc trái và đo 1 dòng trước để né cạnh màn hình mà không bị ép xuống dòng xấu
@@ -1236,15 +1250,15 @@ window.__installPcTooltip = function (doc, win, opts) {
         }
         const th = t.offsetHeight;
         // Nút ở nửa trên màn hình -> tooltip hiện phía dưới; nút ở nửa dưới -> hiện phía trên
-        let below = (r.top + r.height / 2) < vh / 2;
-        if (below && r.bottom + gap + th > vh - 4) below = false;
-        if (!below && r.top - gap - th < 4) below = true;
-        let y = below ? r.bottom + gap : r.top - gap - th;
+        let below = (rTop + rHeight / 2) < vh / 2;
+        if (below && rBottom + gap + th > vh - 4) below = false;
+        if (!below && rTop - gap - th < 4) below = true;
+        let y = below ? rBottom + gap : rTop - gap - th;
         y = Math.max(4, Math.min(vh - th - 4, y));
-        let x = r.left + r.width / 2 - tw / 2;
+        let x = rLeft + rWidth / 2 - tw / 2;
         x = Math.max(pad, Math.min(vw - tw - pad, x));
         t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(y) + 'px';
-        const ox = Math.max(0, Math.min(tw, Math.round(r.left + r.width / 2 - x)));
+        const ox = Math.max(0, Math.min(tw, Math.round(rLeft + rWidth / 2 - x)));
         t.style.transformOrigin = ox + 'px ' + (below ? '0' : '100%');
     }
     function show(el) {
@@ -1326,8 +1340,12 @@ window.__installPcTooltip = function (doc, win, opts) {
             const t = ensure();
             const wasShown = t.classList.contains('show');
             const lyricStr = lyric ? String(lyric).trim() : '';
-            const vw = win.innerWidth || doc.documentElement.clientWidth || 320;
-            const vh = win.innerHeight || doc.documentElement.clientHeight || 320;
+            const z = getZoom(t);
+            const aLeft = anchorRect.left / z, aRight = anchorRect.right / z;
+            const aTop = anchorRect.top / z, aBottom = anchorRect.bottom / z;
+            const cx = clientX / z;
+            const vw = win.innerWidth ? (win.innerWidth / z) : (doc.documentElement.clientWidth || 320);
+            const vh = win.innerHeight ? (win.innerHeight / z) : (doc.documentElement.clientHeight || 320);
             const pad = 6, gap = 10;
             const availW = Math.max(40, vw - pad * 2);
 
@@ -1363,9 +1381,9 @@ window.__installPcTooltip = function (doc, win, opts) {
                 tw = t.offsetWidth;
             }
             const th = t.offsetHeight;
-            const clampedX = Math.max(anchorRect.left, Math.min(anchorRect.right, clientX));
-            const below = (anchorRect.top - gap - th) < 4;
-            let y = below ? anchorRect.bottom + gap : anchorRect.top - gap - th;
+            const clampedX = Math.max(aLeft, Math.min(aRight, cx));
+            const below = (aTop - gap - th) < 4;
+            let y = below ? aBottom + gap : aTop - gap - th;
             y = Math.max(4, Math.min(vh - th - 4, y));
             let x = clampedX - tw / 2;
             x = Math.max(pad, Math.min(vw - tw - pad, x));
@@ -1385,6 +1403,13 @@ window.__installPcTooltip = function (doc, win, opts) {
             hide();
         }
     };
+    if (doc === document) {
+        window.__repositionPcTooltip = () => {
+            if (cur && tip && tip.classList.contains('show') && doc.body && doc.body.contains(cur)) {
+                place(cur);
+            }
+        };
+    }
 };
 // Lấy câu lyric đồng bộ tại mốc thời gian `sec` của bài đang phát (trả '' nếu không có hoặc đang đoạn nhạc dạo)
 // Dùng binary search O(log n) trên chỉ mục đã sắp xếp theo thời gian để mượt trên cả các bài dài
