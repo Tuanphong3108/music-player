@@ -897,3 +897,4 @@ settings.export_guide_s5=To restore, go to Settings → Import data and pick tha
 settings.export_guide_intro=You can create the backup file manually with a file manager app using the steps below, or update the app to the latest version to save straight into Downloads/MediaPlayer.
 settings.cat_guide=How to use
 settings.desc_guide=Learn the features step by step
+pl.tab_home=Home
