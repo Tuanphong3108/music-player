@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 
 public class MainActivity extends Activity {
+    private boolean triedCacheOnly = false;
     static final String APP_URL = "https://tuanphong3108.github.io/music-player/index.html?android=true";
     static final String ASSET_HOST = "appassets.local";
     static MainActivity instance;
@@ -420,7 +421,18 @@ public class MainActivity extends Activity {
 
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                if (r.isForMainFrame()) v.loadUrl("file:///android_asset/offline.html");
+                if (r.isForMainFrame()) {
+                    // Chưa có Service Worker phục vụ được thì thử dựng từ bộ nhớ đệm của WebView trước, hết cách mới hiện trang offline
+                    if (!triedCacheOnly && !r.getUrl().toString().startsWith("file:")) {
+                        triedCacheOnly = true;
+                        try { v.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK); } catch (Throwable ignored) {}
+                        v.loadUrl(APP_URL);
+                        return;
+                    }
+                    triedCacheOnly = false;
+                    try { v.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT); } catch (Throwable ignored) {}
+                    v.loadUrl("file:///android_asset/offline.html");
+                }
             }
 
             @Override
@@ -466,6 +478,10 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView v, String url) {
+                if (triedCacheOnly && url != null && !url.startsWith("file:")) {
+                    triedCacheOnly = false;
+                    try { v.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT); } catch (Throwable ignored) {}
+                }
                 pingHandler.removeCallbacks(showLoadingOverlayRunnable);
                 if (url.startsWith("https://tuanphong3108.github.io/")) {
                     pageReady = true;

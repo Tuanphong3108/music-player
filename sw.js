@@ -1,8 +1,11 @@
 const CACHE_PREFIX = 'media-player-';
 const LEGACY_PREFIX = 'audio-player-';   // tên cũ trước khi đổi sang Media Player, để dọn cache cũ
-const CACHE_VERSION = 'v2026_12_02_android_only_history_y1z2';
+const CACHE_VERSION = 'v2026_12_02_android_only_history_y1z2a';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
-const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${CACHE_VERSION}`;
+// Cache runtime (font icon, thư viện CDN...) KHÔNG gắn phiên bản: trước đây mỗi lần SW cập nhật là bị xoá sạch,
+// mà font đã nằm trong bộ nhớ trang nên không được tải lại -> offline mất icon.
+const RUNTIME_CACHE = `${CACHE_PREFIX}runtime`;
+const RUNTIME_OLD_PREFIX = `${CACHE_PREFIX}runtime-`;
 
 const APP_SHELL = [
   './',
@@ -80,9 +83,20 @@ self.addEventListener('install', event => {
     // cache:'reload' để bỏ qua HTTP cache của GitHub Pages (max-age 10 phút) -> không precache nhầm bản cũ
     await cache.addAll(APP_SHELL.map(u => new Request(u, { cache: 'reload' })));
     const rt = await caches.open(RUNTIME_CACHE);
-    await Promise.all(FONT_CSS_PRECACHE.map(url =>
-      fetch(new Request(url, { mode: 'no-cors' })).then(res => rt.put(url, res)).catch(() => {})
-    ));
+    await Promise.all(FONT_CSS_PRECACHE.map(async (url) => {
+      try {
+        // Tải CSS dạng cors để đọc được link file phông (woff2) và lưu luôn, nếu không offline sẽ mất icon
+        const res = await fetch(url, { mode: 'cors' });
+        if (res && res.ok) {
+          const txt = await res.clone().text();
+          await rt.put(url, res);
+          const urls = Array.from(new Set((txt.match(/https:\/\/fonts\.gstatic\.com\/[^)'"\s]+/g) || [])));
+          await Promise.all(urls.map(u => rt.match(u).then(h => h || fetch(u, { mode: 'cors' }).then(r => r.ok && rt.put(u, r))).catch(() => {})));
+          return;
+        }
+      } catch (e) {}
+      try { const res = await fetch(new Request(url, { mode: 'no-cors' })); await rt.put(url, res); } catch (e) {}
+    }));
     await self.skipWaiting();
   })());
 });
@@ -90,6 +104,16 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const cacheNames = await caches.keys();
+    // Chuyển dữ liệu từ cache runtime kiểu cũ (có hậu tố phiên bản) sang cache runtime cố định rồi mới xoá
+    try {
+      const rt = await caches.open(RUNTIME_CACHE);
+      for (const name of cacheNames.filter(n => n.startsWith(RUNTIME_OLD_PREFIX))) {
+        const oc = await caches.open(name);
+        for (const req of await oc.keys()) {
+          if (!(await rt.match(req))) { const r = await oc.match(req); if (r) await rt.put(req, r); }
+        }
+      }
+    } catch (e) {}
     await Promise.all(cacheNames
       .filter(name => (name.startsWith(CACHE_PREFIX) || name.startsWith(LEGACY_PREFIX)) && name !== SHELL_CACHE && name !== RUNTIME_CACHE)
       .map(name => caches.delete(name)));
@@ -132,7 +156,8 @@ self.addEventListener('fetch', event => {
 
 async function staleWhileRevalidateNavigation(request) {
   const shellCache = await caches.open(SHELL_CACHE);
-  const cachedPage = await caches.match(request);
+  // ignoreSearch: app Android mở "index.html?android=true" nên khớp cache theo đường dẫn, không thì offline bị rơi vào lỗi
+  const cachedPage = (await caches.match(request)) || (await caches.match(request, { ignoreSearch: true }));
   const networkPromise = fetch(request, { cache: 'no-cache' }).then(async (response) => {
     if (response && response.ok) {
       await shellCache.put(request, response.clone());
@@ -149,7 +174,7 @@ async function staleWhileRevalidateNavigation(request) {
   if (networkResponse) return networkResponse;
 
   const indexUrl = new URL('./index.html', self.registration.scope);
-  const cachedIndex = await caches.match(indexUrl.href);
+  const cachedIndex = await caches.match(indexUrl.href, { ignoreSearch: true });
   if (cachedIndex) return cachedIndex;
 
   return new Response('Bạn đang offline và trang này chưa được lưu trên thiết bị.', {

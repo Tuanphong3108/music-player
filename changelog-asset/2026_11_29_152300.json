@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Sửa lỗi dùng offline: icon không bị mất và app không còn báo \"Chưa có kết nối mạng\" sau khi cập nhật",
+      "icon": "wifi_off"
+    },
+    {
       "content": "Hàng đợi (Queue): số thứ tự đè lên album art tối nhẹ (không có ảnh thì chỉ hiện số, cả PC); đang nạp ảnh bìa thì hiện vòng loading Material có số ở giữa và tự cập nhật ngay khi nạp xong",
       "icon": "queue_music"
     },
@@ -167,6 +171,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed offline use: icons no longer disappear and the app no longer shows \"No network connection\" after an update",
+      "icon": "wifi_off"
+    },
     {
       "content": "Queue: the track number overlays dimmed album art (number only without art, also on PC); while the cover loads a Material loading ring shows with the number in the center, and it updates as soon as loading finishes",
       "icon": "queue_music"
