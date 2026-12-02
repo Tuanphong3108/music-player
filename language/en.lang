@@ -511,6 +511,7 @@ mpl.delete_confirm=Are you sure you want to delete playlist "{name}"?
 mpl.created=Created playlist "{name}"!
 mpl.imported=Imported playlist "{name}" ({n} tracks)
 mpl.import_empty=No matching songs found in this .m3u file.
+pl.tab_home=Home
 pl.tab_songs=Songs
 pl.tab_playlists=Playlists
 pl.new_btn=New
