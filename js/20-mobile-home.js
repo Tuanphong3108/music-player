@@ -1,0 +1,1137 @@
+/* ===== MOBILE HOME TAB (PixelPlayer-inspired, Material 3 Expressive, Android/Mobile only) ===== */
+(function initMobileHomeModule() {
+    'use strict';
+
+    const paneHome = document.getElementById('m-pane-home');
+    if (!paneHome) return;
+
+    const HISTORY_KEY = 'mp_listening_history_v1';
+    const DAILY_MIX_KEY = 'mp_daily_mix_cache_v1';
+    const STATS_KEY = 'mp_mobile_play_stats_v1';
+    const AI_CFG_KEY = 'mp_ai_integration_v1';
+    const MAX_EVENTS = 2000;
+
+    // Navigation & UI state inside Home tab
+    let view = 'main'; // 'main' | 'daily_mix' | 'stats'
+    let statsRange = 'week'; // 'today' | 'week' | 'month' | 'year' | 'all'
+    let timelineMetric = 'time'; // 'time' | 'plays' | 'avg'
+    let topCategory = 'song'; // 'song' | 'album' | 'artist' | 'genre'
+    let aiSheetOpen = false;
+    let aiGenerating = false;
+
+    // Active listening session tracker
+    let sessionTrackKey = '';
+    let sessionMeta = null;
+    let sessionStartedAt = 0;
+    let sessionListenedSec = 0;
+    let lastTickMs = 0;
+
+    const isEn = () => {
+        try {
+            const l = localStorage.getItem('settings_language') || document.documentElement.lang || '';
+            return /^en/i.test(l);
+        } catch (e) { return false; }
+    };
+    const T = (vi, en) => (isEn() ? en : vi);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    const keyOf = (t) => {
+        if (window.__plApi && typeof window.__plApi.key === 'function') return window.__plApi.key(t);
+        return String((t && (t.nativeLocation || t.rawName || t.name)) || '').toLowerCase();
+    };
+    const getPool = () => {
+        try {
+            if (window.__plApi && typeof window.__plApi.pool === 'function') {
+                const p = window.__plApi.pool();
+                if (Array.isArray(p)) return p;
+            }
+        } catch (e) {}
+        return Array.isArray(window.playlist) ? window.playlist : [];
+    };
+
+    function loadHistory() {
+        try {
+            const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+    }
+    function saveHistory(arr) {
+        try {
+            if (arr.length > MAX_EVENTS) arr = arr.slice(arr.length - MAX_EVENTS);
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
+        } catch (e) {}
+    }
+    function loadLegacyStats() {
+        try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+
+    function extractTrackMeta(t) {
+        if (!t) return null;
+        const k = keyOf(t);
+        if (!k) return null;
+        const artist = String(t.artist || '').trim() || 'Unknown Artist';
+        const album = String(t.album || '').trim() || 'Unknown Album';
+        const genre = String(t.genre || '').trim() || 'Unknown';
+        const title = String(t.title || t.name || t.rawName || 'Untitled').replace(/\.[^/.]+$/, '');
+        return { k, title, artist, album, genre };
+    }
+
+    function commitSession(force) {
+        if (!sessionTrackKey || !sessionMeta) return;
+        const sec = Math.round(sessionListenedSec);
+        if (sec >= 3 || force) {
+            const hist = loadHistory();
+            const now = Date.now();
+            // Merge if last event is same track within 15s (avoid duplicate on seek/pause)
+            const last = hist[hist.length - 1];
+            if (last && last.k === sessionTrackKey && (now - (last.ts || 0)) < 15000 && sec < 10) {
+                last.sec = (last.sec || 0) + Math.max(0, sec);
+                last.ts = now;
+            } else if (sec >= 2) {
+                hist.push({
+                    ts: sessionStartedAt || now,
+                    sec: Math.min(sec, 7200),
+                    k: sessionMeta.k,
+                    t: sessionMeta.title,
+                    ar: sessionMeta.artist,
+                    al: sessionMeta.album,
+                    g: sessionMeta.genre
+                });
+            }
+            saveHistory(hist);
+        }
+        sessionListenedSec = 0;
+        sessionStartedAt = 0;
+        lastTickMs = 0;
+    }
+
+    // Wrap __recordMobilePlayStat to log play start & flush previous session
+    function hookTelemetry() {
+        const orig = window.__recordMobilePlayStat;
+        if (orig && !orig.__mpHomeWrapped) {
+            const wrapped = function (track) {
+                try { orig.apply(this, arguments); } catch (e) {}
+                try {
+                    commitSession(false);
+                    const meta = extractTrackMeta(track);
+                    if (meta) {
+                        sessionTrackKey = meta.k;
+                        sessionMeta = meta;
+                        sessionStartedAt = Date.now();
+                        sessionListenedSec = 0;
+                        lastTickMs = Date.now();
+                        // Immediately record a lightweight play event so counts update right away
+                        const hist = loadHistory();
+                        hist.push({
+                            ts: sessionStartedAt,
+                            sec: 1,
+                            k: meta.k,
+                            t: meta.title,
+                            ar: meta.artist,
+                            al: meta.album,
+                            g: meta.genre,
+                            p: 1
+                        });
+                        saveHistory(hist);
+                    }
+                } catch (e) {}
+            };
+            wrapped.__mpHomeWrapped = true;
+            window.__recordMobilePlayStat = wrapped;
+        }
+
+        const audioEl = document.getElementById('audio-element');
+        if (audioEl && !audioEl.__mpHomeBound) {
+            audioEl.__mpHomeBound = true;
+            audioEl.addEventListener('timeupdate', () => {
+                if (audioEl.paused) return;
+                const now = Date.now();
+                if (!sessionTrackKey) {
+                    const cur = (Array.isArray(window.playlist) && typeof window.currentIndex === 'number')
+                        ? window.playlist[window.currentIndex]
+                        : null;
+                    const meta = extractTrackMeta(cur);
+                    if (meta) {
+                        sessionTrackKey = meta.k;
+                        sessionMeta = meta;
+                        sessionStartedAt = now;
+                    }
+                }
+                if (lastTickMs > 0) {
+                    const dt = (now - lastTickMs) / 1000;
+                    if (dt > 0 && dt < 5) {
+                        sessionListenedSec += dt;
+                        // Periodically flush seconds into latest history event every ~10s
+                        if (sessionListenedSec >= 10 && sessionTrackKey) {
+                            const hist = loadHistory();
+                            const last = hist[hist.length - 1];
+                            if (last && last.k === sessionTrackKey) {
+                                last.sec = (last.sec || 0) + Math.round(sessionListenedSec);
+                                saveHistory(hist);
+                                sessionListenedSec = 0;
+                            }
+                        }
+                    }
+                }
+                lastTickMs = now;
+            }, { passive: true });
+            audioEl.addEventListener('pause', () => { lastTickMs = 0; }, { passive: true });
+            audioEl.addEventListener('ended', () => { commitSession(false); }, { passive: true });
+        }
+    }
+
+    // Build unified events list (history + fallback hydration from legacy mp_mobile_play_stats_v1)
+    function getAllEvents() {
+        const hist = loadHistory();
+        if (hist.length > 0) return hist;
+        const legacy = loadLegacyStats();
+        const pool = getPool();
+        const byKey = new Map();
+        pool.forEach(t => { if (t) byKey.set(keyOf(t), t); });
+        const out = [];
+        Object.keys(legacy).forEach(k => {
+            const st = legacy[k];
+            if (!st || !st.count) return;
+            const tr = byKey.get(k);
+            const meta = tr ? extractTrackMeta(tr) : { k, title: k.split(/[\\/]/).pop() || k, artist: 'Unknown Artist', album: 'Unknown Album', genre: 'Unknown' };
+            const dur = (tr && tr.duration && tr.duration > 0) ? Math.min(tr.duration, 300) : 180;
+            const ts = st.last || Date.now();
+            for (let i = 0; i < Math.min(st.count, 50); i++) {
+                out.push({ ts: ts - i * 3600000, sec: Math.round(dur * 0.7), k: meta.k, t: meta.title, ar: meta.artist, al: meta.album, g: meta.genre, p: 1 });
+            }
+        });
+        return out;
+    }
+
+    // ===== DAILY MIX ENGINE =====
+    function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function hashSeed(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+    }
+
+    function getDailyMix() {
+        const pool = getPool();
+        if (!pool.length) return { tracks: [], subtitle: T('Dựa trên lịch sử nghe', 'Based on History'), isAi: false, prompt: '' };
+
+        const byKey = new Map();
+        pool.forEach(t => { if (t) byKey.set(keyOf(t), t); });
+
+        // Check cached daily mix for today (includes AI-generated daily mix)
+        try {
+            const cached = JSON.parse(localStorage.getItem(DAILY_MIX_KEY) || 'null');
+            if (cached && cached.date === todayKey() && Array.isArray(cached.keys) && cached.keys.length) {
+                const resolved = cached.keys.map(k => byKey.get(k)).filter(Boolean);
+                if (resolved.length >= Math.min(3, pool.length)) {
+                    return {
+                        tracks: resolved,
+                        subtitle: cached.subtitle || (cached.isAi ? T('Tạo bởi AI hôm nay', 'AI Curated Today') : T('Dựa trên lịch sử nghe', 'Based on History')),
+                        isAi: !!cached.isAi,
+                        prompt: cached.prompt || ''
+                    };
+                }
+            }
+        } catch (e) {}
+
+        // Build fresh history-weighted daily mix (up to 30 tracks)
+        const legacy = loadLegacyStats();
+        const seedBase = hashSeed('mp_daily_' + todayKey());
+        const scored = pool.map((t, idx) => {
+            const k = keyOf(t);
+            const st = legacy[k] || {};
+            const playScore = Math.min(5, (st.count || 0)) * 1.4;
+            const recencyBonus = st.last ? (Math.max(0, 1 - (Date.now() - st.last) / (14 * 86400000)) * 2.5) : 0;
+            const rand = ((hashSeed(k + '_' + idx) ^ seedBase) % 1000) / 1000;
+            return { t, k, score: playScore + recencyBonus + rand * 4.2 };
+        });
+        scored.sort((a, b) => b.score - a.score);
+        const picked = scored.slice(0, Math.min(30, pool.length));
+        try {
+            localStorage.setItem(DAILY_MIX_KEY, JSON.stringify({
+                date: todayKey(),
+                keys: picked.map(x => x.k),
+                isAi: false
+            }));
+        } catch (e) {}
+
+        return {
+            tracks: picked.map(x => x.t),
+            subtitle: T('Dựa trên lịch sử nghe', 'Based on History'),
+            isAi: false,
+            prompt: ''
+        };
+    }
+
+    function saveCustomDailyMix(tracks, prompt, isAi) {
+        try {
+            localStorage.setItem(DAILY_MIX_KEY, JSON.stringify({
+                date: todayKey(),
+                keys: tracks.map(t => keyOf(t)),
+                isAi: !!isAi,
+                prompt: prompt || '',
+                subtitle: prompt ? prompt.slice(0, 38) : (isAi ? T('Tạo bởi AI hôm nay', 'AI Curated Today') : T('Dựa trên lịch sử nghe', 'Based on History'))
+            }));
+        } catch (e) {}
+    }
+
+    // ===== FORMATTING HELPERS =====
+    function fmtDurationHM(totalSec) {
+        const s = Math.max(0, Math.round(totalSec || 0));
+        if (s < 60) return s + 's';
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        if (h > 0) return `${h} h ${m} m`;
+        return `${m} m`;
+    }
+    function fmtClockHMS(totalSec) {
+        const s = Math.max(0, Math.round(totalSec || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        const p2 = n => String(n).padStart(2, '0');
+        return h > 0 ? `${p2(h)}:${p2(m)}:${p2(sec)}` : `${p2(m)}:${p2(sec)}`;
+    }
+    function trackTitle(t) {
+        return String((t && (t.title || t.name || t.rawName)) || 'Untitled').replace(/\.[^/.]+$/, '');
+    }
+    function trackArtist(t) {
+        return String((t && t.artist) || '').trim() || 'Unknown Artist';
+    }
+    function artImgOrIcon(t, iconSize) {
+        if (t && t.cover) {
+            return `<img src="${esc(t.cover)}" alt="" loading="lazy" onerror="this.remove()">`;
+        }
+        return `<span class="material-symbols-rounded" style="font-size:${iconSize || 28}px;font-variation-settings:'FILL' 1;">music_note</span>`;
+    }
+
+    function scallopedBadgeSvg(iconName, colorVar) {
+        return `
+        <div class="mh-scallop" style="--sc-bg:${colorVar || 'var(--md-sys-color-primary-container)'};--sc-fg:var(--md-sys-color-on-primary-container)">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+                <path fill="currentColor" d="M50 3 C56 3 60 9 66 11 C72 13 79 11 83 16 C88 21 86 28 89 34 C91 40 97 44 97 50 C97 56 91 60 89 66 C86 72 88 79 83 84 C79 89 72 87 66 89 C60 91 56 97 50 97 C44 97 40 91 34 89 C28 87 21 89 17 84 C12 79 14 72 11 66 C9 60 3 56 3 50 C3 44 9 40 11 34 C14 28 12 21 17 16 C21 11 28 13 34 11 C40 9 44 3 50 3 Z"/>
+            </svg>
+            <span class="material-symbols-rounded">${esc(iconName)}</span>
+        </div>`;
+    }
+
+    // ===== STATS COMPUTATION =====
+    function rangeStartTs(range) {
+        const now = new Date();
+        if (range === 'today') {
+            return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        }
+        if (range === 'week') {
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const day = (d.getDay() + 6) % 7; // Monday = 0
+            d.setDate(d.getDate() - day);
+            return d.getTime();
+        }
+        if (range === 'month') {
+            return new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+        }
+        if (range === 'year') {
+            return new Date(now.getFullYear(), 0, 1).getTime();
+        }
+        return 0;
+    }
+
+    function computeStats(range) {
+        const all = getAllEvents();
+        const start = rangeStartTs(range);
+        const events = all.filter(e => (e.ts || 0) >= start);
+        const totalSec = events.reduce((a, e) => a + (Number(e.sec) || 0), 0);
+        const totalPlays = events.length;
+
+        // Days elapsed in range
+        const now = Date.now();
+        let days = 1;
+        if (range === 'week') days = Math.max(1, Math.ceil((now - start) / 86400000));
+        else if (range === 'month') days = Math.max(1, new Date().getDate());
+        else if (range === 'year') days = Math.max(1, Math.ceil((now - start) / 86400000));
+        else if (range === 'all' && events.length) {
+            const minTs = events.reduce((m, e) => Math.min(m, e.ts || now), now);
+            days = Math.max(1, Math.ceil((now - minTs) / 86400000));
+        }
+        const avgPerDaySec = Math.round(totalSec / days);
+
+        // Group sessions (events separated by <= 20 min belong to same session)
+        const sorted = events.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        const sessions = [];
+        sorted.forEach(ev => {
+            const last = sessions[sessions.length - 1];
+            if (last && (ev.ts - last.endTs) <= 20 * 60000) {
+                last.endTs = ev.ts + (ev.sec || 0) * 1000;
+                last.sec += (ev.sec || 0);
+                last.plays += 1;
+            } else {
+                sessions.push({ startTs: ev.ts, endTs: ev.ts + (ev.sec || 0) * 1000, sec: ev.sec || 0, plays: 1 });
+            }
+        });
+        const totalSessions = sessions.length;
+        const avgSessionSec = totalSessions ? Math.round(totalSec / totalSessions) : 0;
+        const longestSessionSec = sessions.reduce((m, s) => Math.max(m, s.sec), 0);
+        const sessionsPerDay = totalSessions ? (totalSessions / days) : 0;
+
+        // Most active day
+        const byDay = new Map();
+        events.forEach(ev => {
+            const d = new Date(ev.ts || now);
+            const dk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            const cur = byDay.get(dk) || { key: dk, date: d, sec: 0, plays: 0 };
+            cur.sec += (ev.sec || 0);
+            cur.plays += 1;
+            byDay.set(dk, cur);
+        });
+        let mostActiveDay = null;
+        byDay.forEach(v => {
+            if (!mostActiveDay || v.sec > mostActiveDay.sec) mostActiveDay = v;
+        });
+
+        // Aggregations
+        const agg = (fn) => {
+            const m = new Map();
+            events.forEach(ev => {
+                const info = fn(ev);
+                if (!info || !info.id) return;
+                const cur = m.get(info.id) || { id: info.id, name: info.name, sub: info.sub || '', sec: 0, plays: 0, key: ev.k };
+                cur.sec += (ev.sec || 0);
+                cur.plays += 1;
+                m.set(info.id, cur);
+            });
+            return Array.from(m.values()).sort((a, b) => (b.plays - a.plays) || (b.sec - a.sec));
+        };
+
+        const topSongs = agg(ev => ({ id: ev.k, name: ev.t || ev.k, sub: ev.ar || 'Unknown Artist' }));
+        const topArtists = agg(ev => ({ id: (ev.ar || 'Unknown Artist').toLowerCase(), name: ev.ar || 'Unknown Artist', sub: '' }));
+        const topAlbums = agg(ev => ({ id: (ev.al || 'Unknown Album').toLowerCase(), name: ev.al || 'Unknown Album', sub: ev.ar || '' }));
+        const topGenres = agg(ev => ({ id: (ev.g || 'Unknown').toLowerCase(), name: ev.g || 'Unknown', sub: '' }));
+
+        // Track concentration (top 3 tracks share of listening time)
+        const top3Sec = topSongs.slice(0, 3).reduce((a, x) => a + x.sec, 0);
+        const concentrationPct = totalSec > 0 ? Math.round((top3Sec / totalSec) * 100) : 0;
+
+        // Monthly bars (last 7 months for Home preview)
+        const nowD = new Date();
+        const months = [];
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date(nowD.getFullYear(), nowD.getMonth() - i, 1);
+            const mIdx = d.getMonth();
+            const yr = d.getFullYear();
+            const label = isEn()
+                ? d.toLocaleString('en', { month: 'short' })
+                : `thg ${mIdx + 1}`;
+            let sec = 0, plays = 0;
+            all.forEach(ev => {
+                const ed = new Date(ev.ts || 0);
+                if (ed.getFullYear() === yr && ed.getMonth() === mIdx) {
+                    sec += (ev.sec || 0);
+                    plays += 1;
+                }
+            });
+            months.push({ label, sec, plays });
+        }
+
+        // Timeline buckets for selected range
+        const buckets = [];
+        if (range === 'today') {
+            for (let h = 0; h < 24; h += 4) {
+                const label = `${String(h).padStart(2, '0')}h`;
+                let sec = 0, plays = 0;
+                events.forEach(ev => {
+                    const eh = new Date(ev.ts || 0).getHours();
+                    if (eh >= h && eh < h + 4) { sec += (ev.sec || 0); plays += 1; }
+                });
+                buckets.push({ label, sec, plays, avg: plays ? Math.round(sec / plays) : 0 });
+            }
+        } else if (range === 'week') {
+            const labels = isEn() ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(start + i * 86400000);
+                let sec = 0, plays = 0;
+                events.forEach(ev => {
+                    const ed = new Date(ev.ts || 0);
+                    if (ed.getDate() === d.getDate() && ed.getMonth() === d.getMonth() && ed.getFullYear() === d.getFullYear()) {
+                        sec += (ev.sec || 0); plays += 1;
+                    }
+                });
+                buckets.push({ label: labels[i], sec, plays, avg: plays ? Math.round(sec / plays) : 0 });
+            }
+        } else if (range === 'month') {
+            for (let w = 0; w < 4; w++) {
+                const label = isEn() ? `W${w + 1}` : `Tuần ${w + 1}`;
+                let sec = 0, plays = 0;
+                events.forEach(ev => {
+                    const day = new Date(ev.ts || 0).getDate();
+                    const wi = Math.min(3, Math.floor((day - 1) / 7));
+                    if (wi === w) { sec += (ev.sec || 0); plays += 1; }
+                });
+                buckets.push({ label, sec, plays, avg: plays ? Math.round(sec / plays) : 0 });
+            }
+        } else {
+            months.forEach(m => buckets.push({ label: m.label, sec: m.sec, plays: m.plays, avg: m.plays ? Math.round(m.sec / m.plays) : 0 }));
+        }
+
+        return {
+            totalSec, totalPlays, avgPerDaySec,
+            totalSessions, avgSessionSec, longestSessionSec, sessionsPerDay, mostActiveDay,
+            topSongs, topArtists, topAlbums, topGenres,
+            concentrationPct, months, buckets
+        };
+    }
+
+    // ===== PLAYBACK HELPERS =====
+    function playList(tracks, startTrack, shuffleFirst) {
+        if (!Array.isArray(tracks) || !tracks.length) return;
+        let list = tracks.slice();
+        if (shuffleFirst) {
+            for (let i = list.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [list[i], list[j]] = [list[j], list[i]];
+            }
+        }
+        const first = startTrack || list[0];
+        if (window.__plApi && typeof window.__plApi.replaceAndPlay === 'function') {
+            window.__plApi.replaceAndPlay(list, first);
+        }
+    }
+
+    function openTrackOptions(tr) {
+        if (!tr) return;
+        if (typeof window.__openSongSheet === 'function') {
+            window.__openSongSheet(tr);
+        }
+    }
+
+    // ===== AI DAILY MIX GENERATOR =====
+    async function runAiDailyMix(promptText, minSongs, maxSongs) {
+        const pool = getPool();
+        if (!pool.length) return;
+        const minN = Math.max(3, Math.min(50, parseInt(minSongs, 10) || 5));
+        const maxN = Math.max(minN, Math.min(50, parseInt(maxSongs, 10) || 15));
+        const targetN = Math.min(pool.length, Math.max(minN, Math.min(maxN, Math.round((minN + maxN) / 2))));
+        const cleanPrompt = String(promptText || '').trim();
+
+        let cfg = null;
+        try { cfg = JSON.parse(localStorage.getItem(AI_CFG_KEY) || 'null'); } catch (e) {}
+
+        let chosen = null;
+
+        if (cfg && cfg.apiKey && cleanPrompt) {
+            try {
+                const model = cfg.model || 'gemini-2.5-flash';
+                const sample = pool.slice(0, 180).map((t, i) => ({
+                    i,
+                    title: trackTitle(t),
+                    artist: trackArtist(t),
+                    album: t.album || '',
+                    genre: t.genre || ''
+                }));
+                const sys = `You are a music curator. Pick between ${minN} and ${maxN} tracks from the provided local library matching the user's vibe. Return ONLY a JSON object: {"indices":[0,2,5]}`;
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts: [{ text: `${sys}\n\nVibe: ${cleanPrompt}\n\nLibrary:\n${JSON.stringify(sample)}` }] }],
+                        generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    const parsed = JSON.parse(txt.replace(/```json|```/g, '').trim());
+                    if (parsed && Array.isArray(parsed.indices)) {
+                        const uniq = [];
+                        const seen = new Set();
+                        parsed.indices.forEach(idx => {
+                            if (Number.isInteger(idx) && pool[idx] && !seen.has(idx)) {
+                                seen.add(idx);
+                                uniq.push(pool[idx]);
+                            }
+                        });
+                        if (uniq.length >= Math.min(3, pool.length)) chosen = uniq.slice(0, maxN);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // Smart local keyword/vibe fallback if no API key or network failed
+        if (!chosen) {
+            const tokens = cleanPrompt.toLowerCase().split(/[\s,.;!?]+/).filter(w => w.length >= 2);
+            const scored = pool.map(t => {
+                const hay = `${trackTitle(t)} ${trackArtist(t)} ${t.album || ''} ${t.genre || ''}`.toLowerCase();
+                let s = Math.random() * 2;
+                tokens.forEach(w => { if (hay.includes(w)) s += 5; });
+                return { t, s };
+            });
+            scored.sort((a, b) => b.s - a.s);
+            chosen = scored.slice(0, targetN).map(x => x.t);
+        }
+
+        saveCustomDailyMix(chosen, cleanPrompt, !!(cfg && cfg.apiKey));
+        aiSheetOpen = false;
+        aiGenerating = false;
+        render();
+        if (typeof window.showToast === 'function') {
+            window.showToast(
+                T(`Đã tạo Daily Mix mới (${chosen.length} bài)!`, `Generated new Daily Mix (${chosen.length} songs)!`),
+                'auto_awesome',
+                3000
+            );
+        }
+    }
+
+    // ===== RENDERERS =====
+    function renderMainHome() {
+        const mix = getDailyMix();
+        const stats = computeStats('year');
+        const t0 = mix.tracks[0], t1 = mix.tracks[1], t2 = mix.tracks[2], t3 = mix.tracks[3];
+        const top4 = mix.tracks.slice(0, 4);
+        const topTrack = stats.topSongs[0];
+        const maxMonthSec = Math.max(1, ...stats.months.map(m => m.sec));
+
+        paneHome.innerHTML = `
+        <div class="mh-scroll">
+            <section class="mh-hero">
+                <div class="mh-hero-row">
+                    <div class="mh-hero-text">
+                        <h1 class="mh-display">${esc(T('Mix của\nbạn', 'Your\nMix')).replace('\n', '<br>')}</h1>
+                        <p class="mh-sub">${esc(T('Mix hôm nay dành cho bạn', "Today's Mix for you"))}</p>
+                    </div>
+                    <button type="button" class="mh-shuffle-fab" id="mh-hero-shuffle" title="${esc(T('Phát ngẫu nhiên', 'Shuffle'))}" aria-label="${esc(T('Phát ngẫu nhiên', 'Shuffle'))}">
+                        <span class="material-symbols-rounded">shuffle</span>
+                    </button>
+                </div>
+
+                <div class="mh-collage" id="mh-hero-collage" role="button" tabindex="0" aria-label="Daily Mix">
+                    <div class="mh-col-orb tl">${artImgOrIcon(t1, 30)}</div>
+                    <div class="mh-col-pill">${artImgOrIcon(t0, 56)}</div>
+                    <div class="mh-col-orb br">${artImgOrIcon(t2, 34)}</div>
+                    <div class="mh-col-sq bl">${artImgOrIcon(t3, 30)}</div>
+                </div>
+            </section>
+
+            <section class="mh-card mh-daily-card">
+                <div class="mh-daily-head" id="mh-daily-head-open">
+                    <div class="mh-daily-htxt">
+                        <h2>${esc(T('DAILY MIX', 'DAILY MIX'))}</h2>
+                        <p>${esc(mix.subtitle)}</p>
+                    </div>
+                    <div class="mh-daily-minis" aria-hidden="true">
+                        <span class="mh-mini-s s1">${artImgOrIcon(t0, 18)}</span>
+                        <span class="mh-mini-s s2">${artImgOrIcon(t1, 18)}</span>
+                        <span class="mh-mini-s s3">${artImgOrIcon(t2, 18)}</span>
+                    </div>
+                </div>
+
+                <div class="mh-daily-list">
+                    ${top4.length ? top4.map((tr, idx) => `
+                    <div class="mh-track-row" data-mh-mix-idx="${idx}">
+                        <div class="mh-track-tx">
+                            <div class="mh-track-t">${esc(trackTitle(tr))}</div>
+                            <div class="mh-track-a">${esc(trackArtist(tr))}</div>
+                        </div>
+                        <button type="button" class="mh-track-more" data-mh-more-idx="${idx}" aria-label="More">
+                            <span class="material-symbols-rounded">more_vert</span>
+                        </button>
+                    </div>`).join('') : `
+                    <div class="mh-empty-inline">
+                        <span class="material-symbols-rounded">library_music</span>
+                        <span>${esc(T('Chưa có bài hát nào trong thư viện', 'No songs in your library yet'))}</span>
+                    </div>`}
+                </div>
+
+                <button type="button" class="mh-daily-foot" id="mh-open-daily-mix">
+                    <span>${esc(T('Xem toàn bộ Daily Mix', 'Check all of Daily Mix'))}</span>
+                    <span class="material-symbols-rounded">arrow_forward</span>
+                </button>
+            </section>
+
+            <section class="mh-card mh-stats-card" id="mh-open-stats-card">
+                <div class="mh-stats-head">
+                    <div>
+                        <h3>${esc(T('Thống kê nghe nhạc', 'Listening stats'))}</h3>
+                        <p>${esc(T('Từ đầu năm', 'Year to Date'))}</p>
+                    </div>
+                    <button type="button" class="mh-round-arrow" id="mh-open-stats-btn" aria-label="${esc(T('Mở thống kê', 'Open stats'))}">
+                        <span class="material-symbols-rounded">arrow_forward</span>
+                    </button>
+                </div>
+
+                <div class="mh-stats-body">
+                    <div class="mh-stats-big">${esc(fmtDurationHM(stats.totalSec))}</div>
+                    <div class="mh-stats-grid2">
+                        <div>
+                            <div class="mh-st-lbl">${esc(T('Tổng lượt phát', 'Total plays'))}</div>
+                            <div class="mh-st-val">${stats.totalPlays}</div>
+                        </div>
+                        <div>
+                            <div class="mh-st-lbl">${esc(T('Trung bình/ngày', 'Avg per day'))}</div>
+                            <div class="mh-st-val">${esc(fmtDurationHM(stats.avgPerDaySec))}</div>
+                        </div>
+                    </div>
+
+                    <div class="mh-st-top">
+                        <div class="mh-st-lbl">${esc(T('Bài nghe nhiều nhất', 'Top track'))}</div>
+                        ${topTrack ? `
+                        <div class="mh-st-top-t">${esc(topTrack.name)}</div>
+                        <div class="mh-st-top-s">${esc(topTrack.sub)} • ${topTrack.plays} ${esc(T('lượt phát', 'plays'))}</div>
+                        ` : `<div class="mh-st-top-s">${esc(T('Chưa có dữ liệu nghe', 'No playback data yet'))}</div>`}
+                    </div>
+
+                    <div class="mh-mini-bars" aria-hidden="true">
+                        ${stats.months.map(m => {
+                            const ratio = m.sec > 0 ? Math.max(0.22, m.sec / maxMonthSec) : 0.14;
+                            const h = Math.round(10 + ratio * 26);
+                            return `
+                            <div class="mh-mbar-col">
+                                <div class="mh-mbar-wrap"><span class="mh-mbar ${m.sec > 0 ? 'has' : ''}" style="height:${h}px"></span></div>
+                                <span class="mh-mbar-lbl">${esc(m.label)}</span>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+            </section>
+        </div>`;
+
+        paneHome.querySelector('#mh-hero-shuffle')?.addEventListener('click', () => playList(mix.tracks, null, true));
+        paneHome.querySelector('#mh-hero-collage')?.addEventListener('click', () => { view = 'daily_mix'; render(); });
+        paneHome.querySelector('#mh-daily-head-open')?.addEventListener('click', () => { view = 'daily_mix'; render(); });
+        paneHome.querySelector('#mh-open-daily-mix')?.addEventListener('click', () => { view = 'daily_mix'; render(); });
+        paneHome.querySelector('#mh-open-stats-card')?.addEventListener('click', () => { view = 'stats'; render(); });
+
+        paneHome.querySelectorAll('[data-mh-mix-idx]').forEach(row => {
+            row.addEventListener('click', (e) => {
+                if (e.target.closest('.mh-track-more')) return;
+                const idx = parseInt(row.dataset.mhMixIdx, 10);
+                if (mix.tracks[idx]) playList(mix.tracks, mix.tracks[idx], false);
+            });
+        });
+        paneHome.querySelectorAll('[data-mh-more-idx]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idx = parseInt(btn.dataset.mhMoreIdx, 10);
+                if (mix.tracks[idx]) openTrackOptions(mix.tracks[idx]);
+            });
+        });
+    }
+
+    function renderDailyMixDetail() {
+        const mix = getDailyMix();
+        const totalDur = mix.tracks.reduce((a, t) => a + (Number(t && t.duration) || 0), 0);
+        const t0 = mix.tracks[0], t1 = mix.tracks[1], t2 = mix.tracks[2];
+
+        paneHome.innerHTML = `
+        <div class="mh-scroll mh-subview">
+            <div class="mh-top-nav">
+                <button type="button" class="mh-nav-circle" id="mh-dm-back" aria-label="Back">
+                    <span class="material-symbols-rounded">arrow_back</span>
+                </button>
+            </div>
+
+            <div class="mh-dm-collage">
+                <div class="mh-dm-c1">${artImgOrIcon(t0, 40)}</div>
+                <div class="mh-dm-c2">${artImgOrIcon(t1, 56)}</div>
+                <div class="mh-dm-c3">${artImgOrIcon(t2, 38)}</div>
+            </div>
+
+            <div class="mh-dm-title-row">
+                <div>
+                    <h2 class="mh-dm-title">Daily Mix</h2>
+                    <p class="mh-dm-meta">${mix.tracks.length} ${esc(T('bài hát', 'songs'))}${totalDur > 0 ? ` • ${esc(fmtClockHMS(totalDur))}` : ''}</p>
+                </div>
+                <button type="button" class="mh-ai-star-btn" id="mh-dm-ai-btn" title="${esc(T('Tạo Daily Mix bằng AI', 'AI Playlist Generator'))}">
+                    ${scallopedBadgeSvg('auto_awesome', 'var(--md-sys-color-primary-container)')}
+                </button>
+            </div>
+
+            <div class="mh-dm-actions">
+                <button type="button" class="mh-big-pill primary" id="mh-dm-play">
+                    <span class="material-symbols-rounded">play_arrow</span>
+                    <span>${esc(T('Phát ngay', 'Play it'))}</span>
+                </button>
+                <button type="button" class="mh-big-pill tonal" id="mh-dm-shuffle">
+                    <span class="material-symbols-rounded">shuffle</span>
+                    <span>${esc(T('Trộn bài', 'Shuffle'))}</span>
+                </button>
+            </div>
+
+            <div class="mh-dm-list">
+                ${mix.tracks.map((tr, idx) => `
+                <div class="mh-dm-row" data-mh-dm-idx="${idx}">
+                    <div class="mh-dm-thumb">${artImgOrIcon(tr, 22)}</div>
+                    <div class="mh-track-tx">
+                        <div class="mh-track-t">${esc(trackTitle(tr))}</div>
+                        <div class="mh-track-a">${esc(trackArtist(tr))}</div>
+                    </div>
+                    <button type="button" class="mh-track-more" data-mh-dm-more="${idx}" aria-label="More">
+                        <span class="material-symbols-rounded">more_vert</span>
+                    </button>
+                </div>`).join('')}
+            </div>
+        </div>
+        ${aiSheetOpen ? renderAiSheetHtml() : ''}`;
+
+        paneHome.querySelector('#mh-dm-back')?.addEventListener('click', () => { view = 'main'; aiSheetOpen = false; render(); });
+        paneHome.querySelector('#mh-dm-play')?.addEventListener('click', () => playList(mix.tracks, mix.tracks[0], false));
+        paneHome.querySelector('#mh-dm-shuffle')?.addEventListener('click', () => playList(mix.tracks, null, true));
+        paneHome.querySelector('#mh-dm-ai-btn')?.addEventListener('click', () => { aiSheetOpen = true; render(); });
+
+        paneHome.querySelectorAll('[data-mh-dm-idx]').forEach(row => {
+            row.addEventListener('click', (e) => {
+                if (e.target.closest('.mh-track-more')) return;
+                const idx = parseInt(row.dataset.mhDmIdx, 10);
+                if (mix.tracks[idx]) playList(mix.tracks, mix.tracks[idx], false);
+            });
+        });
+        paneHome.querySelectorAll('[data-mh-dm-more]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idx = parseInt(btn.dataset.mhDmMore, 10);
+                if (mix.tracks[idx]) openTrackOptions(mix.tracks[idx]);
+            });
+        });
+
+        if (aiSheetOpen) bindAiSheetEvents();
+    }
+
+    function renderAiSheetHtml() {
+        return `
+        <div class="mh-sheet-scrim" id="mh-ai-scrim">
+            <div class="mh-sheet-box" id="mh-ai-box" role="dialog" aria-modal="true">
+                <div class="mh-sheet-grip"></div>
+                <div class="mh-ai-head">
+                    <div class="mh-ai-drop"><span class="material-symbols-rounded">auto_awesome</span></div>
+                    <div>
+                        <h3>Daily Mix</h3>
+                        <p>${esc(T('Trình tạo Playlist AI', 'AI Playlist Generator'))}</p>
+                    </div>
+                </div>
+                <p class="mh-ai-desc">${esc(T('Mô tả tâm trạng, khung cảnh hoặc hoạt động để AI chọn lọc danh sách phát phù hợp từ thư viện của bạn.', 'Describe the vibe, mood, or activity and let AI curate the perfect playlist from your library.'))}</p>
+                <div class="mh-ai-size-card">
+                    <div class="mh-ai-size-t">${esc(T('Số lượng bài hát', 'Playlist size'))}</div>
+                    <div class="mh-ai-size-grid">
+                        <label class="mh-ai-field">
+                            <span>${esc(T('Tối thiểu', 'Min songs'))}</span>
+                            <input type="number" id="mh-ai-min" min="3" max="50" value="5">
+                        </label>
+                        <label class="mh-ai-field">
+                            <span>${esc(T('Tối đa', 'Max songs'))}</span>
+                            <input type="number" id="mh-ai-max" min="5" max="50" value="15">
+                        </label>
+                    </div>
+                </div>
+                <textarea id="mh-ai-prompt" class="mh-ai-textarea" rows="3" placeholder="${esc(T('VD: Nhạc chill buổi tối, tập trung học bài, năng lượng chạy bộ...', 'e.g. Chill evening vibes, upbeat workout energy...'))}"></textarea>
+                <button type="button" class="mh-ai-gen-btn" id="mh-ai-go" ${aiGenerating ? 'disabled' : ''}>
+                    <span class="material-symbols-rounded">${aiGenerating ? 'hourglass_top' : 'auto_awesome'}</span>
+                    <span>${esc(aiGenerating ? T('Đang tạo danh sách...', 'Generating...') : T('Tạo Playlist', 'Generate Playlist'))}</span>
+                </button>
+            </div>
+        </div>`;
+    }
+
+    function bindAiSheetEvents() {
+        const scrim = paneHome.querySelector('#mh-ai-scrim');
+        const box = paneHome.querySelector('#mh-ai-box');
+        scrim?.addEventListener('click', (e) => {
+            if (e.target === scrim && !aiGenerating) { aiSheetOpen = false; render(); }
+        });
+        box?.addEventListener('click', (e) => e.stopPropagation());
+        paneHome.querySelector('#mh-ai-go')?.addEventListener('click', () => {
+            if (aiGenerating) return;
+            const minV = paneHome.querySelector('#mh-ai-min')?.value || 5;
+            const maxV = paneHome.querySelector('#mh-ai-max')?.value || 15;
+            const pr = paneHome.querySelector('#mh-ai-prompt')?.value || '';
+            aiGenerating = true;
+            render();
+            runAiDailyMix(pr, minV, maxV);
+        });
+    }
+
+    function renderListeningStats() {
+        const st = computeStats(statsRange);
+        const ranges = [
+            { id: 'today', vi: 'Hôm nay', en: 'Today' },
+            { id: 'week', vi: 'Tuần này', en: 'Week to Date' },
+            { id: 'month', vi: 'Tháng này', en: 'Month to Date' },
+            { id: 'year', vi: 'Năm nay', en: 'Year to Date' },
+            { id: 'all', vi: 'Tất cả', en: 'All Time' }
+        ];
+        const metrics = [
+            { id: 'time', vi: 'Thời gian nghe', en: 'Listening time' },
+            { id: 'plays', vi: 'Lượt phát', en: 'Play count' },
+            { id: 'avg', vi: 'TB phiên nghe', en: 'Avg. session' }
+        ];
+        const cats = [
+            { id: 'song', vi: 'Bài hát', en: 'Song' },
+            { id: 'album', vi: 'Album', en: 'Album' },
+            { id: 'artist', vi: 'Nghệ sĩ', en: 'Artist' },
+            { id: 'genre', vi: 'Thể loại', en: 'Genre' }
+        ];
+
+        const hasTimelineData = st.totalPlays > 0;
+        const bucketVal = (b) => timelineMetric === 'plays' ? b.plays : (timelineMetric === 'avg' ? b.avg : b.sec);
+        const maxBucket = Math.max(1, ...st.buckets.map(bucketVal));
+
+        const catList = topCategory === 'album' ? st.topAlbums
+            : (topCategory === 'artist' ? st.topArtists
+                : (topCategory === 'genre' ? st.topGenres : st.topSongs));
+        const maxCat = Math.max(1, ...(catList.slice(0, 5).map(x => x.plays)));
+
+        const activeDayLabel = st.mostActiveDay
+            ? st.mostActiveDay.date.toLocaleDateString(isEn() ? 'en-US' : 'vi-VN', { weekday: 'short', month: 'short', day: 'numeric' })
+            : '—';
+        const activeDaySub = st.mostActiveDay
+            ? `${fmtDurationHM(st.mostActiveDay.sec)} • ${st.mostActiveDay.plays} ${T('lượt phát', 'plays')}`
+            : T('Chưa có lượt phát nào', 'No playback yet');
+
+        paneHome.innerHTML = `
+        <div class="mh-scroll mh-subview mh-stats-page">
+            <div class="mh-top-nav between">
+                <button type="button" class="mh-nav-circle" id="mh-st-back" aria-label="Back">
+                    <span class="material-symbols-rounded">arrow_back</span>
+                </button>
+                <button type="button" class="mh-nav-circle" id="mh-st-refresh" aria-label="Refresh">
+                    <span class="material-symbols-rounded">refresh</span>
+                </button>
+            </div>
+
+            <h1 class="mh-page-title">${esc(T('Thống kê nghe nhạc', 'Listening Stats'))}</h1>
+
+            <div class="mh-chip-scroll" role="tablist">
+                ${ranges.map(r => `<button type="button" class="mh-pill-chip ${statsRange === r.id ? 'on' : ''}" data-st-range="${r.id}">${esc(T(r.vi, r.en))}</button>`).join('')}
+            </div>
+
+            <div class="mh-stat-tiles">
+                <div class="mh-stat-tile primary">
+                    <span>${esc(T('Thời gian nghe', 'Listening'))}</span>
+                    <strong>${st.totalSec > 0 ? esc(fmtDurationHM(st.totalSec)) : '--'}</strong>
+                </div>
+                <div class="mh-stat-tile tertiary">
+                    <span>${esc(T('Lượt phát', 'Plays'))}</span>
+                    <strong>${st.totalPlays > 0 ? st.totalPlays : '--'}</strong>
+                </div>
+            </div>
+
+            <div class="mh-sec-head">
+                <h2>${esc(T('Dòng thời gian nghe', 'Listening timeline'))}</h2>
+                <p>${esc(T('Tổng thời lượng nghe trong khoảng thời gian đã chọn. Các cột giúp bạn dễ so sánh thói quen nghe nhạc.', 'Total listening captured in the selected range. Daily bars make week-to-week habits easy to compare.'))}</p>
+            </div>
+            <div class="mh-chip-wrap">
+                ${metrics.map(m => `<button type="button" class="mh-sm-chip ${timelineMetric === m.id ? 'on' : ''}" data-st-metric="${m.id}">${esc(T(m.vi, m.en))}</button>`).join('')}
+            </div>
+
+            <div class="mh-panel-card">
+                ${hasTimelineData ? `
+                <div class="mh-timeline-bars">
+                    ${st.buckets.map(b => {
+                        const v = bucketVal(b);
+                        const h = v > 0 ? Math.max(12, Math.round((v / maxBucket) * 96)) : 8;
+                        return `
+                        <div class="mh-tbar-col">
+                            <span class="mh-tbar-v">${v > 0 ? (timelineMetric === 'plays' ? v : fmtDurationHM(v)) : ''}</span>
+                            <div class="mh-tbar-track"><span class="mh-tbar ${v > 0 ? 'has' : ''}" style="height:${h}px"></span></div>
+                            <span class="mh-tbar-l">${esc(b.label)}</span>
+                        </div>`;
+                    }).join('')}
+                </div>` : `
+                <div class="mh-empty-state">
+                    ${scallopedBadgeSvg('play_circle', 'var(--md-sys-color-primary-container)')}
+                    <h4>${esc(T('Chưa có dữ liệu nghe nhạc', 'No listening data yet'))}</h4>
+                    <p>${esc(T('Hãy bấm phát nhạc để bắt đầu ghi lại dòng thời gian nghe của bạn', 'Press play to start building your listening timeline'))}</p>
+                </div>`}
+            </div>
+
+            <div class="mh-sec-head">
+                <h2>${esc(T('Danh mục hàng đầu', 'Top categories'))}</h2>
+                <p>${esc(T('So sánh cách bạn nghe theo thể loại, nghệ sĩ, album và bài hát.', 'Compare how you listen across genres, artists, albums, and songs.'))}</p>
+            </div>
+            <div class="mh-chip-wrap">
+                ${cats.map(c => `<button type="button" class="mh-sm-chip ${topCategory === c.id ? 'on' : ''}" data-st-cat="${c.id}">${esc(T(c.vi, c.en))}</button>`).join('')}
+            </div>
+
+            <div class="mh-panel-card">
+                ${catList.length ? `
+                <div class="mh-rank-list">
+                    ${catList.slice(0, 5).map((item, i) => `
+                    <div class="mh-rank-row">
+                        <span class="mh-rank-n">${i + 1}</span>
+                        <div class="mh-rank-body">
+                            <div class="mh-rank-top">
+                                <span class="mh-rank-name">${esc(item.name)}</span>
+                                <span class="mh-rank-meta">${item.plays} ${esc(T('lượt', 'plays'))}</span>
+                            </div>
+                            <div class="mh-rank-bar"><span style="width:${Math.max(8, Math.round((item.plays / maxCat) * 100))}%"></span></div>
+                        </div>
+                    </div>`).join('')}
+                </div>` : `
+                <div class="mh-empty-state">
+                    ${scallopedBadgeSvg('music_note', 'var(--md-sys-color-primary-container)')}
+                    <h4>${esc(T('Chưa có dữ liệu danh mục', 'No category data yet'))}</h4>
+                    <p>${esc(T('Bấm phát nhạc để hiển thị các điểm nổi bật của bạn', 'Press play to surface your listening highlights'))}</p>
+                </div>`}
+            </div>
+
+            <div class="mh-panel-card mh-habits-card">
+                <h3>${esc(T('Thói quen nghe nhạc', 'Listening habits'))}</h3>
+                <div class="mh-habit-row">
+                    <span class="material-symbols-rounded">history</span>
+                    <div><span>${esc(T('Tổng số phiên nghe', 'Total sessions'))}</span><strong>${st.totalSessions}</strong></div>
+                </div>
+                <div class="mh-habit-row">
+                    <span class="material-symbols-rounded">hearing</span>
+                    <div><span>${esc(T('Phiên trung bình', 'Avg session'))}</span><strong>${esc(fmtDurationHM(st.avgSessionSec))}</strong></div>
+                </div>
+                <div class="mh-habit-row">
+                    <span class="material-symbols-rounded">bolt</span>
+                    <div><span>${esc(T('Phiên dài nhất', 'Longest session'))}</span><strong>${st.longestSessionSec > 0 ? esc(fmtDurationHM(st.longestSessionSec)) : '—'}</strong></div>
+                </div>
+                <div class="mh-habit-row">
+                    <span class="material-symbols-rounded">auto_graph</span>
+                    <div><span>${esc(T('Số phiên / ngày', 'Sessions/day'))}</span><strong>${st.sessionsPerDay.toFixed(1)}</strong></div>
+                </div>
+                <div class="mh-habit-active">
+                    <span class="mh-habit-cal"><span class="material-symbols-rounded">calendar_month</span></span>
+                    <div>
+                        <div class="mh-ha-lbl">${esc(T('Ngày hoạt động nhiều nhất', 'Most active day'))}</div>
+                        <div class="mh-ha-val">${esc(activeDayLabel)}</div>
+                        <div class="mh-ha-sub">${esc(activeDaySub)}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mh-tinted-outer primary">
+                <h3>${esc(T('Nghệ sĩ hàng đầu', 'Top artists'))}</h3>
+                <div class="mh-tinted-inner">
+                    ${st.topArtists.length ? st.topArtists.slice(0, 5).map((ar, idx) => `
+                    <div class="mh-simple-rank">
+                        <span class="mh-sr-idx">${idx + 1}</span>
+                        <span class="mh-sr-name">${esc(ar.name)}</span>
+                        <span class="mh-sr-val">${ar.plays} ${esc(T('lượt', 'plays'))}</span>
+                    </div>`).join('') : `
+                    <div class="mh-empty-state compact">
+                        ${scallopedBadgeSvg('music_note', 'var(--md-sys-color-primary-container)')}
+                        <h4>${esc(T('Chưa có nghệ sĩ hàng đầu', 'No top artists'))}</h4>
+                        <p>${esc(T('Tiếp tục nghe nhạc và nghệ sĩ yêu thích của bạn sẽ xuất hiện ở đây.', 'Keep listening and your favorite artists will show up here.'))}</p>
+                    </div>`}
+                </div>
+            </div>
+
+            <div class="mh-tinted-outer tertiary">
+                <h3>${esc(T('Album hàng đầu', 'Top albums'))}</h3>
+                <div class="mh-tinted-inner">
+                    ${st.topAlbums.length ? st.topAlbums.slice(0, 5).map((al, idx) => `
+                    <div class="mh-simple-rank">
+                        <span class="mh-sr-idx">${idx + 1}</span>
+                        <span class="mh-sr-name">${esc(al.name)}</span>
+                        <span class="mh-sr-val">${al.plays} ${esc(T('lượt', 'plays'))}</span>
+                    </div>`).join('') : `
+                    <div class="mh-empty-state compact">
+                        ${scallopedBadgeSvg('album', 'var(--md-sys-color-primary-container)')}
+                        <h4>${esc(T('Chưa có album hàng đầu', 'No top albums'))}</h4>
+                        <p>${esc(T('Các album bạn hay nghe lại sẽ xuất hiện tại đây.', 'Albums you revisit often will appear here.'))}</p>
+                    </div>`}
+                </div>
+            </div>
+
+            <div class="mh-panel-card">
+                <div class="mh-card-head-in">
+                    <h3>${esc(T('Độ tập trung bài hát', 'Track concentration'))}</h3>
+                    <p>${esc(T('Tỷ lệ thời gian nghe phân bổ vào các bài hát hàng đầu của bạn.', 'How your listening time is distributed across your top tracks.'))}</p>
+                </div>
+                <div class="mh-tinted-inner">
+                    ${st.totalSec > 0 ? `
+                    <div class="mh-conc-box">
+                        <div class="mh-conc-big">${st.concentrationPct}%</div>
+                        <p>${esc(T('thời gian nghe dành cho Top 3 bài hát hàng đầu', 'of listening time spent on your Top 3 tracks'))}</p>
+                        <div class="mh-conc-track"><span style="width:${st.concentrationPct}%"></span></div>
+                    </div>` : `
+                    <div class="mh-empty-state compact">
+                        ${scallopedBadgeSvg('auto_graph', 'var(--md-sys-color-primary-container)')}
+                        <h4>${esc(T('Chưa có dữ liệu tập trung', 'No concentration data yet'))}</h4>
+                        <p>${esc(T('Nghe thêm bài hát để xem mức độ tập trung gu nhạc của bạn.', 'Play more tracks to see how focused your listening is.'))}</p>
+                    </div>`}
+                </div>
+            </div>
+
+            <div class="mh-panel-card">
+                <div class="mh-card-head-in">
+                    <h3>${esc(T('Bài hát trong khoảng này', 'Tracks in this range'))}</h3>
+                    <p>${esc(T('Những bài được phát nhiều nhất trong khoảng thời gian đã chọn.', 'Most played tracks for the selected time range.'))}</p>
+                </div>
+                <div class="mh-tinted-inner">
+                    ${st.topSongs.length ? st.topSongs.slice(0, 8).map((sg, idx) => `
+                    <div class="mh-simple-rank clickable" data-st-play-key="${esc(sg.id)}">
+                        <span class="mh-sr-idx">${idx + 1}</span>
+                        <div class="mh-sr-col">
+                            <span class="mh-sr-name">${esc(sg.name)}</span>
+                            <span class="mh-sr-sub">${esc(sg.sub)}</span>
+                        </div>
+                        <span class="mh-sr-val">${sg.plays}</span>
+                    </div>`).join('') : `
+                    <div class="mh-empty-state compact">
+                        ${scallopedBadgeSvg('music_note', 'var(--md-sys-color-primary-container)')}
+                        <h4>${esc(T('Chưa có bài hát hàng đầu', 'No top tracks'))}</h4>
+                        <p>${esc(T('Nghe các bài yêu thích để thấy chúng nổi bật tại đây.', 'Listen to your favorites to see them highlighted here.'))}</p>
+                    </div>`}
+                </div>
+            </div>
+        </div>`;
+
+        paneHome.querySelector('#mh-st-back')?.addEventListener('click', () => { view = 'main'; render(); });
+        paneHome.querySelector('#mh-st-refresh')?.addEventListener('click', () => render());
+        paneHome.querySelectorAll('[data-st-range]').forEach(b => b.addEventListener('click', () => { statsRange = b.dataset.stRange; render(); }));
+        paneHome.querySelectorAll('[data-st-metric]').forEach(b => b.addEventListener('click', () => { timelineMetric = b.dataset.stMetric; render(); }));
+        paneHome.querySelectorAll('[data-st-cat]').forEach(b => b.addEventListener('click', () => { topCategory = b.dataset.stCat; render(); }));
+
+        paneHome.querySelectorAll('[data-st-play-key]').forEach(row => {
+            row.addEventListener('click', () => {
+                const k = row.dataset.stPlayKey;
+                const pool = getPool();
+                const found = pool.find(t => keyOf(t) === k);
+                if (found) playList(pool, found, false);
+            });
+        });
+    }
+
+    function render() {
+        hookTelemetry();
+        const tabsBar = document.getElementById('m-lib-tabs');
+        const isHomeActive = paneHome.classList.contains('active');
+        if (tabsBar && isHomeActive) {
+            if (view === 'main') tabsBar.style.removeProperty('display');
+            else tabsBar.style.display = 'none';
+        }
+        if (view === 'daily_mix') renderDailyMixDetail();
+        else if (view === 'stats') renderListeningStats();
+        else renderMainHome();
+    }
+
+    // Public hooks called by js/04-mobile-ui.js
+    window.__renderMobileHome = function () {
+        render();
+    };
+    window.__handleMobileHomeBack = function () {
+        if (!paneHome.classList.contains('active')) return false;
+        if (aiSheetOpen) { aiSheetOpen = false; render(); return true; }
+        if (view !== 'main') { view = 'main'; render(); return true; }
+        return false;
+    };
+
+    window.addEventListener('mp-language-changed', () => {
+        if (paneHome.classList.contains('active')) render();
+    });
+
+    // Initial render
+    hookTelemetry();
+    if (paneHome.classList.contains('active')) {
+        setTimeout(() => render(), 60);
+    }
+})();
