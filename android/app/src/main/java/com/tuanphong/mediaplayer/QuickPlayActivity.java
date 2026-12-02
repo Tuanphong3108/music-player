@@ -88,6 +88,9 @@ public class QuickPlayActivity extends Activity {
     private boolean metaExtMismatch = false;
     private long metaSize = -1L, metaModified = 0L;
     private int metaSampleRate = 0, metaBitrateKbps = 0;
+    // Ghi log lịch sử nghe cho Quick Play vào ListeningLogStore
+    private long qpHistStartedAt = 0L, qpHistAccMs = 0L, qpHistLastElapsed = 0L;
+    private boolean qpHistPlayCounted = false;
     private Typeface gsfRegular, gsfBold, gsfRoundedBold;
     private boolean prefDyn = false, prefGlass = false;   // "Đổi màu theo Album Art" và "Kính mờ (Blur)" lấy từ cài đặt trong app
     private View handleView, artBoxView;
@@ -138,6 +141,7 @@ public class QuickPlayActivity extends Activity {
         super.onNewIntent(i);
         Uri u = uriFrom(i);
         if (u == null) return;
+        flushQuickPlayHistory(true);
         setIntent(i);
         uri = u;
         ended = false;
@@ -148,6 +152,10 @@ public class QuickPlayActivity extends Activity {
         player.prepare();
         player.play();
         fallbackDur = 0;
+        qpHistStartedAt = System.currentTimeMillis();
+        qpHistAccMs = 0L;
+        qpHistLastElapsed = 0L;
+        qpHistPlayCounted = false;
         loadMetaAsync();
     }
 
@@ -879,7 +887,11 @@ public class QuickPlayActivity extends Activity {
                         });
                     }, "qp-webm-cues").start();
                 }
-                if (st == Player.STATE_ENDED) { ended = true; player.pause(); }
+                if (st == Player.STATE_ENDED) {
+                    ended = true;
+                    flushQuickPlayHistory(true);
+                    player.pause();
+                }
                 syncPlayIcon();
             }
             @Override public void onPlayerError(PlaybackException e) { syncPlayIcon(); }
@@ -895,7 +907,39 @@ public class QuickPlayActivity extends Activity {
         player.setMediaItem(MediaItem.fromUri(uri));
         player.prepare();
         player.play();
+        qpHistStartedAt = System.currentTimeMillis();
+        qpHistAccMs = 0L;
+        qpHistLastElapsed = 0L;
+        qpHistPlayCounted = false;
         ui.post(tick);
+    }
+
+    private void flushQuickPlayHistory(boolean resetPlayFlag) {
+        try {
+            int sec = (int) Math.round(qpHistAccMs / 1000.0);
+            boolean countPlay = !qpHistPlayCounted && sec >= 2;
+            if (uri != null && (sec >= 2 || countPlay)) {
+                String k = !empty(metaPath) ? metaPath : rawDisplayName(uri);
+                String t = !empty(metaTitle) ? metaTitle : displayName(uri);
+                ListeningLogStore.record(
+                        getApplicationContext(),
+                        k,
+                        t,
+                        metaArtist,
+                        metaAlbum,
+                        "",
+                        qpHistStartedAt > 0L ? qpHistStartedAt : System.currentTimeMillis(),
+                        Math.max(1, sec),
+                        countPlay,
+                        "quick_play"
+                );
+                if (countPlay) qpHistPlayCounted = true;
+            }
+        } catch (Throwable ignored) {}
+        qpHistAccMs = 0L;
+        qpHistLastElapsed = 0L;
+        qpHistStartedAt = System.currentTimeMillis();
+        if (resetPlayFlag) qpHistPlayCounted = false;
     }
 
     private final Runnable tick = new Runnable() {
@@ -911,7 +955,23 @@ public class QuickPlayActivity extends Activity {
                 tvPos.setText(fmt(ended && d > 0 ? d : pos));
             }
             tvDur.setText(fmt(d));
-            seek.setPlaying(player.isPlaying());
+            boolean isPlayingNow = player.isPlaying();
+            seek.setPlaying(isPlayingNow);
+            if (isPlayingNow) {
+                long nowEl = android.os.SystemClock.elapsedRealtime();
+                if (qpHistLastElapsed > 0L) {
+                    long dt = nowEl - qpHistLastElapsed;
+                    if (dt > 0L && dt < 2000L) {
+                        qpHistAccMs += dt;
+                        if (qpHistAccMs >= 12000L) flushQuickPlayHistory(false);
+                    }
+                } else if (qpHistStartedAt <= 0L) {
+                    qpHistStartedAt = System.currentTimeMillis();
+                }
+                qpHistLastElapsed = nowEl;
+            } else {
+                qpHistLastElapsed = 0L;
+            }
             ui.postDelayed(this, 250);
         }
     };
@@ -1924,6 +1984,7 @@ public class QuickPlayActivity extends Activity {
     }
 
     private void releasePlayer() {
+        flushQuickPlayHistory(true);
         ui.removeCallbacks(tick);
         if (player != null) { try { player.release(); } catch (Throwable ignored) {} player = null; }
         // Thoát sheet mà không mở app chính: phát tiếp nhạc của app chính nếu trước đó đang phát
