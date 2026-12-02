@@ -315,7 +315,7 @@
                     if (N.adoptId === eid && window.__adoptNative) return;
                     // 'advanced' = native vừa tự chuyển bài và phát ngay (loadImpl play=true), nhưng lúc phát sự kiện player thường còn 'idle'/chưa loaded
                     // nên không được suy ra "tạm dừng" từ st/pwr, nếu không bài kế bị khôi phục ở trạng thái dừng (bấm Next là tự tạm dừng)
-                    const shouldPlay = e.ev === 'advanced' ? e.pwr !== false : !!(e.pwr && (e.st === 'ready' || e.st === 'buffering'));
+                    const shouldPlay = e.ev === 'advanced' ? e.pwr !== false : !!(e.pwr && e.st !== 'ended');
                     N.adoptId = eid;
                     if (e.ev === 'advanced' && shouldPlay) N.playGuard = now() + 1500;   // bỏ qua sự kiện pwr=false đến muộn lúc đổi bài
                     window.__adoptNative = true;
@@ -327,9 +327,6 @@
                         advanced: e.ev === 'advanced',
                         fromNativeSession: true
                     };
-                    if (!shouldPlay && typeof window.__armBootPauseGuard === 'function') {
-                        window.__armBootPauseGuard();
-                    }
                     playTrack(i);
                     return;
                 }

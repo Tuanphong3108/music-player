@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Sửa lỗi nhạc bị tự tạm dừng oan khi quay lại app hoặc khi đổi bài",
+      "icon": "play_arrow"
+    },
+    {
       "content": "Sửa lỗi tự chuyển bài kế tiếp bị phát tiếp từ vị trí của bài trước (vd. 4:10) thay vì từ đầu",
       "icon": "skip_next"
     },
@@ -195,6 +199,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed music being paused by mistake when returning to the app or switching tracks",
+      "icon": "play_arrow"
+    },
     {
       "content": "Fixed auto-advance starting the next track at the previous track's position instead of from the start",
       "icon": "skip_next"

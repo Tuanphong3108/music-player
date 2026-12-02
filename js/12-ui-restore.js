@@ -641,7 +641,8 @@
             if (idx < 0) return;
             const tr = playlist[idx];
             const curTimeMs = (audio.currentTime || 0) * 1000;
-            const sPlaying = !!(s.pwr && (s.st === 'ready' || s.st === 'buffering'));
+            // pwr=true nghĩa là người dùng đang muốn phát: kể cả lúc native còn 'idle' (đang nạp bài/đổi bài) vẫn tính là Playing, không thì bị ép về Pause oan
+            const sPlaying = !!(s.pwr && s.st !== 'ended');
             const diffTrack = idx !== currentIndex || !audio.currentSrc;
             const diffPos = Math.abs(curTimeMs - (s.pos || 0)) > 1500;
             const diffPlay = audio.paused !== !sPlaying;
@@ -653,7 +654,7 @@
                 }
                 window.__adoptNative = true;
                 window.__restoreOnce = { pos: (s.pos || 0) / 1000, dur: (s.dur || 0) / 1000, play: sPlaying, fromNativeSession: true };
-                if (!sPlaying) armBootPauseGuard();
+                // (không bật boot-guard ở đây: đây là quay lại từ nền, không phải mở app; guard sẽ chặn nhầm nút Play từ thông báo/tai nghe)
                 playTrack(idx);
                 if (typeof window.__syncMobileMiniPlayer === 'function') window.__syncMobileMiniPlayer();
             }
