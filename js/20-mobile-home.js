@@ -18,6 +18,88 @@
     let topCategory = 'song'; // 'song' | 'album' | 'artist' | 'genre'
     let aiSheetOpen = false;
     let aiGenerating = false;
+    let pageOverlay = null;
+    let pageCloseTimer = 0;
+    let aiScrim = null;
+    let aiCloseTimer = 0;
+
+    function ensurePageOverlay() {
+        if (pageOverlay && document.body.contains(pageOverlay)) return pageOverlay;
+        pageOverlay = document.getElementById('mh-page-overlay');
+        if (!pageOverlay) {
+            pageOverlay = document.createElement('div');
+            pageOverlay.id = 'mh-page-overlay';
+            pageOverlay.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(pageOverlay);
+        }
+        return pageOverlay;
+    }
+
+    function ensureAiScrim() {
+        if (aiScrim && document.body.contains(aiScrim)) return aiScrim;
+        aiScrim = document.getElementById('mh-ai-scrim');
+        if (!aiScrim) {
+            aiScrim = document.createElement('div');
+            aiScrim.id = 'mh-ai-scrim';
+            aiScrim.className = 'mh-sheet-scrim';
+            aiScrim.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(aiScrim);
+        }
+        return aiScrim;
+    }
+
+    function openSubpage(targetView) {
+        const wasOpen = view !== 'main' && pageOverlay && pageOverlay.classList.contains('open');
+        view = targetView;
+        clearTimeout(pageCloseTimer);
+        const ov = ensurePageOverlay();
+        renderSubpageContent(ov, false);
+        ov.setAttribute('aria-hidden', 'false');
+        if (!wasOpen) {
+            ov.scrollTop = 0;
+            ov.classList.remove('open');
+            void ov.offsetWidth;
+            requestAnimationFrame(() => ov.classList.add('open'));
+        }
+    }
+
+    function closeSubpage() {
+        if (aiSheetOpen) closeAiSheet();
+        if (!pageOverlay || !pageOverlay.classList.contains('open')) {
+            view = 'main';
+            return;
+        }
+        view = 'main';
+        pageOverlay.classList.remove('open');
+        pageOverlay.setAttribute('aria-hidden', 'true');
+        clearTimeout(pageCloseTimer);
+        pageCloseTimer = setTimeout(() => {
+            if (view === 'main' && pageOverlay) pageOverlay.innerHTML = '';
+        }, 360);
+    }
+
+    function openAiSheet() {
+        clearTimeout(aiCloseTimer);
+        aiSheetOpen = true;
+        const scrim = ensureAiScrim();
+        scrim.innerHTML = renderAiSheetBoxHtml();
+        bindAiSheetEvents(scrim);
+        scrim.setAttribute('aria-hidden', 'false');
+        scrim.classList.remove('open');
+        void scrim.offsetWidth;
+        requestAnimationFrame(() => scrim.classList.add('open'));
+    }
+
+    function closeAiSheet() {
+        aiSheetOpen = false;
+        if (!aiScrim) return;
+        aiScrim.classList.remove('open');
+        aiScrim.setAttribute('aria-hidden', 'true');
+        clearTimeout(aiCloseTimer);
+        aiCloseTimer = setTimeout(() => {
+            if (!aiSheetOpen && aiScrim) aiScrim.innerHTML = '';
+        }, 340);
+    }
 
     // Active listening session tracker
     let sessionTrackKey = '';
@@ -576,9 +658,12 @@
         }
 
         saveCustomDailyMix(chosen, cleanPrompt, !!(cfg && cfg.apiKey));
-        aiSheetOpen = false;
         aiGenerating = false;
-        render();
+        closeAiSheet();
+        renderMainHome();
+        if (view === 'daily_mix' && pageOverlay && pageOverlay.classList.contains('open')) {
+            renderSubpageContent(pageOverlay, true);
+        }
         if (typeof window.showToast === 'function') {
             window.showToast(
                 T(`Đã tạo Daily Mix mới (${chosen.length} bài)!`, `Generated new Daily Mix (${chosen.length} songs)!`),
@@ -610,11 +695,11 @@
                     </button>
                 </div>
 
-                <div class="mh-collage" id="mh-hero-collage" role="button" tabindex="0" aria-label="Daily Mix">
-                    <div class="mh-col-orb tl">${artImgOrIcon(t1, 30)}</div>
-                    <div class="mh-col-pill">${artImgOrIcon(t0, 56)}</div>
-                    <div class="mh-col-orb br">${artImgOrIcon(t2, 34)}</div>
-                    <div class="mh-col-sq bl">${artImgOrIcon(t3, 30)}</div>
+                <div class="mh-collage" id="mh-hero-collage" aria-label="Daily Mix">
+                    <div class="mh-col-orb tl" role="button" tabindex="0" data-mh-collage-idx="1" title="${esc(t1 ? trackTitle(t1) : '')}">${artImgOrIcon(t1, 30)}</div>
+                    <div class="mh-col-pill" role="button" tabindex="0" data-mh-collage-idx="0" title="${esc(t0 ? trackTitle(t0) : '')}">${artImgOrIcon(t0, 56)}</div>
+                    <div class="mh-col-orb br" role="button" tabindex="0" data-mh-collage-idx="2" title="${esc(t2 ? trackTitle(t2) : '')}">${artImgOrIcon(t2, 34)}</div>
+                    <div class="mh-col-sq bl" role="button" tabindex="0" data-mh-collage-idx="3" title="${esc(t3 ? trackTitle(t3) : '')}">${artImgOrIcon(t3, 30)}</div>
                 </div>
             </section>
 
@@ -702,10 +787,17 @@
         </div>`;
 
         paneHome.querySelector('#mh-hero-shuffle')?.addEventListener('click', () => playList(mix.tracks, null, true));
-        paneHome.querySelector('#mh-hero-collage')?.addEventListener('click', () => { view = 'daily_mix'; render(); });
-        paneHome.querySelector('#mh-daily-head-open')?.addEventListener('click', () => { view = 'daily_mix'; render(); });
-        paneHome.querySelector('#mh-open-daily-mix')?.addEventListener('click', () => { view = 'daily_mix'; render(); });
-        paneHome.querySelector('#mh-open-stats-card')?.addEventListener('click', () => { view = 'stats'; render(); });
+        paneHome.querySelectorAll('[data-mh-collage-idx]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idx = parseInt(el.dataset.mhCollageIdx, 10);
+                const tr = mix.tracks[idx] || mix.tracks[0];
+                if (tr) playList(mix.tracks, tr, false);
+            });
+        });
+        paneHome.querySelector('#mh-daily-head-open')?.addEventListener('click', () => openSubpage('daily_mix'));
+        paneHome.querySelector('#mh-open-daily-mix')?.addEventListener('click', () => openSubpage('daily_mix'));
+        paneHome.querySelector('#mh-open-stats-card')?.addEventListener('click', () => openSubpage('stats'));
 
         paneHome.querySelectorAll('[data-mh-mix-idx]').forEach(row => {
             row.addEventListener('click', (e) => {
@@ -723,12 +815,12 @@
         });
     }
 
-    function renderDailyMixDetail() {
+    function renderDailyMixDetail(host) {
         const mix = getDailyMix();
         const totalDur = mix.tracks.reduce((a, t) => a + (Number(t && t.duration) || 0), 0);
         const t0 = mix.tracks[0], t1 = mix.tracks[1], t2 = mix.tracks[2];
 
-        paneHome.innerHTML = `
+        host.innerHTML = `
         <div class="mh-scroll mh-subview">
             <div class="mh-top-nav">
                 <button type="button" class="mh-nav-circle" id="mh-dm-back" aria-label="Back">
@@ -737,9 +829,9 @@
             </div>
 
             <div class="mh-dm-collage">
-                <div class="mh-dm-c1">${artImgOrIcon(t0, 40)}</div>
-                <div class="mh-dm-c2">${artImgOrIcon(t1, 56)}</div>
-                <div class="mh-dm-c3">${artImgOrIcon(t2, 38)}</div>
+                <div class="mh-dm-c1" role="button" tabindex="0" data-mh-dm-art="0" title="${esc(t0 ? trackTitle(t0) : '')}">${artImgOrIcon(t0, 40)}</div>
+                <div class="mh-dm-c2" role="button" tabindex="0" data-mh-dm-art="1" title="${esc(t1 ? trackTitle(t1) : '')}">${artImgOrIcon(t1, 56)}</div>
+                <div class="mh-dm-c3" role="button" tabindex="0" data-mh-dm-art="2" title="${esc(t2 ? trackTitle(t2) : '')}">${artImgOrIcon(t2, 38)}</div>
             </div>
 
             <div class="mh-dm-title-row">
@@ -776,86 +868,89 @@
                     </button>
                 </div>`).join('')}
             </div>
-        </div>
-        ${aiSheetOpen ? renderAiSheetHtml() : ''}`;
+        </div>`;
 
-        paneHome.querySelector('#mh-dm-back')?.addEventListener('click', () => { view = 'main'; aiSheetOpen = false; render(); });
-        paneHome.querySelector('#mh-dm-play')?.addEventListener('click', () => playList(mix.tracks, mix.tracks[0], false));
-        paneHome.querySelector('#mh-dm-shuffle')?.addEventListener('click', () => playList(mix.tracks, null, true));
-        paneHome.querySelector('#mh-dm-ai-btn')?.addEventListener('click', () => { aiSheetOpen = true; render(); });
+        host.querySelector('#mh-dm-back')?.addEventListener('click', () => closeSubpage());
+        host.querySelector('#mh-dm-play')?.addEventListener('click', () => playList(mix.tracks, mix.tracks[0], false));
+        host.querySelector('#mh-dm-shuffle')?.addEventListener('click', () => playList(mix.tracks, null, true));
+        host.querySelector('#mh-dm-ai-btn')?.addEventListener('click', () => openAiSheet());
+        host.querySelectorAll('[data-mh-dm-art]').forEach(el => {
+            el.addEventListener('click', () => {
+                const idx = parseInt(el.dataset.mhDmArt, 10);
+                const tr = mix.tracks[idx] || mix.tracks[0];
+                if (tr) playList(mix.tracks, tr, false);
+            });
+        });
 
-        paneHome.querySelectorAll('[data-mh-dm-idx]').forEach(row => {
+        host.querySelectorAll('[data-mh-dm-idx]').forEach(row => {
             row.addEventListener('click', (e) => {
                 if (e.target.closest('.mh-track-more')) return;
                 const idx = parseInt(row.dataset.mhDmIdx, 10);
                 if (mix.tracks[idx]) playList(mix.tracks, mix.tracks[idx], false);
             });
         });
-        paneHome.querySelectorAll('[data-mh-dm-more]').forEach(btn => {
+        host.querySelectorAll('[data-mh-dm-more]').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const idx = parseInt(btn.dataset.mhDmMore, 10);
                 if (mix.tracks[idx]) openTrackOptions(mix.tracks[idx]);
             });
         });
-
-        if (aiSheetOpen) bindAiSheetEvents();
     }
 
-    function renderAiSheetHtml() {
+    function renderAiSheetBoxHtml() {
         return `
-        <div class="mh-sheet-scrim" id="mh-ai-scrim">
-            <div class="mh-sheet-box" id="mh-ai-box" role="dialog" aria-modal="true">
-                <div class="mh-sheet-grip"></div>
-                <div class="mh-ai-head">
-                    <div class="mh-ai-drop"><span class="material-symbols-rounded">auto_awesome</span></div>
-                    <div>
-                        <h3>Daily Mix</h3>
-                        <p>${esc(T('Trình tạo Playlist AI', 'AI Playlist Generator'))}</p>
-                    </div>
+        <div class="mh-sheet-box" id="mh-ai-box" role="dialog" aria-modal="true">
+            <div class="mh-sheet-grip"></div>
+            <div class="mh-ai-head">
+                <div class="mh-ai-drop"><span class="material-symbols-rounded">auto_awesome</span></div>
+                <div>
+                    <h3>Daily Mix</h3>
+                    <p>${esc(T('Trình tạo Playlist AI', 'AI Playlist Generator'))}</p>
                 </div>
-                <p class="mh-ai-desc">${esc(T('Mô tả tâm trạng, khung cảnh hoặc hoạt động để AI chọn lọc danh sách phát phù hợp từ thư viện của bạn.', 'Describe the vibe, mood, or activity and let AI curate the perfect playlist from your library.'))}</p>
-                <div class="mh-ai-size-card">
-                    <div class="mh-ai-size-t">${esc(T('Số lượng bài hát', 'Playlist size'))}</div>
-                    <div class="mh-ai-size-grid">
-                        <label class="mh-ai-field">
-                            <span>${esc(T('Tối thiểu', 'Min songs'))}</span>
-                            <input type="number" id="mh-ai-min" min="3" max="50" value="5">
-                        </label>
-                        <label class="mh-ai-field">
-                            <span>${esc(T('Tối đa', 'Max songs'))}</span>
-                            <input type="number" id="mh-ai-max" min="5" max="50" value="15">
-                        </label>
-                    </div>
-                </div>
-                <textarea id="mh-ai-prompt" class="mh-ai-textarea" rows="3" placeholder="${esc(T('VD: Nhạc chill buổi tối, tập trung học bài, năng lượng chạy bộ...', 'e.g. Chill evening vibes, upbeat workout energy...'))}"></textarea>
-                <button type="button" class="mh-ai-gen-btn" id="mh-ai-go" ${aiGenerating ? 'disabled' : ''}>
-                    <span class="material-symbols-rounded">${aiGenerating ? 'hourglass_top' : 'auto_awesome'}</span>
-                    <span>${esc(aiGenerating ? T('Đang tạo danh sách...', 'Generating...') : T('Tạo Playlist', 'Generate Playlist'))}</span>
-                </button>
             </div>
+            <p class="mh-ai-desc">${esc(T('Mô tả tâm trạng, khung cảnh hoặc hoạt động để AI chọn lọc danh sách phát phù hợp từ thư viện của bạn.', 'Describe the vibe, mood, or activity and let AI curate the perfect playlist from your library.'))}</p>
+            <div class="mh-ai-size-card">
+                <div class="mh-ai-size-t">${esc(T('Số lượng bài hát', 'Playlist size'))}</div>
+                <div class="mh-ai-size-grid">
+                    <label class="mh-ai-field">
+                        <span>${esc(T('Tối thiểu', 'Min songs'))}</span>
+                        <input type="number" id="mh-ai-min" min="3" max="50" value="5">
+                    </label>
+                    <label class="mh-ai-field">
+                        <span>${esc(T('Tối đa', 'Max songs'))}</span>
+                        <input type="number" id="mh-ai-max" min="5" max="50" value="15">
+                    </label>
+                </div>
+            </div>
+            <textarea id="mh-ai-prompt" class="mh-ai-textarea" rows="3" placeholder="${esc(T('VD: Nhạc chill buổi tối, tập trung học bài, năng lượng chạy bộ...', 'e.g. Chill evening vibes, upbeat workout energy...'))}"></textarea>
+            <button type="button" class="mh-ai-gen-btn" id="mh-ai-go" ${aiGenerating ? 'disabled' : ''}>
+                <span class="material-symbols-rounded">${aiGenerating ? 'hourglass_top' : 'auto_awesome'}</span>
+                <span>${esc(aiGenerating ? T('Đang tạo danh sách...', 'Generating...') : T('Tạo Playlist', 'Generate Playlist'))}</span>
+            </button>
         </div>`;
     }
 
-    function bindAiSheetEvents() {
-        const scrim = paneHome.querySelector('#mh-ai-scrim');
-        const box = paneHome.querySelector('#mh-ai-box');
-        scrim?.addEventListener('click', (e) => {
-            if (e.target === scrim && !aiGenerating) { aiSheetOpen = false; render(); }
-        });
+    function bindAiSheetEvents(scrim) {
+        const box = scrim.querySelector('#mh-ai-box');
+        scrim.onclick = (e) => {
+            if (e.target === scrim && !aiGenerating) closeAiSheet();
+        };
         box?.addEventListener('click', (e) => e.stopPropagation());
-        paneHome.querySelector('#mh-ai-go')?.addEventListener('click', () => {
+        const goBtn = scrim.querySelector('#mh-ai-go');
+        goBtn?.addEventListener('click', () => {
             if (aiGenerating) return;
-            const minV = paneHome.querySelector('#mh-ai-min')?.value || 5;
-            const maxV = paneHome.querySelector('#mh-ai-max')?.value || 15;
-            const pr = paneHome.querySelector('#mh-ai-prompt')?.value || '';
+            const minV = scrim.querySelector('#mh-ai-min')?.value || 5;
+            const maxV = scrim.querySelector('#mh-ai-max')?.value || 15;
+            const pr = scrim.querySelector('#mh-ai-prompt')?.value || '';
             aiGenerating = true;
-            render();
+            goBtn.disabled = true;
+            goBtn.innerHTML = `<span class="material-symbols-rounded">hourglass_top</span><span>${esc(T('Đang tạo danh sách...', 'Generating...'))}</span>`;
             runAiDailyMix(pr, minV, maxV);
         });
     }
 
-    function renderListeningStats() {
+    function renderListeningStats(host) {
         const st = computeStats(statsRange);
         const ranges = [
             { id: 'today', vi: 'Hôm nay', en: 'Today' },
@@ -892,7 +987,7 @@
             ? `${fmtDurationHM(st.mostActiveDay.sec)} • ${st.mostActiveDay.plays} ${T('lượt phát', 'plays')}`
             : T('Chưa có lượt phát nào', 'No playback yet');
 
-        paneHome.innerHTML = `
+        host.innerHTML = `
         <div class="mh-scroll mh-subview mh-stats-page">
             <div class="mh-top-nav between">
                 <button type="button" class="mh-nav-circle" id="mh-st-back" aria-label="Back">
@@ -1085,13 +1180,13 @@
             </div>
         </div>`;
 
-        paneHome.querySelector('#mh-st-back')?.addEventListener('click', () => { view = 'main'; render(); });
-        paneHome.querySelector('#mh-st-refresh')?.addEventListener('click', () => render());
-        paneHome.querySelectorAll('[data-st-range]').forEach(b => b.addEventListener('click', () => { statsRange = b.dataset.stRange; render(); }));
-        paneHome.querySelectorAll('[data-st-metric]').forEach(b => b.addEventListener('click', () => { timelineMetric = b.dataset.stMetric; render(); }));
-        paneHome.querySelectorAll('[data-st-cat]').forEach(b => b.addEventListener('click', () => { topCategory = b.dataset.stCat; render(); }));
+        host.querySelector('#mh-st-back')?.addEventListener('click', () => closeSubpage());
+        host.querySelector('#mh-st-refresh')?.addEventListener('click', () => renderSubpageContent(host, true));
+        host.querySelectorAll('[data-st-range]').forEach(b => b.addEventListener('click', () => { statsRange = b.dataset.stRange; renderSubpageContent(host, true); }));
+        host.querySelectorAll('[data-st-metric]').forEach(b => b.addEventListener('click', () => { timelineMetric = b.dataset.stMetric; renderSubpageContent(host, true); }));
+        host.querySelectorAll('[data-st-cat]').forEach(b => b.addEventListener('click', () => { topCategory = b.dataset.stCat; renderSubpageContent(host, true); }));
 
-        paneHome.querySelectorAll('[data-st-play-key]').forEach(row => {
+        host.querySelectorAll('[data-st-play-key]').forEach(row => {
             row.addEventListener('click', () => {
                 const k = row.dataset.stPlayKey;
                 const pool = getPool();
@@ -1101,32 +1196,49 @@
         });
     }
 
-    function render() {
-        hookTelemetry();
-        const tabsBar = document.getElementById('m-lib-tabs');
-        const isHomeActive = paneHome.classList.contains('active');
-        if (tabsBar && isHomeActive) {
-            if (view === 'main') tabsBar.style.removeProperty('display');
-            else tabsBar.style.display = 'none';
-        }
-        if (view === 'daily_mix') renderDailyMixDetail();
-        else if (view === 'stats') renderListeningStats();
-        else renderMainHome();
+    function renderSubpageContent(host, keepScroll) {
+        const y = keepScroll ? host.scrollTop : 0;
+        if (view === 'daily_mix') renderDailyMixDetail(host);
+        else if (view === 'stats') renderListeningStats(host);
+        if (keepScroll) host.scrollTop = y;
     }
 
-    // Public hooks called by js/04-mobile-ui.js
+    function render() {
+        hookTelemetry();
+        renderMainHome();
+        if (view !== 'main' && pageOverlay && pageOverlay.classList.contains('open')) {
+            renderSubpageContent(pageOverlay, true);
+        }
+    }
+
+    // Public hooks called by js/04-mobile-ui.js & js/05-android-bridge.js
     window.__renderMobileHome = function () {
         render();
     };
+    window.__handleMobileHomeAiBack = function () {
+        if (aiSheetOpen && aiScrim && aiScrim.classList.contains('open')) {
+            if (!aiGenerating) closeAiSheet();
+            return true;
+        }
+        return false;
+    };
     window.__handleMobileHomeBack = function () {
-        if (!paneHome.classList.contains('active')) return false;
-        if (aiSheetOpen) { aiSheetOpen = false; render(); return true; }
-        if (view !== 'main') { view = 'main'; render(); return true; }
+        if (window.__handleMobileHomeAiBack()) return true;
+        if (view !== 'main' && pageOverlay && pageOverlay.classList.contains('open')) {
+            closeSubpage();
+            return true;
+        }
         return false;
     };
 
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            window.__handleMobileHomeBack();
+        }
+    });
+
     window.addEventListener('mp-language-changed', () => {
-        if (paneHome.classList.contains('active')) render();
+        if (paneHome.classList.contains('active') || (pageOverlay && pageOverlay.classList.contains('open'))) render();
     });
 
     // Initial render
