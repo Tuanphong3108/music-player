@@ -306,9 +306,23 @@
     }
 
     // ===== DAILY MIX ENGINE =====
-    function todayKey() {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    function todayKey(d) {
+        const dt = d || new Date();
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    let lastKnownDateKey = todayKey();
+    let midnightRefreshTimer = 0;
+
+    function isDailyMixCacheFresh(cached) {
+        if (!cached || typeof cached !== 'object') return false;
+        const now = new Date();
+        const curKey = todayKey(now);
+        if (cached.date !== curKey) return false;
+        if (cached.year != null && cached.year !== now.getFullYear()) return false;
+        if (cached.month != null && cached.month !== (now.getMonth() + 1)) return false;
+        if (cached.day != null && cached.day !== now.getDate()) return false;
+        return true;
     }
 
     function hashSeed(str) {
@@ -320,6 +334,89 @@
         return h >>> 0;
     }
 
+    function buildDailyMixFromHistory(opts) {
+        const options = opts || {};
+        const pool = getPool();
+        const now = new Date();
+        const curKey = todayKey(now);
+        if (!pool.length) {
+            try { localStorage.removeItem(DAILY_MIX_KEY); } catch (e) {}
+            return { tracks: [], subtitle: T('Dựa trên lịch sử nghe', 'Based on History'), isAi: false, prompt: '' };
+        }
+
+        // Aggregate listening history (mp_listening_history_v1 + legacy mp_mobile_play_stats_v1)
+        const historyMap = new Map();
+        const events = getAllEvents();
+        events.forEach(ev => {
+            if (!ev || !ev.k) return;
+            let rec = historyMap.get(ev.k);
+            if (!rec) {
+                rec = { plays: 0, sec: 0, last: 0 };
+                historyMap.set(ev.k, rec);
+            }
+            if (ev.p) rec.plays += 1;
+            else if (!rec.plays) rec.plays += 1;
+            rec.sec += Math.max(0, Number(ev.sec) || 0);
+            if ((ev.ts || 0) > rec.last) rec.last = ev.ts || 0;
+        });
+        const legacy = loadLegacyStats();
+        Object.keys(legacy).forEach(k => {
+            const st = legacy[k];
+            if (!st) return;
+            let rec = historyMap.get(k);
+            if (!rec) {
+                rec = { plays: 0, sec: 0, last: 0 };
+                historyMap.set(k, rec);
+            }
+            rec.plays = Math.max(rec.plays, Number(st.count) || 0);
+            rec.last = Math.max(rec.last, Number(st.last) || 0);
+        });
+
+        const salt = options.salt != null ? String(options.salt) : '';
+        const seedBase = hashSeed('mp_daily_' + curKey + (salt ? '_' + salt : ''));
+        const nowMs = Date.now();
+        const randWeight = options.manual ? 5.6 : 4.2;
+
+        const scored = pool.map((t, idx) => {
+            const k = keyOf(t);
+            const rec = historyMap.get(k);
+            const likedBonus = isTrackLiked(t) ? 12 : 0;
+            const playScore = rec ? Math.min(8, rec.plays || 0) * 1.4 : 0;
+            const timeScore = rec ? Math.min(6, (rec.sec || 0) / 180) * 0.8 : 0;
+            const recencyBonus = (rec && rec.last) ? (Math.max(0, 1 - (nowMs - rec.last) / (14 * 86400000)) * 3.0) : 0;
+            const rand = ((hashSeed(k + '_' + idx + '_' + salt) ^ seedBase) % 1000) / 1000;
+            return { t, k, score: likedBonus + playScore + timeScore + recencyBonus + rand * randWeight };
+        });
+        scored.sort((a, b) => b.score - a.score);
+        const picked = scored.slice(0, Math.min(30, pool.length));
+        const hasLiked = picked.some(x => isTrackLiked(x.t));
+        const sub = hasLiked
+            ? T('Ưu tiên bài đã thích & lịch sử nghe', 'Prioritizing Liked & History')
+            : T('Dựa trên lịch sử nghe', 'Based on History');
+
+        try {
+            localStorage.setItem(DAILY_MIX_KEY, JSON.stringify({
+                v: 2,
+                date: curKey,
+                year: now.getFullYear(),
+                month: now.getMonth() + 1,
+                day: now.getDate(),
+                createdAt: nowMs,
+                keys: picked.map(x => x.k),
+                isAi: false,
+                subtitle: sub
+            }));
+        } catch (e) {}
+
+        lastKnownDateKey = curKey;
+        return {
+            tracks: picked.map(x => x.t),
+            subtitle: sub,
+            isAi: false,
+            prompt: ''
+        };
+    }
+
     function getDailyMix() {
         const pool = getPool();
         if (!pool.length) return { tracks: [], subtitle: T('Dựa trên lịch sử nghe', 'Based on History'), isAi: false, prompt: '' };
@@ -327,10 +424,10 @@
         const byKey = new Map();
         pool.forEach(t => { if (t) byKey.set(keyOf(t), t); });
 
-        // Check cached daily mix for today (includes AI-generated daily mix)
+        // Check cached daily mix for today (auto-expires when day, month, or year changes)
         try {
             const cached = JSON.parse(localStorage.getItem(DAILY_MIX_KEY) || 'null');
-            if (cached && cached.date === todayKey() && (cached.isAi || cached.v === 2) && Array.isArray(cached.keys) && cached.keys.length) {
+            if (isDailyMixCacheFresh(cached) && (cached.isAi || cached.v === 2) && Array.isArray(cached.keys) && cached.keys.length) {
                 const resolved = cached.keys.map(k => byKey.get(k)).filter(Boolean);
                 if (resolved.length >= Math.min(3, pool.length)) {
                     const hasLikedCached = resolved.some(isTrackLiked);
@@ -351,46 +448,57 @@
             }
         } catch (e) {}
 
-        // Build fresh liked-first + history-weighted daily mix (up to 30 tracks)
-        const legacy = loadLegacyStats();
-        const seedBase = hashSeed('mp_daily_' + todayKey());
-        const scored = pool.map((t, idx) => {
-            const k = keyOf(t);
-            const st = legacy[k] || {};
-            const likedBonus = isTrackLiked(t) ? 12 : 0;
-            const playScore = Math.min(5, (st.count || 0)) * 1.4;
-            const recencyBonus = st.last ? (Math.max(0, 1 - (Date.now() - st.last) / (14 * 86400000)) * 2.5) : 0;
-            const rand = ((hashSeed(k + '_' + idx) ^ seedBase) % 1000) / 1000;
-            return { t, k, score: likedBonus + playScore + recencyBonus + rand * 4.2 };
+        return buildDailyMixFromHistory({ manual: false });
+    }
+
+    function recreateDailyMixFromHistory(opts) {
+        const options = opts || {};
+        const res = buildDailyMixFromHistory({
+            manual: !!options.manual,
+            salt: options.manual ? Date.now() : ''
         });
-        scored.sort((a, b) => b.score - a.score);
-        const picked = scored.slice(0, Math.min(30, pool.length));
-        const hasLiked = picked.some(x => isTrackLiked(x.t));
-        const sub = hasLiked
-            ? T('Ưu tiên bài đã thích & lịch sử nghe', 'Prioritizing Liked & History')
-            : T('Dựa trên lịch sử nghe', 'Based on History');
+        if (options.rotateLayout !== false) pickNextCollageLayout();
+        if (paneHome.classList.contains('active') || (pageOverlay && pageOverlay.classList.contains('open'))) {
+            render();
+        }
+        return res;
+    }
+
+    function checkDateRolloverAndRefresh(force) {
+        const curKey = todayKey();
+        let cacheStale = false;
         try {
-            localStorage.setItem(DAILY_MIX_KEY, JSON.stringify({
-                v: 2,
-                date: todayKey(),
-                keys: picked.map(x => x.k),
-                isAi: false,
-                subtitle: sub
-            }));
+            const cached = JSON.parse(localStorage.getItem(DAILY_MIX_KEY) || 'null');
+            if (cached && !isDailyMixCacheFresh(cached)) cacheStale = true;
         } catch (e) {}
 
-        return {
-            tracks: picked.map(x => x.t),
-            subtitle: sub,
-            isAi: false,
-            prompt: ''
-        };
+        if (force || curKey !== lastKnownDateKey || cacheStale) {
+            lastKnownDateKey = curKey;
+            recreateDailyMixFromHistory({ manual: false, rotateLayout: true });
+        }
+    }
+
+    function scheduleMidnightDailyMixRefresh() {
+        clearTimeout(midnightRefreshTimer);
+        const now = new Date();
+        const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+        const delay = Math.max(1000, nextMidnight.getTime() - now.getTime());
+        midnightRefreshTimer = setTimeout(() => {
+            checkDateRolloverAndRefresh(true);
+            scheduleMidnightDailyMixRefresh();
+        }, delay);
     }
 
     function saveCustomDailyMix(tracks, prompt, isAi) {
         try {
+            const now = new Date();
             localStorage.setItem(DAILY_MIX_KEY, JSON.stringify({
-                date: todayKey(),
+                v: 2,
+                date: todayKey(now),
+                year: now.getFullYear(),
+                month: now.getMonth() + 1,
+                day: now.getDate(),
+                createdAt: Date.now(),
                 keys: tracks.map(t => keyOf(t)),
                 isAi: !!isAi,
                 prompt: prompt || '',
@@ -1296,9 +1404,13 @@
         }
     }
 
-    // Public hooks called by js/04-mobile-ui.js & js/05-android-bridge.js
+    // Public hooks called by js/04-mobile-ui.js, js/05-android-bridge.js & Settings > Developer Features
     window.__renderMobileHome = function () {
+        checkDateRolloverAndRefresh(false);
         render();
+    };
+    window.__recreateDailyMixFromHistory = function (opts) {
+        return recreateDailyMixFromHistory(Object.assign({ manual: true, rotateLayout: true }, opts || {}));
     };
     window.__handleMobileHomeAiBack = function () {
         if (aiSheetOpen && aiScrim && aiScrim.classList.contains('open')) {
@@ -1348,12 +1460,49 @@
         if (paneHome.classList.contains('active') || (pageOverlay && pageOverlay.classList.contains('open'))) render();
     });
 
+    // Developer Features > Recreate Daily Mix button
+    const devRecreateBtn = document.getElementById('dev-recreate-daily-mix-btn');
+    if (devRecreateBtn) {
+        devRecreateBtn.addEventListener('click', () => {
+            const res = recreateDailyMixFromHistory({ manual: true, rotateLayout: true });
+            const n = res && Array.isArray(res.tracks) ? res.tracks.length : 0;
+            if (typeof showToast === 'function') {
+                if (n > 0) {
+                    showToast(
+                        T(`Đã tạo lại Daily Mix (${n} bài hát) dựa trên lịch sử nghe`, `Recreated Daily Mix (${n} tracks) from listening history`),
+                        'refresh',
+                        3200
+                    );
+                } else {
+                    showToast(
+                        T('Đã xóa cache Daily Mix. Hãy thêm bài hát vào thư viện để tạo mới.', 'Cleared Daily Mix cache. Add songs to your library to build a new mix.'),
+                        'info',
+                        3200
+                    );
+                }
+            }
+        });
+    }
+
+    // Auto-recreate Daily Mix at 00:00 local midnight and whenever day/month changes on resume
+    scheduleMidnightDailyMixRefresh();
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            checkDateRolloverAndRefresh(false);
+            scheduleMidnightDailyMixRefresh();
+        }
+    });
+    window.addEventListener('focus', () => {
+        checkDateRolloverAndRefresh(false);
+    });
+
     // Rotate expressive collage layout whenever user returns to Home tab
     let wasHomeActive = paneHome.classList.contains('active');
     try {
         const homeClassObs = new MutationObserver(() => {
             const nowActive = paneHome.classList.contains('active');
             if (nowActive && !wasHomeActive) {
+                checkDateRolloverAndRefresh(false);
                 pickNextCollageLayout();
                 renderMainHome();
             }
@@ -1364,6 +1513,7 @@
 
     // Initial render
     hookTelemetry();
+    checkDateRolloverAndRefresh(false);
     if (paneHome.classList.contains('active')) {
         setTimeout(() => render(), 60);
     }
