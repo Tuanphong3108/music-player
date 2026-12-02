@@ -12,15 +12,217 @@
     const MAX_EVENTS = 2000;
 
     // Navigation & UI state inside Home tab
-    const COLLAGE_LAYOUTS = ['layout-pill', 'layout-bubbles', 'layout-cookies', 'layout-cards'];
-    let collageLayoutIdx = Math.floor(Math.random() * COLLAGE_LAYOUTS.length);
+    let collageSeed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+    let cachedCollageSeed = null;
+    let cachedCollageItems = null;
     let view = 'main'; // 'main' | 'daily_mix' | 'stats'
 
     function pickNextCollageLayout() {
-        if (COLLAGE_LAYOUTS.length <= 1) return;
-        let next = Math.floor(Math.random() * COLLAGE_LAYOUTS.length);
-        if (next === collageLayoutIdx) next = (collageLayoutIdx + 1) % COLLAGE_LAYOUTS.length;
-        collageLayoutIdx = next;
+        collageSeed = ((collageSeed * 1664525 + 1013904223) ^ (Date.now() & 0xffff)) >>> 0;
+        cachedCollageItems = null;
+    }
+
+    // Procedural collision-free M3 Expressive collage generator (no fixed presets)
+    function generateDynamicCollage(count, seed) {
+        if (cachedCollageItems && cachedCollageSeed === seed && cachedCollageItems.length === count) {
+            return cachedCollageItems;
+        }
+        const W = 340;
+        const H = 316;
+        const PAD = 6;
+        const GAP = 8;
+
+        // Deterministic PRNG (Mulberry32) per seed
+        let s = (seed || 1) >>> 0;
+        const rnd = () => {
+            s = (s + 0x6D2B79F5) >>> 0;
+            let t = Math.imul(s ^ (s >>> 15), 1 | s);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        const range = (min, max) => min + rnd() * (max - min);
+        const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+
+        const SHAPE_DEFS = [
+            { cls: 'mh-shape-circle',   aspect: [1, 1],       rot: [0, 0],     counterRot: false },
+            { cls: 'mh-shape-squircle', aspect: [1, 1],       rot: [-16, 16],  counterRot: false },
+            { cls: 'mh-shape-cookie6',  aspect: [1, 1],       rot: [-14, 14],  counterRot: false },
+            { cls: 'mh-shape-cookie8',  aspect: [1, 1],       rot: [-12, 12],  counterRot: false },
+            { cls: 'mh-shape-pill',     aspect: [0.68, 0.78], rot: [-28, 28],  counterRot: true  },
+            { cls: 'mh-shape-pill',     aspect: [1.35, 1.65], rot: [-16, 16],  counterRot: false },
+            { cls: 'mh-shape-card',     aspect: [0.76, 0.88], rot: [-12, 12],  counterRot: false },
+            { cls: 'mh-shape-card',     aspect: [1.18, 1.38], rot: [-12, 12],  counterRot: false }
+        ];
+
+        // Visual size hierarchy (hero -> medium -> accent) shuffled across the 5 tracks
+        const sizeTiers = [
+            [126, 144],
+            [102, 118],
+            [92, 108],
+            [78, 96],
+            [64, 82]
+        ];
+
+        // Track indices shuffled so the largest shape isn't always track 0
+        const order = Array.from({ length: count }, (_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(rnd() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
+        }
+
+        const rotBBox = (w, h, deg) => {
+            const rad = Math.abs(deg) * Math.PI / 180;
+            const c = Math.cos(rad);
+            const sn = Math.sin(rad);
+            return { bw: w * c + h * sn, bh: w * sn + h * c };
+        };
+
+        const items = new Array(count);
+        const placed = [];
+
+        // Keep track of used shape classes to encourage variety
+        const usedCls = new Map();
+
+        for (let step = 0; step < count; step++) {
+            const trackIdx = order[step];
+            const tier = sizeTiers[Math.min(step, sizeTiers.length - 1)];
+            // Pick shape (prefer shapes not used twice already)
+            let def = pick(SHAPE_DEFS);
+            for (let t = 0; t < 5; t++) {
+                const cand = pick(SHAPE_DEFS);
+                if ((usedCls.get(cand.cls) || 0) < 2) { def = cand; break; }
+            }
+            usedCls.set(def.cls, (usedCls.get(def.cls) || 0) + 1);
+
+            const base = range(tier[0], tier[1]);
+            const asp = range(def.aspect[0], def.aspect[1]);
+            let w = Math.round(base * Math.sqrt(asp));
+            let h = Math.round(base / Math.sqrt(asp));
+            // Keep dimensions reasonable inside container
+            w = Math.max(54, Math.min(162, w));
+            h = Math.max(54, Math.min(168, h));
+
+            const rot = (def.rot[0] === 0 && def.rot[1] === 0) ? 0 : Math.round(range(def.rot[0], def.rot[1]));
+            const { bw, bh } = rotBBox(w, h, rot);
+
+            // Sample candidate positions to find the cleanest non-overlapping spot
+            let bestCx = W / 2;
+            let bestCy = H / 2;
+            let bestPenalty = Infinity;
+
+            const minCx = PAD + bw / 2;
+            const maxCx = Math.max(minCx, W - PAD - bw / 2);
+            const minCy = PAD + bh / 2;
+            const maxCy = Math.max(minCy, H - PAD - bh / 2);
+
+            for (let attempt = 0; attempt < 48; attempt++) {
+                const cx = range(minCx, maxCx);
+                const cy = range(minCy, maxCy);
+                let penalty = 0;
+                for (let k = 0; k < placed.length; k++) {
+                    const o = placed[k];
+                    const ox = (bw / 2 + o.bw / 2 + GAP) - Math.abs(cx - o.cx);
+                    const oy = (bh / 2 + o.bh / 2 + GAP) - Math.abs(cy - o.cy);
+                    if (ox > 0 && oy > 0) {
+                        penalty += ox * oy + 500;
+                    }
+                }
+                // Slight preference for balanced spread across the canvas
+                const edgeDist = Math.min(cx - minCx, maxCx - cx, cy - minCy, maxCy - cy);
+                penalty -= edgeDist * 0.05;
+                if (penalty < bestPenalty) {
+                    bestPenalty = penalty;
+                    bestCx = cx;
+                    bestCy = cy;
+                    if (penalty <= 0) break;
+                }
+            }
+
+            const node = {
+                trackIdx,
+                cls: def.cls,
+                w, h, rot,
+                counterRot: def.counterRot && Math.abs(rot) >= 14,
+                bw, bh,
+                cx: bestCx,
+                cy: bestCy,
+                z: step + 1
+            };
+            placed.push(node);
+            items[trackIdx] = node;
+        }
+
+        // Iterative separation + strict boundary clamping (shrink gently if needed so 0 overlap is guaranteed)
+        const clampNode = (n) => {
+            const minCx = PAD + n.bw / 2;
+            const maxCx = Math.max(minCx, W - PAD - n.bw / 2);
+            const minCy = PAD + n.bh / 2;
+            const maxCy = Math.max(minCy, H - PAD - n.bh / 2);
+            n.cx = Math.min(maxCx, Math.max(minCx, n.cx));
+            n.cy = Math.min(maxCy, Math.max(minCy, n.cy));
+        };
+
+        for (let round = 0; round < 6; round++) {
+            let hadOverlap = false;
+            for (let iter = 0; iter < 50; iter++) {
+                hadOverlap = false;
+                for (let i = 0; i < placed.length; i++) {
+                    for (let j = i + 1; j < placed.length; j++) {
+                        const a = placed[i];
+                        const b = placed[j];
+                        const dx = b.cx - a.cx;
+                        const dy = b.cy - a.cy;
+                        const ox = (a.bw / 2 + b.bw / 2 + GAP) - Math.abs(dx);
+                        const oy = (a.bh / 2 + b.bh / 2 + GAP) - Math.abs(dy);
+                        if (ox > 0 && oy > 0) {
+                            hadOverlap = true;
+                            if (ox < oy) {
+                                const push = (ox / 2) + 0.5;
+                                const dir = dx >= 0 ? 1 : -1;
+                                a.cx -= dir * push;
+                                b.cx += dir * push;
+                            } else {
+                                const push = (oy / 2) + 0.5;
+                                const dir = dy >= 0 ? 1 : -1;
+                                a.cy -= dir * push;
+                                b.cy += dir * push;
+                            }
+                            clampNode(a);
+                            clampNode(b);
+                        }
+                    }
+                }
+                if (!hadOverlap) break;
+            }
+            if (!hadOverlap) break;
+            // Still tight: scale all pieces down 6% and relax again
+            for (let i = 0; i < placed.length; i++) {
+                const n = placed[i];
+                n.w = Math.max(46, Math.round(n.w * 0.94));
+                n.h = Math.max(46, Math.round(n.h * 0.94));
+                const bb = rotBBox(n.w, n.h, n.rot);
+                n.bw = bb.bw;
+                n.bh = bb.bh;
+                clampNode(n);
+            }
+        }
+
+        // Convert to percentage coordinates relative to virtual 340x316 canvas
+        const result = items.map(n => ({
+            cls: n.cls,
+            leftPct: (((n.cx - n.w / 2) / W) * 100).toFixed(2),
+            topPct: (((n.cy - n.h / 2) / H) * 100).toFixed(2),
+            widthPct: ((n.w / W) * 100).toFixed(2),
+            heightPct: ((n.h / H) * 100).toFixed(2),
+            rot: n.rot,
+            counterRot: n.counterRot,
+            iconSize: Math.max(22, Math.min(54, Math.round(Math.min(n.w, n.h) * 0.42))),
+            z: n.z
+        }));
+
+        cachedCollageSeed = seed;
+        cachedCollageItems = result;
+        return result;
     }
     let statsRange = 'week'; // 'today' | 'week' | 'month' | 'year' | 'all'
     let timelineMetric = 'time'; // 'time' | 'plays' | 'avg'
@@ -839,11 +1041,7 @@
         for (let i = 0; i < 5; i++) {
             collageTracks.push(mix.tracks[i] || (mix.tracks.length ? mix.tracks[i % mix.tracks.length] : null));
         }
-        const [t0, t1, t2, t3, t4] = collageTracks;
-        const layoutCls = COLLAGE_LAYOUTS[collageLayoutIdx] || 'layout-pill';
-        const iconSizes = layoutCls === 'layout-cards'
-            ? [44, 40, 22, 46, 38]
-            : (layoutCls === 'layout-cookies' ? [52, 28, 26, 42, 46] : [52, 36, 28, 44, 48]);
+        const collageLayout = generateDynamicCollage(5, collageSeed);
         const top4 = mix.tracks.slice(0, 4);
         const topTrack = stats.topSongs[0];
         const maxMonthSec = Math.max(1, ...stats.months.map(m => m.sec));
@@ -861,11 +1059,16 @@
                     </button>
                 </div>
 
-                <div class="mh-collage ${layoutCls}" id="mh-hero-collage" aria-label="Daily Mix">
-                    ${[t0, t1, t2, t3, t4].map((tr, i) => `
-                    <div class="mh-col-item s${i}" role="button" tabindex="0" data-mh-collage-idx="${i}" data-mh-k="${esc(tr ? (keyOf(tr) || '') : '')}" title="${esc(tr ? trackTitle(tr) : '')}">
-                        <div class="mh-col-inner">${artImgOrIcon(tr, iconSizes[i])}</div>
-                    </div>`).join('')}
+                <div class="mh-collage mh-collage-dyn" id="mh-hero-collage" aria-label="Daily Mix">
+                    ${collageTracks.map((tr, i) => {
+                        const it = collageLayout[i];
+                        const itemStyle = `left:${it.leftPct}%;top:${it.topPct}%;width:${it.widthPct}%;height:${it.heightPct}%;z-index:${it.z};${it.rot ? `transform:rotate(${it.rot}deg);` : ''}`;
+                        const innerStyle = it.counterRot ? `--mh-crot:${-it.rot}deg;` : '';
+                        return `
+                    <div class="mh-col-item ${it.cls}${it.counterRot ? ' has-crot' : ''}" style="${itemStyle}" role="button" tabindex="0" data-mh-collage-idx="${i}" data-mh-k="${esc(tr ? (keyOf(tr) || '') : '')}" title="${esc(tr ? trackTitle(tr) : '')}">
+                        <div class="mh-col-inner" style="${innerStyle}">${artImgOrIcon(tr, it.iconSize)}</div>
+                    </div>`;
+                    }).join('')}
                 </div>
             </section>
 
