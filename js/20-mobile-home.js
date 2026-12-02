@@ -333,9 +333,17 @@
             if (cached && cached.date === todayKey() && (cached.isAi || cached.v === 2) && Array.isArray(cached.keys) && cached.keys.length) {
                 const resolved = cached.keys.map(k => byKey.get(k)).filter(Boolean);
                 if (resolved.length >= Math.min(3, pool.length)) {
+                    const hasLikedCached = resolved.some(isTrackLiked);
+                    const dynSub = cached.prompt
+                        ? String(cached.prompt).slice(0, 38)
+                        : (cached.isAi
+                            ? T('Tạo bởi AI hôm nay', 'AI Curated Today')
+                            : (hasLikedCached
+                                ? T('Ưu tiên bài đã thích & lịch sử nghe', 'Prioritizing Liked & History')
+                                : T('Dựa trên lịch sử nghe', 'Based on History')));
                     return {
                         tracks: resolved,
-                        subtitle: cached.subtitle || (cached.isAi ? T('Tạo bởi AI hôm nay', 'AI Curated Today') : T('Dựa trên lịch sử nghe & Yêu thích', 'Based on History & Liked')),
+                        subtitle: dynSub,
                         isAi: !!cached.isAi,
                         prompt: cached.prompt || ''
                     };
@@ -1315,7 +1323,20 @@
     });
 
     window.addEventListener('mp-language-changed', () => {
-        if (paneHome.classList.contains('active') || (pageOverlay && pageOverlay.classList.contains('open'))) render();
+        render();
+        if (aiSheetOpen && !aiGenerating && aiScrim && aiScrim.classList.contains('open')) {
+            const minVal = aiScrim.querySelector('#mh-ai-min')?.value || '5';
+            const maxVal = aiScrim.querySelector('#mh-ai-max')?.value || '15';
+            const prVal = aiScrim.querySelector('#mh-ai-prompt')?.value || '';
+            aiScrim.innerHTML = renderAiSheetBoxHtml();
+            const minEl = aiScrim.querySelector('#mh-ai-min');
+            const maxEl = aiScrim.querySelector('#mh-ai-max');
+            const prEl = aiScrim.querySelector('#mh-ai-prompt');
+            if (minEl) minEl.value = minVal;
+            if (maxEl) maxEl.value = maxVal;
+            if (prEl) prEl.value = prVal;
+            bindAiSheetEvents(aiScrim);
+        }
     });
 
     // When user likes/unlikes a track, refresh non-AI Daily Mix cache so liked tracks are prioritized immediately
