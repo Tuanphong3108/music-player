@@ -756,7 +756,7 @@
                         <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;">
                             <li>${esc(trB('settings.export_guide_s1', 'Cài ứng dụng "Material Files" (tác giả Hai Zhang) từ Google Play, rồi mở và cấp quyền truy cập bộ nhớ.'))} <a href="https://play.google.com/store/apps/details?id=me.zhanghai.android.files" target="_blank" rel="noopener" style="color:var(--md-sys-color-primary);font-weight:600;">${esc(trB('settings.export_guide_open_store', 'Mở trên Google Play'))}</a></li>
                             <li>${esc(trB('settings.export_guide_s2', 'Đi vào thư mục bạn muốn lưu, bấm nút + rồi chọn tạo tệp (Create file).'))}</li>
-                            <li>${esc(trB('settings.export_guide_s3', 'Đặt tên tệp có đuôi .json, ví dụ:'))} <b style="word-break:break-all;">${esc(fileName)}</b></li>
+                            <li>${esc(trB('settings.export_guide_s3', 'Đặt tên tệp có đuôi .mepl, ví dụ:'))} <b style="word-break:break-all;">${esc(fileName)}</b></li>
                             <li>${esc(trB('settings.export_guide_s4', 'Mở tệp vừa tạo, bấm "Sao chép dữ liệu" ở đây rồi dán nội dung vào và lưu lại.'))}</li>
                             <li>${esc(trB('settings.export_guide_s5', 'Khi cần khôi phục, vào Cài đặt → Nhập dữ liệu và chọn tệp đó.'))}</li>
                         </ol>
@@ -787,7 +787,7 @@
                     const jsonText = hasLargeHistory ? JSON.stringify(payload) : JSON.stringify(payload, null, 2);
                     const now = new Date();
                     const p2 = (n) => String(n).padStart(2, '0');
-                    const fileName = `mediaplayer-backup-${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}_${p2(now.getHours())}-${p2(now.getMinutes())}.json`;
+                    const fileName = `mediaplayer-backup-${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}_${p2(now.getHours())}-${p2(now.getMinutes())}.mepl`;
 
                     if (window.IS_ANDROID_APP && window.AndroidBridge && typeof window.AndroidBridge.saveBackupFile === 'function') {
                         const savedPath = window.AndroidBridge.saveBackupFile(fileName, jsonText);
@@ -805,7 +805,7 @@
 
                     if (window.IS_ANDROID_APP && navigator.share && typeof File === 'function') {
                         try {
-                            const f = new File([jsonText], fileName, { type: 'application/json' });
+                            const f = new File([jsonText], fileName, { type: 'application/octet-stream' });
                             if (!navigator.canShare || navigator.canShare({ files: [f] })) {
                                 await navigator.share({ files: [f], title: fileName });
                                 showToast(trB('settings.export_done', 'Đã xuất tệp sao lưu thành công.'), 'download_done', 3500);
@@ -816,7 +816,7 @@
                         }
                     }
 
-                    const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+                    const blob = new Blob([jsonText], { type: 'application/octet-stream' });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
