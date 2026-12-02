@@ -1480,7 +1480,8 @@
 
             <div id="m-library-home" class="m-only">
                 <div class="m-lib-tabs" id="m-lib-tabs">
-                    <button type="button" class="m-lib-tab active" data-mlib="songs" data-i18n="pl.tab_songs">Bài hát</button>
+                    <button type="button" class="m-lib-tab active" data-mlib="home" data-i18n="pl.tab_home">Trang chủ</button>
+                    <button type="button" class="m-lib-tab" data-mlib="songs" data-i18n="pl.tab_songs">Bài hát</button>
                     <button type="button" class="m-lib-tab" data-mlib="playlists" data-i18n="pl.tab_playlists">Danh sách phát</button>
                     <button type="button" class="m-lib-tab" data-mlib="artists" data-i18n="pl.tab_artists">Nghệ sĩ</button>
                     <button type="button" class="m-lib-tab" data-mlib="albums" data-i18n="pl.tab_albums">Album</button>
@@ -1500,7 +1501,9 @@
                     <button type="button" class="m-sel-btn" id="m-sel-share" title="Chia sẻ" data-i18n-title="sel.share"><span class="material-symbols-rounded">share</span></button>
                 </div>
 
-                <div class="m-lib-pane active" id="m-pane-songs">
+                <div class="m-lib-pane active" id="m-pane-home"></div>
+
+                <div class="m-lib-pane" id="m-pane-songs">
                     <div class="m-lib-actions">
                         <button type="button" class="m-lib-shuffle-btn" id="m-lib-shuffle">
                             <span class="material-symbols-rounded">shuffle</span>
@@ -2578,6 +2581,7 @@
     <script src="js/18-wavy-progress.js"></script>
     <script src="js/17-connect-device.js"></script>
     <script src="js/19-user-guide.js"></script>
+    <script src="js/20-mobile-home.js"></script>
 
     <!--
       Script ĐỘC LẬP, tách hẳn khỏi script chính phía trên: dù script chính có ném lỗi
