@@ -1520,7 +1520,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_12_02_home_mini_overlay_a9b0', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_12_02_home_collage_5_c1d2', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
