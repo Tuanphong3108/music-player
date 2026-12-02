@@ -7,6 +7,7 @@ import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -21,13 +22,11 @@ import java.util.concurrent.Executors;
 /**
  * Internal app-only storage (getFilesDir(), never external storage) for:
  * 1) Pending native listening events (background NativeAudio playback & QuickPlayActivity)
- * 2) Primary 3.5-year listening history archive in Media Player's custom .mepl format (listening_history.mepl)
+ * 2) Unlimited primary listening history archive in Media Player's custom .mepl format (listening_history.mepl)
  */
 final class ListeningLogStore {
     private static final String FILE_NAME = "native_listening_log.jsonl";
     private static final String HISTORY_FILE_NAME = "listening_history.mepl";
-    private static final int MAX_PENDING_LINES = 50000;
-    private static final int TRIM_KEEP_LINES = 40000;
     private static final Object LOCK = new Object();
     private static final Object HISTORY_LOCK = new Object();
     private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
@@ -91,26 +90,7 @@ final class ListeningLogStore {
                 osw.write('\n');
                 osw.flush();
             } catch (Throwable ignored) {}
-            // Safety cap if WebView is not opened for a very long time (> 6 MB)
-            if (f.length() > 6L * 1024L * 1024L) {
-                trimLocked(f);
-            }
         }
-    }
-
-    private static void trimLocked(File f) {
-        List<String> lines = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8))) {
-            String ln;
-            while ((ln = br.readLine()) != null) {
-                if (!ln.isEmpty()) lines.add(ln);
-            }
-        } catch (Throwable ignored) {
-            return;
-        }
-        if (lines.size() <= MAX_PENDING_LINES) return;
-        int start = Math.max(0, lines.size() - TRIM_KEEP_LINES);
-        writeLinesAtomicLocked(f, lines.subList(start, lines.size()));
     }
 
     /** Returns {"count": N, "events": [...]} without deleting; call acknowledge(ctx, N) after WebView persists them. */
@@ -172,27 +152,27 @@ final class ListeningLogStore {
         }
     }
 
-    /** Reads the primary 3.5-year listening history stored in internal app storage (files/listening_history.mepl). */
+    /** Reads the unlimited listening history stored in internal app storage (files/listening_history.mepl). */
     static String readHistoryMepl(Context ctx) {
         if (ctx == null) return "";
         synchronized (HISTORY_LOCK) {
             File f = new File(ctx.getApplicationContext().getFilesDir(), HISTORY_FILE_NAME);
             if (!f.isFile() || f.length() == 0) return "";
-            try (FileInputStream fis = new FileInputStream(f)) {
-                byte[] buf = new byte[(int) Math.min(f.length(), 32L * 1024L * 1024L)];
-                int off = 0;
+            try (FileInputStream fis = new FileInputStream(f);
+                 ByteArrayOutputStream baos = new ByteArrayOutputStream((int) Math.min(Math.max(f.length(), 4096L), 16L * 1024L * 1024L))) {
+                byte[] chunk = new byte[16384];
                 int n;
-                while (off < buf.length && (n = fis.read(buf, off, buf.length - off)) > 0) {
-                    off += n;
+                while ((n = fis.read(chunk)) > 0) {
+                    baos.write(chunk, 0, n);
                 }
-                return new String(buf, 0, off, StandardCharsets.UTF_8);
+                return baos.toString("UTF-8");
             } catch (Throwable ignored) {
                 return "";
             }
         }
     }
 
-    /** Atomically writes the 3.5-year listening history to internal app storage (files/listening_history.mepl). */
+    /** Atomically writes the unlimited listening history to internal app storage (files/listening_history.mepl). */
     static boolean writeHistoryMepl(Context ctx, String content, boolean sync) {
         if (ctx == null || content == null) return false;
         final Context appCtx = ctx.getApplicationContext();
