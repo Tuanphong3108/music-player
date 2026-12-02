@@ -9,7 +9,12 @@
     const DAILY_MIX_KEY = 'mp_daily_mix_cache_v1';
     const STATS_KEY = 'mp_mobile_play_stats_v1';
     const AI_CFG_KEY = 'mp_ai_integration_v1';
-    const MAX_EVENTS = 2000;
+    const IDB_NAME = 'mp_listening_db_v1';
+    const IDB_STORE = 'kv';
+    const IDB_KEY = 'log_v2';
+    const MAX_EVENTS = 150000;
+    const RETENTION_MS = 1280 * 86400000; // ~3.5 years of full listening history
+    const LS_RECENT_BACKUP_LIMIT = 400; // Lightweight mirror in localStorage as instant boot fallback
 
     // Navigation & UI state inside Home tab
     let collageSeed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
@@ -353,18 +358,330 @@
         return Array.isArray(window.playlist) ? window.playlist : [];
     };
 
-    function loadHistory() {
+    // ===== 3-YEAR LISTENING HISTORY ENGINE (IndexedDB + compact dictionary + Native sync) =====
+    let historyMem = null; // Array of { ts, sec, k, t, ar, al, g, p, src }
+    let historyIdbReady = false;
+    let historySaveTimer = 0;
+    let historyDbPromise = null;
+
+    function openHistoryDb() {
+        if (historyDbPromise) return historyDbPromise;
+        historyDbPromise = new Promise((resolve) => {
+            try {
+                if (!window.indexedDB) { resolve(null); return; }
+                const req = window.indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    try {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains(IDB_STORE)) {
+                            db.createObjectStore(IDB_STORE);
+                        }
+                    } catch (e) {}
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(null);
+            } catch (e) { resolve(null); }
+        });
+        return historyDbPromise;
+    }
+
+    const SRC_TO_CODE = { web: 0, native_bg: 1, quick_play: 2 };
+    const CODE_TO_SRC = ['web', 'native_bg', 'quick_play'];
+
+    function packHistoryV2(events) {
+        const trackMap = new Map();
+        const tracks = [];
+        const packed = [];
+        for (let i = 0; i < events.length; i++) {
+            const ev = events[i];
+            if (!ev || !ev.k) continue;
+            let tid = trackMap.get(ev.k);
+            if (tid === undefined) {
+                tid = tracks.length;
+                trackMap.set(ev.k, tid);
+                tracks.push([
+                    ev.k,
+                    ev.t || '',
+                    ev.ar || 'Unknown Artist',
+                    ev.al || 'Unknown Album',
+                    ev.g || 'Unknown'
+                ]);
+            } else {
+                // Enrich track metadata if a later event has real artist/album/genre
+                const row = tracks[tid];
+                if (ev.t && (!row[1] || row[1] === row[0])) row[1] = ev.t;
+                if (ev.ar && ev.ar !== 'Unknown Artist' && row[2] === 'Unknown Artist') row[2] = ev.ar;
+                if (ev.al && ev.al !== 'Unknown Album' && row[3] === 'Unknown Album') row[3] = ev.al;
+                if (ev.g && ev.g !== 'Unknown' && row[4] === 'Unknown') row[4] = ev.g;
+            }
+            const srcCode = typeof ev.src === 'number' ? ev.src : (SRC_TO_CODE[ev.src] || 0);
+            packed.push([
+                Math.round(Number(ev.ts) || 0),
+                Math.max(0, Math.min(7200, Math.round(Number(ev.sec) || 0))),
+                tid,
+                ev.p ? 1 : 0,
+                srcCode
+            ]);
+        }
+        return { v: 2, tracks, events: packed };
+    }
+
+    function unpackHistoryV2(blob) {
+        if (!blob || typeof blob !== 'object') return [];
+        if (Array.isArray(blob)) return blob;
+        if (blob.v === 2 && Array.isArray(blob.tracks) && Array.isArray(blob.events)) {
+            const tracks = blob.tracks;
+            const out = new Array(blob.events.length);
+            let n = 0;
+            for (let i = 0; i < blob.events.length; i++) {
+                const e = blob.events[i];
+                if (!Array.isArray(e) || e.length < 3) continue;
+                const tr = tracks[e[2]];
+                if (!tr || !tr[0]) continue;
+                out[n++] = {
+                    ts: e[0] || 0,
+                    sec: e[1] || 0,
+                    k: tr[0],
+                    t: tr[1] || tr[0],
+                    ar: tr[2] || 'Unknown Artist',
+                    al: tr[3] || 'Unknown Album',
+                    g: tr[4] || 'Unknown',
+                    p: e[3] ? 1 : 0,
+                    src: CODE_TO_SRC[e[4] || 0] || 'web'
+                };
+            }
+            out.length = n;
+            return out;
+        }
+        return [];
+    }
+
+    function pruneHistoryInPlace(arr) {
+        if (!Array.isArray(arr) || !arr.length) return arr || [];
+        const cutoff = Date.now() - RETENTION_MS;
+        let filtered = arr;
+        if ((arr[0] && (arr[0].ts || 0) < cutoff)) {
+            filtered = arr.filter(ev => ev && (ev.ts || 0) >= cutoff);
+        }
+        if (filtered.length > MAX_EVENTS) {
+            filtered = filtered.slice(filtered.length - MAX_EVENTS);
+        }
+        return filtered;
+    }
+
+    async function writeHistoryIdb(events) {
         try {
-            const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-            return Array.isArray(arr) ? arr : [];
+            const db = await openHistoryDb();
+            if (!db) return false;
+            const packed = packHistoryV2(events);
+            return await new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).put(packed, IDB_KEY);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                } catch (e) { resolve(false); }
+            });
+        } catch (e) { return false; }
+    }
+
+    async function readHistoryIdb() {
+        try {
+            const db = await openHistoryDb();
+            if (!db) return null;
+            return await new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                } catch (e) { resolve(null); }
+            });
+        } catch (e) { return null; }
+    }
+
+    function loadHistoryFromLocalStorage() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            return Array.isArray(raw) ? raw : unpackHistoryV2(raw);
         } catch (e) { return []; }
     }
-    function saveHistory(arr) {
-        try {
-            if (arr.length > MAX_EVENTS) arr = arr.slice(arr.length - MAX_EVENTS);
-            localStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
-        } catch (e) {}
+
+    function loadHistory() {
+        if (Array.isArray(historyMem)) return historyMem;
+        historyMem = pruneHistoryInPlace(loadHistoryFromLocalStorage());
+        return historyMem;
     }
+
+    function saveHistory(arr, immediate) {
+        const clean = pruneHistoryInPlace(Array.isArray(arr) ? arr : []);
+        historyMem = clean;
+        // Keep lightweight recent mirror in localStorage so synchronous startup is never empty
+        try {
+            const recent = clean.length > LS_RECENT_BACKUP_LIMIT ? clean.slice(clean.length - LS_RECENT_BACKUP_LIMIT) : clean;
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(recent));
+        } catch (e) {}
+        // Persist full 3.5-year history into IndexedDB (debounced unless immediate)
+        clearTimeout(historySaveTimer);
+        if (immediate) {
+            writeHistoryIdb(clean);
+        } else {
+            historySaveTimer = setTimeout(() => { writeHistoryIdb(historyMem || []); }, 500);
+        }
+    }
+
+    function resolveLibraryMetaForKey(k, fallbackTitle, fallbackArtist, fallbackAlbum, fallbackGenre) {
+        const lk = String(k || '').toLowerCase();
+        const pool = getPool();
+        let found = null;
+        if (lk && pool.length) {
+            for (let i = 0; i < pool.length; i++) {
+                const tr = pool[i];
+                if (!tr) continue;
+                const tk = keyOf(tr);
+                if (tk === lk || (tr.nativeLocation && String(tr.nativeLocation).toLowerCase() === lk)) {
+                    found = tr;
+                    break;
+                }
+            }
+        }
+        if (found) {
+            const m = extractTrackMeta(found);
+            if (m) return m;
+        }
+        const cleanTitle = String(fallbackTitle || lk.split(/[\\/]/).pop() || 'Untitled').replace(/\.[^/.]+$/, '');
+        return {
+            k: lk || cleanTitle.toLowerCase(),
+            title: cleanTitle,
+            artist: String(fallbackArtist || '').trim() || 'Unknown Artist',
+            album: String(fallbackAlbum || '').trim() || 'Unknown Album',
+            genre: String(fallbackGenre || '').trim() || 'Unknown'
+        };
+    }
+
+    let syncingNativeLog = false;
+    async function syncNativeListeningLog(renderAfter) {
+        if (syncingNativeLog) return 0;
+        const ab = window.AndroidBridge;
+        if (!ab || typeof ab.peekNativeListeningLog !== 'function' || typeof ab.ackNativeListeningLog !== 'function') return 0;
+        syncingNativeLog = true;
+        let totalMerged = 0;
+        try {
+            // Drain in batches up to 5000 lines per call so even months of offline background plays sync smoothly
+            for (let pass = 0; pass < 20; pass++) {
+                let resp = null;
+                try { resp = JSON.parse(ab.peekNativeListeningLog(5000) || '{}'); } catch (e) { break; }
+                const rawCount = Number(resp && resp.count) || 0;
+                const evs = Array.isArray(resp && resp.events) ? resp.events : [];
+                if (rawCount <= 0) break;
+
+                if (evs.length > 0) {
+                    const hist = loadHistory();
+                    for (let i = 0; i < evs.length; i++) {
+                        const ne = evs[i];
+                        if (!ne || (!ne.k && !ne.t)) continue;
+                        const meta = resolveLibraryMetaForKey(ne.k, ne.t, ne.ar, ne.al, ne.g);
+                        const ts = Number(ne.ts) || Date.now();
+                        const sec = Math.max(1, Math.min(7200, Math.round(Number(ne.sec) || 0)));
+                        const pFlag = ne.p ? 1 : 0;
+                        const src = (ne.src === 'quick_play' || ne.src === 'native_bg') ? ne.src : 'native_bg';
+
+                        // Merge consecutive chunks of the same native session (e.g. 10s periodic background flushes) into one event
+                        const last = hist[hist.length - 1];
+                        if (!pFlag && last && last.k === meta.k && Math.abs(ts - (last.ts || 0)) < 180000) {
+                            last.sec = Math.min(7200, (last.sec || 0) + sec);
+                        } else {
+                            hist.push({
+                                ts,
+                                sec,
+                                k: meta.k,
+                                t: meta.title,
+                                ar: meta.artist,
+                                al: meta.album,
+                                g: meta.genre,
+                                p: pFlag,
+                                src
+                            });
+                        }
+                        totalMerged++;
+                    }
+                    const persisted = await writeHistoryIdb(pruneHistoryInPlace(hist));
+                    saveHistory(hist, !persisted);
+                }
+                // Acknowledge only after WebView has persisted this batch
+                try { ab.ackNativeListeningLog(rawCount); } catch (e) { break; }
+                if (rawCount < 5000) break;
+            }
+            if (totalMerged > 0 && renderAfter) {
+                if (paneHome.classList.contains('active') || (pageOverlay && pageOverlay.classList.contains('open'))) {
+                    render();
+                }
+            }
+        } catch (e) {
+        } finally {
+            syncingNativeLog = false;
+        }
+        return totalMerged;
+    }
+
+    async function hydrateHistoryFromIdb() {
+        const idbBlob = await readHistoryIdb();
+        const idbEvents = unpackHistoryV2(idbBlob);
+        const lsEvents = loadHistoryFromLocalStorage();
+        let merged = idbEvents.length ? idbEvents : [];
+
+        // Merge any events present in localStorage that are newer than IDB (or initial one-time migration)
+        if (lsEvents.length) {
+            if (!merged.length) {
+                merged = lsEvents.slice();
+            } else {
+                const lastIdbTs = merged[merged.length - 1]?.ts || 0;
+                const extra = lsEvents.filter(e => e && (e.ts || 0) > lastIdbTs);
+                if (extra.length) merged = merged.concat(extra);
+            }
+        }
+        // Also keep any events logged in-memory during boot before IDB resolved
+        if (Array.isArray(historyMem) && historyMem.length) {
+            const lastTs = merged.length ? (merged[merged.length - 1]?.ts || 0) : 0;
+            const newer = historyMem.filter(e => e && (e.ts || 0) > lastTs);
+            if (newer.length) merged = merged.concat(newer);
+        }
+
+        merged.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        historyMem = pruneHistoryInPlace(merged);
+        historyIdbReady = true;
+        if (historyMem.length) {
+            await writeHistoryIdb(historyMem);
+        }
+        await syncNativeListeningLog(false);
+        if (paneHome.classList.contains('active') || (pageOverlay && pageOverlay.classList.contains('open'))) {
+            render();
+        }
+    }
+
+    window.__exportListeningHistoryV2 = async function () {
+        if (!historyIdbReady) {
+            try { await hydrateHistoryFromIdb(); } catch (e) {}
+        }
+        try { await syncNativeListeningLog(false); } catch (e) {}
+        return packHistoryV2(loadHistory());
+    };
+
+    window.__importListeningHistoryV2 = async function (payload) {
+        try {
+            const imported = pruneHistoryInPlace(unpackHistoryV2(payload));
+            if (!imported.length) return 0;
+            historyMem = imported;
+            historyIdbReady = true;
+            await writeHistoryIdb(imported);
+            try {
+                const recent = imported.length > LS_RECENT_BACKUP_LIMIT ? imported.slice(imported.length - LS_RECENT_BACKUP_LIMIT) : imported;
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(recent));
+            } catch (e) {}
+            return imported.length;
+        } catch (e) { return 0; }
+    };
+
     function loadLegacyStats() {
         try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{}') || {}; } catch (e) { return {}; }
     }
@@ -1079,9 +1396,9 @@
                         <p>${esc(mix.subtitle)}</p>
                     </div>
                     <div class="mh-daily-minis" aria-hidden="true">
-                        <span class="mh-mini-s s1">${artImgOrIcon(t0, 18)}</span>
-                        <span class="mh-mini-s s2">${artImgOrIcon(t1, 18)}</span>
-                        <span class="mh-mini-s s3">${artImgOrIcon(t2, 18)}</span>
+                        <span class="mh-mini-s s1">${artImgOrIcon(collageTracks[0], 18)}</span>
+                        <span class="mh-mini-s s2">${artImgOrIcon(collageTracks[1], 18)}</span>
+                        <span class="mh-mini-s s3">${artImgOrIcon(collageTracks[2], 18)}</span>
                     </div>
                 </div>
 
@@ -1650,6 +1967,7 @@
     // Public hooks called by js/04-mobile-ui.js, js/05-android-bridge.js & Settings > Developer Features
     window.__renderMobileHome = function () {
         checkDateRolloverAndRefresh(false);
+        syncNativeListeningLog(true);
         render();
     };
     window.__recreateDailyMixFromHistory = function (opts) {
@@ -1731,13 +2049,23 @@
     scheduleMidnightDailyMixRefresh();
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
+            syncNativeListeningLog(true);
             checkDateRolloverAndRefresh(false);
             scheduleMidnightDailyMixRefresh();
+        } else {
+            commitSession(false);
         }
     });
     window.addEventListener('focus', () => {
+        syncNativeListeningLog(true);
         checkDateRolloverAndRefresh(false);
     });
+    window.addEventListener('pagehide', () => {
+        commitSession(false);
+    });
+
+    // Hydrate 3.5-year IndexedDB listening history + drain any pending native background / Quick Play logs
+    hydrateHistoryFromIdb();
 
     // Rotate expressive collage layout whenever user returns to Home tab
     let wasHomeActive = paneHome.classList.contains('active');
