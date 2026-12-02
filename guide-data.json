@@ -559,7 +559,7 @@
       "vi": {
         "title": "Sao lưu & Khôi phục",
         "subtitle": "Xuất và nhập dữ liệu ứng dụng (.mepl)",
-        "intro": "Giữ an toàn toàn bộ cài đặt, danh sách phát, bài yêu thích, lịch sử nghe nhạc, cấu hình EQ và thư mục loại trừ khi đổi máy hoặc cài lại ứng dụng.",
+        "intro": "Giữ an toàn toàn bộ cài đặt, danh sách phát, bài yêu thích, cấu hình EQ và thư mục loại trừ khi đổi máy hoặc cài lại ứng dụng.",
         "steps": [
           {
             "platforms": ["android"],
@@ -586,7 +586,7 @@
       "en": {
         "title": "Backup & Restore",
         "subtitle": "Export and import app data (.mepl)",
-        "intro": "Keep your settings, playlists, liked songs, listening history, equalizer presets and excluded folders safe when switching devices or reinstalling.",
+        "intro": "Keep your settings, playlists, liked songs, equalizer presets and excluded folders safe when switching devices or reinstalling.",
         "steps": [
           {
             "platforms": ["android"],
