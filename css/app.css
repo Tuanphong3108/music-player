@@ -4787,3 +4787,11 @@ html.reduce-motion .mh-now { animation: none !important; }
 body.reorder-active .song-item .icon-play.q-numart { display: none; }
 html.m-ui body.m-playlist-open .playlist-card .song-item.selected .icon-play.q-numart img,
 html.m-ui body.m-playlist-open .playlist-card .song-item.selected .icon-play.q-numart::before { display: none; }
+
+/* Queue: đang nạp ảnh bìa -> vòng loading Material Web, số ở giữa */
+.song-item .icon-play.q-numart.is-loading { width: 40px; height: 40px; border-radius: 11px; opacity: 1; background: color-mix(in srgb, var(--md-sys-color-primary) 10%, var(--md-sys-color-surface-container-highest)); }
+.song-item .icon-play.q-numart .q-spin { position: absolute; inset: 0; margin: auto; --md-circular-progress-size: 34px; --md-circular-progress-active-indicator-width: 9; --md-circular-progress-active-indicator-color: var(--md-sys-color-primary); }
+.song-item .icon-play.q-numart.is-loading .q-num { font-size: 11px; color: var(--md-sys-color-on-surface); }
+.song-item .icon-play.q-numart.has-art img { opacity: 0; transition: opacity .25s ease; }
+.song-item .icon-play.q-numart.has-art img.loaded { opacity: 1; }
+body.reorder-active .song-item .icon-play.q-numart.is-loading { display: none; }

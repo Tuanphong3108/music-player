@@ -2,7 +2,7 @@
   "date": "2026-11-29",
   "vi": [
     {
-      "content": "Hàng đợi (Queue): số thứ tự đè lên album art được làm tối nhẹ giống Thống kê; không có ảnh thì chỉ hiện số (cả bản PC)",
+      "content": "Hàng đợi (Queue): số thứ tự đè lên album art tối nhẹ (không có ảnh thì chỉ hiện số, cả PC); đang nạp ảnh bìa thì hiện vòng loading Material có số ở giữa và tự cập nhật ngay khi nạp xong",
       "icon": "queue_music"
     },
     {
@@ -168,7 +168,7 @@
   ],
   "en": [
     {
-      "content": "Queue: the track number overlays the album art, slightly dimmed like in Stats; without art only the number shows (also on PC)",
+      "content": "Queue: the track number overlays dimmed album art (number only without art, also on PC); while the cover loads a Material loading ring shows with the number in the center, and it updates as soon as loading finishes",
       "icon": "queue_music"
     },
     {

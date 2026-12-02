@@ -298,6 +298,38 @@
             // Ctrl + cuộn trong iframe (About, Metadata Editor...) cũng chỉnh kích thước giao diện của app
             if (doc !== document) doc.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); window.__uiScaleWheel && window.__uiScaleWheel(e); } }, { passive: false });
         };
+        // Ô số thứ tự + album art của hàng Queue: có ảnh -> số đè lên ảnh tối nhẹ; đang nạp ảnh -> vòng loading (Material Web) có số ở giữa; không có -> chỉ số
+        const qItemByTrack = new WeakMap();
+        function qNumArtParts(track, num) {
+            const loading = !!track._metaLoading && !track.cover;
+            const cls = 'icon-play q-numart' + (track.cover ? ' has-art' : '') + (loading ? ' is-loading' : '');
+            const inner = (track.cover ? `<img src="${String(track.cover).replace(/"/g, '&quot;')}" alt="" decoding="async" onload="this.classList.add('loaded')" onerror="this.parentNode.classList.remove('has-art');this.remove()">` : '')
+                + (loading ? '<md-circular-progress class="q-spin" indeterminate aria-label="Loading"></md-circular-progress>' : '')
+                + `<b class="q-num">${num}</b>`;
+            return { cls, inner };
+        }
+        function qNumArtHtml(track, num) {
+            const p = qNumArtParts(track, num);
+            return `<span class="${p.cls}" style="font-family: inherit; font-size: calc(14px * var(--font-scale-factor, 1)); font-weight:800;">${p.inner}</span>`;
+        }
+        // Gọi khi metadata/ảnh bìa của một bài vừa nạp xong: cập nhật đúng ô trong Queue, không dựng lại cả danh sách
+        window.__patchQueueNumArt = function (track) {
+            try {
+                const item = track && qItemByTrack.get(track);
+                if (!item || !item.isConnected) return;
+                const sp = item.querySelector('.icon-play');
+                if (!sp) return;
+                const numEl = sp.querySelector('.q-num');
+                const num = numEl ? numEl.textContent : (parseInt(item.dataset.index, 10) + 1);
+                const p = qNumArtParts(track, num);
+                const sig = p.cls + '|' + (track.cover ? String(track.cover).length : 0) + '|' + (track._metaLoading ? 1 : 0);
+                if (sp.dataset.sig === sig) return;
+                sp.dataset.sig = sig;
+                sp.className = p.cls;
+                sp.innerHTML = p.inner;
+            } catch (e) {}
+        };
+
         function buildQueueItemCtxItems(idx) {
             const tr = (typeof idx === 'number' && idx > -1) ? playlist[idx] : null;
             if (!tr) return [];
@@ -1492,13 +1524,14 @@
                     const isQSel = !isReorderMode && typeof window.__isQueueTrackSelected === 'function' && window.__isQueueTrackSelected(track);
                     item.className = `song-item ${index === currentIndex ? 'active' : ''}${isQSel ? ' selected' : ''}`;
                     item.dataset.index = index;
+                    qItemByTrack.set(track, item);
                     if (!isReorderMode && enterLeft > 30) { item.classList.add('song-enter'); item.style.animationDelay = (enterInfo.delay - (performance.now() - enterInfo.at)) + 'ms'; }
                     
                     const isEnLang = (typeof localStorage !== 'undefined' && localStorage.getItem('settings_language') === 'en');
                     const dragTip = tr2('player.drag_reorder', isEnLang ? 'Drag to reorder' : 'Nắm để kéo thả');
                     const moreTip = tr2('contextmenu.more_options', isEnLang ? 'Options' : 'Tùy chọn');
                     item.innerHTML = `
-                        <span class="icon-play q-numart${track.cover ? ' has-art' : ''}" style="font-family: inherit; font-size: calc(14px * var(--font-scale-factor, 1)); font-weight:800;">${track.cover ? `<img src="${String(track.cover).replace(/"/g, '&quot;')}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('has-art');this.remove()">` : ''}<b class="q-num">${index + 1}</b></span>
+                        ${qNumArtHtml(track, index + 1)}
                         <span class="material-symbols-rounded icon-drag" style="font-size:20px" title="${dragTip}" data-i18n-title="player.drag_reorder">drag_handle</span>
                         <div class="track-text">
                             <div style="font-weight:700; font-size: calc(14px * var(--font-scale-factor, 1)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${track.name}</div>

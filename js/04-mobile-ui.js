@@ -309,6 +309,7 @@
             }
 
             function patchMobileLibRowDom(tr) {
+                try { if (typeof window.__patchQueueNumArt === 'function') window.__patchQueueNumArt(tr); } catch (e) {}
                 if (!mLibList || !tr) return;
                 const id = mLibTrackId(tr);
                 if (!id) return;
