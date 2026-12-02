@@ -159,7 +159,8 @@
             'dev.always_update': 'Always get up-to-date first',
             'dev.always_update_desc': 'Auto-reload when a new version is found. When off, the update applies on next launch.',
             'settings.cat_guide': 'How to use',
-            'settings.desc_guide': 'Learn the features step by step'
+            'settings.desc_guide': 'Learn the features step by step',
+            'pl.tab_home': 'Home'
         };
         async function loadLanguage(lang) {
             try {
@@ -191,8 +192,9 @@
                 }
                 // Phòng khi file .lang cũ còn nằm trong cache/chưa được thay: bổ sung sẵn các chữ mới (tiếng Anh)
                 if (lang === 'en') Object.keys(EN_FALLBACK).forEach(k => { if (currentLangDict[k] === undefined) currentLangDict[k] = EN_FALLBACK[k]; });
-                applyTranslationsEverywhere();
                 localStorage.setItem('settings_language', lang);
+                document.documentElement.lang = lang;
+                applyTranslationsEverywhere();
                 const langSelectEl = document.getElementById('setting-language');
                 if (langSelectEl) langSelectEl.value = lang;
                 // Đồng bộ luôn mã ngôn ngữ cho About/What's New/More apps nếu đang mở
