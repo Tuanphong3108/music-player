@@ -1501,9 +1501,9 @@
                     let devs = [];
                     try { devs = JSON.parse(AB.getOutputDevicesJson() || '[]'); } catch (e) {}
                     if (!devs.length) { openSheetMessage(title, S.none); return; }
-                    const icons = { speaker: 'speaker', bluetooth: 'headphones', wired: 'headphones', usb: 'usb', hdmi: 'tv', hearing: 'hearing' };
+                    const icons = { speaker: 'smartphone', bluetooth: 'headphones', wired: 'headphones', usb: 'usb', hdmi: 'tv', hearing: 'hearing' };
                     openSheetItems(title, devs.map(d => ({
-                        label: d.kind === 'speaker' ? S.speaker : (d.name || S[d.kind] || S.bt),
+                        label: d.kind === 'speaker' ? (d.name || S.speaker) : (d.name || S[d.kind] || S.bt),
                         sub: d.active ? S.active : (d.kind === 'bluetooth' ? S.switchTo : ''),
                         icon: icons[d.kind] || 'speaker', selected: !!d.active,
                         pick: () => {
@@ -1511,7 +1511,7 @@
                             // Ưu tiên chọn thẳng trong app (ép ExoPlayer xuất ra thiết bị này); nếu native chưa phát/không áp dụng được thì mở bảng đầu ra của hệ thống
                             let ok = false;
                             try { ok = !!(AB.setOutputDevice && AB.setOutputDevice(d.id)); } catch (e) {}
-                            if (ok) { closeSheet(); if (typeof showToast === 'function') showToast((d.kind === 'speaker' ? S.speaker : (d.name || S[d.kind] || S.bt))); }
+                            if (ok) { closeSheet(); if (typeof showToast === 'function') showToast((d.kind === 'speaker' ? (d.name || S.speaker) : (d.name || S[d.kind] || S.bt))); }
                             else if (AB.openSystemOutputSwitcher) AB.openSystemOutputSwitcher();
                         }
                     })).concat(devs.some(d => d.pref) ? [{

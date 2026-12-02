@@ -2698,6 +2698,22 @@ public class MainActivity extends Activity {
         return ok;
     }
 
+    private String phoneDeviceName(String fallback) {
+        try {
+            String n = android.provider.Settings.Global.getString(getContentResolver(), "device_name");
+            if (n != null && !n.trim().isEmpty()) return n.trim();
+        } catch (Throwable ignored) {}
+        String model = Build.MODEL == null ? "" : Build.MODEL.trim();
+        String mf = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.trim();
+        if (!model.isEmpty()) {
+            if (!mf.isEmpty() && !model.toLowerCase().startsWith(mf.toLowerCase())) {
+                return mf.substring(0, 1).toUpperCase() + mf.substring(1) + " " + model;
+            }
+            return model;
+        }
+        return fallback == null ? "" : fallback;
+    }
+
     private String getOutputDevicesJsonInternal() {
         JSONArray arr = new JSONArray();
         try {
@@ -2728,7 +2744,10 @@ public class MainActivity extends Activity {
                 o.put("id", d.getId());
                 o.put("kind", kind);
                 CharSequence nm = d.getProductName();
-                o.put("name", nm == null ? "" : nm.toString());
+                String nmStr = nm == null ? "" : nm.toString();
+                // Loa ngoài: hiện tên thiết bị (tên người dùng đặt trong Cài đặt, không có thì hãng + model)
+                if ("speaker".equals(kind)) nmStr = phoneDeviceName(nmStr);
+                o.put("name", nmStr);
                 items.add(o);
             }
             for (JSONObject o : items) {

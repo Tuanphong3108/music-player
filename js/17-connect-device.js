@@ -19,9 +19,9 @@
         try { if (!volDragging && Date.now() >= volDragEndAt && ab.getMusicVolumePercent) state.vol = ab.getMusicVolumePercent(); } catch (e) {}
     }
     const playing = () => { try { return typeof audio !== 'undefined' && audio && !audio.paused && !audio.ended; } catch (e) { return false; } };
-    const kindIcon = { speaker: 'speaker', bluetooth: 'bluetooth_audio', wired: 'headphones', usb: 'usb', hdmi: 'tv', hearing: 'hearing' };
+    const kindIcon = { speaker: 'smartphone', bluetooth: 'bluetooth_audio', wired: 'headphones', usb: 'usb', hdmi: 'tv', hearing: 'hearing' };
     function devName(d) {
-        if (d.kind === 'speaker') return T('cd.speaker', 'Loa ngoài');
+        if (d.kind === 'speaker') return d.name || T('cd.speaker', 'Loa ngoài');
         return d.name || (d.kind === 'wired' ? T('cd.wired', 'Tai nghe có dây') : 'Bluetooth');
     }
 
@@ -43,7 +43,7 @@
         const isPhone = !casting && (!active || active.kind === 'speaker');
         const title = casting ? (cs.name || 'Cast') : (isPhone ? T('cd.this_phone', 'Điện thoại này') : devName(active));
         const sub = (casting ? T('cd.casting', 'Đang cast') : (isPhone ? T('cd.local_playback', 'Phát trên máy') : T('cd.playing_here', 'Đang phát ở đây'))) + ' • ' + (playing() ? T('cd.playing', 'Đang phát') : T('cd.paused', 'Tạm dừng'));
-        const ic = casting ? 'cast_connected' : (isPhone ? 'smartphone' : (kindIcon[active.kind] || 'speaker'));
+        const ic = casting ? 'cast_connected' : (isPhone ? 'smartphone' : (kindIcon[active.kind] || 'smartphone'));
         const v = Math.max(0, Math.min(100, Math.round(state.vol)));
         const wifi = !!state.conn.wifi, bt = !!state.conn.bt;
         const wifiName = (state.conn && state.conn.wifiName) ? String(state.conn.wifiName).trim() : '';
@@ -80,7 +80,7 @@
             type: 'cast'
         }));
         state.devs.forEach((d, i) => rows.push({
-            icon: kindIcon[d.kind] || 'speaker',
+            icon: kindIcon[d.kind] || 'smartphone',
             name: devName(d),
             status: d.active ? T('cd.playing_here', 'Đang phát ở đây') : T('cd.connected', 'Đã kết nối'),
             active: !!d.active,

@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Android: mục \"Loa ngoài\" trong Connect Devices và chọn đầu ra giờ hiện tên thiết bị và dùng icon điện thoại thay cho icon loa",
+      "icon": "smartphone"
+    },
+    {
       "content": "Thanh tiến trình chạy không %: chuyển động 2 đoạn sóng đo từng khung hình theo video tham chiếu (đầu/đuôi từng đoạn, chu kỳ ~1.77s), sóng trôi 1 bước/giây, khe với track hẹp lại khi đoạn mới nhú",
       "icon": "waves"
     },
@@ -151,6 +155,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android: the \"Speaker\" entry in Connect Devices and output picker now shows the device name with a phone icon instead of a speaker icon",
+      "icon": "smartphone"
+    },
     {
       "content": "Indeterminate progress: two-segment wave motion measured frame by frame from a reference recording (head/tail of each segment, ~1.77s cycle), wave drifts one wavelength per second, track gap narrows while a new segment emerges",
       "icon": "waves"
