@@ -3586,7 +3586,7 @@ html.reduce-motion .gd-mock *::after { animation: none !important; }
     display: flex;
     flex-direction: column;
     gap: 18px;
-    padding: 10px 16px calc(118px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 16px calc(118px + var(--safe-b, env(safe-area-inset-bottom, 0px)));
     color: var(--md-sys-color-on-surface);
 }
 .mh-scroll.mh-subview {
@@ -3926,7 +3926,7 @@ html.reduce-motion .gd-mock *::after { animation: none !important; }
 #mh-page-overlay {
     position: fixed;
     inset: 0;
-    z-index: 8800;
+    z-index: 2100;
     background: var(--md-sys-color-surface);
     color: var(--md-sys-color-on-surface);
     overflow-y: auto;
