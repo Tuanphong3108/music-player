@@ -12,7 +12,16 @@
     const MAX_EVENTS = 2000;
 
     // Navigation & UI state inside Home tab
+    const COLLAGE_LAYOUTS = ['layout-pill', 'layout-bubbles', 'layout-cookies', 'layout-cards'];
+    let collageLayoutIdx = Math.floor(Math.random() * COLLAGE_LAYOUTS.length);
     let view = 'main'; // 'main' | 'daily_mix' | 'stats'
+
+    function pickNextCollageLayout() {
+        if (COLLAGE_LAYOUTS.length <= 1) return;
+        let next = Math.floor(Math.random() * COLLAGE_LAYOUTS.length);
+        if (next === collageLayoutIdx) next = (collageLayoutIdx + 1) % COLLAGE_LAYOUTS.length;
+        collageLayoutIdx = next;
+    }
     let statsRange = 'week'; // 'today' | 'week' | 'month' | 'year' | 'all'
     let timelineMetric = 'time'; // 'time' | 'plays' | 'avg'
     let topCategory = 'song'; // 'song' | 'album' | 'artist' | 'genre'
@@ -691,6 +700,7 @@
 
         saveCustomDailyMix(chosen, cleanPrompt, !!(cfg && cfg.apiKey));
         aiGenerating = false;
+        pickNextCollageLayout();
         closeAiSheet();
         renderMainHome();
         if (view === 'daily_mix' && pageOverlay && pageOverlay.classList.contains('open')) {
@@ -709,7 +719,15 @@
     function renderMainHome() {
         const mix = getDailyMix();
         const stats = computeStats('year');
-        const t0 = mix.tracks[0], t1 = mix.tracks[1], t2 = mix.tracks[2], t3 = mix.tracks[3];
+        const collageTracks = [];
+        for (let i = 0; i < 5; i++) {
+            collageTracks.push(mix.tracks[i] || (mix.tracks.length ? mix.tracks[i % mix.tracks.length] : null));
+        }
+        const [t0, t1, t2, t3, t4] = collageTracks;
+        const layoutCls = COLLAGE_LAYOUTS[collageLayoutIdx] || 'layout-pill';
+        const iconSizes = layoutCls === 'layout-cards'
+            ? [44, 40, 22, 46, 38]
+            : (layoutCls === 'layout-cookies' ? [52, 28, 26, 42, 46] : [52, 36, 28, 44, 48]);
         const top4 = mix.tracks.slice(0, 4);
         const topTrack = stats.topSongs[0];
         const maxMonthSec = Math.max(1, ...stats.months.map(m => m.sec));
@@ -727,11 +745,11 @@
                     </button>
                 </div>
 
-                <div class="mh-collage" id="mh-hero-collage" aria-label="Daily Mix">
-                    <div class="mh-col-orb tl" role="button" tabindex="0" data-mh-collage-idx="1" title="${esc(t1 ? trackTitle(t1) : '')}">${artImgOrIcon(t1, 30)}</div>
-                    <div class="mh-col-pill" role="button" tabindex="0" data-mh-collage-idx="0" title="${esc(t0 ? trackTitle(t0) : '')}">${artImgOrIcon(t0, 56)}</div>
-                    <div class="mh-col-orb br" role="button" tabindex="0" data-mh-collage-idx="2" title="${esc(t2 ? trackTitle(t2) : '')}">${artImgOrIcon(t2, 34)}</div>
-                    <div class="mh-col-sq bl" role="button" tabindex="0" data-mh-collage-idx="3" title="${esc(t3 ? trackTitle(t3) : '')}">${artImgOrIcon(t3, 30)}</div>
+                <div class="mh-collage ${layoutCls}" id="mh-hero-collage" aria-label="Daily Mix">
+                    ${[t0, t1, t2, t3, t4].map((tr, i) => `
+                    <div class="mh-col-item s${i}" role="button" tabindex="0" data-mh-collage-idx="${i}" title="${esc(tr ? trackTitle(tr) : '')}">
+                        <div class="mh-col-inner">${artImgOrIcon(tr, iconSizes[i])}</div>
+                    </div>`).join('')}
                 </div>
             </section>
 
@@ -818,7 +836,11 @@
             </section>
         </div>`;
 
-        paneHome.querySelector('#mh-hero-shuffle')?.addEventListener('click', () => playList(mix.tracks, null, true));
+        paneHome.querySelector('#mh-hero-shuffle')?.addEventListener('click', () => {
+            pickNextCollageLayout();
+            renderMainHome();
+            playList(mix.tracks, null, true);
+        });
         paneHome.querySelectorAll('[data-mh-collage-idx]').forEach(el => {
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -1304,6 +1326,20 @@
         } catch (e) {}
         if (paneHome.classList.contains('active') || (pageOverlay && pageOverlay.classList.contains('open'))) render();
     });
+
+    // Rotate expressive collage layout whenever user returns to Home tab
+    let wasHomeActive = paneHome.classList.contains('active');
+    try {
+        const homeClassObs = new MutationObserver(() => {
+            const nowActive = paneHome.classList.contains('active');
+            if (nowActive && !wasHomeActive) {
+                pickNextCollageLayout();
+                renderMainHome();
+            }
+            wasHomeActive = nowActive;
+        });
+        homeClassObs.observe(paneHome, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) {}
 
     // Initial render
     hookTelemetry();
