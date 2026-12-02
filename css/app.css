@@ -4413,6 +4413,62 @@ html.reduce-motion .mh-sheet-box {
     background: var(--md-sys-color-primary-container);
     color: var(--md-sys-color-on-primary-container);
 }
+.mh-rank-art {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: var(--md-sys-color-surface-container-highest);
+}
+.mh-rank-art.track {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+}
+.mh-rank-art img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.55);
+}
+.mh-rank-art:not(.no-art)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.24);
+    pointer-events: none;
+}
+.mh-rank-art-num {
+    position: relative;
+    z-index: 1;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+.mh-rank-art.cat.no-art {
+    background: var(--md-sys-color-primary-container);
+}
+.mh-rank-art.cat.no-art .mh-rank-art-num {
+    color: var(--md-sys-color-on-primary-container);
+    text-shadow: none;
+    font-size: 13px;
+}
+.mh-rank-art.track.no-art {
+    background: transparent;
+}
+.mh-rank-art.track.no-art .mh-rank-art-num {
+    color: var(--md-sys-color-primary);
+    text-shadow: none;
+    font-size: 14px;
+}
 .mh-rank-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .mh-rank-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 600; }
 .mh-rank-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
