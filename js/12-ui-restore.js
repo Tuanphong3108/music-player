@@ -559,19 +559,14 @@
                     return;
                 }
 
-                // Bước 5: Chọn bài trong playlist tạm, đợi bài load xong hẳn rồi mới tua tới đoạn đã lưu & chốt trạng thái Pause
+                // Bước 5: Chọn bài trong playlist tạm, đợi bài load xong hẳn rồi mới tua tới đoạn đã lưu & chốt trạng thái Pause (mặc định tạm dừng khi vào app)
                 window.__adoptNative = false;
                 window.__restoreStartMs = Math.round(seekSec * 1000);
                 if (playlist[idx] && playlist[idx].nativeId && seekSec > 0) window.__restoreHint = { id: playlist[idx].nativeId, ms: Math.round(seekSec * 1000) };
                 window.__restoreOnce = { pos: seekSec, dur: durSec, play: false, fromNativeSession: false };
                 armBootPauseGuard();
                 const loadedPromise = waitTrackLoaded(2500);
-                const itemEl = playlistContainer && playlistContainer.querySelector('.song-item[data-index="' + idx + '"]');
-                if (itemEl && typeof itemEl.click === 'function' && currentIndex !== idx) {
-                    itemEl.click();
-                } else {
-                    playTrack(idx);
-                }
+                playTrack(idx);
                 await loadedPromise;
                 await waitMs(80);
                 if (seekSec > 0 && Math.abs((audio.currentTime || 0) - seekSec) > 1.0) {
@@ -615,6 +610,7 @@
         };
         try { audio.addEventListener('play', guard); audio.addEventListener('playing', guard); } catch (e) {}
     }
+    window.__armBootPauseGuard = armBootPauseGuard;
 
     window.__hasPendingRestore = function () {
         if (window.__externalOpenActive || trackDone) return false;
@@ -656,7 +652,8 @@
                     window.__nativeAudioState.adoptId = tr.nativeId;
                 }
                 window.__adoptNative = true;
-                window.__restoreOnce = { pos: (s.pos || 0) / 1000, play: sPlaying, fromNativeSession: true };
+                window.__restoreOnce = { pos: (s.pos || 0) / 1000, dur: (s.dur || 0) / 1000, play: sPlaying, fromNativeSession: true };
+                if (!sPlaying) armBootPauseGuard();
                 playTrack(idx);
                 if (typeof window.__syncMobileMiniPlayer === 'function') window.__syncMobileMiniPlayer();
             }
