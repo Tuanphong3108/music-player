@@ -1,10 +1,10 @@
 // <wavy-progress> — Material 3 Expressive wavy linear progress indicator
-// Spec (m3.material.io): track 4dp, wavelength 40dp, amplitude 3dp, wave speed 40dp/s, gap 4dp (edge-to-edge), stop dot 4dp, round caps, 4dp side insets.
+// Spec (m3.material.io): track 4dp, wavelength 40dp (indeterminate: 20dp), amplitude 3dp, wave speed 40dp/s, gap 4dp (edge-to-edge), stop dot 4dp, round caps, 4dp side insets.
 // Có thuộc tính `value` (0..1) → determinate; không có (hoặc "") → indeterminate (2-segment disjoint motion, 1800ms cycle).
 // Màu: --wp-color (active + stop indicator = primary), --wp-track (track = secondary-container).
 // Sóng tự phẳng mượt ở 0% / 100% và khi bật reduce-motion (app hoặc hệ thống).
 (function () {
-    const WL = 40, AMP = 3, STROKE = 4, GAP = 4, DOT = 4, H = 12, CYCLE = 1800;
+    const WL = 40, WL_IND = 20, AMP = 3, STROKE = 4, GAP = 4, DOT = 4, H = 12, CYCLE = 1800;
     const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
     // Cubic-bezier solver chuẩn cho 2 đoạn indeterminate của Material Components (LinearIndeterminateDisjointAnimatorDelegate)
@@ -96,7 +96,7 @@
             this._amp += (ta - this._amp) * (1 - Math.exp(-dt / 140));
             if (Math.abs(ta - this._amp) < 0.004) this._amp = ta;
             // Wave speed = 40dp/s (1 bước sóng / giây), tiếp tục uốn lượn liên tục như thanh seek
-            if (this._amp > 0 || ind) this._phase = (this._phase + (dt / 1000) * Math.PI * 2) % (Math.PI * 2);
+            if (this._amp > 0 || ind) this._phase = (this._phase + (dt / 1000) * Math.PI * 2 * (ind ? 2 : 1)) % (Math.PI * 2);
             this._draw(now);
             const moving = ind || this._amp > 0.004 || ta > 0.004 || Math.abs(this._shown - target) > 0.001;
             if (moving) this._raf = requestAnimationFrame(t => this._frame(t));
@@ -182,17 +182,24 @@
                 const a = x0 + sg[0] * L, b = x0 + sg[1] * L;
                 if (b - a < 0.5) return;
                 const amp = AMP * this._amp;
+                const ind = this.indeterminate;
+                const wl = ind ? WL_IND : WL;
                 ctx.beginPath();
                 if (amp < 0.05) {
                     ctx.moveTo(a, cy);
                     ctx.lineTo(b, cy);
                 } else {
+                    // Indeterminate: sóng giữ nguyên biên độ tới sát hai đầu (đoạn ngắn hiện đúng một khúc sóng), không vuốt phẳng đầu mút
+                    const tp = (ind ? 0 : 8);
+                    let last = a;
                     for (let px = a; px <= b; px += 1.5) {
-                        const edge = Math.min(1, (px - a) / 8, (b - px) / 8);
-                        const y = cy + Math.sin((px / WL) * Math.PI * 2 + this._phase) * amp * Math.max(0, edge);
+                        last = px;
+                        const edge = tp ? Math.max(0, Math.min(1, (px - a) / tp, (b - px) / tp)) : 1;
+                        const y = cy + Math.sin((px / wl) * Math.PI * 2 + this._phase) * amp * edge;
                         if (px === a) ctx.moveTo(px, y); else ctx.lineTo(px, y);
                     }
-                    ctx.lineTo(b, cy);
+                    const yb = cy + Math.sin((b / wl) * Math.PI * 2 + this._phase) * amp * (tp ? 0 : 1);
+                    if (b > last) ctx.lineTo(b, yb);
                 }
                 ctx.stroke();
             });

@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Thanh tiến trình chạy không % (sóng vô tận): đổi sang bước sóng 20dp, sóng giữ nguyên biên độ tới sát hai đầu đoạn, bỏ vuốt phẳng đầu mút cho giống chuẩn Material 3 Expressive",
+      "icon": "waves"
+    },
+    {
       "content": "Cài đặt: thêm tab \"Hướng dẫn sử dụng\" (How to use) chuẩn Material 3 Expressive, tự động nhận diện hệ điều hành (Android, Windows, ChromeOS, macOS, Linux, iOS) để lọc đúng hướng dẫn cho thiết bị đang dùng, kèm 7 chủ đề song ngữ Việt – Anh, khung minh họa ăn theo màu theme và nút \"Thử ngay\" mở thẳng tính năng liên quan",
       "icon": "menu_book"
     },
@@ -143,6 +147,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Indeterminate progress (no %): 20dp wavelength, full-amplitude wave right to both segment ends with no flattened tips, matching Material 3 Expressive",
+      "icon": "waves"
+    },
     {
       "content": "Settings: added a Material 3 Expressive \"How to use\" tab that automatically detects your OS (Android, Windows, ChromeOS, macOS, Linux, iOS) to show the right guide for your device, featuring 7 bilingual Vietnamese/English topics, theme-adaptive visual previews, and \"Try it\" buttons that jump straight to each feature",
       "icon": "menu_book"
