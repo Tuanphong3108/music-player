@@ -703,6 +703,56 @@
                 return MP_PREFIXES.some(p => k.startsWith(p));
             };
 
+
+            // --- Mã hoá API key khi sao lưu (AES-GCM, khoá dẫn xuất từ mật khẩu bằng PBKDF2) ---
+            const AI_CFG_LS = 'mp_ai_integration_v1';
+            const b64e = (u8) => { let s = ''; u8.forEach(b => { s += String.fromCharCode(b); }); return btoa(s); };
+            const b64d = (str) => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+            async function deriveBackupKey(pw, salt, iter) {
+                const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+                return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+            }
+            async function encryptSecret(obj, pw) {
+                const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 200000;
+                const key = await deriveBackupKey(pw, salt, iter);
+                const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+                return { v: 1, alg: 'AES-GCM', kdf: 'PBKDF2-SHA256', iter, salt: b64e(salt), iv: b64e(iv), data: b64e(ct) };
+            }
+            async function decryptSecret(box, pw) {
+                const key = await deriveBackupKey(pw, b64d(box.salt), box.iter || 200000);
+                const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(box.iv) }, key, b64d(box.data));
+                return JSON.parse(new TextDecoder().decode(pt));
+            }
+            // Hộp thoại nhập mật khẩu -> Promise<string|null> (null = bỏ qua / huỷ)
+            function askBackupPassword(title, body, okText, skipText) {
+                return new Promise((resolve) => {
+                    const old = document.getElementById('backup-pw-dialog'); if (old) old.remove();
+                    const dlg = document.createElement('md-dialog');
+                    dlg.id = 'backup-pw-dialog';
+                    dlg.style.cssText = 'max-width:min(94vw,420px); font-family:var(--app-font);';
+                    const esc = (x) => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+                    dlg.innerHTML = `<div slot="headline">${esc(title)}</div>
+                        <div slot="content" style="display:flex;flex-direction:column;gap:14px;font-size:14px;line-height:21px;">
+                            <div>${esc(body)}</div>
+                            <md-outlined-text-field id="backup-pw-input" type="password" label="${esc(trB('settings.backup_pw_label', 'Mật khẩu'))}" style="width:100%;"></md-outlined-text-field>
+                        </div>
+                        <div slot="actions">
+                            <md-text-button id="backup-pw-skip" type="button">${esc(skipText)}</md-text-button>
+                            <md-filled-button id="backup-pw-ok" type="button">${esc(okText)}</md-filled-button>
+                        </div>`;
+                    document.body.appendChild(dlg);
+                    let result = null;
+                    const input = dlg.querySelector('#backup-pw-input');
+                    const ok = () => { const v = input.value || ''; if (!v) { try { input.focus(); } catch (e) {} return; } result = v; dlg.close(); };
+                    dlg.querySelector('#backup-pw-ok').addEventListener('click', ok);
+                    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok(); });
+                    dlg.querySelector('#backup-pw-skip').addEventListener('click', () => dlg.close());
+                    dlg.addEventListener('closed', () => { setTimeout(() => dlg.remove(), 300); resolve(result); });
+                    dlg.show();
+                    setTimeout(() => { try { input.focus(); } catch (e) {} }, 250);
+                });
+            }
+
             async function buildBackupPayload() {
                 const ls = {};
                 try {
@@ -728,6 +778,22 @@
                     localStorage: ls
                 };
                 if (excludedDirs) payload.excludedDirs = excludedDirs;
+                // API key KHÔNG bao giờ ghi dạng thường: hỏi mật khẩu để mã hoá, bỏ qua thì tệp không chứa API key
+                try {
+                    const cfg = ls[AI_CFG_LS] ? JSON.parse(ls[AI_CFG_LS]) : null;
+                    if (cfg && typeof cfg.apiKey === 'string' && cfg.apiKey) {
+                        const secretKey = cfg.apiKey;
+                        delete cfg.apiKey;
+                        ls[AI_CFG_LS] = JSON.stringify(cfg);
+                        const pw = (window.crypto && crypto.subtle) ? await askBackupPassword(
+                            trB('settings.backup_pw_title_export', 'Mã hoá API key'),
+                            trB('settings.backup_pw_body_export', 'Đặt mật khẩu để mã hoá API key trong tệp sao lưu. Cần nhập lại mật khẩu này khi khôi phục. Bỏ qua thì tệp sẽ không chứa API key.'),
+                            trB('settings.backup_pw_ok_export', 'Mã hoá'),
+                            trB('settings.backup_pw_skip_export', 'Bỏ qua API key')
+                        ) : null;
+                        if (pw) payload.secure = await encryptSecret({ apiKey: secretKey }, pw);
+                    }
+                } catch (e) {}
                 return payload;
             }
 
@@ -845,6 +911,21 @@
                     );
                     if (!ok) return;
 
+                    // Giải mã API key (nếu tệp có) trước khi ghi đè; sai mật khẩu thì vẫn khôi phục phần còn lại
+                    let restoredKey = null;
+                    if (raw.secure && raw.secure.data) {
+                        for (let tries = 0; tries < 3 && !restoredKey; tries++) {
+                            const pw = await askBackupPassword(
+                                trB('settings.backup_pw_title_import', 'Nhập mật khẩu'),
+                                tries ? trB('settings.backup_pw_wrong', 'Mật khẩu chưa đúng, thử lại.') : trB('settings.backup_pw_body_import', 'Tệp này có API key được mã hoá. Nhập mật khẩu đã đặt lúc sao lưu.'),
+                                trB('settings.backup_pw_ok_import', 'Giải mã'),
+                                trB('settings.backup_pw_skip_import', 'Bỏ qua API key')
+                            );
+                            if (!pw) break;
+                            try { const o = await decryptSecret(raw.secure, pw); if (o && o.apiKey) restoredKey = o.apiKey; } catch (e) {}
+                        }
+                    }
+
                     let count = 0;
                     Object.keys(lsMap).forEach((k) => {
                         if (!k || k.startsWith('getting_started_')) return;
@@ -853,6 +934,13 @@
                             try { localStorage.setItem(k, v); count++; } catch (e) {}
                         }
                     });
+                    if (restoredKey) {
+                        try {
+                            const c = JSON.parse(localStorage.getItem(AI_CFG_LS) || 'null') || {};
+                            c.apiKey = restoredKey;
+                            localStorage.setItem(AI_CFG_LS, JSON.stringify(c));
+                        } catch (e) {}
+                    }
                     if (Array.isArray(raw.excludedDirs) && window.AndroidBridge && typeof window.AndroidBridge.setExcludedDirectoriesJson === 'function') {
                         try { window.AndroidBridge.setExcludedDirectoriesJson(JSON.stringify(raw.excludedDirs)); count++; } catch (e) {}
                     }

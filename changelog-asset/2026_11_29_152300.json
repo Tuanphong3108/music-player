@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Sao lưu: API key được mã hoá bằng mật khẩu (AES-GCM), không còn nằm dạng chữ thường trong tệp",
+      "icon": "lock"
+    },
+    {
       "content": "Tạo Daily Mix bằng AI: chưa có API key thì mở thẳng AI Integration trong Cài đặt, bỏ trống câu lệnh vẫn gửi cho AI",
       "icon": "auto_awesome"
     },
@@ -183,6 +187,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Backup: the API key is now encrypted with a password (AES-GCM) and no longer stored as plain text",
+      "icon": "lock"
+    },
     {
       "content": "AI Daily Mix: without an API key it opens Settings > AI Integration, and an empty prompt is still sent to the AI",
       "icon": "auto_awesome"
