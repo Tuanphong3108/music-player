@@ -1,18 +1,29 @@
-/* ===== MOBILE HOME TAB (PixelPlayer-inspired, Material 3 Expressive, Android/Mobile only) ===== */
+/* ===== MOBILE HOME TAB (PixelPlayer-inspired, Material 3 Expressive, Native Android App only) ===== */
 (function initMobileHomeModule() {
     'use strict';
 
+    const isNativeAndroid = !!(window.IS_ANDROID_APP || document.documentElement.classList.contains('is-android-app'));
     const paneHome = document.getElementById('m-pane-home');
-    if (!paneHome) return;
+    if (!paneHome || !isNativeAndroid) {
+        // Native Android app only: hide Home tab/pane and Developer Recreate Daily Mix row on Web/PC
+        try {
+            const homeTabBtn = document.querySelector('#m-lib-tabs .m-lib-tab[data-mlib="home"]');
+            if (homeTabBtn) homeTabBtn.style.display = 'none';
+            if (paneHome) {
+                paneHome.classList.remove('active');
+                paneHome.style.display = 'none';
+            }
+            const devRow = document.getElementById('dev-recreate-daily-mix-row');
+            if (devRow) devRow.style.display = 'none';
+        } catch (e) {}
+        return;
+    }
 
     const HISTORY_KEY = 'mp_listening_history_v1';
     const DAILY_MIX_KEY = 'mp_daily_mix_cache_v1';
     const STATS_KEY = 'mp_mobile_play_stats_v1';
     const AI_CFG_KEY = 'mp_ai_integration_v1';
-    const IDB_NAME = 'mp_listening_db_v1';
-    const IDB_STORE = 'kv';
-    const IDB_KEY = 'log_v2';
-    // Unlimited listening history in internal .mepl (Android) / IndexedDB (Web/PC)
+    // Unlimited listening history stored in Android app-internal listening_history.mepl
     const LS_RECENT_BACKUP_LIMIT = 400; // Lightweight mirror in localStorage as instant boot fallback
 
     // Navigation & UI state inside Home tab
@@ -357,32 +368,9 @@
         return Array.isArray(window.playlist) ? window.playlist : [];
     };
 
-    // ===== 3-YEAR LISTENING HISTORY ENGINE (IndexedDB + compact dictionary + Native sync) =====
+    // ===== UNLIMITED NATIVE ANDROID LISTENING HISTORY ENGINE (internal listening_history.mepl) =====
     let historyMem = null; // Array of { ts, sec, k, t, ar, al, g, p, src }
-    let historyIdbReady = false;
     let historySaveTimer = 0;
-    let historyDbPromise = null;
-
-    function openHistoryDb() {
-        if (historyDbPromise) return historyDbPromise;
-        historyDbPromise = new Promise((resolve) => {
-            try {
-                if (!window.indexedDB) { resolve(null); return; }
-                const req = window.indexedDB.open(IDB_NAME, 1);
-                req.onupgradeneeded = () => {
-                    try {
-                        const db = req.result;
-                        if (!db.objectStoreNames.contains(IDB_STORE)) {
-                            db.createObjectStore(IDB_STORE);
-                        }
-                    } catch (e) {}
-                };
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => resolve(null);
-            } catch (e) { resolve(null); }
-        });
-        return historyDbPromise;
-    }
 
     const SRC_TO_CODE = { web: 0, native_bg: 1, quick_play: 2 };
     const CODE_TO_SRC = ['web', 'native_bg', 'quick_play'];
@@ -484,41 +472,7 @@
     }
 
     async function persistHistoryStore(events, immediate) {
-        if (hasNativeHistoryStore()) {
-            return writeHistoryNativeMepl(events, !!immediate);
-        }
-        return await writeHistoryIdb(events);
-    }
-
-    async function writeHistoryIdb(events) {
-        try {
-            const db = await openHistoryDb();
-            if (!db) return false;
-            const packed = packHistoryV2(events);
-            return await new Promise((resolve) => {
-                try {
-                    const tx = db.transaction(IDB_STORE, 'readwrite');
-                    tx.objectStore(IDB_STORE).put(packed, IDB_KEY);
-                    tx.oncomplete = () => resolve(true);
-                    tx.onerror = () => resolve(false);
-                } catch (e) { resolve(false); }
-            });
-        } catch (e) { return false; }
-    }
-
-    async function readHistoryIdb() {
-        try {
-            const db = await openHistoryDb();
-            if (!db) return null;
-            return await new Promise((resolve) => {
-                try {
-                    const tx = db.transaction(IDB_STORE, 'readonly');
-                    const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
-                    req.onsuccess = () => resolve(req.result || null);
-                    req.onerror = () => resolve(null);
-                } catch (e) { resolve(null); }
-            });
-        } catch (e) { return null; }
+        return writeHistoryNativeMepl(events, !!immediate);
     }
 
     function loadHistoryFromLocalStorage() {
@@ -542,7 +496,7 @@
             const recent = clean.length > LS_RECENT_BACKUP_LIMIT ? clean.slice(clean.length - LS_RECENT_BACKUP_LIMIT) : clean;
             localStorage.setItem(HISTORY_KEY, JSON.stringify(recent));
         } catch (e) {}
-        // Persist unlimited listening history into Native internal .mepl (Android) or IndexedDB (Web/PC)
+        // Persist unlimited listening history into Android app-internal listening_history.mepl
         clearTimeout(historySaveTimer);
         if (immediate) {
             persistHistoryStore(clean, true);
@@ -645,15 +599,13 @@
         return totalMerged;
     }
 
-    async function hydrateHistoryFromIdb() {
+    async function hydrateHistoryFromNative() {
         const nativeBlob = readHistoryNativeMepl();
         const nativeEvents = unpackHistoryV2(nativeBlob);
-        const idbBlob = nativeEvents.length ? null : await readHistoryIdb();
-        const idbEvents = unpackHistoryV2(idbBlob);
         const lsEvents = loadHistoryFromLocalStorage();
-        let merged = nativeEvents.length ? nativeEvents : (idbEvents.length ? idbEvents : []);
+        let merged = nativeEvents.length ? nativeEvents : [];
 
-        // One-time merge from IndexedDB / localStorage into Native internal .mepl if newer events exist
+        // One-time merge from localStorage into Native internal .mepl if newer events exist
         const mergeNewer = (base, extraList) => {
             if (!extraList.length) return base;
             if (!base.length) return extraList.slice();
@@ -661,7 +613,6 @@
             const extra = extraList.filter(e => e && (e.ts || 0) > lastTs);
             return extra.length ? base.concat(extra) : base;
         };
-        if (nativeEvents.length && idbEvents.length) merged = mergeNewer(merged, idbEvents);
         merged = mergeNewer(merged, lsEvents);
         if (Array.isArray(historyMem) && historyMem.length) {
             merged = mergeNewer(merged, historyMem);
@@ -669,7 +620,6 @@
 
         merged.sort((a, b) => (a.ts || 0) - (b.ts || 0));
         historyMem = pruneHistoryInPlace(merged);
-        historyIdbReady = true;
         if (historyMem.length) {
             await persistHistoryStore(historyMem, false);
         }
@@ -678,29 +628,6 @@
             render();
         }
     }
-
-    window.__exportListeningHistoryV2 = async function () {
-        if (!historyIdbReady) {
-            try { await hydrateHistoryFromIdb(); } catch (e) {}
-        }
-        try { await syncNativeListeningLog(false); } catch (e) {}
-        return packHistoryV2(loadHistory());
-    };
-
-    window.__importListeningHistoryV2 = async function (payload) {
-        try {
-            const imported = pruneHistoryInPlace(unpackHistoryV2(payload));
-            if (!imported.length) return 0;
-            historyMem = imported;
-            historyIdbReady = true;
-            await persistHistoryStore(imported, true);
-            try {
-                const recent = imported.length > LS_RECENT_BACKUP_LIMIT ? imported.slice(imported.length - LS_RECENT_BACKUP_LIMIT) : imported;
-                localStorage.setItem(HISTORY_KEY, JSON.stringify(recent));
-            } catch (e) {}
-            return imported.length;
-        } catch (e) { return 0; }
-    };
 
     function loadLegacyStats() {
         try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{}') || {}; } catch (e) { return {}; }
@@ -2084,8 +2011,8 @@
         commitSession(false);
     });
 
-    // Hydrate 3.5-year IndexedDB listening history + drain any pending native background / Quick Play logs
-    hydrateHistoryFromIdb();
+    // Hydrate unlimited Native internal .mepl listening history + drain any pending native background / Quick Play logs
+    hydrateHistoryFromNative();
 
     // Rotate expressive collage layout whenever user returns to Home tab
     let wasHomeActive = paneHome.classList.contains('active');
