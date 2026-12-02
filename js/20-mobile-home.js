@@ -1215,7 +1215,9 @@
 
         let chosen = null;
 
-        if (cfg && cfg.apiKey && cleanPrompt) {
+        // Không nhập câu lệnh vẫn gửi cho AI (dựa trên bài đã thích / lịch sử nghe), không để thuật toán tự tạo
+        const aiPrompt = cleanPrompt || T('Tạo danh sách phát đa dạng, hợp gu nghe của tôi, ưu tiên bài đã thích và nghe nhiều', 'Create a varied daily mix that fits my taste, prioritizing liked and often-played tracks');
+        if (cfg && cfg.apiKey) {
             try {
                 const model = cfg.model || 'gemini-2.5-flash';
                 // Put liked tracks first so they are never truncated out of the 180-track sample
@@ -1243,7 +1245,7 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        contents: [{ role: 'user', parts: [{ text: `${sys}\n\nVibe: ${cleanPrompt}\n\nLibrary:\n${JSON.stringify(sample)}` }] }],
+                        contents: [{ role: 'user', parts: [{ text: `${sys}\n\nVibe: ${aiPrompt}\n\nLibrary:\n${JSON.stringify(sample)}` }] }],
                         generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
                     })
                 });
@@ -1617,6 +1619,15 @@
         const goBtn = scrim.querySelector('#mh-ai-go');
         goBtn?.addEventListener('click', () => {
             if (aiGenerating) return;
+            // Chưa có API key -> mở Settings > AI Integration
+            let hasKey = false;
+            try { const c = JSON.parse(localStorage.getItem(AI_CFG_KEY) || 'null'); hasKey = !!(c && c.apiKey); } catch (e) {}
+            if (!hasKey) {
+                closeAiSheet();
+                if (typeof window.__openSettingsTab === 'function') window.__openSettingsTab('ai');
+                if (typeof window.showToast === 'function') window.showToast(T('Cần nhập API key để dùng AI tạo Daily Mix', 'Add an API key to generate a Daily Mix with AI'), 'key', 3000);
+                return;
+            }
             const minV = scrim.querySelector('#mh-ai-min')?.value || 5;
             const maxV = scrim.querySelector('#mh-ai-max')?.value || 15;
             const pr = scrim.querySelector('#mh-ai-prompt')?.value || '';

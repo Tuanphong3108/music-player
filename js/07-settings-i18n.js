@@ -1332,6 +1332,13 @@
                     switchSettingsTab('guide');
                 }
             };
+            // Mở Settings thẳng vào một mục (VD 'ai' = AI Integration)
+            window.__openSettingsTab = function (key) {
+                settingsDialog.style.transformOrigin = '50% 50%';
+                settingsOverlay.classList.add('open');
+                if (document.documentElement.classList.contains('st-mui')) openDetail(key);
+                else switchSettingsTab(key);
+            };
             try {
                 if (sessionStorage.getItem('mp_open_guide_after_reload') === '1') {
                     sessionStorage.removeItem('mp_open_guide_after_reload');
