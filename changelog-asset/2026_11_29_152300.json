@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Thống kê nghe nhạc tự cập nhật mỗi phút, nút làm mới cập nhật ngay lập tức",
+      "icon": "autorenew"
+    },
+    {
       "content": "Sửa lỗi dùng offline: icon không bị mất và app không còn báo \"Chưa có kết nối mạng\" sau khi cập nhật",
       "icon": "wifi_off"
     },
@@ -171,6 +175,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Listening Stats now auto-updates every minute; the refresh button updates it instantly",
+      "icon": "autorenew"
+    },
     {
       "content": "Fixed offline use: icons no longer disappear and the app no longer shows \"No network connection\" after an update",
       "icon": "wifi_off"

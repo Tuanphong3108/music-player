@@ -1881,7 +1881,10 @@
         </div>`;
 
         host.querySelector('#mh-st-back')?.addEventListener('click', () => closeSubpage());
-        host.querySelector('#mh-st-refresh')?.addEventListener('click', () => renderSubpageContent(host, true));
+        host.querySelector('#mh-st-refresh')?.addEventListener('click', () => {
+            try { syncNativeListeningLog(true); } catch (e) {}
+            renderSubpageContent(host, true);
+        });
         host.querySelectorAll('[data-st-range]').forEach(b => b.addEventListener('click', () => { statsRange = b.dataset.stRange; renderSubpageContent(host, true); }));
         host.querySelectorAll('[data-st-metric]').forEach(b => b.addEventListener('click', () => { timelineMetric = b.dataset.stMetric; renderSubpageContent(host, true); }));
         host.querySelectorAll('[data-st-cat]').forEach(b => b.addEventListener('click', () => { topCategory = b.dataset.stCat; renderSubpageContent(host, true); }));
@@ -1902,6 +1905,13 @@
         else if (view === 'stats') renderListeningStats(host);
         if (keepScroll) host.scrollTop = y;
     }
+
+    // Listening Stats tự cập nhật mỗi phút khi đang mở trang (nút refresh cập nhật ngay)
+    setInterval(() => {
+        if (view !== 'stats' || document.hidden || !pageOverlay || !pageOverlay.classList.contains('open')) return;
+        try { syncNativeListeningLog(true); } catch (e) {}
+        renderSubpageContent(pageOverlay, true);
+    }, 60000);
 
     function render() {
         hookTelemetry();
