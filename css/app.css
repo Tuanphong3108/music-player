@@ -3937,7 +3937,8 @@ html.reduce-motion .gd-mock *::after { animation: none !important; }
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: transform .34s cubic-bezier(.22, 1, .36, 1), opacity .22s ease, visibility 0s linear .34s;
+    /* Đóng: trượt hẳn sang phải, giữ nguyên độ đậm trong lúc trượt rồi mới ẩn (trước đây mờ dần quá nhanh nên trông như biến mất) */
+    transition: transform .32s cubic-bezier(.3, 0, .8, .15), opacity 0s linear .32s, visibility 0s linear .32s;
     will-change: transform;
 }
 #mh-page-overlay.open {

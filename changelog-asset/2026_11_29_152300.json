@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Trang Daily Mix và Thống kê nghe nhạc trượt sang phải mượt khi bấm quay lại thay vì biến mất",
+      "icon": "arrow_back"
+    },
+    {
       "content": "Thống kê nghe nhạc tự cập nhật mỗi phút, nút làm mới cập nhật ngay lập tức",
       "icon": "autorenew"
     },
@@ -175,6 +179,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Daily Mix and Listening Stats pages now slide out smoothly on back instead of vanishing",
+      "icon": "arrow_back"
+    },
     {
       "content": "Listening Stats now auto-updates every minute; the refresh button updates it instantly",
       "icon": "autorenew"
