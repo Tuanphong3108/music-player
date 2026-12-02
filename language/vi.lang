@@ -511,6 +511,7 @@ mpl.delete_confirm=Bạn có chắc muốn xoá danh sách phát "{name}"?
 mpl.created=Đã tạo danh sách phát "{name}"!
 mpl.imported=Đã nhập danh sách phát "{name}" ({n} bài hát)
 mpl.import_empty=Không tìm thấy bài hát khớp trong tệp .m3u này.
+pl.tab_home=Trang chủ
 pl.tab_songs=Bài hát
 pl.tab_playlists=Danh sách phát
 pl.new_btn=Tạo mới
