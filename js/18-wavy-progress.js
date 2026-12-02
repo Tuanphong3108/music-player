@@ -31,6 +31,25 @@
     const L2_HEAD = makeBezier(0.0, 0.0, 0.65, 1.0);
     const L2_TAIL = makeBezier(0.1, 0.0, 0.45, 1.0);
 
+
+    // Chuyển động indeterminate đo từng khung hình (30fps) từ video màn hình tham chiếu: bảng [ms, vị trí 0..1] cho 2 đoạn × (đầu, đuôi).
+    // Chu kỳ ≈ 1770ms; đoạn 1: đầu 0→920ms, đuôi 300→1170ms; đoạn 2: đầu 680→1420ms, đuôi 950→1670ms; ~100ms cuối chỉ còn track.
+    const IND_CYCLE = 1770;
+    const IND_H1 = [[0, 0], [20, .003], [80, .013], [150, .031], [220, .046], [280, .075], [350, .108], [420, .152], [480, .2], [550, .262], [620, .339], [680, .429], [750, .542], [820, .686], [850, .776], [880, .879], [920, 1]];
+    const IND_T1 = [[0, 0], [300, 0], [350, .01], [420, .026], [480, .051], [550, .079], [620, .115], [680, .159], [750, .21], [820, .276], [880, .356], [950, .45], [1020, .57], [1080, .721], [1150, .931], [1170, 1]];
+    const IND_H2 = [[0, 0], [680, 0], [720, .01], [780, .033], [850, .059], [920, .095], [980, .144], [1050, .203], [1120, .28], [1180, .37], [1250, .488], [1320, .645], [1380, .856], [1420, 1]];
+    const IND_T2 = [[0, 0], [950, 0], [980, .013], [1050, .036], [1120, .064], [1180, .105], [1250, .153], [1320, .215], [1380, .294], [1450, .394], [1520, .517], [1580, .685], [1650, .921], [1670, 1]];
+    function lerpTbl(tb, ms) {
+        if (ms <= tb[0][0]) return tb[0][1];
+        for (let i = 1; i < tb.length; i++) {
+            if (ms <= tb[i][0]) {
+                const a = tb[i - 1], b = tb[i];
+                return a[1] + (b[1] - a[1]) * ((ms - a[0]) / (b[0] - a[0]));
+            }
+        }
+        return tb[tb.length - 1][1];
+    }
+
     class WavyProgress extends HTMLElement {
         static get observedAttributes() { return ['value']; }
         constructor() {
@@ -96,7 +115,7 @@
             this._amp += (ta - this._amp) * (1 - Math.exp(-dt / 140));
             if (Math.abs(ta - this._amp) < 0.004) this._amp = ta;
             // Wave speed = 40dp/s (1 bước sóng / giây), tiếp tục uốn lượn liên tục như thanh seek
-            if (this._amp > 0 || ind) this._phase = (this._phase + (dt / 1000) * Math.PI * 2 * (ind ? 2 : 1)) % (Math.PI * 2);
+            if (this._amp > 0 || ind) this._phase = (this._phase + (dt / 1000) * Math.PI * 2 * 1) % (Math.PI * 2);
             this._draw(now);
             const moving = ind || this._amp > 0.004 || ta > 0.004 || Math.abs(this._shown - target) > 0.001;
             if (moving) this._raf = requestAnimationFrame(t => this._frame(t));
@@ -121,15 +140,11 @@
 
             let segs = [];
             if (this.indeterminate) {
-                const ms = now % CYCLE;
-                // Line 1: head 0..750ms, tail 333..1183ms
-                const h1 = L1_HEAD(clamp(ms / 750, 0, 1));
-                const t1 = L1_TAIL(clamp((ms - 333) / 850, 0, 1));
-                if (h1 - t1 > 0.004) segs.push([t1, h1]);
-                // Line 2: head 1000..1567ms, tail 1267..1800ms
-                const h2 = L2_HEAD(clamp((ms - 1000) / 567, 0, 1));
-                const t2 = L2_TAIL(clamp((ms - 1267) / 533, 0, 1));
-                if (h2 - t2 > 0.004) segs.push([t2, h2]);
+                const ms = now % IND_CYCLE;
+                const h1 = lerpTbl(IND_H1, ms), t1 = lerpTbl(IND_T1, ms);
+                if (ms < 1170 && h1 - t1 > 0.0005) segs.push([t1, h1]);
+                const h2 = lerpTbl(IND_H2, ms), t2 = lerpTbl(IND_T2, ms);
+                if (ms >= 680 && ms < 1670 && h2 - t2 > 0.0005) segs.push([t2, h2]);
 
                 segs.sort((a, b) => a[0] - b[0]);
                 // Khe mép-tới-mép chuẩn 4dp (GAP + STROKE khi lineCap='round')
@@ -138,7 +153,7 @@
                     const lo = segs[i - 1][1] + gf;
                     if (segs[i][0] < lo) segs[i][0] = lo;
                 }
-                segs = segs.filter(g => g[1] - g[0] > 0.006);
+                segs = segs.filter(g => g[1] - g[0] > 0.0005);
             } else if (this._shown > 0.001) {
                 segs = [[0, Math.max(this._shown, 0.5 / L)]];
             }
@@ -149,9 +164,11 @@
             ctx.strokeStyle = colT;
             let cur = 0;
             const gapShift = GAP + STROKE;
-            const trackTo = (a, b, gl, gr) => {
-                const s = x0 + a * L + (gl ? gapShift : 0);
-                const e = x0 + b * L - (gr ? gapShift : 0);
+            // Đoạn active quá ngắn (mới nhú / sắp tắt) thì khe với track hẹp lại cho tới khi đủ dài (đo từ video: ~2px → 7px trong ~100ms)
+            const gapOf = (sg) => this.indeterminate ? gapShift * clamp(((sg[1] - sg[0]) * L + 2) / 10, 0.3, 1) : gapShift;
+            const trackTo = (a, b, gl, gr, gSeg, hSeg) => {
+                const s = x0 + a * L + (gl ? gapOf(gSeg) : 0);
+                const e = x0 + b * L - (gr ? gapOf(hSeg) : 0);
                 if (e - s > 0.5) {
                     ctx.beginPath();
                     ctx.moveTo(s, cy);
@@ -159,11 +176,13 @@
                     ctx.stroke();
                 }
             };
+            let prevSg = null;
             segs.forEach(sg => {
-                if (sg[0] > cur) trackTo(cur, sg[0], cur > 0, true);
+                if (sg[0] > cur) trackTo(cur, sg[0], cur > 0, true, prevSg, sg);
                 cur = Math.max(cur, sg[1]);
+                prevSg = sg;
             });
-            if (cur < 1) trackTo(cur, 1, cur > 0, false);
+            if (cur < 1) trackTo(cur, 1, cur > 0, false, prevSg, null);
 
             // Stop indicator (chấm dừng 4dp màu primary ở cuối track — chỉ cho determinate, ẩn khi active tiến sát)
             if (!this.indeterminate) {
@@ -180,7 +199,7 @@
             ctx.strokeStyle = colA;
             segs.forEach(sg => {
                 const a = x0 + sg[0] * L, b = x0 + sg[1] * L;
-                if (b - a < 0.5) return;
+                if (b - a < (this.indeterminate ? 0.05 : 0.5)) return;
                 const amp = AMP * this._amp;
                 const ind = this.indeterminate;
                 const wl = ind ? WL_IND : WL;

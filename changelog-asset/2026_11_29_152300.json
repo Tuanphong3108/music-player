@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Thanh tiến trình chạy không %: chuyển động 2 đoạn sóng đo từng khung hình theo video tham chiếu (đầu/đuôi từng đoạn, chu kỳ ~1.77s), sóng trôi 1 bước/giây, khe với track hẹp lại khi đoạn mới nhú",
+      "icon": "waves"
+    },
+    {
       "content": "Thanh tiến trình chạy không % (sóng vô tận): đổi sang bước sóng 20dp, sóng giữ nguyên biên độ tới sát hai đầu đoạn, bỏ vuốt phẳng đầu mút cho giống chuẩn Material 3 Expressive",
       "icon": "waves"
     },
@@ -147,6 +151,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Indeterminate progress: two-segment wave motion measured frame by frame from a reference recording (head/tail of each segment, ~1.77s cycle), wave drifts one wavelength per second, track gap narrows while a new segment emerges",
+      "icon": "waves"
+    },
     {
       "content": "Indeterminate progress (no %): 20dp wavelength, full-amplitude wave right to both segment ends with no flattened tips, matching Material 3 Expressive",
       "icon": "waves"
