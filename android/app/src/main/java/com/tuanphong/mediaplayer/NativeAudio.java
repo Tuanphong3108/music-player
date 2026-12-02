@@ -313,11 +313,93 @@ final class NativeAudio {
     private static final Runnable ticker = new Runnable() {
         @Override public void run() {
             if (p != null && loaded) {
+                recordBgTick();
                 emit("tick");
                 ph.postDelayed(this, 500);
             }
         }
     };
+
+    // Theo dõi thời lượng & lượt phát khi chạy nền (WebView ngủ/đóng băng) để không sót lịch sử nghe
+    private static String bgHistId = "", bgHistKey = "", bgHistTitle = "", bgHistArtist = "";
+    private static long bgHistStartedAt = 0L, bgHistAccMs = 0L, bgHistLastElapsed = 0L;
+    private static boolean bgHistStartedInBg = false, bgHistPlayCounted = false;
+
+    private static String resolveHistKey(String id) {
+        if (id == null || id.isEmpty()) return "";
+        String loc = MainActivity.resolveLocation(id);
+        if (loc == null || loc.isEmpty()) loc = locForId(id);
+        return (loc != null && !loc.isEmpty()) ? loc : id;
+    }
+
+    private static void resetBgHistTrack(String id, String t, String a, boolean startedInBg) {
+        bgHistId = id == null ? "" : id;
+        bgHistKey = resolveHistKey(bgHistId);
+        bgHistTitle = t == null ? "" : t;
+        bgHistArtist = a == null ? "" : a;
+        bgHistStartedAt = System.currentTimeMillis();
+        bgHistAccMs = 0L;
+        bgHistLastElapsed = 0L;
+        bgHistStartedInBg = startedInBg;
+        bgHistPlayCounted = false;
+    }
+
+    private static void flushBgHistory(boolean clearTrack) {
+        try {
+            Context c = app != null ? app : (MainActivity.instance != null ? MainActivity.instance.getApplicationContext() : null);
+            int sec = (int) Math.round(bgHistAccMs / 1000.0);
+            boolean needPlay = bgHistStartedInBg && !bgHistPlayCounted && sec >= 1;
+            if (c != null && (!bgHistKey.isEmpty() || !bgHistTitle.isEmpty()) && (sec >= 2 || needPlay)) {
+                ListeningLogStore.record(c, bgHistKey, bgHistTitle, bgHistArtist, "", "", bgHistStartedAt, Math.max(1, sec), needPlay, "native_bg");
+                if (needPlay) bgHistPlayCounted = true;
+            }
+        } catch (Throwable ignored) {}
+        bgHistAccMs = 0L;
+        bgHistLastElapsed = 0L;
+        bgHistStartedAt = System.currentTimeMillis();
+        if (clearTrack) {
+            bgHistId = "";
+            bgHistKey = "";
+            bgHistTitle = "";
+            bgHistArtist = "";
+            bgHistStartedInBg = false;
+            bgHistPlayCounted = false;
+        }
+    }
+
+    private static void recordBgTick() {
+        try {
+            if (p == null || !loaded || curId == null || curId.isEmpty()) {
+                bgHistLastElapsed = 0L;
+                return;
+            }
+            boolean playing = p.getPlayWhenReady() && p.getPlaybackState() == Player.STATE_READY;
+            boolean inBg = (app == null || isAppInBackground(app) || !webAlive());
+            if (!playing || !inBg) {
+                // Khi WebView đang hoạt động ở foreground, WebView tự đếm timeupdate -> xả phần tồn đọng ở nền (nếu có) và dừng đếm native để không trùng
+                if (bgHistAccMs >= 2000L) flushBgHistory(false);
+                bgHistLastElapsed = 0L;
+                return;
+            }
+            if (!curId.equals(bgHistId)) {
+                flushBgHistory(true);
+                resetBgHistTrack(curId, title, artist, true);
+            }
+            long nowEl = SystemClock.elapsedRealtime();
+            if (bgHistLastElapsed > 0L) {
+                long dt = nowEl - bgHistLastElapsed;
+                if (dt > 0L && dt < 4000L) {
+                    bgHistAccMs += dt;
+                    if (bgHistAccMs >= 10000L) {
+                        flushBgHistory(false);
+                    }
+                }
+            } else if (bgHistStartedAt <= 0L) {
+                bgHistStartedAt = System.currentTimeMillis();
+            }
+            bgHistLastElapsed = nowEl;
+        } catch (Throwable ignored) {}
+    }
 
     private static volatile int prefOutId = -1;
     static int preferredOutputId() { return prefOutId; }
@@ -465,10 +547,12 @@ final class NativeAudio {
     }
     private static void loadImpl(Context c, String id, String t, String a, long startMs, boolean play, float volume, float speed) {
         ensure(c);
+        flushBgHistory(true);
         Uri u = seekableCache.get(id);
         if (u == null) u = uriFor(id);
         curId = id; cueRebuildId = ""; title = t == null ? "" : t; artist = a == null ? "" : a;
         endedHandled = false;
+        resetBgHistTrack(id, title, artist, play && (app == null || isAppInBackground(app) || !webAlive()));
         if (u == null) { loaded = true; if (skipBadTrack()) return; emit("error"); return; }
         loaded = true;
         // Ở nền thì âm lượng native luôn 100% (trang cũng ép 1.0 khi ẩn): tránh kẹt ở 0/thấp do bước tắt tiếng tạm lúc khôi phục khiến bài mới im lặng tới khi vào app
@@ -503,7 +587,7 @@ final class NativeAudio {
         p.setPlayWhenReady(true);
     }
     static void pause() { ph.post(NativeAudio::pauseImpl); }
-    private static void pauseImpl() { if (p != null && loaded) p.setPlayWhenReady(false); }
+    private static void pauseImpl() { flushBgHistory(false); if (p != null && loaded) p.setPlayWhenReady(false); }
     static void toggle() { ph.post(() -> { if (p != null && loaded) { if (p.getPlayWhenReady() && p.getPlaybackState() != Player.STATE_ENDED) pauseImpl(); else playImpl(); } }); }
     static void seek(final long ms) {
         ph.post(() -> {
@@ -531,6 +615,7 @@ final class NativeAudio {
     /** Dừng hẳn (trang chuyển sang phát bằng thẻ audio thường, hoặc app thoát). */
     static void stop() { ph.post(NativeAudio::stopImpl); }
     private static void stopImpl() {
+        flushBgHistory(true);
         if (loaded && curId != null && !curId.isEmpty()) {
             persistSessionBackup(SystemClock.elapsedRealtime(), true, true);
         }
@@ -651,7 +736,9 @@ final class NativeAudio {
         }
         // Người dùng không ở trong app (nền / tắt màn hình / trang chết): native tự chuyển bài, không chờ WebView (có thể đang bị đóng băng).
         if (!webAlive() || isAppInBackground(app)) {
+            flushBgHistory(false);
             if (repeat == 2 && p != null) {   // lặp 1 bài
+                resetBgHistTrack(curId, title, artist, true);
                 p.seekTo(0); endedHandled = false; p.setPlayWhenReady(true);
                 return;
             }
