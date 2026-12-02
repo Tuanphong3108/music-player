@@ -321,6 +321,10 @@
                     if (typeof window.__closeSongSheet === 'function' && window.__closeSongSheet()) {
                         return true;
                     }
+                    // Bottom sheet AI Daily Mix Generator (z-index 9300)
+                    if (typeof window.__handleMobileHomeAiBack === 'function' && window.__handleMobileHomeAiBack()) {
+                        return true;
+                    }
                     const stSheet = document.getElementById('st-sheet');
                     if (stSheet && (stSheet.classList.contains('open') || stSheet.classList.contains('show'))) {
                         stSheet.classList.remove('show');
@@ -471,6 +475,8 @@
                     if (ssPl && ssPl.classList.contains('open')) return mk(ssPl, 'page');
                     const ssRoot = $id('ss-root');
                     if (ssRoot && ssRoot.classList.contains('open')) return mk(ssRoot.querySelector('#ss-box') || ssRoot, 'sheet', { scrim: ssRoot.querySelector('.ss-scrim'), isOpen: () => ssRoot.classList.contains('open') });
+                    const mhAi = $id('mh-ai-scrim');
+                    if (mhAi && mhAi.classList.contains('open')) return mk(mhAi.querySelector('#mh-ai-box') || mhAi, 'sheet', { scrim: mhAi, isOpen: () => mhAi.classList.contains('open') });
                     const cdSheet = $id('cd-sheet');
                     if (cdSheet && cdSheet.classList.contains('open')) return mk(cdSheet.querySelector('.cd-box') || cdSheet, 'sheet', { scrim: cdSheet.querySelector('.cd-scrim'), isOpen: () => cdSheet.classList.contains('open') });
                     const sh = $id('st-sheet');
@@ -495,6 +501,10 @@
                     if (b.contains('m-more-open')) return mk(document.querySelector('.top-extra'), 'page');
                     if (b.contains('m-playlist-open')) return mk(document.querySelector('.playlist-card'), 'page');
                     if (b.contains('lyrics-open')) return mk($id('lyric-overlay'), 'page');
+                    const mhPage = $id('mh-page-overlay');
+                    if (mhPage && mhPage.classList.contains('open') && !b.contains('m-player-expanded')) {
+                        return mk(mhPage, 'page', { isOpen: () => mhPage.classList.contains('open') });
+                    }
                     return null;
                 }
                 function begin(e, origin, keepOrigin) {
@@ -1510,7 +1520,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_12_02_mobile_home_a1b2', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_12_02_home_overlay_c3d4', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
