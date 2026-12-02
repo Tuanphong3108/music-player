@@ -121,6 +121,17 @@
         if (window.__plApi && typeof window.__plApi.key === 'function') return window.__plApi.key(t);
         return String((t && (t.nativeLocation || t.rawName || t.name)) || '').toLowerCase();
     };
+    const isTrackLiked = (t) => {
+        if (!t) return false;
+        try {
+            if (typeof window.__isLiked === 'function') return !!window.__isLiked(t);
+        } catch (e) {}
+        try {
+            const arr = JSON.parse(localStorage.getItem('mp_liked_v1') || '[]');
+            if (Array.isArray(arr)) return arr.includes(keyOf(t));
+        } catch (e) {}
+        return false;
+    };
     const getPool = () => {
         try {
             if (window.__plApi && typeof window.__plApi.pool === 'function') {
@@ -310,12 +321,12 @@
         // Check cached daily mix for today (includes AI-generated daily mix)
         try {
             const cached = JSON.parse(localStorage.getItem(DAILY_MIX_KEY) || 'null');
-            if (cached && cached.date === todayKey() && Array.isArray(cached.keys) && cached.keys.length) {
+            if (cached && cached.date === todayKey() && (cached.isAi || cached.v === 2) && Array.isArray(cached.keys) && cached.keys.length) {
                 const resolved = cached.keys.map(k => byKey.get(k)).filter(Boolean);
                 if (resolved.length >= Math.min(3, pool.length)) {
                     return {
                         tracks: resolved,
-                        subtitle: cached.subtitle || (cached.isAi ? T('Tạo bởi AI hôm nay', 'AI Curated Today') : T('Dựa trên lịch sử nghe', 'Based on History')),
+                        subtitle: cached.subtitle || (cached.isAi ? T('Tạo bởi AI hôm nay', 'AI Curated Today') : T('Dựa trên lịch sử nghe & Yêu thích', 'Based on History & Liked')),
                         isAi: !!cached.isAi,
                         prompt: cached.prompt || ''
                     };
@@ -323,30 +334,37 @@
             }
         } catch (e) {}
 
-        // Build fresh history-weighted daily mix (up to 30 tracks)
+        // Build fresh liked-first + history-weighted daily mix (up to 30 tracks)
         const legacy = loadLegacyStats();
         const seedBase = hashSeed('mp_daily_' + todayKey());
         const scored = pool.map((t, idx) => {
             const k = keyOf(t);
             const st = legacy[k] || {};
+            const likedBonus = isTrackLiked(t) ? 12 : 0;
             const playScore = Math.min(5, (st.count || 0)) * 1.4;
             const recencyBonus = st.last ? (Math.max(0, 1 - (Date.now() - st.last) / (14 * 86400000)) * 2.5) : 0;
             const rand = ((hashSeed(k + '_' + idx) ^ seedBase) % 1000) / 1000;
-            return { t, k, score: playScore + recencyBonus + rand * 4.2 };
+            return { t, k, score: likedBonus + playScore + recencyBonus + rand * 4.2 };
         });
         scored.sort((a, b) => b.score - a.score);
         const picked = scored.slice(0, Math.min(30, pool.length));
+        const hasLiked = picked.some(x => isTrackLiked(x.t));
+        const sub = hasLiked
+            ? T('Ưu tiên bài đã thích & lịch sử nghe', 'Prioritizing Liked & History')
+            : T('Dựa trên lịch sử nghe', 'Based on History');
         try {
             localStorage.setItem(DAILY_MIX_KEY, JSON.stringify({
+                v: 2,
                 date: todayKey(),
                 keys: picked.map(x => x.k),
-                isAi: false
+                isAi: false,
+                subtitle: sub
             }));
         } catch (e) {}
 
         return {
             tracks: picked.map(x => x.t),
-            subtitle: T('Dựa trên lịch sử nghe', 'Based on History'),
+            subtitle: sub,
             isAi: false,
             prompt: ''
         };
@@ -609,14 +627,27 @@
         if (cfg && cfg.apiKey && cleanPrompt) {
             try {
                 const model = cfg.model || 'gemini-2.5-flash';
-                const sample = pool.slice(0, 180).map((t, i) => ({
-                    i,
-                    title: trackTitle(t),
-                    artist: trackArtist(t),
-                    album: t.album || '',
-                    genre: t.genre || ''
-                }));
-                const sys = `You are a music curator. Pick between ${minN} and ${maxN} tracks from the provided local library matching the user's vibe. Return ONLY a JSON object: {"indices":[0,2,5]}`;
+                // Put liked tracks first so they are never truncated out of the 180-track sample
+                const likedEntries = [];
+                const otherEntries = [];
+                pool.forEach((t, i) => {
+                    const liked = isTrackLiked(t);
+                    const entry = {
+                        i,
+                        title: trackTitle(t),
+                        artist: trackArtist(t),
+                        album: t.album || '',
+                        genre: t.genre || ''
+                    };
+                    if (liked) {
+                        entry.liked = true;
+                        likedEntries.push(entry);
+                    } else {
+                        otherEntries.push(entry);
+                    }
+                });
+                const sample = likedEntries.concat(otherEntries).slice(0, 180);
+                const sys = `You are a music curator. Pick between ${minN} and ${maxN} tracks from the provided local library matching the user's vibe. Strongly prioritize tracks marked with "liked": true whenever they fit the vibe (placing them near the top), and fill the remaining slots with other fitting tracks. Return ONLY a JSON object: {"indices":[0,2,5]}`;
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -644,12 +675,13 @@
             } catch (e) {}
         }
 
-        // Smart local keyword/vibe fallback if no API key or network failed
+        // Smart local keyword/vibe fallback if no API key or network failed (prioritizing liked tracks)
         if (!chosen) {
             const tokens = cleanPrompt.toLowerCase().split(/[\s,.;!?]+/).filter(w => w.length >= 2);
             const scored = pool.map(t => {
                 const hay = `${trackTitle(t)} ${trackArtist(t)} ${t.album || ''} ${t.genre || ''}`.toLowerCase();
                 let s = Math.random() * 2;
+                if (isTrackLiked(t)) s += 6;
                 tokens.forEach(w => { if (hay.includes(w)) s += 5; });
                 return { t, s };
             });
@@ -1238,6 +1270,15 @@
     });
 
     window.addEventListener('mp-language-changed', () => {
+        if (paneHome.classList.contains('active') || (pageOverlay && pageOverlay.classList.contains('open'))) render();
+    });
+
+    // When user likes/unlikes a track, refresh non-AI Daily Mix cache so liked tracks are prioritized immediately
+    document.addEventListener('mp-liked-changed', () => {
+        try {
+            const cached = JSON.parse(localStorage.getItem(DAILY_MIX_KEY) || 'null');
+            if (cached && !cached.isAi) localStorage.removeItem(DAILY_MIX_KEY);
+        } catch (e) {}
         if (paneHome.classList.contains('active') || (pageOverlay && pageOverlay.classList.contains('open'))) render();
     });
 
