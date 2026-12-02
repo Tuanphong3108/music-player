@@ -19,14 +19,17 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Append-only NDJSON store for native listening events (background NativeAudio playback & QuickPlayActivity).
- * Drained and acknowledged safely by WebView (js/20-mobile-home.js) into 3-year IndexedDB listening history.
+ * Internal app-only storage (getFilesDir(), never external storage) for:
+ * 1) Pending native listening events (background NativeAudio playback & QuickPlayActivity)
+ * 2) Primary 3.5-year listening history archive in Media Player's custom .mepl format (listening_history.mepl)
  */
 final class ListeningLogStore {
     private static final String FILE_NAME = "native_listening_log.jsonl";
+    private static final String HISTORY_FILE_NAME = "listening_history.mepl";
     private static final int MAX_PENDING_LINES = 50000;
     private static final int TRIM_KEEP_LINES = 40000;
     private static final Object LOCK = new Object();
+    private static final Object HISTORY_LOCK = new Object();
     private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "mp-listen-log");
         t.setPriority(Thread.MIN_PRIORITY);
@@ -165,6 +168,68 @@ final class ListeningLogStore {
                 try { f.delete(); } catch (Throwable ignored) {}
             } else {
                 writeLinesAtomicLocked(f, remaining);
+            }
+        }
+    }
+
+    /** Reads the primary 3.5-year listening history stored in internal app storage (files/listening_history.mepl). */
+    static String readHistoryMepl(Context ctx) {
+        if (ctx == null) return "";
+        synchronized (HISTORY_LOCK) {
+            File f = new File(ctx.getApplicationContext().getFilesDir(), HISTORY_FILE_NAME);
+            if (!f.isFile() || f.length() == 0) return "";
+            try (FileInputStream fis = new FileInputStream(f)) {
+                byte[] buf = new byte[(int) Math.min(f.length(), 32L * 1024L * 1024L)];
+                int off = 0;
+                int n;
+                while (off < buf.length && (n = fis.read(buf, off, buf.length - off)) > 0) {
+                    off += n;
+                }
+                return new String(buf, 0, off, StandardCharsets.UTF_8);
+            } catch (Throwable ignored) {
+                return "";
+            }
+        }
+    }
+
+    /** Atomically writes the 3.5-year listening history to internal app storage (files/listening_history.mepl). */
+    static boolean writeHistoryMepl(Context ctx, String content, boolean sync) {
+        if (ctx == null || content == null) return false;
+        final Context appCtx = ctx.getApplicationContext();
+        final String payload = content;
+        Runnable task = () -> writeHistoryMeplLocked(appCtx, payload);
+        if (sync) {
+            return writeHistoryMeplLocked(appCtx, payload);
+        } else {
+            IO.execute(task);
+            return true;
+        }
+    }
+
+    private static boolean writeHistoryMeplLocked(Context appCtx, String payload) {
+        synchronized (HISTORY_LOCK) {
+            File target = new File(appCtx.getFilesDir(), HISTORY_FILE_NAME);
+            File tmp = new File(appCtx.getFilesDir(), HISTORY_FILE_NAME + ".tmp");
+            byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
+            try (FileOutputStream fos = new FileOutputStream(tmp, false)) {
+                fos.write(bytes);
+                fos.flush();
+                try { fos.getFD().sync(); } catch (Throwable ignored) {}
+            } catch (Throwable ignored) {
+                try { tmp.delete(); } catch (Throwable ignored2) {}
+                return false;
+            }
+            if (tmp.renameTo(target)) {
+                return true;
+            }
+            try (FileOutputStream fos = new FileOutputStream(target, false)) {
+                fos.write(bytes);
+                fos.flush();
+                tmp.delete();
+                return true;
+            } catch (Throwable ignored) {
+                try { tmp.delete(); } catch (Throwable ignored2) {}
+                return false;
             }
         }
     }
