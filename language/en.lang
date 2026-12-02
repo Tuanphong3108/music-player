@@ -898,3 +898,6 @@ settings.export_guide_intro=You can create the backup file manually with a file 
 settings.cat_guide=How to use
 settings.desc_guide=Learn the features step by step
 pl.tab_home=Home
+dev.recreate_daily_mix=Recreate Daily Mix
+dev.recreate_daily_mix_desc=Rebuild today's Daily Mix based on your listening history and liked tracks.
+dev.recreate_btn=Recreate
