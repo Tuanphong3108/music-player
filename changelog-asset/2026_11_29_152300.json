@@ -2,7 +2,7 @@
   "date": "2026-11-29",
   "vi": [
     {
-      "content": "Tab Home: nút quay lại ở các trang phụ luôn dính góc trên bên trái; bài đang phát sáng viền ở ảnh ngẫu nhiên và danh sách Daily Mix",
+      "content": "Tab Home: nút quay lại ở các trang phụ luôn dính góc trên bên trái; bài đang phát viền sáng ở các hình ngẫu nhiên và sáng nền ở danh sách Daily Mix giống tab Songs",
       "icon": "push_pin"
     },
     {
@@ -160,7 +160,7 @@
   ],
   "en": [
     {
-      "content": "Home tab: the back button on sub-pages now stays pinned to the top-left; the playing track glows with an outline in the collage and Daily Mix list",
+      "content": "Home tab: the back button on sub-pages stays pinned top-left; the playing track gets a glowing outline on the shape collage and a highlighted row in Daily Mix lists, like the Songs tab",
       "icon": "push_pin"
     },
     {

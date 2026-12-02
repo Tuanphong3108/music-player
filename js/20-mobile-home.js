@@ -863,7 +863,7 @@
 
                 <div class="mh-collage ${layoutCls}" id="mh-hero-collage" aria-label="Daily Mix">
                     ${[t0, t1, t2, t3, t4].map((tr, i) => `
-                    <div class="mh-col-item s${i}" role="button" tabindex="0" data-mh-collage-idx="${i}" title="${esc(tr ? trackTitle(tr) : '')}">
+                    <div class="mh-col-item s${i}" role="button" tabindex="0" data-mh-collage-idx="${i}" data-mh-k="${esc(tr ? (keyOf(tr) || '') : '')}" title="${esc(tr ? trackTitle(tr) : '')}">
                         <div class="mh-col-inner">${artImgOrIcon(tr, iconSizes[i])}</div>
                     </div>`).join('')}
                 </div>
@@ -884,7 +884,7 @@
 
                 <div class="mh-daily-list">
                     ${top4.length ? top4.map((tr, idx) => `
-                    <div class="mh-track-row" data-mh-mix-idx="${idx}">
+                    <div class="mh-track-row" data-mh-mix-idx="${idx}" data-mh-k="${esc(keyOf(tr) || '')}">
                         <div class="mh-track-tx">
                             <div class="mh-track-t">${esc(trackTitle(tr))}</div>
                             <div class="mh-track-a">${esc(trackArtist(tr))}</div>
@@ -952,6 +952,7 @@
             </section>
         </div>`;
 
+        syncNowPlaying(true);
         paneHome.querySelector('#mh-hero-shuffle')?.addEventListener('click', () => {
             pickNextCollageLayout();
             renderMainHome();
@@ -997,14 +998,14 @@
     }
     let lastNowKey = null, lastNowPlaying = null;
     function syncNowPlaying(force) {
-        const ov = document.getElementById('mh-page-overlay');
-        if (!ov) return;
+        const ov = document;
+        const SEL = '#m-pane-home [data-mh-k], #mh-page-overlay [data-mh-k]';
         const k = currentTrackKey();
         let playing = false;
         try { const a = document.getElementById('audio-element'); playing = !!(a && !a.paused && !a.ended); } catch (e) {}
-        if (!force && k === lastNowKey && playing === lastNowPlaying && !ov.querySelector('[data-mh-k]:not([data-mh-now-init])')) return;
+        if (!force && k === lastNowKey && playing === lastNowPlaying && !ov.querySelector(SEL.split(',').map(x => x.trim() + ':not([data-mh-now-init])').join(','))) return;
         lastNowKey = k; lastNowPlaying = playing;
-        ov.querySelectorAll('[data-mh-k]').forEach(el => {
+        ov.querySelectorAll(SEL).forEach(el => {
             el.setAttribute('data-mh-now-init', '1');
             const on = !!k && el.getAttribute('data-mh-k') === k;
             el.classList.toggle('mh-now', on);
@@ -1019,8 +1020,7 @@
         }
         // Dự phòng khi chuyển bài qua đường native (không bắn sự kiện audio): kiểm tra nhẹ khi trang phụ đang mở
         setInterval(() => {
-            const ov = document.getElementById('mh-page-overlay');
-            if (ov && ov.classList.contains('open')) syncNowPlaying();
+            if (!document.hidden) syncNowPlaying();
         }, 700);
     })();
 

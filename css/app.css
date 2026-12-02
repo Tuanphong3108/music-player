@@ -4761,3 +4761,18 @@ html.reduce-motion .mh-sheet-box {
 .mh-dm-c1.mh-now-paused, .mh-dm-c2.mh-now-paused, .mh-dm-c3.mh-now-paused { animation: none; box-shadow: 0 0 0 3px var(--md-sys-color-primary); }
 @keyframes mhNowGlow { 0%, 100% { box-shadow: 0 0 0 3px var(--md-sys-color-primary), 0 0 12px 0 color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent); } 50% { box-shadow: 0 0 0 3px var(--md-sys-color-primary), 0 0 28px 5px color-mix(in srgb, var(--md-sys-color-primary) 70%, transparent); } }
 html.reduce-motion .mh-now { animation: none !important; }
+
+/* Home chính: ô ảnh bài đang phát viền sáng (theo đúng hình khối), hàng trong Daily Mix sáng như tab Songs */
+.mh-col-item { transition: transform .22s cubic-bezier(.34,1.56,.64,1), filter .35s ease; }
+.mh-col-item.mh-now {
+    filter: drop-shadow(2.5px 0 0 var(--md-sys-color-primary)) drop-shadow(-2.5px 0 0 var(--md-sys-color-primary)) drop-shadow(0 2.5px 0 var(--md-sys-color-primary)) drop-shadow(0 -2.5px 0 var(--md-sys-color-primary)) drop-shadow(0 0 14px color-mix(in srgb, var(--md-sys-color-primary) 75%, transparent));
+    animation: mhColGlow 2.2s ease-in-out infinite;
+}
+.mh-col-item.mh-now-paused { animation: none; }
+@keyframes mhColGlow {
+    0%, 100% { filter: drop-shadow(2.5px 0 0 var(--md-sys-color-primary)) drop-shadow(-2.5px 0 0 var(--md-sys-color-primary)) drop-shadow(0 2.5px 0 var(--md-sys-color-primary)) drop-shadow(0 -2.5px 0 var(--md-sys-color-primary)) drop-shadow(0 0 8px color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent)); }
+    50% { filter: drop-shadow(2.5px 0 0 var(--md-sys-color-primary)) drop-shadow(-2.5px 0 0 var(--md-sys-color-primary)) drop-shadow(0 2.5px 0 var(--md-sys-color-primary)) drop-shadow(0 -2.5px 0 var(--md-sys-color-primary)) drop-shadow(0 0 20px color-mix(in srgb, var(--md-sys-color-primary) 85%, transparent)); }
+}
+.mh-track-row { transition: background-color .3s ease; }
+.mh-track-row.mh-now { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); border-radius: 26px; }
+.mh-track-row.mh-now .mh-track-a { color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 72%, transparent); }
