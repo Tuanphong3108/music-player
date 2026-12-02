@@ -698,7 +698,7 @@
             const MP_PREFIXES = ['settings_', 'mp_', 'audioplayer_', 'mediaplayer_', 'm_lib_', 'm_playlists', 'liked_', 'music_player_', 'dev_', 'flag_'];
             const MP_EXACT = new Set(['changelog_seen_v1', 'playback_queue', 'custom_playlists', 'liked_tracks', 'liked_songs', 'mp_liked_v1', 'mp_playlists_v1', 'mp_library_cfg_v1', 'mp_dev_console', 'mp_always_up_to_date']);
             const isMpKey = (k) => {
-                if (!k || k.startsWith('getting_started_')) return false;
+                if (!k || k.startsWith('getting_started_') || k === 'mp_listening_history_v1') return false;
                 if (MP_EXACT.has(k)) return true;
                 return MP_PREFIXES.some(p => k.startsWith(p));
             };
@@ -720,24 +720,14 @@
                         if (Array.isArray(parsed)) excludedDirs = parsed;
                     }
                 } catch (e) {}
-                let listeningHistoryV2 = null;
-                try {
-                    if (typeof window.__exportListeningHistoryV2 === 'function') {
-                        const exported = await window.__exportListeningHistoryV2();
-                        if (exported && Array.isArray(exported.events) && exported.events.length > 0) {
-                            listeningHistoryV2 = exported;
-                        }
-                    }
-                } catch (e) {}
                 const payload = {
                     app: 'MediaPlayer',
-                    schema: 2,
+                    schema: 1,
                     exportedAt: new Date().toISOString(),
                     platform: window.IS_ANDROID_APP ? 'android' : 'pc',
                     localStorage: ls
                 };
                 if (excludedDirs) payload.excludedDirs = excludedDirs;
-                if (listeningHistoryV2) payload.listeningHistoryV2 = listeningHistoryV2;
                 return payload;
             }
 
@@ -783,8 +773,7 @@
             exportBtn.addEventListener('click', async () => {
                 try {
                     const payload = await buildBackupPayload();
-                    const hasLargeHistory = !!(payload.listeningHistoryV2 && Array.isArray(payload.listeningHistoryV2.events) && payload.listeningHistoryV2.events.length > 200);
-                    const jsonText = hasLargeHistory ? JSON.stringify(payload) : JSON.stringify(payload, null, 2);
+                    const jsonText = JSON.stringify(payload, null, 2);
                     const now = new Date();
                     const p2 = (n) => String(n).padStart(2, '0');
                     const fileName = `mediaplayer-backup-${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}_${p2(now.getHours())}-${p2(now.getMinutes())}.mepl`;
@@ -866,12 +855,6 @@
                     });
                     if (Array.isArray(raw.excludedDirs) && window.AndroidBridge && typeof window.AndroidBridge.setExcludedDirectoriesJson === 'function') {
                         try { window.AndroidBridge.setExcludedDirectoriesJson(JSON.stringify(raw.excludedDirs)); count++; } catch (e) {}
-                    }
-                    if (raw.listeningHistoryV2 && typeof window.__importListeningHistoryV2 === 'function') {
-                        try {
-                            const importedHist = await window.__importListeningHistoryV2(raw.listeningHistoryV2);
-                            if (importedHist > 0) count++;
-                        } catch (e) {}
                     }
                     showToast(trB('settings.import_done', 'Đã khôi phục {n} mục dữ liệu. Đang tải lại...').replace('{n}', String(count)), 'check_circle', 2500);
                     setTimeout(() => location.reload(), 900);
