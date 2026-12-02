@@ -1530,7 +1530,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_12_02_tooltip_zoom_fix_m9n0', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_12_02_dynamic_collage_p1q2', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
