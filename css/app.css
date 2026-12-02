@@ -4752,10 +4752,12 @@ html.reduce-motion .mh-sheet-box {
     animation: mhNowGlow 2.2s ease-in-out infinite;
 }
 .mh-dm-row.mh-now {
-    box-shadow: inset 0 0 0 2px var(--md-sys-color-primary), 0 0 16px color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
-    background: color-mix(in srgb, var(--md-sys-color-primary) 12%, var(--md-sys-color-surface));
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    border-radius: 26px;
 }
+.mh-dm-row.mh-now .mh-track-a { color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 72%, transparent); }
+.mh-dm-row.mh-now .mh-dm-thumb { background: color-mix(in srgb, var(--md-sys-color-on-primary-container) 14%, transparent); color: var(--md-sys-color-on-primary-container); }
 .mh-dm-c1.mh-now-paused, .mh-dm-c2.mh-now-paused, .mh-dm-c3.mh-now-paused { animation: none; box-shadow: 0 0 0 3px var(--md-sys-color-primary); }
-.mh-dm-row.mh-now-paused { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
 @keyframes mhNowGlow { 0%, 100% { box-shadow: 0 0 0 3px var(--md-sys-color-primary), 0 0 12px 0 color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent); } 50% { box-shadow: 0 0 0 3px var(--md-sys-color-primary), 0 0 28px 5px color-mix(in srgb, var(--md-sys-color-primary) 70%, transparent); } }
 html.reduce-motion .mh-now { animation: none !important; }

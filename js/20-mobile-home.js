@@ -988,7 +988,10 @@
     // Bài đang phát: sáng viền các ô/hàng tương ứng trong trang phụ (Daily Mix…)
     function currentTrackKey() {
         try {
-            const cur = (Array.isArray(window.playlist) && typeof window.currentIndex === 'number') ? window.playlist[window.currentIndex] : null;
+            // playlist/currentIndex là biến toàn cục kiểu let (không nằm trên window) nên đọc trực tiếp
+            const pl = (typeof playlist !== 'undefined') ? playlist : window.playlist;
+            const ci = (typeof currentIndex !== 'undefined') ? currentIndex : window.currentIndex;
+            const cur = (Array.isArray(pl) && typeof ci === 'number' && ci >= 0) ? pl[ci] : null;
             return cur ? (keyOf(cur) || '') : '';
         } catch (e) { return ''; }
     }
