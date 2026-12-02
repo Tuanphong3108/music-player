@@ -12,8 +12,7 @@
     const IDB_NAME = 'mp_listening_db_v1';
     const IDB_STORE = 'kv';
     const IDB_KEY = 'log_v2';
-    const MAX_EVENTS = 150000;
-    const RETENTION_MS = 1280 * 86400000; // ~3.5 years of full listening history
+    // Unlimited listening history in internal .mepl (Android) / IndexedDB (Web/PC)
     const LS_RECENT_BACKUP_LIMIT = 400; // Lightweight mirror in localStorage as instant boot fallback
 
     // Navigation & UI state inside Home tab
@@ -457,16 +456,9 @@
     }
 
     function pruneHistoryInPlace(arr) {
-        if (!Array.isArray(arr) || !arr.length) return arr || [];
-        const cutoff = Date.now() - RETENTION_MS;
-        let filtered = arr;
-        if ((arr[0] && (arr[0].ts || 0) < cutoff)) {
-            filtered = arr.filter(ev => ev && (ev.ts || 0) >= cutoff);
-        }
-        if (filtered.length > MAX_EVENTS) {
-            filtered = filtered.slice(filtered.length - MAX_EVENTS);
-        }
-        return filtered;
+        // Unlimited retention: never drop old events or cap total count
+        if (!Array.isArray(arr) || !arr.length) return [];
+        return arr;
     }
 
     function hasNativeHistoryStore() {
@@ -550,7 +542,7 @@
             const recent = clean.length > LS_RECENT_BACKUP_LIMIT ? clean.slice(clean.length - LS_RECENT_BACKUP_LIMIT) : clean;
             localStorage.setItem(HISTORY_KEY, JSON.stringify(recent));
         } catch (e) {}
-        // Persist full 3.5-year history into Native internal .mepl (Android) or IndexedDB (Web/PC)
+        // Persist unlimited listening history into Native internal .mepl (Android) or IndexedDB (Web/PC)
         clearTimeout(historySaveTimer);
         if (immediate) {
             persistHistoryStore(clean, true);
@@ -596,8 +588,8 @@
         syncingNativeLog = true;
         let totalMerged = 0;
         try {
-            // Drain in batches up to 5000 lines per call so even months of offline background plays sync smoothly
-            for (let pass = 0; pass < 20; pass++) {
+            // Drain all pending batches (5000 lines per call) without capping
+            while (true) {
                 let resp = null;
                 try { resp = JSON.parse(ab.peekNativeListeningLog(5000) || '{}'); } catch (e) { break; }
                 const rawCount = Number(resp && resp.count) || 0;
