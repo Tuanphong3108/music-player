@@ -875,3 +875,6 @@ settings.export_guide_intro=Bạn có thể tạo tệp sao lưu thủ công b�
 settings.cat_guide=Hướng dẫn sử dụng
 settings.desc_guide=Tìm hiểu từng tính năng theo từng bước
 pl.tab_home=Trang chủ
+dev.recreate_daily_mix=Tạo lại Daily Mix
+dev.recreate_daily_mix_desc=Tạo lại mix hằng ngày mới dựa trên lịch sử nghe và bài hát đã thích.
+dev.recreate_btn=Tạo lại
