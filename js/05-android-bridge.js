@@ -120,17 +120,27 @@
                         window.__plDeferT = setTimeout(() => { if (window.__plFlush) window.__plFlush(); }, 30000);   // phòng khi không nhận được tín hiệu quét xong
                     }
                     if (files.length) {
+                        const qpItem = isExternalBatch ? (list || []).find(x => x && (x.expandPlayer || typeof x.startPlay === 'boolean' || x.startMs > 0)) : null;
+                        const isFromQuickPlay = !!qpItem;
+                        const qpWantsPlay = isFromQuickPlay && qpItem.startPlay !== false;
+                        if (isExternalBatch) {
+                            window.__restoreOnce = {
+                                pos: (qpItem && qpItem.startMs > 0) ? (qpItem.startMs / 1000) : 0,
+                                play: qpWantsPlay,
+                                fromQuickPlay: isFromQuickPlay
+                            };
+                        }
                         await handleFiles(files, isLibraryBatch ? { noPlay: true } : undefined);
-                        // Mở từ sheet mini (QuickPlayActivity): tiếp tục đúng vị trí đang nghe
-                        const stIt = isExternalBatch ? (list || []).find(x => x && x.startMs > 0) : null;
+                        // Mở từ sheet mini (QuickPlayActivity): chốt lại đúng vị trí & trạng thái phát/tạm dừng sau khi metadata sẵn sàng
+                        const stIt = isExternalBatch ? (list || []).find(x => x && (x.startMs > 0 || x.startPlay === false)) : null;
                         if (stIt) {
                             let tries = 0;
                             const iv = setInterval(() => {
                                 try {
                                     if ((audio.duration > 0 && audio.readyState >= 1) || ++tries > 40) {
                                         clearInterval(iv);
-                                        audio.currentTime = stIt.startMs / 1000;
-                                        if (stIt.startPlay === false) audio.pause();
+                                        if (stIt.startMs > 0) audio.currentTime = stIt.startMs / 1000;
+                                        if (stIt.startPlay === false && !audio.paused) audio.pause();
                                     }
                                 } catch (e) { clearInterval(iv); }
                             }, 150);
@@ -1520,7 +1530,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_12_02_daily_mix_auto_g5h6hijk', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_12_02_android_default_pause_k7l8', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
