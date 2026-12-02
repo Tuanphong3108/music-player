@@ -1498,7 +1498,7 @@
                     const dragTip = tr2('player.drag_reorder', isEnLang ? 'Drag to reorder' : 'Nắm để kéo thả');
                     const moreTip = tr2('contextmenu.more_options', isEnLang ? 'Options' : 'Tùy chọn');
                     item.innerHTML = `
-                        <span class="icon-play" style="font-family: inherit; font-size: calc(14px * var(--font-scale-factor, 1)); font-weight:800; width:22px; text-align:center; opacity:0.6; flex-shrink:0;">${index + 1}</span>
+                        <span class="icon-play q-numart${track.cover ? ' has-art' : ''}" style="font-family: inherit; font-size: calc(14px * var(--font-scale-factor, 1)); font-weight:800;">${track.cover ? `<img src="${String(track.cover).replace(/"/g, '&quot;')}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('has-art');this.remove()">` : ''}<b class="q-num">${index + 1}</b></span>
                         <span class="material-symbols-rounded icon-drag" style="font-size:20px" title="${dragTip}" data-i18n-title="player.drag_reorder">drag_handle</span>
                         <div class="track-text">
                             <div style="font-weight:700; font-size: calc(14px * var(--font-scale-factor, 1)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${track.name}</div>
@@ -1514,7 +1514,7 @@
                         const num = index + 1, prev = trackNum.get(track);
                         trackNum.set(track, num);
                         if (prev !== undefined && prev !== num && !isReorderMode && !document.documentElement.classList.contains('reduce-motion')) {
-                            const sp = item.querySelector('.icon-play');
+                            const sp = item.querySelector('.icon-play .q-num') || item.querySelector('.icon-play');
                             if (sp) {
                                 sp.textContent = prev;
                                 const out = sp.animate([{ transform: 'scale(1)', opacity: 0.6 }, { transform: 'scale(0)', opacity: 0 }], { duration: 170, easing: 'ease-in', fill: 'forwards' });

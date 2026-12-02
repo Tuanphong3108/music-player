@@ -4776,3 +4776,14 @@ html.reduce-motion .mh-now { animation: none !important; }
 .mh-track-row { transition: background-color .3s ease; }
 .mh-track-row.mh-now { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); border-radius: 26px; }
 .mh-track-row.mh-now .mh-track-a { color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 72%, transparent); }
+
+/* Queue: số thứ tự đè lên album art (tối nhẹ) — không có art thì chỉ hiện số */
+.song-item .icon-play.q-numart { position: relative; display: grid; place-items: center; width: 22px; text-align: center; flex-shrink: 0; opacity: .6; }
+.song-item .icon-play.q-numart .q-num { position: relative; z-index: 1; font-weight: 800; }
+.song-item .icon-play.q-numart.has-art { width: 40px; height: 40px; border-radius: 11px; overflow: hidden; opacity: 1; background: var(--md-sys-color-surface-container-highest); }
+.song-item .icon-play.q-numart.has-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.55); }
+.song-item .icon-play.q-numart.has-art::before { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, .24); z-index: 0; pointer-events: none; }
+.song-item .icon-play.q-numart.has-art .q-num { color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .65); }
+body.reorder-active .song-item .icon-play.q-numart { display: none; }
+html.m-ui body.m-playlist-open .playlist-card .song-item.selected .icon-play.q-numart img,
+html.m-ui body.m-playlist-open .playlist-card .song-item.selected .icon-play.q-numart::before { display: none; }

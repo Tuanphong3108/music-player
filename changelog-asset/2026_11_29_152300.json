@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Hàng đợi (Queue): số thứ tự đè lên album art được làm tối nhẹ giống Thống kê; không có ảnh thì chỉ hiện số (cả bản PC)",
+      "icon": "queue_music"
+    },
+    {
       "content": "Khi mở app hoặc WebView vừa tải lại (sau cập nhật) mà trạng thái trước đó là tạm dừng thì giữ nguyên tạm dừng, chặn tự phát trong vài giây đầu; đang phát hoặc mở từ Quick Play thì vẫn phát tiếp",
       "icon": "pause_circle"
     },
@@ -163,6 +167,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Queue: the track number overlays the album art, slightly dimmed like in Stats; without art only the number shows (also on PC)",
+      "icon": "queue_music"
+    },
     {
       "content": "When the app opens or the WebView reloads (after an update) and playback was paused before, it now stays paused, blocking auto-play for the first seconds; if it was playing or opened from Quick Play, it keeps playing",
       "icon": "pause_circle"
