@@ -4078,20 +4078,21 @@ public class MainActivity extends Activity {
             try { getSharedPreferences("app", MODE_PRIVATE).edit().putString("qp_prefs", json == null ? "" : json).apply(); } catch (Exception ignored) {}
         }
 
-        /** Lưu tệp sao lưu JSON vào thư mục Downloads/MediaPlayer/ trên thiết bị. */
+        /** Lưu tệp sao lưu (.mepl) vào thư mục Downloads/MediaPlayer/ trên thiết bị. */
         @JavascriptInterface
         public String saveBackupFile(String fileName, String content) {
             if (content == null) return "";
             String safeName = (fileName == null || fileName.trim().isEmpty())
-                    ? ("mediaplayer-backup-" + System.currentTimeMillis() + ".json")
+                    ? ("mediaplayer-backup-" + System.currentTimeMillis() + ".mepl")
                     : fileName.replaceAll("[^a-zA-Z0-9._-]", "_");
-            if (!safeName.toLowerCase().endsWith(".json")) safeName += ".json";
+            String lower = safeName.toLowerCase(java.util.Locale.ROOT);
+            if (!lower.endsWith(".mepl") && !lower.endsWith(".json")) safeName += ".mepl";
             byte[] bytes = content.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     android.content.ContentValues cv = new android.content.ContentValues();
                     cv.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, safeName);
-                    cv.put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/json");
+                    cv.put(android.provider.MediaStore.Downloads.MIME_TYPE, safeName.toLowerCase(java.util.Locale.ROOT).endsWith(".json") ? "application/json" : "application/octet-stream");
                     cv.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/MediaPlayer");
                     cv.put(android.provider.MediaStore.Downloads.IS_PENDING, 1);
                     Uri uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
@@ -5090,6 +5091,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void ackNativeListeningLog(int count) {
             ListeningLogStore.acknowledge(getApplicationContext(), count);
+        }
+
+        @JavascriptInterface
+        public String readNativeListeningHistory() {
+            return ListeningLogStore.readHistoryMepl(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public boolean writeNativeListeningHistory(String content, boolean sync) {
+            return ListeningLogStore.writeHistoryMepl(getApplicationContext(), content, sync);
         }
 
         @JavascriptInterface
