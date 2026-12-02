@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Tab Home: nút quay lại ở các trang phụ luôn dính góc trên bên trái; bài đang phát sáng viền ở ảnh ngẫu nhiên và danh sách Daily Mix",
+      "icon": "push_pin"
+    },
+    {
       "content": "Android: mục \"Loa ngoài\" trong Connect Devices và chọn đầu ra giờ hiện tên thiết bị và dùng icon điện thoại thay cho icon loa",
       "icon": "smartphone"
     },
@@ -155,6 +159,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Home tab: the back button on sub-pages now stays pinned to the top-left; the playing track glows with an outline in the collage and Daily Mix list",
+      "icon": "push_pin"
+    },
     {
       "content": "Android: the \"Speaker\" entry in Connect Devices and output picker now shows the device name with a phone icon instead of a speaker icon",
       "icon": "smartphone"

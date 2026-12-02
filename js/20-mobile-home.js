@@ -985,6 +985,42 @@
         });
     }
 
+    // Bài đang phát: sáng viền các ô/hàng tương ứng trong trang phụ (Daily Mix…)
+    function currentTrackKey() {
+        try {
+            const cur = (Array.isArray(window.playlist) && typeof window.currentIndex === 'number') ? window.playlist[window.currentIndex] : null;
+            return cur ? (keyOf(cur) || '') : '';
+        } catch (e) { return ''; }
+    }
+    let lastNowKey = null, lastNowPlaying = null;
+    function syncNowPlaying(force) {
+        const ov = document.getElementById('mh-page-overlay');
+        if (!ov) return;
+        const k = currentTrackKey();
+        let playing = false;
+        try { const a = document.getElementById('audio-element'); playing = !!(a && !a.paused && !a.ended); } catch (e) {}
+        if (!force && k === lastNowKey && playing === lastNowPlaying && !ov.querySelector('[data-mh-k]:not([data-mh-now-init])')) return;
+        lastNowKey = k; lastNowPlaying = playing;
+        ov.querySelectorAll('[data-mh-k]').forEach(el => {
+            el.setAttribute('data-mh-now-init', '1');
+            const on = !!k && el.getAttribute('data-mh-k') === k;
+            el.classList.toggle('mh-now', on);
+            el.classList.toggle('mh-now-paused', on && !playing);
+        });
+    }
+    (function bindNowPlaying() {
+        const a = document.getElementById('audio-element');
+        if (a && !a.__mhNowBound) {
+            a.__mhNowBound = true;
+            ['play', 'playing', 'pause', 'loadstart', 'loadedmetadata', 'emptied', 'ended'].forEach(ev => a.addEventListener(ev, () => syncNowPlaying(true), { passive: true }));
+        }
+        // Dự phòng khi chuyển bài qua đường native (không bắn sự kiện audio): kiểm tra nhẹ khi trang phụ đang mở
+        setInterval(() => {
+            const ov = document.getElementById('mh-page-overlay');
+            if (ov && ov.classList.contains('open')) syncNowPlaying();
+        }, 700);
+    })();
+
     function renderDailyMixDetail(host) {
         const mix = getDailyMix();
         const totalDur = mix.tracks.reduce((a, t) => a + (Number(t && t.duration) || 0), 0);
@@ -999,9 +1035,9 @@
             </div>
 
             <div class="mh-dm-collage">
-                <div class="mh-dm-c1" role="button" tabindex="0" data-mh-dm-art="0" title="${esc(t0 ? trackTitle(t0) : '')}">${artImgOrIcon(t0, 40)}</div>
-                <div class="mh-dm-c2" role="button" tabindex="0" data-mh-dm-art="1" title="${esc(t1 ? trackTitle(t1) : '')}">${artImgOrIcon(t1, 56)}</div>
-                <div class="mh-dm-c3" role="button" tabindex="0" data-mh-dm-art="2" title="${esc(t2 ? trackTitle(t2) : '')}">${artImgOrIcon(t2, 38)}</div>
+                <div class="mh-dm-c1" role="button" tabindex="0" data-mh-dm-art="0" data-mh-k="${esc(t0 ? keyOf(t0) : '')}" title="${esc(t0 ? trackTitle(t0) : '')}">${artImgOrIcon(t0, 40)}</div>
+                <div class="mh-dm-c2" role="button" tabindex="0" data-mh-dm-art="1" data-mh-k="${esc(t1 ? keyOf(t1) : '')}" title="${esc(t1 ? trackTitle(t1) : '')}">${artImgOrIcon(t1, 56)}</div>
+                <div class="mh-dm-c3" role="button" tabindex="0" data-mh-dm-art="2" data-mh-k="${esc(t2 ? keyOf(t2) : '')}" title="${esc(t2 ? trackTitle(t2) : '')}">${artImgOrIcon(t2, 38)}</div>
             </div>
 
             <div class="mh-dm-title-row">
@@ -1027,7 +1063,7 @@
 
             <div class="mh-dm-list">
                 ${mix.tracks.map((tr, idx) => `
-                <div class="mh-dm-row" data-mh-dm-idx="${idx}">
+                <div class="mh-dm-row" data-mh-dm-idx="${idx}" data-mh-k="${esc(keyOf(tr) || '')}">
                     <div class="mh-dm-thumb">${artImgOrIcon(tr, 22)}</div>
                     <div class="mh-track-tx">
                         <div class="mh-track-t">${esc(trackTitle(tr))}</div>
@@ -1040,6 +1076,7 @@
             </div>
         </div>`;
 
+        syncNowPlaying();
         host.querySelector('#mh-dm-back')?.addEventListener('click', () => closeSubpage());
         host.querySelector('#mh-dm-play')?.addEventListener('click', () => playList(mix.tracks, mix.tracks[0], false));
         host.querySelector('#mh-dm-shuffle')?.addEventListener('click', () => playList(mix.tracks, null, true));
