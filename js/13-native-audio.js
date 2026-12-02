@@ -127,6 +127,9 @@
                 seekTargetMs = Math.round(ro.pos * 1000);
             }
             if (ro && typeof ro.play === 'boolean') wantPlay = ro.play;
+            // Native tự chuyển bài (đã phát sẵn từ 0:00): chỉ đồng bộ giao diện, KHÔNG tua / play / pause lại native để tránh đua trạng thái
+            const nativeAdvanced = !!(ro && ro.advanced && wantPlay);
+            if (nativeAdvanced) seekTargetMs = -1;
             if (window.__wasCrashOrClosed) wantPlay = false;
             // Mặc định trên Android khi mở app là tạm dừng trừ khi phiên native thực sự đang Playing
             if (!ro && !wantPlay) wantPlay = false;
@@ -148,7 +151,7 @@
                 N.paused = !wantPlay;
                 N.isPlaying = wantPlay;
                 if (wantPlay) {
-                    try { AB.nativeAudioPlay(); } catch (e) {}
+                    if (!nativeAdvanced) { try { AB.nativeAudioPlay(); } catch (e) {} }
                     fire('play');
                     fire('playing');
                 } else {
@@ -321,6 +324,7 @@
                         pos: e.ev === 'advanced' ? 0 : Math.max(0, Number(e.pos || 0) / 1000),
                         dur: e.ev === 'advanced' ? 0 : Math.max(0, Number(e.dur || 0) / 1000),
                         play: shouldPlay,
+                        advanced: e.ev === 'advanced',
                         fromNativeSession: true
                     };
                     if (!shouldPlay && typeof window.__armBootPauseGuard === 'function') {
