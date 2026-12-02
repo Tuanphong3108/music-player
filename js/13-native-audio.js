@@ -128,6 +128,8 @@
             }
             if (ro && typeof ro.play === 'boolean') wantPlay = ro.play;
             if (window.__wasCrashOrClosed) wantPlay = false;
+            // Mặc định trên Android khi mở app là tạm dừng trừ khi phiên native thực sự đang Playing
+            if (!ro && !wantPlay) wantPlay = false;
             if (seekTargetMs > 0 && !restoreMuteActive) setRestoreMute(true);
             fire('loadstart');
             N.loaded = true;
@@ -308,8 +310,18 @@
                 const i = matchTrackIdxForNativeEv(e);
                 if (i >= 0 && i !== currentIndex) {
                     if (N.adoptId === eid && window.__adoptNative) return;
+                    const shouldPlay = !!(e.pwr && (e.st === 'ready' || e.st === 'buffering'));
                     N.adoptId = eid;
                     window.__adoptNative = true;
+                    window.__restoreOnce = {
+                        pos: Math.max(0, Number(e.pos || 0) / 1000),
+                        dur: Math.max(0, Number(e.dur || 0) / 1000),
+                        play: shouldPlay,
+                        fromNativeSession: true
+                    };
+                    if (!shouldPlay && typeof window.__armBootPauseGuard === 'function') {
+                        window.__armBootPauseGuard();
+                    }
                     playTrack(i);
                     return;
                 }
