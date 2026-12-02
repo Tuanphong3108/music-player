@@ -1425,6 +1425,7 @@
                 const PL_STORE_KEY = 'mp_mobile_playlists_v1';
                 const STATS_KEY = 'mp_mobile_play_stats_v1';
                 const tabBtns = document.querySelectorAll('#m-lib-tabs .m-lib-tab');
+                const paneHome = document.getElementById('m-pane-home');
                 const paneSongs = document.getElementById('m-pane-songs');
                 const panePls = document.getElementById('m-pane-playlists');
                 const paneDetail = document.getElementById('m-pane-pl-detail');
@@ -1441,7 +1442,7 @@
                 const likedListEl = document.getElementById('m-liked-list');
                 const virtualPls = {};   // danh sách ảo (Nghệ sĩ...) mở trong khung chi tiết danh sách phát
                 let detailReturnTab = 'playlists';
-                let activeTab = 'songs';
+                let activeTab = 'home';
                 let openedPlId = null;
 
                 const loadPls = () => { try { return JSON.parse(localStorage.getItem(PL_STORE_KEY) || '[]'); } catch (e) { return []; } };
@@ -1591,6 +1592,7 @@
                     activeTab = tab;
                     openedPlId = null;
                     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.mlib === tab));
+                    paneHome?.classList.toggle('active', tab === 'home');
                     paneSongs?.classList.toggle('active', tab === 'songs');
                     panePls?.classList.toggle('active', tab === 'playlists');
                     paneArtists?.classList.toggle('active', tab === 'artists');
@@ -1599,6 +1601,7 @@
                     paneFolders?.classList.toggle('active', tab === 'folders');
                     paneDetail?.classList.remove('active');
                     document.getElementById('m-lib-tabs')?.style.removeProperty('display');
+                    if (tab === 'home' && typeof window.__renderMobileHome === 'function') window.__renderMobileHome();
                     if (tab === 'playlists') renderMobilePlaylists();
                     if (tab === 'artists') renderMobileArtists();
                     if (tab === 'albums') renderMobileAlbums();
@@ -2558,6 +2561,7 @@
                 window.__getMobileNav = function () { return { tab: activeTab, plId: openedPlId }; };
                 window.__refreshMobileLibraryViews = function () {
                     try {
+                        if (typeof window.__renderMobileHome === 'function') window.__renderMobileHome();
                         renderMobilePlaylists();
                         if (activeTab === 'artists') renderMobileArtists();
                         if (activeTab === 'liked') renderMobileLiked();
@@ -2567,11 +2571,12 @@
                 };
                 window.__setMobileNav = function (tab, plId) {
                     try {
-                        setMobileLibTab(tab || 'songs');
+                        setMobileLibTab(tab || 'home');
                         if (plId) openPlaylistDetail(plId);
                     } catch (e) {}
                 };
                 window.__closeMobilePlDetailIfOpen = function () {
+                    if (typeof window.__handleMobileHomeBack === 'function' && window.__handleMobileHomeBack()) return true;
                     if (typeof window.__handleAndroidBackAi === 'function' && window.__handleAndroidBackAi()) return true;
                     if (window.__closeSongSheet && window.__closeSongSheet()) return true;
                     if (window.__exitMobileSelect && window.__exitMobileSelect()) return true;
