@@ -1443,7 +1443,18 @@
                 const likedListEl = document.getElementById('m-liked-list');
                 const virtualPls = {};   // danh sách ảo (Nghệ sĩ...) mở trong khung chi tiết danh sách phát
                 let detailReturnTab = 'playlists';
-                let activeTab = 'home';
+                const isNativeAndroidApp = !!(window.IS_ANDROID_APP || document.documentElement.classList.contains('is-android-app'));
+                let activeTab = isNativeAndroidApp ? 'home' : 'songs';
+                if (!isNativeAndroidApp) {
+                    const homeBtn = document.querySelector('#m-lib-tabs .m-lib-tab[data-mlib="home"]');
+                    if (homeBtn) homeBtn.style.display = 'none';
+                    if (paneHome) {
+                        paneHome.classList.remove('active');
+                        paneHome.style.display = 'none';
+                    }
+                    tabBtns.forEach(b => b.classList.toggle('active', b.dataset.mlib === 'songs'));
+                    paneSongs?.classList.add('active');
+                }
                 let openedPlId = null;
 
                 const loadPls = () => { try { return JSON.parse(localStorage.getItem(PL_STORE_KEY) || '[]'); } catch (e) { return []; } };
