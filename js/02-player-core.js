@@ -2015,6 +2015,7 @@
             // Khôi phục sau khi WebView bị tải lại: nạp đúng bài + vị trí cũ, có thể chưa tự phát
             const restoreOpts = window.__restoreOnce || null;
             window.__restoreOnce = null;
+            window.__pendingRestoreSession = restoreOpts;
             if (restoreOpts && restoreOpts.pos > 0) {
                 const at0 = restoreOpts.pos;
                 track._resumeAt = at0;
@@ -2043,6 +2044,7 @@
             document.body.classList.toggle('is-video-track', !!track.isVideo);
             document.body.classList.remove('has-video');   // sẽ bật lại khi loadedmetadata báo tệp có hình
             audio.src = isDirectLibStream ? track.nativeStreamUrl : track.url;
+            window.__pendingRestoreSession = null;
             if (isDirectLibStream) {
                 const onStreamErr = () => {
                     audio.removeEventListener('error', onStreamErr);
@@ -2139,7 +2141,7 @@
             pauseOverlay.classList.remove('visible');
             if (document.documentElement.classList.contains('m-ui')) {
                 document.body.classList.add('m-mini-visible');
-                if (typeof window.__recordMobilePlayStat === 'function') window.__recordMobilePlayStat(track);
+                if (!(restoreOpts && !restoreOpts.play) && typeof window.__recordMobilePlayStat === 'function') window.__recordMobilePlayStat(track);
                 if (typeof window.__syncMobileMiniPlayer === 'function') window.__syncMobileMiniPlayer();
             }
             
