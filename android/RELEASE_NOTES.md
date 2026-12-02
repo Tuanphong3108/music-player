@@ -41,3 +41,4 @@
 - **Công tắc "Quét cả thư mục có .nomedia" (mặc định Tắt)** trong *Quản lý nhạc*: cầu nối `AndroidBridge.setScanNoMedia()` lưu `scan_nomedia`; khi bật, Pha 2 quét bộ nhớ không bỏ qua thư mục chứa `.nomedia` (vd. `Minecraft Backup/resource_packs/...`).
 - **Loa ngoài hiện tên thiết bị**: `getOutputDevicesJson` trả `name` của thiết bị loa ngoài là tên máy (Settings `device_name`, nếu trống thì hãng + model) thay vì tên sản phẩm âm thanh; giao diện đổi icon loa sang icon điện thoại.
 - **Offline: không còn báo "Chưa có kết nối mạng" khi đã tải lần đầu**: khi lỗi tải trang chính, `onReceivedError` thử lại bằng `LOAD_CACHE_ELSE_NETWORK` (bộ nhớ đệm WebView) trước khi hiện `offline.html`.
+- **Next trong app không còn tự tạm dừng bài kế**: sự kiện `advanced` của native luôn coi là đang phát (trước đây suy ra từ trạng thái player còn `idle` nên bị khôi phục ở trạng thái dừng).

@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Sửa lỗi bấm Next trong app bị tự tạm dừng bài kế tiếp; hộp thoại mật khẩu sao lưu dùng đúng phông Google Sans Flex",
+      "icon": "skip_next"
+    },
+    {
       "content": "Sao lưu: API key được mã hoá bằng mật khẩu (AES-GCM), không còn nằm dạng chữ thường trong tệp",
       "icon": "lock"
     },
@@ -187,6 +191,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed in-app Next pausing the next track; the backup password dialog now uses Google Sans Flex",
+      "icon": "skip_next"
+    },
     {
       "content": "Backup: the API key is now encrypted with a password (AES-GCM) and no longer stored as plain text",
       "icon": "lock"
