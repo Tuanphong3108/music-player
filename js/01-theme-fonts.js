@@ -971,6 +971,7 @@
         // Lấy bảng màu đang hiệu lực (ưu tiên màu động nếu đang bật và có)
         function getActivePalette(resolvedMode) {
             if (settings.dynamicAccent && dynamicAccentHex) return buildPaletteFromHex(dynamicAccentHex, resolvedMode);
+            if (window.__seasonalSeed) return buildPaletteFromHex(window.__seasonalSeed, resolvedMode);   // giao diện theo mùa/sự kiện (js/21)
             if (settings.accent === 'system' && systemAccentHex) return buildPaletteFromHex(systemAccentHex, resolvedMode);
             return accents[settings.accent] ? accents[settings.accent][resolvedMode] : accents.purple[resolvedMode];
         }

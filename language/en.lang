@@ -889,3 +889,7 @@ settings.backup_pw_body_import=This file contains an encrypted API key. Enter th
 settings.backup_pw_wrong=Wrong password, try again.
 settings.backup_pw_ok_import=Decrypt
 settings.backup_pw_skip_import=Skip API key
+settings.seasonal=Seasonal & event themes
+settings.seasonal_desc=Automatically changes the accent color and adds light effects for Tết, Vietnamese holidays, international holidays (Christmas, Halloween...) and spring, autumn and winter.
+dev.flag_seasonal=Seasonal & event theme
+dev.flag_seasonal_desc=Force a theme. "Seasonal" follows the date automatically.
