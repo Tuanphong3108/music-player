@@ -284,6 +284,7 @@
             if (!e) return;
             lastNativeEvAt = now();
             if (e.ev === 'sleep') {
+                try { if (typeof window.__statsSleepPause === 'function') window.__statsSleepPause(); } catch (x) {}
                 if (isNative()) {
                     N.playGuard = 0;
                     N.paused = true;

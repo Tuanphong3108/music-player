@@ -3899,7 +3899,7 @@ html.reduce-motion .gd-mock *::after { animation: none !important; }
     gap: 6px;
 }
 .mh-mbar-wrap {
-    height: 36px;
+    height: 66px;
     width: 100%;
     display: flex;
     align-items: flex-end;
@@ -4378,7 +4378,8 @@ html.reduce-motion .mh-sheet-box {
     min-width: 0;
 }
 .mh-tbar-v {
-    font-size: 10.5px;
+    font-size: 10px;
+    letter-spacing: -0.2px;
     font-weight: 700;
     color: var(--md-sys-color-on-surface-variant);
     min-height: 14px;

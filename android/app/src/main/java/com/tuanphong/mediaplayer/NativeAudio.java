@@ -113,7 +113,11 @@ final class NativeAudio {
         triggerSleepEnded(type, total);
     }
 
+    // Sau khi hẹn giờ tạm dừng: không tính giờ nghe ở nền cho tới khi người dùng phát lại
+    private static volatile boolean sleepBlockBg = false;
+
     static void triggerSleepEnded(String explicitType, long explicitTotal) {
+        sleepBlockBg = true;
         String type = "tracks".equals(explicitType) ? "tracks" : "time";
         long total = Math.max(1L, explicitTotal);
         sleepAt = 0L;
@@ -369,7 +373,7 @@ final class NativeAudio {
 
     private static void recordBgTick() {
         try {
-            if (p == null || !loaded || curId == null || curId.isEmpty()) {
+            if (sleepBlockBg || p == null || !loaded || curId == null || curId.isEmpty()) {
                 bgHistLastElapsed = 0L;
                 return;
             }
@@ -582,6 +586,7 @@ final class NativeAudio {
 
     static void play() { ph.post(NativeAudio::playImpl); }
     private static void playImpl() {
+        sleepBlockBg = false;
         if (p == null || !loaded) return;
         if (p.getPlaybackState() == Player.STATE_ENDED) { p.seekTo(0); endedHandled = false; }
         p.setPlayWhenReady(true);

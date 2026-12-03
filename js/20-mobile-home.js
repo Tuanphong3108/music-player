@@ -691,6 +691,8 @@
         lastTickMs = 0;
     }
 
+    window.__statsSleepPause = function () { try { window.__statsSleepBlock = true; lastTickMs = 0; } catch (e) {} };
+
     // Wrap __recordMobilePlayStat to log play start & flush previous session
     function hookTelemetry() {
         const orig = window.__recordMobilePlayStat;
@@ -730,7 +732,7 @@
         if (audioEl && !audioEl.__mpHomeBound) {
             audioEl.__mpHomeBound = true;
             audioEl.addEventListener('timeupdate', () => {
-                if (audioEl.paused) return;
+                if (audioEl.paused || window.__statsSleepBlock) return;
                 const now = Date.now();
                 if (!sessionTrackKey) {
                     const cur = (Array.isArray(window.playlist) && typeof window.currentIndex === 'number')
@@ -762,6 +764,8 @@
                 lastTickMs = now;
             }, { passive: true });
             audioEl.addEventListener('pause', () => { lastTickMs = 0; }, { passive: true });
+            // Hẹn giờ tạm dừng: dừng tính giờ nghe cho tới khi người dùng chủ động phát lại
+            audioEl.addEventListener('play', () => { window.__statsSleepBlock = false; lastTickMs = 0; }, { passive: true });
             audioEl.addEventListener('ended', () => { commitSession(false); }, { passive: true });
         }
     }
@@ -1427,7 +1431,7 @@
                     <div class="mh-mini-bars" aria-hidden="true">
                         ${stats.months.map(m => {
                             const ratio = m.sec > 0 ? Math.max(0.22, m.sec / maxMonthSec) : 0.14;
-                            const h = Math.round(10 + ratio * 26);
+                            const h = Math.round(12 + ratio * 52);
                             return `
                             <div class="mh-mbar-col">
                                 <div class="mh-mbar-wrap"><span class="mh-mbar ${m.sec > 0 ? 'has' : ''}" style="height:${h}px"></span></div>
@@ -1760,7 +1764,7 @@
                         const h = v > 0 ? Math.max(12, Math.round((v / maxBucket) * 96)) : 8;
                         return `
                         <div class="mh-tbar-col">
-                            <span class="mh-tbar-v">${v > 0 ? (timelineMetric === 'plays' ? v : fmtDurationHM(v)) : ''}</span>
+                            <span class="mh-tbar-v">${v > 0 ? (timelineMetric === 'plays' ? v : String(fmtDurationHM(v)).replace(/\s+/g, '')) : ''}</span>
                             <div class="mh-tbar-track"><span class="mh-tbar ${v > 0 ? 'has' : ''}" style="height:${h}px"></span></div>
                             <span class="mh-tbar-l">${esc(b.label)}</span>
                         </div>`;

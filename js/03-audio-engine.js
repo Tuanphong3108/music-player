@@ -642,6 +642,7 @@
         function fireSleep() {
             const st = sleepState;
             clearSleep();
+            try { if (typeof window.__statsSleepPause === 'function') window.__statsSleepPause(); } catch (e) {}
             try { audio.pause(); } catch (e) {}
             // Hiện hộp thoại (không tự ẩn như toast) để người dùng biết vì sao nhạc tự dừng
             const txt = st && st.type === 'tracks'

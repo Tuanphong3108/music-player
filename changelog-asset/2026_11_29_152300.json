@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Listening Stats: biểu đồ tháng ở Home cao hơn, số liệu trên cột của dòng thời gian không còn dính chữ; sau khi hẹn giờ tạm dừng thì ngừng tính giờ nghe cho tới khi bạn phát lại",
+      "icon": "bar_chart"
+    },
+    {
       "content": "Thêm công tắc \"Màn hình khởi động theo mùa\" (mặc định Bật, độc lập với công tắc trang trí theo mùa) ở Cài đặt và Getting Started",
       "icon": "splitscreen"
     },
@@ -247,6 +251,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Listening Stats: taller monthly chart on Home, timeline bar values no longer overlap; after the sleep timer pauses playback, listening time stops counting until you play again",
+      "icon": "bar_chart"
+    },
     {
       "content": "Added a \"Seasonal splash screen\" switch (On by default, independent of the seasonal decoration switch) in Settings and Getting Started",
       "icon": "splitscreen"
