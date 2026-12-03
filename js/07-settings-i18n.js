@@ -701,10 +701,17 @@
             if (!exportBtn || !importBtn || !importInput) return;
 
             const trB = (k, fb) => (currentLangDict && currentLangDict[k]) || fb;
-            const MP_PREFIXES = ['settings_', 'mp_', 'audioplayer_', 'mediaplayer_', 'm_lib_', 'm_playlists', 'liked_', 'music_player_', 'dev_', 'flag_'];
-            const MP_EXACT = new Set(['changelog_seen_v1', 'playback_queue', 'custom_playlists', 'liked_tracks', 'liked_songs', 'mp_liked_v1', 'mp_playlists_v1', 'mp_library_cfg_v1', 'mp_dev_console', 'mp_always_up_to_date']);
+            // Tệp sao lưu CHỈ gồm: cài đặt, API key (mã hoá), danh sách phát (kèm bài yêu thích) và lời đã dịch.
+            // Không lưu lịch sử nghe, thống kê, bộ nhớ đệm, hàng đợi... (khôi phục ở máy khác không cần và làm tệp phình to).
+            const MP_PREFIXES = ['settings_', 'mp_flag_', 'mp_exp_', 'm_playlists'];
+            const MP_EXACT = new Set([
+                'mp_ai_integration_v1', 'mp_ai_lyric_show_v1', 'mp_ai_lyric_trans_v1',                 // AI: cấu hình (API key), bật/tắt lời dịch, lời đã dịch
+                'mp_mobile_playlists_v1', 'mp_playlists_v1', 'custom_playlists',                         // danh sách phát
+                'mp_liked_v1', 'liked_tracks', 'liked_songs',                                            // bài yêu thích
+                'mp_library_cfg_v1', 'mp_always_up_to_date', 'mp_dev_console'                            // thiết lập thư viện / dev
+            ]);
             const isMpKey = (k) => {
-                if (!k || k.startsWith('getting_started_') || k === 'mp_listening_history_v1') return false;
+                if (!k || k.startsWith('getting_started_')) return false;
                 if (MP_EXACT.has(k)) return true;
                 return MP_PREFIXES.some(p => k.startsWith(p));
             };
@@ -934,7 +941,7 @@
 
                     let count = 0;
                     Object.keys(lsMap).forEach((k) => {
-                        if (!k || k.startsWith('getting_started_')) return;
+                        if (!isMpKey(k)) return;   // tệp cũ có thể chứa cả lịch sử/bộ nhớ đệm: chỉ khôi phục các mục trong danh sách cho phép
                         const v = lsMap[k];
                         if (typeof v === 'string') {
                             try { localStorage.setItem(k, v); count++; } catch (e) {}

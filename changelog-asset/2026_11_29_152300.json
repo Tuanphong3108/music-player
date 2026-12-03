@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Tệp sao lưu chỉ gồm cài đặt, API key (mã hoá), danh sách phát, bài yêu thích và lời đã dịch; không còn lưu lịch sử, thống kê và bộ nhớ đệm",
+      "icon": "backup"
+    },
+    {
       "content": "Getting Started có công tắc Chủ đề theo mùa & sự kiện (bước chọn giao diện / Cài đặt nhanh); mục Giao diện theo mùa trong Flags trên điện thoại mở bottom sheet thay cho dropdown",
       "icon": "celebration"
     },
@@ -211,6 +215,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Backup files now only contain settings, the (encrypted) API key, playlists, liked tracks and translated lyrics; history, stats and caches are no longer saved",
+      "icon": "backup"
+    },
     {
       "content": "Getting Started now has a Seasonal & event themes switch (theme step / Quick Settings); the Flags seasonal option on phones opens a bottom sheet instead of a dropdown",
       "icon": "celebration"
