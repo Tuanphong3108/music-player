@@ -496,11 +496,68 @@
     const ensureSunStyle = () => { if (sunStyleEl) return; sunStyleEl = document.createElement('style'); sunStyleEl.id = 'seasonal-sun-style'; sunStyleEl.textContent = sunCss; document.head.appendChild(sunStyleEl); };
     const isSummer = () => !!(current && current.id === 'summer');
 
+
+    // ---------- SPLASH CÁC MÙA KHÁC ----------
+    // Xuân: cánh hoa đào bay + ánh bình minh · Thu: lá vàng rơi + nắng vàng dịu · Đông: tuyết nhẹ + ánh trăng, tông lạnh
+    const SPLASH = {
+        spring: { dark: ['#ffb7c5', '#c2607f', '#3b1626'], light: ['#fff0f4', '#ffd0dc', '#f7a9bd'], ttl: ['#FFD6E2', '#C2185B'], by: ['#ffe9ef', '#8a2250'], cols: ['#ffc2d1', '#ffadc4', '#ff93b3', '#ffe0e8'], shape: 'petal', n: 26, glow: ['rgba(255,214,170,.9)', 'rgba(255,160,150,.35)'], gy: '100%' },
+        autumn: { dark: ['#e8913a', '#9a5518', '#34200a'], light: ['#fff1d6', '#ffd08a', '#f0a24a'], ttl: ['#FFD98A', '#BF5B00'], by: ['#ffeccb', '#7a3d00'], cols: ['#e65100', '#ef6c00', '#f9a825', '#bf360c', '#ffb300'], shape: 'leaf', n: 22, glow: ['rgba(255,226,150,.85)', 'rgba(255,170,60,.3)'], gy: '0%' },
+        winter: { dark: ['#4a79b0', '#1d3a63', '#0a1428'], light: ['#f2f8ff', '#cfe3f8', '#a9c8ea'], ttl: ['#E3F0FF', '#1E3A5F'], by: ['#d6e8ff', '#2d4f7a'], cols: ['#ffffff'], shape: 'snow', n: 46, glow: ['rgba(235,244,255,.95)', 'rgba(170,205,255,.35)'], gy: '22%' }
+    };
+    function splashOther(loader, id) {
+        const c = SPLASH[id]; if (!c) return 0;
+        const light = isLightUi(), pal = light ? c.light : c.dark, H = window.innerHeight, W = window.innerWidth;
+        const bg = document.createElement('div'); bg.id = 'lo-bg';
+        bg.style.background = `radial-gradient(circle at 50% 48%, ${pal[0]} 0%, ${pal[1]} 55%, ${pal[2]} 100%)`;
+        loader.insertBefore(bg, loader.firstChild);
+        bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1700, easing: 'ease-in-out', fill: 'forwards' });
+        const sun = document.createElement('div'); sun.id = 'lo-sun';
+        const sz = id === 'winter' ? Math.min(W * 0.5, 300) : Math.min(W * 1.1, 720);
+        const gl = document.createElement('div'); gl.className = 'glow';
+        gl.style.cssText = `width:${sz}px;background:radial-gradient(circle,${c.glow[0]} 0%,${c.glow[1]} 40%,rgba(255,255,255,0) 70%);` + (id === 'winter' ? `margin-top:-${H * 0.28}px;` : id === 'spring' ? `margin-top:${H * 0.45}px;` : `margin-top:-${H * 0.4}px;`);
+        sun.appendChild(gl);
+        if (id === 'winter') {   // mặt trăng
+            const moon = document.createElement('div');
+            moon.style.cssText = `position:absolute;width:${Math.min(W * 0.16, 90)}px;aspect-ratio:1;border-radius:50%;margin-top:-${H * 0.28}px;background:radial-gradient(circle at 36% 34%,#fff 0%,#eef4ff 55%,#c9d9f0 100%);box-shadow:0 0 40px 12px rgba(220,235,255,.55);opacity:0`;
+            sun.appendChild(moon); moon.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 1500, delay: 200, easing: 'ease-out', fill: 'forwards' });
+        }
+        if (id === 'autumn') {   // vệt nắng vàng dịu xiên
+            const beam = document.createElement('div');
+            beam.style.cssText = 'position:absolute;inset:-20%;opacity:0;background:repeating-linear-gradient(115deg,rgba(255,220,140,0) 0 90px,rgba(255,220,140,.16) 90px 150px,rgba(255,220,140,0) 150px 260px);-webkit-mask-image:linear-gradient(180deg,#000,transparent 80%);mask-image:linear-gradient(180deg,#000,transparent 80%)';
+            sun.appendChild(beam); beam.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1600, fill: 'forwards' });
+        }
+        gl.animate([{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 1500, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+        const fx = document.createElement('div'); fx.id = 'lo-birds';
+        const NS = 'http://www.w3.org/2000/svg', r = rng(id.length * 31 + 7);
+        const n = Math.round(c.n * Math.min(1.8, Math.max(0.7, W / 700)));
+        for (let i = 0; i < n; i++) {
+            const col = c.cols[i % c.cols.length], size = c.shape === 'snow' ? 2.5 + r() * 4 : 11 + r() * 10;
+            const e = document.createElementNS(NS, 'svg');
+            e.setAttribute('viewBox', '-10 -10 20 20'); e.style.cssText = `position:absolute;left:0;top:0;width:${size}px;height:${size}px;overflow:visible;opacity:${c.shape === 'snow' ? .5 + r() * .5 : .9}`;
+            e.innerHTML = c.shape === 'petal' ? `<path d="M0,-8 C6,-8 8,1 0,9 C-8,1 -6,-8 0,-8Z M0,-8 L0,-3" fill="${col}"/>`
+                : c.shape === 'leaf' ? `<path d="M0,-9 C8,-4 8,5 0,9 C-8,5 -8,-4 0,-9Z" fill="${col}"/><path d="M0,-8 L0,9" stroke="rgba(90,30,0,.45)" stroke-width="1" fill="none"/>`
+                : `<circle r="8" fill="${col}"/>`;
+            fx.appendChild(e);
+            const x0 = r() * W, drift = (c.shape === 'snow' ? 40 : 160) * (r() - .3), dur = 2800 + r() * 2200, del = r() * 1100, rot = (r() - .5) * 720;
+            e.animate([
+                { transform: `translate(${x0}px,${-30}px) rotate(0deg)` },
+                { transform: `translate(${x0 + drift * .5 + (r() - .5) * 60}px,${H * .5}px) rotate(${rot / 2}deg)`, offset: .5 },
+                { transform: `translate(${x0 + drift}px,${H + 30}px) rotate(${rot}deg)` }
+            ], { duration: dur, delay: del, easing: 'linear', fill: 'both' });
+        }
+        loader.appendChild(sun); loader.appendChild(fx);
+        const ttl = loader.querySelector('#loading-title'), by = loader.querySelector('#loading-by'), k = light ? 1 : 0;
+        if (ttl) ttl.animate([{ color: getComputedStyle(ttl).color }, { color: c.ttl[k], textShadow: light ? '0 2px 14px rgba(255,255,255,.7)' : '0 2px 16px rgba(0,0,0,.45)' }], { duration: 1500, delay: 250, easing: 'ease-in-out', fill: 'forwards' });
+        if (by) by.animate([{ color: getComputedStyle(by).color }, { color: c.by[k] }], { duration: 1500, delay: 250, easing: 'ease-in-out', fill: 'forwards' });
+        return 2000;
+    }
+
     // Gọi từ màn hình chờ ngay trước khi chữ trượt lên. Trả về số ms cần đợi (0 = không có hiệu ứng).
     window.__splashSeasonPre = function (loader) {
         try {
-            if (!loader || !isSummer() || !motionAllowed()) return 0;
+            if (!loader || !current || !current.season || !motionAllowed()) return 0;
             ensureSunStyle();
+            if (current.id !== 'summer') return splashOther(loader, current.id);
             const light = isLightUi();
             const sun = document.createElement('div'); sun.id = 'lo-sun';
             sun.innerHTML = '<div class="glow"></div>' + crescentSvg('streak', 250, true);

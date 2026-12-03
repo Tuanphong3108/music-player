@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Splash theo mùa: Xuân có cánh hoa đào bay và ánh bình minh, Thu có lá vàng rơi và nắng dịu, Đông có tuyết nhẹ, ánh trăng và tông lạnh (Hè giữ nắng trắng uốn cong + đàn chim)",
+      "icon": "ac_unit"
+    },
+    {
       "content": "Tách công tắc thành \"Đổi chủ đề dựa trên sự kiện\" và \"Đổi chủ đề dựa trên mùa\" (cả trong Cài đặt và Getting Started). Splash mùa hè: nền sáng dần, chữ Media Player nằm trên lớp ánh sáng và chuyển vàng trước khi trượt lên",
       "icon": "celebration"
     },
@@ -235,6 +239,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Seasonal splash: Spring has drifting blossom petals and dawn light, Autumn has falling leaves and soft sunlight, Winter has light snow, moonlight and cool tones (Summer keeps the white curved sun and birds)",
+      "icon": "ac_unit"
+    },
     {
       "content": "Split the switch into \"Change theme by events\" and \"Change theme by season\" (Settings and Getting Started). Summer splash: background brightens, the Media Player title sits above the light and turns yellow before sliding up",
       "icon": "celebration"
