@@ -1,6 +1,6 @@
 /* ===== GIAO DIỆN THEO MÙA & SỰ KIỆN =====
  * - Tự nhận diện: Tết Nguyên Đán (có lịch âm Việt Nam), ngày lễ Việt Nam, ngày lễ quốc tế, và mùa (Xuân / Thu / Đông; Hè giữ nguyên).
- * - Mỗi giao diện = màu chủ đạo riêng + trang trí trang bằng SVG ở mép trên (dây đèn, cờ, đèn lồng, cành hoa...) và hạt nhỏ rơi cho Đông/Giáng Sinh.
+ * - Sự kiện = màu chủ đạo riêng + trang trí; Mùa (Xuân/Thu/Đông) chỉ trang trí, KHÔNG đổi màu app. Trang trí trang bằng SVG ở mép trên (dây đèn, cờ, đèn lồng, cành hoa...) và hạt nhỏ rơi cho Đông/Giáng Sinh.
  * - Bật/tắt: Cài đặt > Giao diện (mặc định Bật). Ép kích hoạt: Flags / Experimental (mặc định "Theo mùa" = tự động theo ngày).
  * - Màu động theo ảnh bìa (nếu đang bật và có bài phát) vẫn được ưu tiên hơn màu theo mùa.
  */
@@ -92,7 +92,7 @@
     };
     const THEMES = [
         { id: 'tet', vi: 'Tết Nguyên Đán', en: 'Lunar New Year (Tết)', seed: '#D32F2F', fx: ['🌸', '🏵️', '🧧', '🏮'], dir: 'down', n: 16,
-          test: (s, l) => !l.leap && ((l.m === 12 && l.d >= 25) || (l.m === 1 && l.d <= 6)) },
+          test: (s, l) => !l.leap && l.m === 1 && l.d >= 1 && l.d <= 3 },   // mùng 1, 2, 3 tháng Giêng
         { id: 'hung_kings', vi: 'Giỗ Tổ Hùng Vương', en: 'Hung Kings Festival', seed: '#C62828', fx: ['⭐', '🏵️'], dir: 'down', n: 12,
           test: (s, l) => !l.leap && l.m === 3 && l.d >= 9 && l.d <= 11 },
         { id: 'mid_autumn', vi: 'Tết Trung Thu', en: 'Mid-Autumn Festival', seed: '#F9A825', fx: ['🏮', '🥮', '🌕', '✨'], dir: 'up', n: 14,
@@ -116,11 +116,11 @@
         { id: 'teachers_day', vi: 'Ngày Nhà giáo Việt Nam', en: "Teachers' Day (Vietnam)", seed: '#F9A825', fx: ['🌻', '📚', '🌼'], dir: 'down', n: 10,
           test: (s) => inRange(s, 11, 20, 11, 20) },
         // Theo mùa (Bắc bán cầu / khí hậu miền Bắc): Xuân 2-4, Hè 5-7 (giữ nguyên), Thu 8-10, Đông 11-1
-        { id: 'spring', vi: 'Mùa xuân', en: 'Spring', seed: '#43A047', fx: ['🌸', '🌼', '🍃'], dir: 'down', n: 9,
+        { id: 'spring', season: true, vi: 'Mùa xuân', en: 'Spring', seed: '#43A047', fx: ['🌸', '🌼', '🍃'], dir: 'down', n: 9,
           test: (s) => s.m >= 2 && s.m <= 4 },
-        { id: 'autumn', vi: 'Mùa thu', en: 'Autumn', seed: '#E65100', fx: ['🍂', '🍁'], dir: 'down', n: 9,
+        { id: 'autumn', season: true, vi: 'Mùa thu', en: 'Autumn', seed: '#E65100', fx: ['🍂', '🍁'], dir: 'down', n: 9,
           test: (s) => s.m >= 8 && s.m <= 10 },
-        { id: 'winter', vi: 'Mùa đông', en: 'Winter', seed: '#0288D1', fx: ['❄️'], dir: 'down', n: 9,
+        { id: 'winter', season: true, vi: 'Mùa đông', en: 'Winter', seed: '#0288D1', fx: ['❄️'], dir: 'down', n: 9,
           test: (s) => s.m === 11 || s.m === 12 || s.m === 1 }
     ];
     const byId = (id) => THEMES.find(t => t.id === id) || null;
@@ -352,7 +352,7 @@
         const next = resolveActive();
         const changed = (next ? next.id : '') !== (current ? current.id : '');
         current = next;
-        window.__seasonalSeed = next ? next.seed : null;
+        window.__seasonalSeed = (next && !next.season) ? next.seed : null;   // mùa chỉ trang trí, không đổi màu app (chỉ sự kiện mới đổi)
         window.__seasonalTheme = next ? next.id : null;
         document.documentElement.setAttribute('data-seasonal', next ? next.id : '');
         if (changed || force) {

@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Giao diện theo mùa: mùa xuân/thu/đông chỉ trang trí, không đổi màu app (chỉ sự kiện mới đổi); Tết áp dụng 3 ngày mùng 1-3 tháng Giêng âm",
+      "icon": "celebration"
+    },
+    {
       "content": "Tệp sao lưu chỉ gồm cài đặt, API key (mã hoá), danh sách phát, bài yêu thích và lời đã dịch; không còn lưu lịch sử, thống kê và bộ nhớ đệm",
       "icon": "backup"
     },
@@ -215,6 +219,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Seasonal themes: spring/autumn/winter only decorate and no longer change the app color (only events do); Tết applies on lunar days 1-3 of the first month",
+      "icon": "celebration"
+    },
     {
       "content": "Backup files now only contain settings, the (encrypted) API key, playlists, liked tracks and translated lyrics; history, stats and caches are no longer saved",
       "icon": "backup"
