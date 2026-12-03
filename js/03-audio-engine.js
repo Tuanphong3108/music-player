@@ -1037,6 +1037,10 @@
                 loader.classList.add('ready');
                 const wait = Math.max(0, MIN_SHOW - (performance.now() - t0));
                 waitTimer = setTimeout(() => {
+                    // Mùa hè: ánh sáng mặt trời + đàn chim bay trước khi chữ trượt lên (js/21-seasonal-theme.js)
+                    let pre = 0;
+                    try { if (typeof window.__splashSeasonPre === 'function') pre = window.__splashSeasonPre(loader) || 0; } catch (e) {}
+                    waitTimer = setTimeout(() => {
                     loader.classList.add('done');
                     doneTimer = setTimeout(() => {
                         loader.style.visibility = 'hidden';
@@ -1044,6 +1048,7 @@
                         document.documentElement.classList.remove('lo-active');
                         window.dispatchEvent(new Event('mp-loading-done'));
                     }, 1300);
+                    }, pre);
                 }, wait);
             };
             Promise.race([allReady, new Promise(r => setTimeout(r, MAX_WAIT))]).then(hideLoading);

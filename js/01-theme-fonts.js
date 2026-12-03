@@ -970,6 +970,7 @@
 
         // Lấy bảng màu đang hiệu lực (ưu tiên màu động nếu đang bật và có)
         function getActivePalette(resolvedMode) {
+            if (window.__forceAccent && accents[window.__forceAccent]) return accents[window.__forceAccent][resolvedMode];   // ép tạm thời (hiệu ứng mặt trời mùa hè, js/21)
             if (settings.dynamicAccent && dynamicAccentHex) return buildPaletteFromHex(dynamicAccentHex, resolvedMode);
             if (window.__seasonalSeed) return buildPaletteFromHex(window.__seasonalSeed, resolvedMode);   // giao diện theo mùa/sự kiện (js/21)
             if (settings.accent === 'system' && systemAccentHex) return buildPaletteFromHex(systemAccentHex, resolvedMode);

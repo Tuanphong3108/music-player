@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Mùa hè (tháng 5-7): màn hình chờ có ánh sáng mặt trời và đàn chim bay trước khi chữ trượt lên; thỉnh thoảng dấu + xoay thành mặt trời, tạm đổi Accent Color sang Yellow 5 giây",
+      "icon": "wb_sunny"
+    },
+    {
       "content": "Giao diện sự kiện: tách riêng Ngày Giải phóng miền Nam 30/4 và Quốc tế Lao động 1/5",
       "icon": "flag"
     },
@@ -223,6 +227,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Summer (May-Jul): the splash screen shows sunlight and a flock of birds before the title slides up; now and then the + turns into a sun and the accent color switches to Yellow for 5 seconds",
+      "icon": "wb_sunny"
+    },
     {
       "content": "Event themes: Reunification Day (Apr 30) and International Labour Day (May 1) are now separate",
       "icon": "flag"

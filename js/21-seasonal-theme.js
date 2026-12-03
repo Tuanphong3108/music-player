@@ -117,9 +117,11 @@
           test: (s) => inRange(s, 10, 28, 10, 31) },
         { id: 'teachers_day', vi: 'Ngày Nhà giáo Việt Nam', en: "Teachers' Day (Vietnam)", seed: '#F9A825', fx: ['🌻', '📚', '🌼'], dir: 'down', n: 10,
           test: (s) => inRange(s, 11, 20, 11, 20) },
-        // Theo mùa (Bắc bán cầu / khí hậu miền Bắc): Xuân 2-4, Hè 5-7 (giữ nguyên), Thu 8-10, Đông 11-1
+        // Theo mùa (khí hậu miền Bắc): Xuân 2-4, Hè 5-7 (không đổi màu, chỉ có hiệu ứng splash + mặt trời), Thu 8-10, Đông 11-1
         { id: 'spring', season: true, vi: 'Mùa xuân', en: 'Spring', seed: '#43A047', fx: ['🌸', '🌼', '🍃'], dir: 'down', n: 9,
           test: (s) => s.m >= 2 && s.m <= 4 },
+        { id: 'summer', season: true, vi: 'Mùa hè', en: 'Summer', seed: '#F9A825', fx: ['☀️'], dir: 'down', n: 0,
+          test: (s) => s.m >= 5 && s.m <= 7 },
         { id: 'autumn', season: true, vi: 'Mùa thu', en: 'Autumn', seed: '#E65100', fx: ['🍂', '🍁'], dir: 'down', n: 9,
           test: (s) => s.m >= 8 && s.m <= 10 },
         { id: 'winter', season: true, vi: 'Mùa đông', en: 'Winter', seed: '#0288D1', fx: ['❄️'], dir: 'down', n: 9,
@@ -361,6 +363,7 @@
         if (changed || force) {
             try { if (typeof applyAccentColor === 'function') applyAccentColor(document.body.classList.contains('fullscreen-active') ? 'dark' : undefined); } catch (e) {}
             rebuildIfNeeded(true);
+            try { if (typeof window.__summerSunAbort === 'function' && !isSummer()) window.__summerSunAbort(); scheduleSun(true); } catch (e) {}
         }
         refreshLabels();
     }
@@ -455,6 +458,135 @@
         });
         refreshLabels();
     }
+
+    // ---------- MÙA HÈ ----------
+    // 1) Splash: trước khi chữ "Media Player" trượt lên có ánh sáng mặt trời + đàn chim bay phía trên; ánh sáng chạy theo chữ khi trượt lên.
+    // 2) Màn hình chính: sau một lúc ngẫu nhiên, dấu + xoay thành mặt trời + tia sáng, ép Accent Color sang Yellow 5 giây rồi trả lại như cũ.
+    const sunCss = `
+    #lo-sun, #lo-birds { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    #lo-sun { display: grid; place-items: center; }
+    #lo-sun .glow { position: absolute; width: min(120vw, 760px); aspect-ratio: 1; border-radius: 50%; opacity: 0;
+        background: radial-gradient(circle, rgba(255,240,170,.8) 0%, rgba(255,193,7,.4) 26%, rgba(255,152,0,.15) 50%, rgba(255,152,0,0) 70%); }
+    #lo-sun .rays { position: absolute; width: min(150vw, 980px); aspect-ratio: 1; border-radius: 50%; opacity: 0;
+        background: repeating-conic-gradient(from 0deg, rgba(255,226,140,.26) 0deg 3deg, rgba(255,226,140,0) 3deg 14deg);
+        -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 35%, transparent 68%); mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 35%, transparent 68%); }
+    #loading-overlay.done #lo-sun, #loading-overlay.done #lo-birds { transform: translateY(-110vh); transition: transform .65s cubic-bezier(.5,0,.85,.3); }
+    #lo-birds .bird { position: absolute; left: 0; top: 0; width: 36px; height: 20px; overflow: visible; will-change: transform; }
+    #lo-birds .bird path { fill: none; stroke: var(--bird, #fff1c9); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+        d: path("M0,4 Q6,-5 13,4 Q20,-5 26,4"); animation: loFlap .42s ease-in-out infinite alternate; }
+    @keyframes loFlap { from { d: path("M0,3 Q6,-6 13,4 Q20,-6 26,3"); } to { d: path("M0,1 Q6,7 13,3 Q20,7 26,1"); } }
+    #sun-fx { position: fixed; z-index: 901; pointer-events: none; width: 190px; height: 190px; margin: -95px 0 0 -95px; opacity: 0; }
+    #sun-fx .g { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255,230,120,.75) 0%, rgba(255,193,7,.35) 34%, rgba(255,152,0,0) 68%); }
+    #sun-fx .r { position: absolute; inset: 0; border-radius: 50%;
+        background: repeating-conic-gradient(from 0deg, rgba(255,214,79,.7) 0deg 4deg, rgba(255,214,79,0) 4deg 18deg);
+        -webkit-mask-image: radial-gradient(circle, transparent 0%, transparent 22%, #000 30%, rgba(0,0,0,.4) 55%, transparent 70%); mask-image: radial-gradient(circle, transparent 0%, transparent 22%, #000 30%, rgba(0,0,0,.4) 55%, transparent 70%); }
+    .sun-ico-on { color: #FFB300 !important; text-shadow: 0 0 10px rgba(255,193,7,.9), 0 0 22px rgba(255,152,0,.6); }`;
+    let sunStyleEl = null;
+    const ensureSunStyle = () => { if (sunStyleEl) return; sunStyleEl = document.createElement('style'); sunStyleEl.id = 'seasonal-sun-style'; sunStyleEl.textContent = sunCss; document.head.appendChild(sunStyleEl); };
+    const isSummer = () => !!(current && current.id === 'summer');
+
+    // Gọi từ màn hình chờ ngay trước khi chữ trượt lên. Trả về số ms cần đợi (0 = không có hiệu ứng).
+    window.__splashSeasonPre = function (loader) {
+        try {
+            if (!loader || !isSummer() || !motionAllowed()) return 0;
+            ensureSunStyle();
+            const light = isLightUi();
+            const sun = document.createElement('div'); sun.id = 'lo-sun';
+            sun.innerHTML = '<div class="rays"></div><div class="glow"></div>';
+            const birds = document.createElement('div'); birds.id = 'lo-birds';
+            birds.style.setProperty('--bird', light ? '#6d4c1f' : '#fff1c9');
+            const H = window.innerHeight, W = window.innerWidth;
+            // đàn chim bay hình chữ V từ trái sang phải, phía trên chữ
+            const flock = [[0, 0], [-34, -15], [-34, 15], [-68, -30], [-68, 30], [-102, -45], [-102, 45]];
+            const baseY = H * 0.26;
+            flock.forEach(([dx, dy], i) => {
+                const b = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                b.setAttribute('class', 'bird'); b.setAttribute('viewBox', '-2 -8 30 22');
+                b.innerHTML = '<path/>';
+                b.firstChild.style.animationDelay = (-(i * 0.07)).toFixed(2) + 's';
+                birds.appendChild(b);
+                const sc = 0.9 + (i % 3) * 0.12;
+                const x0 = -140 + dx, x1 = W + 80 + dx, y = baseY + dy;
+                b.animate([
+                    { transform: `translate(${x0}px, ${y + 10}px) scale(${sc})` },
+                    { transform: `translate(${(x0 + x1) / 2}px, ${y - 12}px) scale(${sc})`, offset: 0.55 },
+                    { transform: `translate(${x1}px, ${y - 4}px) scale(${sc})` }
+                ], { duration: 2700, easing: 'linear', fill: 'forwards' });
+            });
+            loader.appendChild(sun); loader.appendChild(birds);
+            const glow = sun.querySelector('.glow'), rays = sun.querySelector('.rays');
+            glow.animate([{ opacity: 0, transform: 'scale(.35)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 950, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+            rays.animate([{ opacity: 0, transform: 'rotate(0deg) scale(.5)' }, { opacity: 1, transform: 'rotate(40deg) scale(1)' }], { duration: 2000, easing: 'ease-out', fill: 'forwards' });
+            return 2000;
+        } catch (e) { return 0; }
+    };
+
+    // --- Dấu + (nút Thêm nhạc trên thanh trên, và nút + lớn khi chưa có nhạc) xoay thành mặt trời ---
+    let sunBusy = false, sunTimer = null;
+    function sunTargets() {
+        const t = [];
+        const top = document.getElementById('add-music-icon');
+        const spin = document.getElementById('add-music-spinner');
+        if (top && top.offsetParent && !(spin && spin.style.display !== 'none')) t.push(top);
+        const emptyBox = document.getElementById('m-empty');
+        const big = document.querySelector('#m-empty-add .material-symbols-rounded');
+        if (big && emptyBox && emptyBox.offsetParent) t.push(big);
+        return t;
+    }
+    function canRunSun() {
+        if (!isSummer() || !motionAllowed() || document.hidden || sunBusy) return false;
+        if (document.documentElement.classList.contains('lo-active')) return false;
+        const so = document.getElementById('settings-overlay'); if (so && so.classList.contains('open')) return false;
+        if (document.body.classList.contains('fullscreen-active')) return false;
+        return sunTargets().length > 0;
+    }
+    function runSun() {
+        if (!canRunSun()) return false;
+        sunBusy = true; ensureSunStyle();
+        const targets = sunTargets(), cleanups = [];
+        const reapply = () => { try { if (typeof applyAccentColor === 'function') applyAccentColor(); } catch (e) {} };
+        // ép Accent Color sang Yellow trong 5 giây
+        window.__forceAccent = 'yellow'; reapply();
+        targets.forEach((ico) => {
+            const orig = ico.textContent;
+            const r = ico.getBoundingClientRect();
+            const fx = document.createElement('div'); fx.id = 'sun-fx';
+            fx.style.left = (r.left + r.width / 2) + 'px'; fx.style.top = (r.top + r.height / 2) + 'px';
+            fx.innerHTML = '<div class="g"></div><div class="r"></div>';
+            document.body.appendChild(fx);
+            const rays = fx.querySelector('.r');
+            fx.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
+            const spinA = rays.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 9000, iterations: Infinity });
+            // xoay một vòng, đổi sang biểu tượng mặt trời giữa chừng
+            ico.animate([{ transform: 'rotate(0deg) scale(1)' }, { transform: 'rotate(180deg) scale(1.25)', offset: 0.5 }, { transform: 'rotate(360deg) scale(1)' }], { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)' });
+            const t1 = setTimeout(() => { ico.textContent = 'wb_sunny'; ico.classList.add('sun-ico-on'); }, 330);
+            const idleSpin = ico.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 7000, iterations: Infinity, delay: 700 });
+            const t2 = setTimeout(() => {   // trả về dấu + như cũ
+                try { idleSpin.cancel(); spinA.cancel(); } catch (e) {}
+                ico.animate([{ transform: 'rotate(0deg) scale(1)' }, { transform: 'rotate(-180deg) scale(1.2)', offset: 0.5 }, { transform: 'rotate(-360deg) scale(1)' }], { duration: 600, easing: 'cubic-bezier(.4,0,.2,1)' });
+                fx.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: 'forwards' });
+                setTimeout(() => { if (ico.textContent === 'wb_sunny') ico.textContent = orig; ico.classList.remove('sun-ico-on'); }, 270);
+                setTimeout(() => fx.remove(), 650);
+            }, 4400);
+            cleanups.push(() => { clearTimeout(t1); clearTimeout(t2); try { idleSpin.cancel(); spinA.cancel(); } catch (e) {} if (ico.textContent === 'wb_sunny') ico.textContent = orig; ico.classList.remove('sun-ico-on'); fx.remove(); });
+        });
+        setTimeout(() => {
+            window.__forceAccent = null; reapply();
+            sunBusy = false;
+            scheduleSun(false);
+        }, 5000);
+        window.__summerSunAbort = () => { cleanups.forEach(f => f()); window.__forceAccent = null; reapply(); sunBusy = false; };
+        return true;
+    }
+    function scheduleSun(first) {
+        clearTimeout(sunTimer);
+        if (!isSummer()) return;
+        const forcedNow = forced() === 'summer';
+        const ms = first ? (forcedNow ? 8000 : 25000 + Math.random() * 45000) : (forcedNow ? 20000 : 240000 + Math.random() * 300000);
+        const attempt = () => { if (!runSun()) sunTimer = setTimeout(attempt, 20000); };
+        sunTimer = setTimeout(attempt, ms);
+    }
+    window.__runSummerSun = runSun;   // gọi tay để thử: __runSummerSun()
 
     // ---------- KHỞI ĐỘNG ----------
     bindUi();
