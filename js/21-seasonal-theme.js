@@ -1,6 +1,6 @@
 /* ===== GIAO DIỆN THEO MÙA & SỰ KIỆN =====
  * - Tự nhận diện: Tết Nguyên Đán (có lịch âm Việt Nam), ngày lễ Việt Nam, ngày lễ quốc tế, và mùa (Xuân / Thu / Đông; Hè giữ nguyên).
- * - Mỗi giao diện = màu chủ đạo riêng (không có hiệu ứng hạt rơi).
+ * - Mỗi giao diện = màu chủ đạo riêng + trang trí trang bằng SVG ở mép trên (dây đèn, cờ, đèn lồng, cành hoa...) và hạt nhỏ rơi cho Đông/Giáng Sinh.
  * - Bật/tắt: Cài đặt > Giao diện (mặc định Bật). Ép kích hoạt: Flags / Experimental (mặc định "Theo mùa" = tự động theo ngày).
  * - Màu động theo ảnh bìa (nếu đang bật và có bài phát) vẫn được ưu tiên hơn màu theo mùa.
  */
@@ -151,6 +151,202 @@
         return detect(new Date());
     }
 
+    // ---------- TRANG TRÍ TRANG ----------
+    // Mỗi giao diện = một bộ trang trí vẽ bằng SVG ở mép trên trang (dây đèn, cờ, đèn lồng, cành hoa, mạng nhện...) + (tuỳ dịp) hạt nhỏ rơi.
+    // Chỉ là lớp trang trí: pointer-events none, nằm dưới hộp thoại/menu; tự đứng yên khi bật Giảm chuyển động.
+    const css = `
+    #seasonal-deco { position: fixed; top: 0; left: 0; width: 100%; height: 130px; pointer-events: none; z-index: 900; overflow: hidden; contain: layout paint; }
+    #seasonal-deco svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    #seasonal-deco .sw { transform-box: fill-box; transform-origin: 50% 0; animation: sdSway var(--d,5s) ease-in-out var(--dl,0s) infinite alternate; }
+    #seasonal-deco .tw { animation: sdTwinkle var(--d,2.4s) ease-in-out var(--dl,0s) infinite alternate; }
+    #seasonal-deco.still .sw, #seasonal-deco.still .tw, #seasonal-deco.paused .sw, #seasonal-deco.paused .tw { animation: none; }
+    @keyframes sdSway { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
+    @keyframes sdTwinkle { from { opacity: .45; } to { opacity: 1; } }
+    #seasonal-fall { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 899; contain: strict; }
+    #seasonal-fall i { position: absolute; top: 0; left: 0; display: block; border-radius: 50%; background: var(--sd-flake, #fff);
+        box-shadow: 0 0 4px var(--sd-flake, #fff); opacity: 0; will-change: transform, opacity;
+        animation: sdFall var(--dur) linear var(--delay) infinite; }
+    #seasonal-fall i.petal { border-radius: 70% 0 70% 0; box-shadow: none; }
+    #seasonal-fall.paused i { animation-play-state: paused; }
+    @keyframes sdFall {
+        0%   { transform: translate3d(var(--x), -4vh, 0); opacity: 0; }
+        8%   { opacity: var(--o); }
+        50%  { transform: translate3d(calc(var(--x) + var(--sway)), 50vh, 0) rotate(var(--rot)); }
+        92%  { opacity: var(--o); }
+        100% { transform: translate3d(var(--x), 104vh, 0) rotate(calc(var(--rot) * 2)); opacity: 0; }
+    }`;
+    let styleEl = null, decoEl = null, fallEl = null;
+    const motionAllowed = () => {
+        const root = document.documentElement;
+        if (root.classList.contains('reduce-motion') || root.classList.contains('reduce-effects')) return false;
+        try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return false; } catch (e) {}
+        return true;
+    };
+    const isLightUi = () => {
+        try {
+            const c = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-surface').trim();
+            const m = /^#([0-9a-f]{6})$/i.exec(c); if (!m) return false;
+            const n = parseInt(m[1], 16); const r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+            return (0.299 * r + 0.587 * g + 0.114 * b) > 150;
+        } catch (e) { return false; }
+    };
+    function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+    // --- các hình treo (gốc toạ độ = điểm treo, hướng xuống) ---
+    const STAR5 = (cx, cy, r) => { let p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r; p.push((cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1)); } return p.join(' '); };
+    const SH = {
+        flag: (c) => `<polygon points="-10,0 10,0 0,24" fill="${c}"/>`,
+        flagStar: () => `<polygon points="-11,0 11,0 0,27" fill="#DA251D"/><polygon points="${STAR5(0, 10, 5.5)}" fill="#FFCD00"/>`,
+        heart: (c) => `<path d="M0,18 C-15,7 -10,-4 0,4 C10,-4 15,7 0,18Z" fill="${c}"/>`,
+        bulb: (c) => `<rect x="-2.5" y="0" width="5" height="4" rx="1" fill="#4a5a4a"/><circle cx="0" cy="11" r="9" fill="${c}" opacity=".22"/><ellipse cx="0" cy="10" rx="4.4" ry="6.2" fill="${c}"/>`,
+        lantern: (c, g) => `<line x1="0" y1="0" x2="0" y2="4" stroke="${g}" stroke-width="1.2"/><rect x="-5" y="3" width="10" height="3" rx="1.2" fill="${g}"/><ellipse cx="0" cy="16" rx="10.5" ry="11" fill="${c}"/><path d="M0,5 C-4,11 -4,21 0,27 M0,5 C4,11 4,21 0,27" stroke="${g}" stroke-opacity=".55" stroke-width="1" fill="none"/><rect x="-5" y="26" width="10" height="3" rx="1.2" fill="${g}"/><line x1="0" y1="29" x2="0" y2="37" stroke="${g}" stroke-width="1.4"/><circle cx="0" cy="38" r="1.8" fill="${g}"/>`,
+        pumpkin: () => `<ellipse cx="0" cy="12" rx="12" ry="10" fill="#EF6C00"/><path d="M0,3 C-6,6 -6,18 0,22 M0,3 C6,6 6,18 0,22" stroke="#BF5600" stroke-width="1.2" fill="none"/><rect x="-1.5" y="-1" width="3" height="5" rx="1" fill="#5B8C2A"/><polygon points="-6,9 -2,9 -4,13" fill="#3b2300"/><polygon points="2,9 6,9 4,13" fill="#3b2300"/><path d="M-5,16 L-2,18 L0,16 L2,18 L5,16" stroke="#3b2300" stroke-width="1.4" fill="none"/>`,
+        bat: () => `<path d="M0,6 C-3,3 -6,2 -13,5 C-10,6 -9,9 -7,11 C-5,9 -3,9 -2,11 L0,8 L2,11 C3,9 5,9 7,11 C9,9 10,6 13,5 C6,2 3,3 0,6Z" fill="#8f84a8"/>`,
+        flower: (c, mid) => { let s = ''; for (let i = 0; i < 5; i++) { const a = i * 2 * Math.PI / 5 - Math.PI / 2; s += `<circle cx="${(Math.cos(a) * 5).toFixed(1)}" cy="${(8 + Math.sin(a) * 5).toFixed(1)}" r="4.2" fill="${c}"/>`; } return s + `<circle cx="0" cy="8" r="2.6" fill="${mid}"/>`; },
+        leaf: (c) => `<path d="M0,0 C9,7 9,19 0,28 C-9,19 -9,7 0,0Z" fill="${c}"/><path d="M0,2 L0,26" stroke="#00000033" stroke-width="1"/>`,
+        sparkle: (c) => `<path d="M0,0 L2.2,8 L10,10 L2.2,12 L0,20 L-2.2,12 L-10,10 L-2.2,8Z" fill="${c}"/>`,
+        balloon: (c) => `<ellipse cx="0" cy="12" rx="8" ry="10" fill="${c}"/><path d="M0,22 L-2,25 L2,25Z" fill="${c}"/><path d="M0,25 C-3,30 3,33 0,38" stroke="#ffffff88" stroke-width="1" fill="none"/>`,
+        book: (c) => `<rect x="-8" y="0" width="16" height="20" rx="2" fill="${c}"/><rect x="-5" y="3" width="10" height="2" fill="#ffffffaa"/><rect x="-5" y="8" width="7" height="2" fill="#ffffff66"/>`
+    };
+
+    // dây võng qua cả chiều rộng + treo vật phẩm lên dây
+    function bunting(W, o) {
+        const segW = o.segW || 70, segs = Math.max(2, Math.round(W / segW)), sw = W / segs, y0 = o.y0 || 2, sag = o.sag || 9;
+        let d = '', items = '';
+        const rand = rng(o.seed || 7);
+        for (let i = 0; i < segs; i++) {
+            const x0 = i * sw, x1 = x0 + sw;
+            d += (i ? '' : `M${x0.toFixed(1)},${y0} `) + `Q${(x0 + sw / 2).toFixed(1)},${(y0 + sag * 2).toFixed(1)} ${x1.toFixed(1)},${y0} `;
+            const n = o.per || 3;
+            for (let j = 0; j < n; j++) {
+                const t = (j + 0.5) / n, x = x0 + sw * t, y = y0 + 4 * sag * t * (1 - t);
+                items += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><g class="${o.anim || ''}" style="--d:${(o.dur || 2.4) + rand()}s;--dl:${(-rand() * 3).toFixed(2)}s">${o.shape(i * n + j, rand)}</g></g>`;
+            }
+        }
+        return `<path d="${d}" fill="none" stroke="${o.string || '#8a8a8a'}" stroke-width="1.6" stroke-linecap="round"/>${items}`;
+    }
+    // cành hoa từ góc trên-trái (flip để sang phải)
+    function branch(blossom, mid, wood, sc, flip, W, seed) {
+        const rand = rng(seed || 3);
+        const pts = [[10, 6], [38, 20], [66, 24], [96, 42], [122, 46], [150, 62], [28, 36], [58, 48], [88, 22], [112, 24], [140, 40], [48, 8], [80, 8]];
+        let s = `<path d="M0,0 C20,10 40,22 70,24 S120,42 156,64" fill="none" stroke="${wood}" stroke-width="3.2" stroke-linecap="round"/>` +
+            `<path d="M28,13 C32,28 40,34 30,44" fill="none" stroke="${wood}" stroke-width="2.2" stroke-linecap="round"/>` +
+            `<path d="M96,32 C100,18 108,12 118,10" fill="none" stroke="${wood}" stroke-width="2" stroke-linecap="round"/>`;
+        pts.forEach(([x, y]) => { s += `<g transform="translate(${x},${y}) rotate(${(rand() * 72).toFixed(0)}) scale(${(0.8 + rand() * 0.5).toFixed(2)})">${SH.flower(blossom, mid)}</g>`; });
+        const tr = flip ? `translate(${W},0) scale(${-sc},${sc})` : `scale(${sc})`;
+        return `<g transform="${tr}">${s}</g>`;
+    }
+    function web() {
+        let s = '', R = 70;
+        for (let a = 0; a <= 90; a += 22.5) { const r = a * Math.PI / 180; s += `<line x1="0" y1="0" x2="${(Math.cos(r) * R).toFixed(1)}" y2="${(Math.sin(r) * R).toFixed(1)}"/>`; }
+        for (let k = 1; k <= 4; k++) { const rr = k * R / 4; let p = ''; for (let a = 0; a <= 90; a += 22.5) { const r = a * Math.PI / 180; p += (a ? 'Q' + (Math.cos((a - 11.25) * Math.PI / 180) * rr * 0.9).toFixed(1) + ',' + (Math.sin((a - 11.25) * Math.PI / 180) * rr * 0.9).toFixed(1) + ' ' : 'M') + (Math.cos(r) * rr).toFixed(1) + ',' + (Math.sin(r) * rr).toFixed(1) + ' '; } s += `<path d="${p}" fill="none"/>`; }
+        return `<g stroke="#e8e4f0" stroke-opacity=".6" stroke-width="1" fill="none">${s}</g>`;
+    }
+
+    // Bố cục từng giao diện: trả về chuỗi SVG theo chiều rộng W
+    const DECOR = {
+        christmas: (W) => bunting(W, { string: '#2E7D32', per: 3, sag: 9, seed: 11, anim: 'tw', shape: (i) => SH.bulb(['#E53935', '#FDD835', '#42A5F5', '#FFFFFF', '#66BB6A'][i % 5]) }),
+        winter: (W, L) => snowcap(W, L),
+        new_year: (W) => bunting(W, { string: '#C9A227', per: 3, sag: 8, seed: 5, anim: 'tw', shape: (i) => SH.sparkle(['#FFD54F', '#7986CB', '#FFFFFF', '#F06292'][i % 4]) }),
+        valentine: (W) => bunting(W, { string: '#E91E63', per: 3, sag: 9, seed: 9, anim: 'sw', dur: 4, shape: (i) => SH.heart(['#E91E63', '#F06292', '#C2185B', '#FF80AB'][i % 4]) }),
+        womens_day: (W) => bunting(W, { string: '#43A047', per: 3, sag: 9, seed: 4, anim: 'sw', dur: 4, shape: (i) => SH.flower(['#F06292', '#FF8A65', '#BA68C8', '#FFD54F'][i % 4], '#FFF59D') }),
+        liberation: (W) => bunting(W, { string: '#B71C1C', per: 3, sag: 8, seed: 2, anim: 'sw', dur: 4.5, shape: () => SH.flagStar() }),
+        national_day: (W) => bunting(W, { string: '#B71C1C', per: 3, sag: 8, seed: 2, anim: 'sw', dur: 4.5, shape: () => SH.flagStar() }),
+        hung_kings: (W) => bunting(W, { string: '#B71C1C', per: 3, sag: 8, seed: 6, anim: 'sw', dur: 4.5, shape: (i) => i % 2 ? SH.flagStar() : SH.flag('#FFCD00') }),
+        childrens_day: (W) => bunting(W, { string: '#8d8d8d', per: 3, sag: 8, seed: 8, anim: 'sw', dur: 4, shape: (i) => SH.balloon(['#EF5350', '#42A5F5', '#FFCA28', '#66BB6A', '#AB47BC'][i % 5]) }),
+        teachers_day: (W) => bunting(W, { string: '#43A047', per: 3, sag: 9, seed: 12, anim: 'sw', dur: 4, shape: (i) => i % 3 === 1 ? SH.book(['#1976D2', '#E64A19', '#388E3C'][i % 3]) : SH.flower('#FFCA28', '#6D4C41') }),
+        mid_autumn: (W) => {
+            const n = Math.max(4, Math.round(W / 95)), step = W / n, rand = rng(21);
+            let s = bunting(W, { string: '#8d6e63', per: 0, seed: 1, shape: () => '' }), x = step / 2;
+            for (let i = 0; i < n; i++, x += step) {
+                const len = 8 + rand() * 38;
+                s += `<g transform="translate(${x.toFixed(1)},0)"><line x1="0" y1="0" x2="0" y2="${len.toFixed(0)}" stroke="#8d6e63" stroke-width="1.2"/><g transform="translate(0,${len.toFixed(0)})"><g class="sw" style="--d:${(4 + rand() * 2).toFixed(1)}s;--dl:${(-rand() * 3).toFixed(1)}s">${SH.lantern(i % 2 ? '#FFB300' : '#F57C00', '#FFE082')}</g></g></g>`;
+            }
+            return s + `<g transform="translate(${W - 34},26)"><circle r="12" fill="#FFF3C4" opacity=".95"/><circle cx="4" cy="-3" r="2.6" fill="#F5DE9A"/><circle cx="-4" cy="4" r="2" fill="#F5DE9A"/></g>`;
+        },
+        halloween: (W) => {
+            let s = `<g transform="translate(0,0)">${web()}</g><g transform="translate(${W},0) scale(-1,1)">${web()}</g>`;
+            s += `<g transform="translate(80,0)">${bunting(W - 160, { string: '#6a4c7a', per: 2, sag: 8, seed: 13, anim: 'sw', dur: 4, shape: (i) => i % 2 ? SH.bat() : SH.pumpkin() })}</g>`;
+            return s;
+        },
+        tet: (W) => {
+            const sc = Math.max(0.62, Math.min(1.1, W / 520)), rand = rng(31);
+            let s = branch('#F48FB1', '#FFF59D', '#6D4C41', sc, false, W, 3) + branch('#FFD54F', '#FF8F00', '#6D4C41', sc, true, W, 8);
+            [[0.4, 22], [0.6, 40]].forEach(([k, len], i) => {
+                s += `<g transform="translate(${(W * k).toFixed(1)},0)"><line x1="0" y1="0" x2="0" y2="${len}" stroke="#8d6e63" stroke-width="1.2"/><g transform="translate(0,${len})"><g class="sw" style="--d:${(4 + rand()).toFixed(1)}s;--dl:${(-rand() * 3).toFixed(1)}s">${SH.lantern('#D32F2F', '#FFD54F')}</g></g></g>`;
+            });
+            return s;
+        },
+        spring: (W) => { const sc = Math.max(0.55, Math.min(1, W / 600)); return branch('#F8BBD0', '#FFF59D', '#795548', sc, true, W, 17); },
+        autumn: (W) => {
+            const sc = Math.max(0.7, Math.min(1.1, W / 520));
+            const rand = rng(41); let s = '';
+            const cols = ['#E65100', '#BF360C', '#F9A825', '#8D6E63', '#D84315'];
+            const n = Math.max(5, Math.round(W / 70));
+            for (let i = 0; i < n; i++) {
+                const x = (i + 0.5) * W / n + (rand() - 0.5) * 20, len = 6 + rand() * 24;
+                s += `<g transform="translate(${x.toFixed(1)},0)"><line x1="0" y1="0" x2="0" y2="${len.toFixed(0)}" stroke="#8d6e63" stroke-width="1"/><g transform="translate(0,${len.toFixed(0)}) scale(${(1.15 * sc + rand() * 0.35).toFixed(2)})"><g class="sw" style="--d:${(3 + rand() * 2).toFixed(1)}s;--dl:${(-rand() * 3).toFixed(1)}s">${SH.leaf(cols[i % cols.length])}</g></g></g>`;
+            }
+            return s;
+        }
+    };
+    function snowcap(W, light) {
+        let d = `M0,0 L0,6 `, x = 0, rand = rng(55);
+        while (x < W) { const w = 16 + rand() * 18, h = 5 + rand() * 7; d += `q${(w / 2).toFixed(1)},${h.toFixed(1)} ${w.toFixed(1)},0 `; x += w; }
+        d += `L${x.toFixed(1)},0Z`;
+        return `<path d="${d}" fill="${light ? '#cfe3f5' : '#f4f9ff'}" opacity="${light ? '.95' : '.92'}"/>`;
+    }
+    // hạt nhỏ rơi: Đông/Giáng Sinh = hạt trắng; Xuân/Tết = cánh hoa hồng rất ít
+    const FALL = {
+        winter: { n: 30, kind: 'flake' }, christmas: { n: 36, kind: 'flake' },
+        spring: { n: 8, kind: 'petal', color: '#F8BBD0' }, tet: { n: 10, kind: 'petal', color: '#F8BBD0' }
+    };
+
+    function clearDeco() { if (decoEl) { decoEl.remove(); decoEl = null; } if (fallEl) { fallEl.remove(); fallEl = null; } }
+    function buildDeco(theme) {
+        clearDeco();
+        if (!theme) return;
+        const builder = DECOR[theme.id];
+        if (!styleEl) { styleEl = document.createElement('style'); styleEl.id = 'seasonal-deco-style'; styleEl.textContent = css; document.head.appendChild(styleEl); }
+        const light = isLightUi();
+        const W = Math.max(280, Math.round(window.innerWidth));
+        if (builder) {
+            decoEl = document.createElement('div');
+            decoEl.id = 'seasonal-deco';
+            decoEl.setAttribute('aria-hidden', 'true');
+            decoEl.innerHTML = `<svg viewBox="0 0 ${W} 130" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg">${builder(W, light)}</svg>`;
+            if (!motionAllowed()) decoEl.classList.add('still');
+            if (document.hidden) decoEl.classList.add('paused');
+            document.body.appendChild(decoEl);
+        }
+        const f = FALL[theme.id];
+        if (f && motionAllowed()) {
+            fallEl = document.createElement('div');
+            fallEl.id = 'seasonal-fall';
+            fallEl.setAttribute('aria-hidden', 'true');
+            fallEl.style.setProperty('--sd-flake', f.kind === 'flake' ? (light ? '#9db9d4' : '#ffffff') : f.color);
+            const n = Math.round(f.n * (W >= 900 ? 1.4 : 0.8)), rand = rng(99);
+            for (let i = 0; i < n; i++) {
+                const p = document.createElement('i');
+                if (f.kind === 'petal') p.className = 'petal';
+                const size = f.kind === 'flake' ? 2 + rand() * 3 : 7 + rand() * 4;
+                p.style.width = size.toFixed(1) + 'px'; p.style.height = (f.kind === 'flake' ? size : size * 0.7).toFixed(1) + 'px';
+                p.style.setProperty('--x', (rand() * (W - 8)).toFixed(0) + 'px');
+                p.style.setProperty('--sway', ((rand() - 0.5) * 70).toFixed(0) + 'px');
+                p.style.setProperty('--rot', ((rand() - 0.5) * 300).toFixed(0) + 'deg');
+                p.style.setProperty('--o', (f.kind === 'flake' ? 0.5 + rand() * 0.45 : 0.7).toFixed(2));
+                p.style.setProperty('--dur', (f.kind === 'flake' ? 9 + rand() * 9 : 12 + rand() * 8).toFixed(1) + 's');
+                p.style.setProperty('--delay', (-rand() * 18).toFixed(1) + 's');
+                fallEl.appendChild(p);
+            }
+            if (document.hidden) fallEl.classList.add('paused');
+            document.body.appendChild(fallEl);
+        }
+    }
+    let lastSig = '';
+    const sigOf = () => (current ? current.id : '') + '|' + (motionAllowed() ? 1 : 0) + '|' + (isLightUi() ? 1 : 0) + '|' + Math.round(window.innerWidth / 40);
+    function rebuildIfNeeded(force) { const s = sigOf(); if (force || s !== lastSig) { lastSig = s; buildDeco(current); } }
+
     // ---------- ÁP DỤNG ----------
     function apply(force) {
         const next = resolveActive();
@@ -161,6 +357,7 @@
         document.documentElement.setAttribute('data-seasonal', next ? next.id : '');
         if (changed || force) {
             try { if (typeof applyAccentColor === 'function') applyAccentColor(document.body.classList.contains('fullscreen-active') ? 'dark' : undefined); } catch (e) {}
+            rebuildIfNeeded(true);
         }
         refreshLabels();
     }
@@ -227,8 +424,14 @@
     apply(true);
     // Đổi ngày / quay lại app: xác định lại
     document.addEventListener('visibilitychange', () => {
+        [decoEl, fallEl].forEach(el => { if (el) el.classList.toggle('paused', document.hidden); });
         if (!document.hidden) apply(false);
     });
+    // Đổi kích thước / chế độ sáng-tối / bật giảm chuyển động: dựng lại trang trí cho khớp (gộp lại, không dựng liên tục)
+    let rbTimer = null;
+    const scheduleRebuild = () => { clearTimeout(rbTimer); rbTimer = setTimeout(() => rebuildIfNeeded(false), 250); };
+    window.addEventListener('resize', scheduleRebuild);
+    try { new MutationObserver(scheduleRebuild).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] }); } catch (e) {}
     setInterval(() => apply(false), 30 * 60 * 1000);
     window.addEventListener('storage', (e) => { if (e.key === KEY_ON || e.key === KEY_FORCE) apply(true); });
 })();

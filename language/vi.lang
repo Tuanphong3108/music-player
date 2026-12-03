@@ -889,6 +889,6 @@ settings.backup_pw_wrong=Mật khẩu chưa đúng, thử lại.
 settings.backup_pw_ok_import=Giải mã
 settings.backup_pw_skip_import=Bỏ qua API key
 settings.seasonal=Đổi giao diện theo mùa & sự kiện
-settings.seasonal_desc=Tự đổi màu chủ đạo vào dịp Tết, các ngày lễ Việt Nam, lễ quốc tế (Giáng Sinh, Halloween...) và theo mùa xuân, thu, đông.
+settings.seasonal_desc=Tự đổi màu chủ đạo và trang trí mép trên trang vào dịp Tết, các ngày lễ Việt Nam, lễ quốc tế (Giáng Sinh, Halloween...) và theo mùa xuân, thu, đông.
 dev.flag_seasonal=Giao diện theo mùa & sự kiện
 dev.flag_seasonal_desc=Ép kích hoạt một giao diện. "Theo mùa" là tự động theo ngày.
