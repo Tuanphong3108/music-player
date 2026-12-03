@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Giao diện theo mùa & sự kiện giờ hiển thị đẹp trên PC / màn hình lớn: trang trí tự phóng to theo chiều rộng, hạt rơi nhiều và to hơn, tương thích UI Scale. Ánh sáng mùa hè đổi thành vệt sáng trắng hình cong",
+      "icon": "wb_sunny"
+    },
+    {
       "content": "Mùa hè (tháng 5-7): màn hình chờ có ánh sáng mặt trời và đàn chim bay trước khi chữ trượt lên; thỉnh thoảng dấu + xoay thành mặt trời, tạm đổi Accent Color sang Yellow 5 giây",
       "icon": "wb_sunny"
     },
@@ -227,6 +231,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Seasonal & event themes now look right on PC / large screens: decorations scale with width, more and bigger falling particles, UI Scale aware. Summer light is now a curved white streak",
+      "icon": "wb_sunny"
+    },
     {
       "content": "Summer (May-Jul): the splash screen shows sunlight and a flock of birds before the title slides up; now and then the + turns into a sun and the accent color switches to Yellow for 5 seconds",
       "icon": "wb_sunny"

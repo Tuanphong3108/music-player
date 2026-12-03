@@ -314,12 +314,21 @@
         const builder = DECOR[theme.id];
         if (!styleEl) { styleEl = document.createElement('style'); styleEl.id = 'seasonal-deco-style'; styleEl.textContent = css; document.head.appendChild(styleEl); }
         const light = isLightUi();
-        const W = Math.max(280, Math.round(window.innerWidth));
+        // chiều rộng bố cục thật (an toàn khi trang đang zoom theo UI Scale): đo từ chính lớp trang trí
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:0;pointer-events:none;visibility:hidden';
+        document.body.appendChild(probe);
+        const W = Math.max(280, Math.round(probe.clientWidth || window.innerWidth));
+        probe.remove();
+        // màn hình lớn (PC): phóng to trang trí cho cân đối, giữ mật độ tương đương
+        const k = Math.min(1.6, Math.max(1, W / 900));
         if (builder) {
             decoEl = document.createElement('div');
             decoEl.id = 'seasonal-deco';
             decoEl.setAttribute('aria-hidden', 'true');
-            decoEl.innerHTML = `<svg viewBox="0 0 ${W} 130" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg">${builder(W, light)}</svg>`;
+            decoEl.style.height = Math.round(130 * k) + 'px';
+            const iw = Math.round(W / k);
+            decoEl.innerHTML = `<svg viewBox="0 0 ${iw} 130" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg">${builder(iw, light)}</svg>`;
             if (!motionAllowed()) decoEl.classList.add('still');
             if (document.hidden) decoEl.classList.add('paused');
             document.body.appendChild(decoEl);
@@ -330,11 +339,11 @@
             fallEl.id = 'seasonal-fall';
             fallEl.setAttribute('aria-hidden', 'true');
             fallEl.style.setProperty('--sd-flake', f.kind === 'flake' ? (light ? '#9db9d4' : '#ffffff') : f.color);
-            const n = Math.round(f.n * (W >= 900 ? 1.4 : 0.8)), rand = rng(99);
+            const n = Math.round(f.n * Math.min(2.4, Math.max(0.8, W / 640))), rand = rng(99);
             for (let i = 0; i < n; i++) {
                 const p = document.createElement('i');
                 if (f.kind === 'petal') p.className = 'petal';
-                const size = f.kind === 'flake' ? 2 + rand() * 3 : 7 + rand() * 4;
+                const size = (f.kind === 'flake' ? 2 + rand() * 3 : 7 + rand() * 4) * (W >= 900 ? 1.25 : 1);
                 p.style.width = size.toFixed(1) + 'px'; p.style.height = (f.kind === 'flake' ? size : size * 0.7).toFixed(1) + 'px';
                 p.style.setProperty('--x', (rand() * (W - 8)).toFixed(0) + 'px');
                 p.style.setProperty('--sway', ((rand() - 0.5) * 70).toFixed(0) + 'px');
@@ -349,7 +358,7 @@
         }
     }
     let lastSig = '';
-    const sigOf = () => (current ? current.id : '') + '|' + (motionAllowed() ? 1 : 0) + '|' + (isLightUi() ? 1 : 0) + '|' + Math.round(window.innerWidth / 40);
+    const sigOf = () => (current ? current.id : '') + '|' + (motionAllowed() ? 1 : 0) + '|' + (isLightUi() ? 1 : 0) + '|' + Math.round(((document.documentElement.clientWidth || window.innerWidth)) / 40);
     function rebuildIfNeeded(force) { const s = sigOf(); if (force || s !== lastSig) { lastSig = s; buildDeco(current); } }
 
     // ---------- ÁP DỤNG ----------
@@ -467,9 +476,8 @@
     #lo-sun { display: grid; place-items: center; }
     #lo-sun .glow { position: absolute; width: min(120vw, 760px); aspect-ratio: 1; border-radius: 50%; opacity: 0;
         background: radial-gradient(circle, rgba(255,240,170,.8) 0%, rgba(255,193,7,.4) 26%, rgba(255,152,0,.15) 50%, rgba(255,152,0,0) 70%); }
-    #lo-sun .rays { position: absolute; width: min(150vw, 980px); aspect-ratio: 1; border-radius: 50%; opacity: 0;
-        background: repeating-conic-gradient(from 0deg, rgba(255,226,140,.26) 0deg 3deg, rgba(255,226,140,0) 3deg 14deg);
-        -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 35%, transparent 68%); mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 35%, transparent 68%); }
+    #lo-sun .streak { position: absolute; left: 50%; top: 50%; width: min(150vw, 1500px); height: auto; transform: translate(-50%, -50%); overflow: visible; opacity: 0; }
+    #lo-sun .streak path { fill: none; stroke-linecap: round; }
     #loading-overlay.done #lo-sun, #loading-overlay.done #lo-birds { transform: translateY(-110vh); transition: transform .65s cubic-bezier(.5,0,.85,.3); }
     #lo-birds .bird { position: absolute; left: 0; top: 0; width: 36px; height: 20px; overflow: visible; will-change: transform; }
     #lo-birds .bird path { fill: none; stroke: var(--bird, #fff1c9); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
@@ -477,9 +485,8 @@
     @keyframes loFlap { from { d: path("M0,3 Q6,-6 13,4 Q20,-6 26,3"); } to { d: path("M0,1 Q6,7 13,3 Q20,7 26,1"); } }
     #sun-fx { position: fixed; z-index: 901; pointer-events: none; width: 190px; height: 190px; margin: -95px 0 0 -95px; opacity: 0; }
     #sun-fx .g { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255,230,120,.75) 0%, rgba(255,193,7,.35) 34%, rgba(255,152,0,0) 68%); }
-    #sun-fx .r { position: absolute; inset: 0; border-radius: 50%;
-        background: repeating-conic-gradient(from 0deg, rgba(255,214,79,.7) 0deg 4deg, rgba(255,214,79,0) 4deg 18deg);
-        -webkit-mask-image: radial-gradient(circle, transparent 0%, transparent 22%, #000 30%, rgba(0,0,0,.4) 55%, transparent 70%); mask-image: radial-gradient(circle, transparent 0%, transparent 22%, #000 30%, rgba(0,0,0,.4) 55%, transparent 70%); }
+    #sun-fx .r { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 12px rgba(255,236,160,.8)); }
+    #sun-fx .r path { fill: none; stroke: #fff; stroke-linecap: round; }
     .sun-ico-on { color: #FFB300 !important; text-shadow: 0 0 10px rgba(255,193,7,.9), 0 0 22px rgba(255,152,0,.6); }`;
     let sunStyleEl = null;
     const ensureSunStyle = () => { if (sunStyleEl) return; sunStyleEl = document.createElement('style'); sunStyleEl.id = 'seasonal-sun-style'; sunStyleEl.textContent = sunCss; document.head.appendChild(sunStyleEl); };
@@ -492,7 +499,14 @@
             ensureSunStyle();
             const light = isLightUi();
             const sun = document.createElement('div'); sun.id = 'lo-sun';
-            sun.innerHTML = '<div class="rays"></div><div class="glow"></div>';
+            sun.innerHTML = '<div class="glow"></div>'
+                + '<svg class="streak" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">'
+                + '<defs><linearGradient id="loSg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+                + '<filter id="loSb" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="9"/></filter></defs>'
+                + '<path d="M40,430 Q500,40 960,330" pathLength="1" stroke="url(#loSg)" stroke-width="26" filter="url(#loSb)" stroke-dasharray="1" stroke-dashoffset="1"/>'
+                + '<path d="M40,430 Q500,40 960,330" pathLength="1" stroke="url(#loSg)" stroke-width="5" stroke-dasharray="1" stroke-dashoffset="1"/>'
+                + '<path d="M170,500 Q520,200 880,400" pathLength="1" stroke="url(#loSg)" stroke-width="2.5" stroke-dasharray="1" stroke-dashoffset="1" opacity=".7"/>'
+                + '</svg>';
             const birds = document.createElement('div'); birds.id = 'lo-birds';
             birds.style.setProperty('--bird', light ? '#6d4c1f' : '#fff1c9');
             const H = window.innerHeight, W = window.innerWidth;
@@ -514,9 +528,11 @@
                 ], { duration: 2700, easing: 'linear', fill: 'forwards' });
             });
             loader.appendChild(sun); loader.appendChild(birds);
-            const glow = sun.querySelector('.glow'), rays = sun.querySelector('.rays');
+            const glow = sun.querySelector('.glow'), streak = sun.querySelector('.streak');
             glow.animate([{ opacity: 0, transform: 'scale(.35)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 950, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
-            rays.animate([{ opacity: 0, transform: 'rotate(0deg) scale(.5)' }, { opacity: 1, transform: 'rotate(40deg) scale(1)' }], { duration: 2000, easing: 'ease-out', fill: 'forwards' });
+            streak.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1 }], { duration: 2000, fill: 'forwards' });
+            sun.querySelectorAll('.streak path').forEach((pa, i) => pa.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1500 + i * 200, delay: i * 120, easing: 'cubic-bezier(.3,.6,.2,1)', fill: 'forwards' }));
+            streak.animate([{ transform: 'translate(-50%,-50%) rotate(-4deg)' }, { transform: 'translate(-50%,-50%) rotate(3deg)' }], { duration: 2000, easing: 'ease-out', fill: 'forwards' });
             return 2000;
         } catch (e) { return 0; }
     };
@@ -552,7 +568,11 @@
             const r = ico.getBoundingClientRect();
             const fx = document.createElement('div'); fx.id = 'sun-fx';
             fx.style.left = (r.left + r.width / 2) + 'px'; fx.style.top = (r.top + r.height / 2) + 'px';
-            fx.innerHTML = '<div class="g"></div><div class="r"></div>';
+            fx.innerHTML = '<div class="g"></div><svg class="r" viewBox="-100 -100 200 200" xmlns="http://www.w3.org/2000/svg">'
+                + '<path d="M-62,-30 A70,70 0 0 1 20,-67" stroke-width="3.2" opacity=".95"/>'
+                + '<path d="M62,30 A70,70 0 0 1 -20,67" stroke-width="3.2" opacity=".95"/>'
+                + '<path d="M-78,18 A80,80 0 0 0 -30,74" stroke-width="1.8" opacity=".7"/>'
+                + '<path d="M78,-18 A80,80 0 0 0 30,-74" stroke-width="1.8" opacity=".7"/></svg>';
             document.body.appendChild(fx);
             const rays = fx.querySelector('.r');
             fx.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
