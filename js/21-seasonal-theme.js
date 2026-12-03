@@ -533,12 +533,12 @@
         const id = 'cr' + (++crId), cut = R * 0.07, k = R / 300;
         const body = `<circle r="${R}" fill="url(#${id}g)"/><circle r="${(R * 0.95).toFixed(1)}" fill="none" stroke="#fff" stroke-width="${(R * 0.12).toFixed(1)}" stroke-dasharray="${(1.1 * k + .3).toFixed(2)} ${(4.6 * k + .4).toFixed(2)}" opacity=".55"/>`;
         let ghosts = '';
-        if (hex) ghosts = [[-.42, .30, 20], [-.62, .46, 12], [-.2, .15, 9]].map(([a, b, r]) => `<polygon points="${[0,1,2,3,4,5].map(i => (a * R + Math.cos(i * Math.PI / 3) * r * k * 1.6).toFixed(1) + ',' + (b * R + Math.sin(i * Math.PI / 3) * r * k * 1.6).toFixed(1)).join(' ')}" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.55)" stroke-width="${(1.6 * k + .3).toFixed(1)}"/>`).join('');
+        if (hex) ghosts = [[-.42, .30, 20], [-.62, .46, 12], [-.2, .15, 9]].map(([a, b, r]) => `<polygon points="${[0,1,2,3,4,5].map(i => (a * R + Math.cos(i * Math.PI / 3) * r * k * 1.6).toFixed(1) + ',' + (b * R + Math.sin(i * Math.PI / 3) * r * k * 1.6).toFixed(1)).join(' ')}" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.3)" stroke-width="${(1.6 * k + .3).toFixed(1)}"/>`).join('');
         return `<svg class="${cls}" viewBox="${-R * 1.3} ${-R * 1.3} ${R * 2.6} ${R * 2.6}" xmlns="http://www.w3.org/2000/svg">`
             + `<defs><radialGradient id="${id}g"><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset=".96" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff"/></radialGradient>`
             + `<mask id="${id}m" maskUnits="userSpaceOnUse" x="${-R * 1.3}" y="${-R * 1.3}" width="${R * 2.6}" height="${R * 2.6}"><circle r="${R}" fill="#fff"/><circle cx="${(cut * 1.5).toFixed(1)}" cy="${(-cut).toFixed(1)}" r="${(R * 1.01).toFixed(1)}" fill="#000"/></mask>`
-            + `<filter id="${id}b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${(R * 0.035).toFixed(1)}"/></filter></defs>`
-            + `<g mask="url(#${id}m)"><g filter="url(#${id}b)">${body}</g><g opacity=".55">${body}</g></g>${ghosts}</svg>`;
+            + `<filter id="${id}s" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${(R * 0.012).toFixed(1)}"/></filter><filter id="${id}b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${(R * 0.05).toFixed(1)}"/></filter></defs>`
+            + `<g filter="url(#${id}b)" opacity=".95"><g mask="url(#${id}m)">${body}</g></g><g opacity=".3" filter="url(#${id}s)"><g mask="url(#${id}m)">${body}</g></g>${ghosts}</svg>`;
     }
     // --- Dấu + (nút Thêm nhạc trên thanh trên, và nút + lớn khi chưa có nhạc) xoay thành mặt trời ---
     let sunBusy = false, sunTimer = null;
