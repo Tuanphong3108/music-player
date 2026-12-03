@@ -125,6 +125,14 @@
 
   /* Settings slide */
   .set-card { background:var(--surface-1); border-radius:28px; padding:20px 22px; display:flex; flex-direction:column; gap:14px; }
+  .gs-seas { cursor:pointer; user-select:none; flex-direction:row; align-items:center; gap:14px; text-align:left; border:none; font-family:inherit; color:inherit; width:100%; }
+  .gs-seas .txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .gs-seas .txt b { font-size:16px; font-weight:800; }
+  .gs-seas .txt span { font-size:13px; line-height:1.4; color:var(--on-surface-variant); }
+  .gs-sw { flex:none; position:relative; width:52px; height:32px; border-radius:16px; background:var(--surface-variant); border:2px solid var(--outline); transition:background .2s,border-color .2s; }
+  .gs-sw::after { content:''; position:absolute; top:50%; left:6px; width:16px; height:16px; margin-top:-8px; border-radius:50%; background:var(--outline); transition:left .2s,width .2s,height .2s,margin-top .2s,background .2s; }
+  .gs-seas.on .gs-sw { background:var(--primary); border-color:var(--primary); }
+  .gs-seas.on .gs-sw::after { left:24px; width:24px; height:24px; margin-top:-12px; background:var(--on-primary, #fff); }
   .set-head { display:flex; align-items:center; gap:12px; }
   .set-head .ico { width:40px; height:40px; border-radius:14px; background:var(--primary-container); color:var(--on-primary-container); display:grid; place-items:center; font-size:22px; }
   .set-head h3 { margin:0; font-size:16px; font-weight:800; } .set-head p { margin:2px 0 0; font-size:12px; color:var(--on-surface-variant); }
@@ -845,6 +853,10 @@
             <button class="icon-btn" id="scale-reset" title="100%"><span class="ms">restart_alt</span></button>
           </div>
         </div>
+        <button type="button" class="set-card wide gs-seas" id="gs-seas-pc">
+          <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms">celebration</span></div><div class="txt"><b data-i="seas_t">Chủ đề theo mùa &amp; sự kiện</b><span data-i="seas_d">Tự đổi màu và trang trí trang vào dịp Tết, ngày lễ và theo mùa. Có thể đổi lại trong Cài đặt.</span></div></div>
+          <div class="gs-sw"></div>
+        </button>
       </div>
     </div></section>
 
@@ -1046,6 +1058,10 @@
           <div class="tc-radio"><span class="ms">check</span></div>
         </button>
       </div>
+      <button type="button" class="set-card gs-seas" id="gs-seas-and" style="margin-top:14px;">
+        <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms">celebration</span></div><div class="txt"><b data-i="seas_t">Chủ đề theo mùa &amp; sự kiện</b><span data-i="seas_d">Tự đổi màu và trang trí trang vào dịp Tết, ngày lễ và theo mùa. Có thể đổi lại trong Cài đặt.</span></div></div>
+        <div class="gs-sw"></div>
+      </button>
     </div></section>
 
     <!-- Step 7: Battery Optimization -->
@@ -1217,6 +1233,8 @@
       and_dir_modal_sub:'Mặc định tất cả thư mục đều được cho phép. Chạm vào thư mục để loại trừ khỏi quá trình quét nhạc.',
       and_dir_empty:'Không tìm thấy thư mục chứa nhạc nào trên thiết bị.',
       and_dir_tracks:'{n} bài hát',
+      seas_t:'Chủ đề theo mùa & sự kiện',
+      seas_d:'Tự đổi màu và trang trí trang vào dịp Tết, ngày lễ và theo mùa. Có thể đổi lại trong Cài đặt.',
       and_theme_t:'Giao diện ứng dụng',
       and_theme_d:'Chọn tông màu nền bạn thích trước khi bắt đầu khám phá thư viện nhạc.',
       and_theme_dark_d:'Giao diện tối Material 3 dịu mắt và tiết kiệm pin.',
@@ -1309,6 +1327,8 @@
       and_dir_modal_sub:'Everything is allowed by default. Tap a folder to mark it as excluded from scans.',
       and_dir_empty:'No audio folders found on this device.',
       and_dir_tracks:'{n} tracks',
+      seas_t:'Seasonal & event themes',
+      seas_d:'Automatically changes the color and decorates the page for Tết, holidays and the seasons. You can change it later in Settings.',
       and_theme_t:'App Theme',
       and_theme_d:'Pick the look you want before you start exploring your library.',
       and_theme_dark_d:'The default Material 3 dark look for Media Player.',
@@ -1351,6 +1371,7 @@
     theme: 'dark',
     accent: isAndroidApp ? 'system' : 'purple',
     scale: 100,
+    seasonal: true,
     parentScale: 1,
     accents: null,
     systemAccent: null,
@@ -1360,7 +1381,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ step: st.step, lang: st.lang, theme: st.theme, accent: st.accent, scale: st.scale })); } catch (e) {} }
+  function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ step: st.step, lang: st.lang, theme: st.theme, accent: st.accent, scale: st.scale, seasonal: st.seasonal })); } catch (e) {} }
   function loadDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)) || null; } catch (e) { return null; } }
   function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 
@@ -1542,6 +1563,7 @@
     var nm = $('#sw-name'); if (nm) nm.textContent = T[st.lang].acc[st.accent] || st.accent;
     $$('#seg-theme button').forEach(function (b) { b.classList.toggle('sel', b.dataset.theme === st.theme); });
     $$('.and-theme-card').forEach(function (c) { c.classList.toggle('sel', c.dataset.andTheme === st.theme); });
+    $$('.gs-seas').forEach(function (c) { c.classList.toggle('on', !!st.seasonal); c.setAttribute('aria-pressed', st.seasonal ? 'true' : 'false'); });
   }
   function applyScale() {
     if (isAndroid) return;
@@ -1666,7 +1688,7 @@
     if (ab && typeof ab.setSetupDoneNative === 'function') {
       try { ab.setSetupDoneNative(true); } catch (e) {}
     }
-    toParent({ type: 'gs-done', openGuide: !!openGuide, settings: { lang: st.lang, theme: st.theme, accent: outAccent, scale: st.scale, scanLibrary: isAndroidApp } });
+    toParent({ type: 'gs-done', openGuide: !!openGuide, settings: { lang: st.lang, theme: st.theme, accent: outAccent, scale: st.scale, seasonal: st.seasonal, scanLibrary: isAndroidApp } });
   }
 
   /* ---------- PC Events ---------- */
@@ -1804,6 +1826,9 @@
       reader.readAsText(file, 'UTF-8');
     });
   }
+  $$('.gs-seas').forEach(function (b) {
+    b.addEventListener('click', function () { st.seasonal = !st.seasonal; applyPalette(); saveDraft(); });
+  });
   $$('.and-theme-card').forEach(function (card) {
     card.addEventListener('click', function () {
       st.theme = card.dataset.andTheme;
@@ -1965,6 +1990,7 @@
       st.theme = (draft && draft.theme) || d.theme || 'dark';
       st.accent = (draft && draft.accent) || d.accent || (isAndroidApp ? 'system' : 'purple');
       st.scale = (draft && draft.scale) || d.scale || 100;
+      st.seasonal = draft && typeof draft.seasonal === 'boolean' ? draft.seasonal : (typeof d.seasonal === 'boolean' ? d.seasonal : true);
       st.permGateOnly = !!d.permGateOnly;
       var targetStep = st.permGateOnly ? 2 : (draft && typeof draft.step === 'number' ? Math.min(draft.step, TOTAL - 1) : 0);
       if (targetStep > 0 && document.documentElement.classList.contains('gs-intro')) {

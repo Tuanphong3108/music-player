@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Getting Started có công tắc Chủ đề theo mùa & sự kiện (bước chọn giao diện / Cài đặt nhanh); mục Giao diện theo mùa trong Flags trên điện thoại mở bottom sheet thay cho dropdown",
+      "icon": "celebration"
+    },
+    {
       "content": "Giao diện theo mùa & sự kiện: Tết Nguyên Đán (lịch âm), ngày lễ Việt Nam, lễ quốc tế và mùa xuân/thu/đông, mỗi dịp một màu chủ đạo và bộ trang trí riêng (dây đèn, cờ, đèn lồng, cành hoa...; tuyết rơi cho mùa đông). Bật/tắt trong Cài đặt > Giao diện; ép kích hoạt trong Flags/Experimental",
       "icon": "celebration"
     },
@@ -207,6 +211,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Getting Started now has a Seasonal & event themes switch (theme step / Quick Settings); the Flags seasonal option on phones opens a bottom sheet instead of a dropdown",
+      "icon": "celebration"
+    },
     {
       "content": "Seasonal & event themes: Tết (lunar calendar), Vietnamese holidays, international holidays and spring/autumn/winter, each with its own accent color and decorations (lights, bunting, lanterns, blossoms...; snow for winter). Toggle in Settings > Appearance; force one in Flags/Experimental",
       "icon": "celebration"

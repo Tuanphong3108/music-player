@@ -319,6 +319,11 @@
                 settingAccent.value = cfg.accent;
                 applyAccentColor();
             }
+            if (typeof cfg.seasonal === 'boolean') {
+                gsStore.set('settings_seasonal', cfg.seasonal ? 'true' : 'false');
+                const sSw = document.getElementById('setting-seasonal-theme'); if (sSw) sSw.selected = cfg.seasonal;
+                try { if (typeof window.__applySeasonalTheme === 'function') window.__applySeasonalTheme(true); } catch (e) {}
+            }
             const sc = parseInt(cfg.scale, 10);
             if (sc >= 50 && sc <= 200) {
                 gsStore.set('settings_ui_scale', String(sc));
@@ -350,6 +355,7 @@
                 theme: settings.theme,
                 accent: settings.accent,
                 scale: sc,
+                seasonal: gsStore.get('settings_seasonal') !== 'false',
                 parentScale: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1,
                 accents: JSON.parse(JSON.stringify(accents)),
                 isAndroidDevice: !!window.IS_ANDROID_DEVICE,

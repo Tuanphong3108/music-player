@@ -403,16 +403,50 @@
                 apply(true);
             });
         }
+        // Flags (giao diện điện thoại): thay dropdown bằng nút dạng "pill" mở bottom sheet, giống các mục khác trong Cài đặt
+        const flagSel = document.getElementById('setting-flag-seasonal');
+        if (flagSel && !flagSel.__pill) {
+            const pill = document.createElement('button');
+            pill.type = 'button'; pill.id = 'flag-seas-pill'; pill.className = 'st-pill';
+            pill.innerHTML = '<span class="st-pill-t"></span><span class="material-symbols-rounded">expand_more</span>';
+            flagSel.after(pill); flagSel.__pill = pill;
+            const layout = () => {
+                const m = document.documentElement.classList.contains('m-ui') && typeof window.__openSheetItems === 'function';
+                pill.style.display = m ? 'inline-flex' : 'none';
+                flagSel.style.display = m ? 'none' : '';
+                const opt = forced() === 'auto' ? null : byId(forced());
+                pill.querySelector('.st-pill-t').textContent = opt ? nameOf(opt) : (isEn() ? 'Seasonal (default)' : 'Theo mùa (mặc định)');
+            };
+            pill.addEventListener('click', () => {
+                const cur = forced();
+                const items = [{ label: isEn() ? 'Seasonal (default)' : 'Theo mùa (mặc định)', selected: cur === 'auto', pick: () => choose('auto') }]
+                    .concat(THEMES.map(t => ({ label: nameOf(t), selected: cur === t.id, pick: () => choose(t.id) })));
+                window.__openSheetItems(isEn() ? 'Seasonal & event theme' : 'Giao diện theo mùa & sự kiện', items);
+            });
+            function choose(v) {
+                try { localStorage.setItem(KEY_FORCE, v); } catch (e) {}
+                ['setting-flag-seasonal', 'setting-exp-seasonal'].forEach(o => { const x = document.getElementById(o); if (x) { try { x.value = v; } catch (e) {} } });
+                apply(true); layout();
+            }
+            flagSel.__layout = layout;
+            layout();
+            try { new MutationObserver(layout).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+        }
         ['setting-flag-seasonal', 'setting-exp-seasonal'].forEach((id) => {
             const sel = document.getElementById(id);
             if (!sel || sel.__bound) return;
             sel.__bound = true;
             fillSelect(sel);
-            const sync = () => { try { sel.value = forced(); } catch (e) {} };
-            setTimeout(sync, 0);
+            const sync = () => {
+                try { sel.value = forced(); } catch (e) {}
+                // pill của Cài đặt (giao diện điện thoại) được tạo trước khi danh sách mục có mặt: cập nhật chữ cho nó
+                if (sel._pill) { const f = forced(), t = f === 'auto' ? null : byId(f); const el = sel._pill.querySelector('.st-pill-t'); if (el) el.textContent = t ? nameOf(t) : (isEn() ? 'Seasonal (default)' : 'Theo mùa (mặc định)'); }
+            };
+            setTimeout(sync, 0); setTimeout(sync, 800);
             sel.addEventListener('change', () => {
                 try { localStorage.setItem(KEY_FORCE, sel.value || 'auto'); } catch (e) {}
                 ['setting-flag-seasonal', 'setting-exp-seasonal'].forEach(o => { const x = document.getElementById(o); if (x && x !== sel) { try { x.value = sel.value; } catch (e) {} } });
+                sync(); const fs = document.getElementById('setting-flag-seasonal'); if (fs && fs.__layout) fs.__layout();
                 apply(true);
             });
         });
