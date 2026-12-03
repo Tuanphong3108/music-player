@@ -446,7 +446,22 @@
     function pruneHistoryInPlace(arr) {
         // Unlimited retention: never drop old events or cap total count
         if (!Array.isArray(arr) || !arr.length) return [];
-        return arr;
+        // Gộp bản ghi "đuôi" trùng (cùng bài + cùng mốc bắt đầu với bản ghi lượt phát ngay trước) vào lượt phát đó:
+        // trước đây mỗi lượt nghe bị ghi 2 bản (lượt phát p:1 + bản chốt phiên) làm số Plays bị nhân đôi
+        let dup = false;
+        for (let i = 1; i < arr.length; i++) {
+            const a = arr[i], b = arr[i - 1];
+            if (a && b && !a.p && a.k === b.k && a.ts === b.ts) { dup = true; break; }
+        }
+        if (!dup) return arr;
+        const out = [];
+        for (let i = 0; i < arr.length; i++) {
+            const a = arr[i], b = out[out.length - 1];
+            if (a && b && !a.p && a.k === b.k && a.ts === b.ts) {
+                b.sec = Math.min(7200, (b.sec || 0) + (a.sec || 0));
+            } else out.push(a);
+        }
+        return out;
     }
 
     function hasNativeHistoryStore() {
@@ -652,7 +667,10 @@
             const now = Date.now();
             // Merge if last event is same track within 15s (avoid duplicate on seek/pause)
             const last = hist[hist.length - 1];
-            if (last && last.k === sessionTrackKey && (now - (last.ts || 0)) < 15000 && sec < 10) {
+            if (last && last.k === sessionTrackKey && last.p && sessionStartedAt && last.ts === sessionStartedAt) {
+                // Phiên này đã có bản ghi lượt phát (p:1) ở đầu phiên: cộng thêm giây vào đó, không tạo thêm một "lượt phát" nữa
+                last.sec = Math.min(7200, (last.sec || 0) + Math.max(0, sec));
+            } else if (last && last.k === sessionTrackKey && (now - (last.ts || 0)) < 15000 && sec < 10) {
                 last.sec = (last.sec || 0) + Math.max(0, sec);
                 last.ts = now;
             } else if (sec >= 2) {

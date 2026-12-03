@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Sửa lỗi Thống kê nghe nhạc đếm dư số lượt phát (mỗi lượt nghe bị ghi 2 lần); dữ liệu cũ tự được gộp lại",
+      "icon": "query_stats"
+    },
+    {
       "content": "Sửa lỗi nhạc bị tự tạm dừng oan khi quay lại app hoặc khi đổi bài",
       "icon": "play_arrow"
     },
@@ -199,6 +203,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed Listening Stats over-counting plays (each listen was logged twice); old data is merged automatically",
+      "icon": "query_stats"
+    },
     {
       "content": "Fixed music being paused by mistake when returning to the app or switching tracks",
       "icon": "play_arrow"
