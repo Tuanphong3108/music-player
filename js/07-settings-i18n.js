@@ -356,7 +356,7 @@
                 accent: settings.accent,
                 scale: sc,
                 seasonalEv: (gsStore.get('settings_seasonal_events') || gsStore.get('settings_seasonal')) !== 'false',
-                seasonalSe: (gsStore.get('settings_seasonal_season') || gsStore.get('settings_seasonal')) !== 'false',
+                seasonalSe: gsStore.get('settings_seasonal_season') === 'true',
                 parentScale: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1,
                 accents: JSON.parse(JSON.stringify(accents)),
                 isAndroidDevice: !!window.IS_ANDROID_DEVICE,

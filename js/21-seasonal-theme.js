@@ -8,7 +8,7 @@
     'use strict';
 
     const KEY_EV = 'settings_seasonal_events';   // 'false' = tắt; mặc định bật (sự kiện: đổi màu + trang trí)
-    const KEY_SE = 'settings_seasonal_season';   // 'false' = tắt; mặc định bật (mùa: chỉ trang trí)
+    const KEY_SE = 'settings_seasonal_season';   // 'true' = bật; mặc định TẮT (mùa: chỉ trang trí)
     const KEY_OLD = 'settings_seasonal';         // khoá cũ (một công tắc chung) — dùng làm giá trị khởi đầu
     const KEY_FORCE = 'mp_flag_seasonal_force';  // 'auto' | id giao diện
 
@@ -147,7 +147,8 @@
 
     // ---------- TRẠNG THÁI ----------
     const flagOn = (k) => { try { const v = localStorage.getItem(k); return (v === null ? localStorage.getItem(KEY_OLD) : v) !== 'false'; } catch (e) { return true; } };
-    const eventsOn = () => flagOn(KEY_EV), seasonOn = () => flagOn(KEY_SE);
+    const eventsOn = () => flagOn(KEY_EV);
+    const seasonOn = () => { try { return localStorage.getItem(KEY_SE) === 'true'; } catch (e) { return false; } };   // mặc định TẮT
     const forced = () => { try { return localStorage.getItem(KEY_FORCE) || 'auto'; } catch (e) { return 'auto'; } };
     let current = null;
 

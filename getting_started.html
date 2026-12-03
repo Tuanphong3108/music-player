@@ -1384,7 +1384,7 @@
     accent: isAndroidApp ? 'system' : 'purple',
     scale: 100,
     seasonalEv: true,
-    seasonalSe: true,
+    seasonalSe: false,
     parentScale: 1,
     accents: null,
     systemAccent: null,
@@ -2004,7 +2004,7 @@
       st.accent = (draft && draft.accent) || d.accent || (isAndroidApp ? 'system' : 'purple');
       st.scale = (draft && draft.scale) || d.scale || 100;
       st.seasonalEv = draft && typeof draft.seasonalEv === 'boolean' ? draft.seasonalEv : (typeof d.seasonalEv === 'boolean' ? d.seasonalEv : true);
-      st.seasonalSe = draft && typeof draft.seasonalSe === 'boolean' ? draft.seasonalSe : (typeof d.seasonalSe === 'boolean' ? d.seasonalSe : true);
+      st.seasonalSe = draft && typeof draft.seasonalSe === 'boolean' ? draft.seasonalSe : (typeof d.seasonalSe === 'boolean' ? d.seasonalSe : false);
       st.permGateOnly = !!d.permGateOnly;
       var targetStep = st.permGateOnly ? 2 : (draft && typeof draft.step === 'number' ? Math.min(draft.step, TOTAL - 1) : 0);
       if (targetStep > 0 && document.documentElement.classList.contains('gs-intro')) {

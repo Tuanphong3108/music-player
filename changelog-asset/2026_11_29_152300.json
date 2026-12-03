@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "\"Đổi chủ đề dựa trên mùa\" giờ mặc định Tắt (sự kiện vẫn mặc định Bật)",
+      "icon": "toggle_off"
+    },
+    {
       "content": "Splash theo mùa: Xuân có cánh hoa đào bay và ánh bình minh, Thu có lá vàng rơi và nắng dịu, Đông có tuyết nhẹ, ánh trăng và tông lạnh (Hè giữ nắng trắng uốn cong + đàn chim)",
       "icon": "ac_unit"
     },
@@ -239,6 +243,10 @@
     }
   ],
   "en": [
+    {
+      "content": "\"Change theme by season\" is now Off by default (events stay On by default)",
+      "icon": "toggle_off"
+    },
     {
       "content": "Seasonal splash: Spring has drifting blossom petals and dawn light, Autumn has falling leaves and soft sunlight, Winter has light snow, moonlight and cool tones (Summer keeps the white curved sun and birds)",
       "icon": "ac_unit"
