@@ -319,9 +319,9 @@
                 settingAccent.value = cfg.accent;
                 applyAccentColor();
             }
-            if (typeof cfg.seasonal === 'boolean') {
-                gsStore.set('settings_seasonal', cfg.seasonal ? 'true' : 'false');
-                const sSw = document.getElementById('setting-seasonal-theme'); if (sSw) sSw.selected = cfg.seasonal;
+            if (typeof cfg.seasonalEv === 'boolean' || typeof cfg.seasonalSe === 'boolean') {
+                if (typeof cfg.seasonalEv === 'boolean') { gsStore.set('settings_seasonal_events', cfg.seasonalEv ? 'true' : 'false'); const x = document.getElementById('setting-seasonal-events'); if (x) x.selected = cfg.seasonalEv; }
+                if (typeof cfg.seasonalSe === 'boolean') { gsStore.set('settings_seasonal_season', cfg.seasonalSe ? 'true' : 'false'); const x = document.getElementById('setting-seasonal-season'); if (x) x.selected = cfg.seasonalSe; }
                 try { if (typeof window.__applySeasonalTheme === 'function') window.__applySeasonalTheme(true); } catch (e) {}
             }
             const sc = parseInt(cfg.scale, 10);
@@ -355,7 +355,8 @@
                 theme: settings.theme,
                 accent: settings.accent,
                 scale: sc,
-                seasonal: gsStore.get('settings_seasonal') !== 'false',
+                seasonalEv: (gsStore.get('settings_seasonal_events') || gsStore.get('settings_seasonal')) !== 'false',
+                seasonalSe: (gsStore.get('settings_seasonal_season') || gsStore.get('settings_seasonal')) !== 'false',
                 parentScale: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1,
                 accents: JSON.parse(JSON.stringify(accents)),
                 isAndroidDevice: !!window.IS_ANDROID_DEVICE,

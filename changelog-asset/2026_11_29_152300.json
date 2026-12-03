@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Tách công tắc thành \"Đổi chủ đề dựa trên sự kiện\" và \"Đổi chủ đề dựa trên mùa\" (cả trong Cài đặt và Getting Started). Splash mùa hè: nền sáng dần, chữ Media Player nằm trên lớp ánh sáng và chuyển vàng trước khi trượt lên",
+      "icon": "celebration"
+    },
+    {
       "content": "Giao diện theo mùa & sự kiện giờ hiển thị đẹp trên PC / màn hình lớn: trang trí tự phóng to theo chiều rộng, hạt rơi nhiều và to hơn, tương thích UI Scale. Ánh sáng mùa hè đổi thành vầng sáng trắng hình lưỡi liềm kiểu lens flare",
       "icon": "wb_sunny"
     },
@@ -231,6 +235,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Split the switch into \"Change theme by events\" and \"Change theme by season\" (Settings and Getting Started). Summer splash: background brightens, the Media Player title sits above the light and turns yellow before sliding up",
+      "icon": "celebration"
+    },
     {
       "content": "Seasonal & event themes now look right on PC / large screens: decorations scale with width, more and bigger falling particles, UI Scale aware. Summer light is now a white crescent lens flare",
       "icon": "wb_sunny"

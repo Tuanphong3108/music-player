@@ -7,7 +7,9 @@
 (function initSeasonalTheme() {
     'use strict';
 
-    const KEY_ON = 'settings_seasonal';          // 'false' = tắt; mặc định bật
+    const KEY_EV = 'settings_seasonal_events';   // 'false' = tắt; mặc định bật (sự kiện: đổi màu + trang trí)
+    const KEY_SE = 'settings_seasonal_season';   // 'false' = tắt; mặc định bật (mùa: chỉ trang trí)
+    const KEY_OLD = 'settings_seasonal';         // khoá cũ (một công tắc chung) — dùng làm giá trị khởi đầu
     const KEY_FORCE = 'mp_flag_seasonal_force';  // 'auto' | id giao diện
 
     // ---------- LỊCH ÂM VIỆT NAM (thuật toán Hồ Ngọc Đức, múi giờ +7) ----------
@@ -133,26 +135,26 @@
     };
     const nameOf = (t) => (isEn() ? t.en : t.vi);
 
-    function detect(date) {
+    function detect(date, filtered) {
         const d = date || new Date();
         const s = { d: d.getDate(), m: d.getMonth() + 1, y: d.getFullYear() };
         let l = { d: 0, m: 0, y: 0, leap: 0 };
         try { l = solarToLunar(s.d, s.m, s.y, 7); } catch (e) {}
-        for (const t of THEMES) { try { if (t.test(s, l)) return t; } catch (e) {} }
+        for (const t of THEMES) { try { if (filtered && (t.season ? !seasonOn() : !eventsOn())) continue; if (t.test(s, l)) return t; } catch (e) {} }
         return null;
     }
     window.__seasonalDetect = detect;
 
     // ---------- TRẠNG THÁI ----------
-    const enabled = () => { try { return localStorage.getItem(KEY_ON) !== 'false'; } catch (e) { return true; } };
+    const flagOn = (k) => { try { const v = localStorage.getItem(k); return (v === null ? localStorage.getItem(KEY_OLD) : v) !== 'false'; } catch (e) { return true; } };
+    const eventsOn = () => flagOn(KEY_EV), seasonOn = () => flagOn(KEY_SE);
     const forced = () => { try { return localStorage.getItem(KEY_FORCE) || 'auto'; } catch (e) { return 'auto'; } };
     let current = null;
 
     function resolveActive() {
         const f = forced();
         if (f && f !== 'auto') { const t = byId(f); if (t) return t; }   // Ép kích hoạt: bất kể công tắc Giao diện
-        if (!enabled()) return null;
-        return detect(new Date());
+        return detect(new Date(), true);
     }
 
     // ---------- TRANG TRÍ TRANG ----------
@@ -409,15 +411,16 @@
         }
     }
     function bindUi() {
-        const sw = document.getElementById('setting-seasonal-theme');
-        if (sw && !sw.__bound) {
+        [['setting-seasonal-events', KEY_EV, eventsOn], ['setting-seasonal-season', KEY_SE, seasonOn]].forEach(([id, key, get]) => {
+            const sw = document.getElementById(id);
+            if (!sw || sw.__bound) return;
             sw.__bound = true;
-            sw.selected = enabled();
+            sw.selected = get();
             sw.addEventListener('change', () => {
-                try { localStorage.setItem(KEY_ON, sw.selected ? 'true' : 'false'); } catch (e) {}
+                try { localStorage.setItem(key, sw.selected ? 'true' : 'false'); } catch (e) {}
                 apply(true);
             });
-        }
+        });
         // Flags (giao diện điện thoại): thay dropdown bằng nút dạng "pill" mở bottom sheet, giống các mục khác trong Cài đặt
         const flagSel = document.getElementById('setting-flag-seasonal');
         if (flagSel && !flagSel.__pill) {
@@ -472,7 +475,9 @@
     // 1) Splash: trước khi chữ "Media Player" trượt lên có ánh sáng mặt trời + đàn chim bay phía trên; ánh sáng chạy theo chữ khi trượt lên.
     // 2) Màn hình chính: sau một lúc ngẫu nhiên, dấu + xoay thành mặt trời + tia sáng, ép Accent Color sang Yellow 5 giây rồi trả lại như cũ.
     const sunCss = `
-    #lo-sun, #lo-birds { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    #lo-bg { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+    #lo-sun, #lo-birds { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    #loading-overlay #loading-title, #loading-overlay #loading-by { position: relative; z-index: 3; }
     #lo-sun { display: grid; place-items: center; }
     #lo-sun .glow { position: absolute; width: min(120vw, 760px); aspect-ratio: 1; border-radius: 50%; opacity: 0;
         background: radial-gradient(circle, rgba(255,240,170,.8) 0%, rgba(255,193,7,.4) 26%, rgba(255,152,0,.15) 50%, rgba(255,152,0,0) 70%); }
@@ -480,7 +485,7 @@
     #lo-sun .streak path { fill: none; stroke-linecap: round; }
     #loading-overlay.done #lo-sun, #loading-overlay.done #lo-birds { transform: translateY(-110vh); transition: transform .65s cubic-bezier(.5,0,.85,.3); }
     #lo-birds .bird { position: absolute; left: 0; top: 0; width: 36px; height: 20px; overflow: visible; will-change: transform; }
-    #lo-birds .bird path { fill: none; stroke: var(--bird, #fff1c9); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+    #lo-birds .bird path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
         d: path("M0,4 Q6,-5 13,4 Q20,-5 26,4"); animation: loFlap .42s ease-in-out infinite alternate; }
     @keyframes loFlap { from { d: path("M0,3 Q6,-6 13,4 Q20,-6 26,3"); } to { d: path("M0,1 Q6,7 13,3 Q20,7 26,1"); } }
     #sun-fx { position: fixed; z-index: 901; pointer-events: none; width: 190px; height: 190px; margin: -95px 0 0 -95px; opacity: 0; }
@@ -500,7 +505,18 @@
             const sun = document.createElement('div'); sun.id = 'lo-sun';
             sun.innerHTML = '<div class="glow"></div>' + crescentSvg('streak', 250, true);
             const birds = document.createElement('div'); birds.id = 'lo-birds';
-            birds.style.setProperty('--bird', light ? '#6d4c1f' : '#fff1c9');
+            // nền tự fade sáng dần (chỉ ở splash), chữ chuyển vàng rồi mới trượt lên; chữ nằm trên lớp ánh sáng (z-index 3)
+            const bg = document.createElement('div'); bg.id = 'lo-bg';
+            bg.style.background = light
+                ? 'radial-gradient(circle at 50% 48%, #fff7cf 0%, #ffe38a 55%, #ffc94d 100%)'
+                : 'radial-gradient(circle at 50% 48%, #ffb84a 0%, #b9701c 50%, #4a2c0a 100%)';
+            loader.insertBefore(bg, loader.firstChild);
+            bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1700, easing: 'ease-in-out', fill: 'forwards' });
+            const ttl = loader.querySelector('#loading-title'), by = loader.querySelector('#loading-by');
+            const yel = light ? '#F57F17' : '#FFE680', yelBy = light ? '#8a5200' : '#fff3c4';
+            if (ttl) ttl.animate([{ color: getComputedStyle(ttl).color, textShadow: '0 0 0 rgba(0,0,0,0)' }, { color: yel, textShadow: light ? '0 2px 14px rgba(255,255,255,.7)' : '0 2px 16px rgba(110,50,0,.65)' }], { duration: 1500, delay: 250, easing: 'ease-in-out', fill: 'forwards' });
+            if (by) by.animate([{ color: getComputedStyle(by).color }, { color: yelBy }], { duration: 1500, delay: 250, easing: 'ease-in-out', fill: 'forwards' });
+            birds.animate([{ color: light ? '#6d4c1f' : '#fff1c9' }, { color: '#4a2c0a' }], { duration: 1600, fill: 'forwards' });
             const H = window.innerHeight, W = window.innerWidth;
             // đàn chim bay hình chữ V từ trái sang phải, phía trên chữ
             const flock = [[0, 0], [-34, -15], [-34, 15], [-68, -30], [-68, 30], [-102, -45], [-102, 45]];
@@ -621,5 +637,5 @@
     window.addEventListener('resize', scheduleRebuild);
     try { new MutationObserver(scheduleRebuild).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] }); } catch (e) {}
     setInterval(() => apply(false), 30 * 60 * 1000);
-    window.addEventListener('storage', (e) => { if (e.key === KEY_ON || e.key === KEY_FORCE) apply(true); });
+    window.addEventListener('storage', (e) => { if (e.key === KEY_EV || e.key === KEY_SE || e.key === KEY_OLD || e.key === KEY_FORCE) apply(true); });
 })();
