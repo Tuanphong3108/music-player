@@ -1,6 +1,6 @@
 /* ===== GIAO DIỆN THEO MÙA & SỰ KIỆN =====
  * - Tự nhận diện: Tết Nguyên Đán (có lịch âm Việt Nam), ngày lễ Việt Nam, ngày lễ quốc tế, và mùa (Xuân / Thu / Đông; Hè giữ nguyên).
- * - Mỗi giao diện = màu chủ đạo riêng + hiệu ứng nhẹ (hoa/tuyết/lá/đèn lồng... rơi hoặc bay).
+ * - Mỗi giao diện = màu chủ đạo riêng (không có hiệu ứng hạt rơi).
  * - Bật/tắt: Cài đặt > Giao diện (mặc định Bật). Ép kích hoạt: Flags / Experimental (mặc định "Theo mùa" = tự động theo ngày).
  * - Màu động theo ảnh bìa (nếu đang bật và có bài phát) vẫn được ưu tiên hơn màu theo mùa.
  */
@@ -151,71 +151,6 @@
         return detect(new Date());
     }
 
-    // ---------- HIỆU ỨNG HẠT ----------
-    const css = `
-    #seasonal-fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 900; contain: strict; }
-    #seasonal-fx .sfx { position: absolute; top: 0; left: 0; will-change: transform, opacity; user-select: none; line-height: 1; opacity: 0;
-        animation: sfxDown var(--dur) linear var(--delay) infinite; }
-    #seasonal-fx.up .sfx { animation-name: sfxUp; }
-    #seasonal-fx.paused .sfx { animation-play-state: paused; }
-    @keyframes sfxDown {
-        0%   { transform: translate3d(var(--x), -8vh, 0) rotate(0deg); opacity: 0; }
-        8%   { opacity: var(--o); }
-        50%  { transform: translate3d(calc(var(--x) + var(--sway)), 52vh, 0) rotate(calc(var(--rot) * .5)); }
-        92%  { opacity: var(--o); }
-        100% { transform: translate3d(var(--x), 108vh, 0) rotate(var(--rot)); opacity: 0; }
-    }
-    @keyframes sfxUp {
-        0%   { transform: translate3d(var(--x), 108vh, 0) rotate(0deg); opacity: 0; }
-        10%  { opacity: var(--o); }
-        50%  { transform: translate3d(calc(var(--x) + var(--sway)), 50vh, 0) rotate(calc(var(--rot) * .5)); }
-        90%  { opacity: var(--o); }
-        100% { transform: translate3d(var(--x), -10vh, 0) rotate(var(--rot)); opacity: 0; }
-    }`;
-    let styleEl = null, fxEl = null;
-    function ensureStyle() {
-        if (styleEl) return;
-        styleEl = document.createElement('style');
-        styleEl.id = 'seasonal-fx-style';
-        styleEl.textContent = css;
-        document.head.appendChild(styleEl);
-    }
-    const motionAllowed = () => {
-        const root = document.documentElement;
-        if (root.classList.contains('reduce-motion') || root.classList.contains('reduce-effects')) return false;
-        try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return false; } catch (e) {}
-        return true;
-    };
-    function clearFx() { if (fxEl) { fxEl.remove(); fxEl = null; } }
-    function buildFx(theme) {
-        clearFx();
-        if (!theme || !motionAllowed()) return;
-        ensureStyle();
-        fxEl = document.createElement('div');
-        fxEl.id = 'seasonal-fx';
-        fxEl.setAttribute('aria-hidden', 'true');
-        if (theme.dir === 'up') fxEl.classList.add('up');
-        const isPc = window.innerWidth >= 900;
-        const n = Math.round(theme.n * (isPc ? 1.3 : 0.8));
-        const vw = Math.max(320, window.innerWidth);
-        for (let i = 0; i < n; i++) {
-            const p = document.createElement('span');
-            p.className = 'sfx';
-            p.textContent = theme.fx[i % theme.fx.length];
-            const size = 14 + Math.random() * 14;
-            p.style.fontSize = size.toFixed(0) + 'px';
-            p.style.setProperty('--x', (Math.random() * (vw - 24)).toFixed(0) + 'px');
-            p.style.setProperty('--sway', ((Math.random() - 0.5) * 90).toFixed(0) + 'px');
-            p.style.setProperty('--rot', ((Math.random() - 0.5) * 540).toFixed(0) + 'deg');
-            p.style.setProperty('--o', (0.45 + Math.random() * 0.4).toFixed(2));
-            p.style.setProperty('--dur', (11 + Math.random() * 12).toFixed(1) + 's');
-            p.style.setProperty('--delay', (-Math.random() * 20).toFixed(1) + 's');
-            fxEl.appendChild(p);
-        }
-        document.body.appendChild(fxEl);
-        if (document.hidden) fxEl.classList.add('paused');
-    }
-
     // ---------- ÁP DỤNG ----------
     function apply(force) {
         const next = resolveActive();
@@ -226,7 +161,6 @@
         document.documentElement.setAttribute('data-seasonal', next ? next.id : '');
         if (changed || force) {
             try { if (typeof applyAccentColor === 'function') applyAccentColor(document.body.classList.contains('fullscreen-active') ? 'dark' : undefined); } catch (e) {}
-            buildFx(next);
         }
         refreshLabels();
     }
@@ -291,19 +225,10 @@
     // ---------- KHỞI ĐỘNG ----------
     bindUi();
     apply(true);
-    // Đổi ngày / quay lại app: xác định lại; ẩn app thì tạm dừng hạt cho đỡ tốn pin
+    // Đổi ngày / quay lại app: xác định lại
     document.addEventListener('visibilitychange', () => {
-        if (fxEl) fxEl.classList.toggle('paused', document.hidden);
         if (!document.hidden) apply(false);
     });
     setInterval(() => apply(false), 30 * 60 * 1000);
-    // Giảm hiệu ứng / giảm chuyển động bật-tắt: dựng lại hoặc gỡ hạt
-    try {
-        let lastAllowed = motionAllowed();
-        new MutationObserver(() => {
-            const now = motionAllowed();
-            if (now !== lastAllowed) { lastAllowed = now; buildFx(current); }
-        }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    } catch (e) {}
     window.addEventListener('storage', (e) => { if (e.key === KEY_ON || e.key === KEY_FORCE) apply(true); });
 })();

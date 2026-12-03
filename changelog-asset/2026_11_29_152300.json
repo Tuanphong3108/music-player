@@ -2,7 +2,7 @@
   "date": "2026-11-29",
   "vi": [
     {
-      "content": "Giao diện theo mùa & sự kiện: Tết Nguyên Đán (lịch âm), ngày lễ Việt Nam, lễ quốc tế và mùa xuân/thu/đông, có màu riêng và hiệu ứng nhẹ. Bật/tắt trong Cài đặt > Giao diện; ép kích hoạt trong Flags/Experimental",
+      "content": "Giao diện theo mùa & sự kiện: Tết Nguyên Đán (lịch âm), ngày lễ Việt Nam, lễ quốc tế và mùa xuân/thu/đông, mỗi dịp một màu chủ đạo riêng. Bật/tắt trong Cài đặt > Giao diện; ép kích hoạt trong Flags/Experimental",
       "icon": "celebration"
     },
     {
@@ -208,7 +208,7 @@
   ],
   "en": [
     {
-      "content": "Seasonal & event themes: Tết (lunar calendar), Vietnamese holidays, international holidays and spring/autumn/winter, each with its own color and light effects. Toggle in Settings > Appearance; force one in Flags/Experimental",
+      "content": "Seasonal & event themes: Tết (lunar calendar), Vietnamese holidays, international holidays and spring/autumn/winter, each with its own accent color. Toggle in Settings > Appearance; force one in Flags/Experimental",
       "icon": "celebration"
     },
     {
