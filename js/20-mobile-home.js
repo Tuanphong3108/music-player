@@ -1119,7 +1119,7 @@
                 cur.plays += 1;
                 m.set(info.id, cur);
             });
-            return Array.from(m.values()).sort((a, b) => (b.plays - a.plays) || (b.sec - a.sec));
+            return Array.from(m.values()).sort((a, b) => (b.sec - a.sec) || (b.plays - a.plays));
         };
 
         const topSongs = agg(ev => ({ id: ev.k, name: ev.t || ev.k, sub: ev.ar || 'Unknown Artist' }));
@@ -1424,7 +1424,7 @@
                         <div class="mh-st-lbl">${esc(T('Bài nghe nhiều nhất', 'Top track'))}</div>
                         ${topTrack ? `
                         <div class="mh-st-top-t">${esc(topTrack.name)}</div>
-                        <div class="mh-st-top-s">${esc(topTrack.sub)} • ${topTrack.plays} ${esc(T('lượt phát', 'plays'))}</div>
+                        <div class="mh-st-top-s">${esc(topTrack.sub)} • ${esc(fmtDurationHM(topTrack.sec))} • ${topTrack.plays} ${esc(T('lượt phát', 'plays'))}</div>
                         ` : `<div class="mh-st-top-s">${esc(T('Chưa có dữ liệu nghe', 'No playback data yet'))}</div>`}
                     </div>
 
@@ -1688,7 +1688,7 @@
         const catList = topCategory === 'album' ? st.topAlbums
             : (topCategory === 'artist' ? st.topArtists
                 : (topCategory === 'genre' ? st.topGenres : st.topSongs));
-        const maxCat = Math.max(1, ...(catList.slice(0, 5).map(x => x.plays)));
+        const maxCat = Math.max(1, ...(catList.slice(0, 5).map(x => x.sec)));
 
         const pool = getPool();
         const coverByKey = new Map();
@@ -1794,9 +1794,9 @@
                         <div class="mh-rank-body">
                             <div class="mh-rank-top">
                                 <span class="mh-rank-name">${esc(item.name)}</span>
-                                <span class="mh-rank-meta">${item.plays} ${esc(T('lượt', 'plays'))}</span>
+                                <span class="mh-rank-meta">${esc(fmtDurationHM(item.sec))}</span>
                             </div>
-                            <div class="mh-rank-bar"><span style="width:${Math.max(8, Math.round((item.plays / maxCat) * 100))}%"></span></div>
+                            <div class="mh-rank-bar"><span style="width:${Math.max(8, Math.round((item.sec / maxCat) * 100))}%"></span></div>
                         </div>
                     </div>`).join('')}
                 </div>` : `
@@ -1842,7 +1842,7 @@
                     <div class="mh-simple-rank">
                         <span class="mh-sr-idx">${idx + 1}</span>
                         <span class="mh-sr-name">${esc(ar.name)}</span>
-                        <span class="mh-sr-val">${ar.plays} ${esc(T('lượt', 'plays'))}</span>
+                        <span class="mh-sr-val">${esc(fmtDurationHM(ar.sec))}</span>
                     </div>`).join('') : `
                     <div class="mh-empty-state compact">
                         ${scallopedBadgeSvg('music_note', 'var(--md-sys-color-primary-container)')}
@@ -1859,7 +1859,7 @@
                     <div class="mh-simple-rank">
                         <span class="mh-sr-idx">${idx + 1}</span>
                         <span class="mh-sr-name">${esc(al.name)}</span>
-                        <span class="mh-sr-val">${al.plays} ${esc(T('lượt', 'plays'))}</span>
+                        <span class="mh-sr-val">${esc(fmtDurationHM(al.sec))}</span>
                     </div>`).join('') : `
                     <div class="mh-empty-state compact">
                         ${scallopedBadgeSvg('album', 'var(--md-sys-color-primary-container)')}
@@ -1892,7 +1892,7 @@
             <div class="mh-panel-card">
                 <div class="mh-card-head-in">
                     <h3>${esc(T('Bài hát trong khoảng này', 'Tracks in this range'))}</h3>
-                    <p>${esc(T('Những bài được phát nhiều nhất trong khoảng thời gian đã chọn.', 'Most played tracks for the selected time range.'))}</p>
+                    <p>${esc(T('Những bài nghe nhiều nhất (theo thời gian nghe) trong khoảng thời gian đã chọn.', 'Most listened tracks (by listening time) for the selected time range.'))}</p>
                 </div>
                 <div class="mh-tinted-inner">
                     ${st.topSongs.length ? st.topSongs.slice(0, 8).map((sg, idx) => `
@@ -1902,7 +1902,7 @@
                             <span class="mh-sr-name">${esc(sg.name)}</span>
                             <span class="mh-sr-sub">${esc(sg.sub)}</span>
                         </div>
-                        <span class="mh-sr-val">${sg.plays}</span>
+                        <span class="mh-sr-val">${esc(fmtDurationHM(sg.sec))}</span>
                     </div>`).join('') : `
                     <div class="mh-empty-state compact">
                         ${scallopedBadgeSvg('music_note', 'var(--md-sys-color-primary-container)')}
