@@ -2,7 +2,7 @@
   "date": "2026-11-29",
   "vi": [
     {
-      "content": "Giao diện theo mùa & sự kiện giờ hiển thị đẹp trên PC / màn hình lớn: trang trí tự phóng to theo chiều rộng, hạt rơi nhiều và to hơn, tương thích UI Scale. Ánh sáng mùa hè đổi thành vệt sáng trắng hình cong",
+      "content": "Giao diện theo mùa & sự kiện giờ hiển thị đẹp trên PC / màn hình lớn: trang trí tự phóng to theo chiều rộng, hạt rơi nhiều và to hơn, tương thích UI Scale. Ánh sáng mùa hè đổi thành vầng sáng trắng hình lưỡi liềm kiểu lens flare",
       "icon": "wb_sunny"
     },
     {
@@ -232,7 +232,7 @@
   ],
   "en": [
     {
-      "content": "Seasonal & event themes now look right on PC / large screens: decorations scale with width, more and bigger falling particles, UI Scale aware. Summer light is now a curved white streak",
+      "content": "Seasonal & event themes now look right on PC / large screens: decorations scale with width, more and bigger falling particles, UI Scale aware. Summer light is now a white crescent lens flare",
       "icon": "wb_sunny"
     },
     {

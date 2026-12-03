@@ -476,7 +476,7 @@
     #lo-sun { display: grid; place-items: center; }
     #lo-sun .glow { position: absolute; width: min(120vw, 760px); aspect-ratio: 1; border-radius: 50%; opacity: 0;
         background: radial-gradient(circle, rgba(255,240,170,.8) 0%, rgba(255,193,7,.4) 26%, rgba(255,152,0,.15) 50%, rgba(255,152,0,0) 70%); }
-    #lo-sun .streak { position: absolute; left: 50%; top: 50%; width: min(150vw, 1500px); height: auto; transform: translate(-50%, -50%); overflow: visible; opacity: 0; }
+    #lo-sun .streak { position: absolute; left: 50%; top: 50%; width: min(130vw, 1000px); height: auto; transform: translate(-50%, -50%); overflow: visible; opacity: 0; }
     #lo-sun .streak path { fill: none; stroke-linecap: round; }
     #loading-overlay.done #lo-sun, #loading-overlay.done #lo-birds { transform: translateY(-110vh); transition: transform .65s cubic-bezier(.5,0,.85,.3); }
     #lo-birds .bird { position: absolute; left: 0; top: 0; width: 36px; height: 20px; overflow: visible; will-change: transform; }
@@ -485,9 +485,8 @@
     @keyframes loFlap { from { d: path("M0,3 Q6,-6 13,4 Q20,-6 26,3"); } to { d: path("M0,1 Q6,7 13,3 Q20,7 26,1"); } }
     #sun-fx { position: fixed; z-index: 901; pointer-events: none; width: 190px; height: 190px; margin: -95px 0 0 -95px; opacity: 0; }
     #sun-fx .g { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255,230,120,.75) 0%, rgba(255,193,7,.35) 34%, rgba(255,152,0,0) 68%); }
-    #sun-fx .r { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 12px rgba(255,236,160,.8)); }
-    #sun-fx .r path { fill: none; stroke: #fff; stroke-linecap: round; }
-    .sun-ico-on { color: #FFB300 !important; text-shadow: 0 0 10px rgba(255,193,7,.9), 0 0 22px rgba(255,152,0,.6); }`;
+    #sun-fx .r { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 6px rgba(255,255,255,.9)); }
+        .sun-ico-on { color: #FFB300 !important; text-shadow: 0 0 10px rgba(255,193,7,.9), 0 0 22px rgba(255,152,0,.6); }`;
     let sunStyleEl = null;
     const ensureSunStyle = () => { if (sunStyleEl) return; sunStyleEl = document.createElement('style'); sunStyleEl.id = 'seasonal-sun-style'; sunStyleEl.textContent = sunCss; document.head.appendChild(sunStyleEl); };
     const isSummer = () => !!(current && current.id === 'summer');
@@ -499,14 +498,7 @@
             ensureSunStyle();
             const light = isLightUi();
             const sun = document.createElement('div'); sun.id = 'lo-sun';
-            sun.innerHTML = '<div class="glow"></div>'
-                + '<svg class="streak" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">'
-                + '<defs><linearGradient id="loSg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-                + '<filter id="loSb" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="9"/></filter></defs>'
-                + '<path d="M40,430 Q500,40 960,330" pathLength="1" stroke="url(#loSg)" stroke-width="26" filter="url(#loSb)" stroke-dasharray="1" stroke-dashoffset="1"/>'
-                + '<path d="M40,430 Q500,40 960,330" pathLength="1" stroke="url(#loSg)" stroke-width="5" stroke-dasharray="1" stroke-dashoffset="1"/>'
-                + '<path d="M170,500 Q520,200 880,400" pathLength="1" stroke="url(#loSg)" stroke-width="2.5" stroke-dasharray="1" stroke-dashoffset="1" opacity=".7"/>'
-                + '</svg>';
+            sun.innerHTML = '<div class="glow"></div>' + crescentSvg('streak', 250, true);
             const birds = document.createElement('div'); birds.id = 'lo-birds';
             birds.style.setProperty('--bird', light ? '#6d4c1f' : '#fff1c9');
             const H = window.innerHeight, W = window.innerWidth;
@@ -530,13 +522,24 @@
             loader.appendChild(sun); loader.appendChild(birds);
             const glow = sun.querySelector('.glow'), streak = sun.querySelector('.streak');
             glow.animate([{ opacity: 0, transform: 'scale(.35)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 950, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
-            streak.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1 }], { duration: 2000, fill: 'forwards' });
-            sun.querySelectorAll('.streak path').forEach((pa, i) => pa.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1500 + i * 200, delay: i * 120, easing: 'cubic-bezier(.3,.6,.2,1)', fill: 'forwards' }));
-            streak.animate([{ transform: 'translate(-50%,-50%) rotate(-4deg)' }, { transform: 'translate(-50%,-50%) rotate(3deg)' }], { duration: 2000, easing: 'ease-out', fill: 'forwards' });
+            streak.animate([{ opacity: 0, transform: 'translate(-50%,-50%) rotate(-25deg) scale(.55)' }, { opacity: 1, offset: .35 }, { opacity: 1, transform: 'translate(-50%,-50%) rotate(8deg) scale(1)' }], { duration: 2000, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
             return 2000;
         } catch (e) { return 0; }
     };
 
+    // Vầng sáng lưỡi liềm kiểu lens flare (trắng): vòng tròn bị khoét lệch -> hai đầu thon, mép có vân toả tia + vài đốm lục giác mờ
+    let crId = 0;
+    function crescentSvg(cls, R, hex) {
+        const id = 'cr' + (++crId), cut = R * 0.07, k = R / 300;
+        const body = `<circle r="${R}" fill="url(#${id}g)"/><circle r="${(R * 0.95).toFixed(1)}" fill="none" stroke="#fff" stroke-width="${(R * 0.12).toFixed(1)}" stroke-dasharray="${(1.1 * k + .3).toFixed(2)} ${(4.6 * k + .4).toFixed(2)}" opacity=".55"/>`;
+        let ghosts = '';
+        if (hex) ghosts = [[-.42, .30, 20], [-.62, .46, 12], [-.2, .15, 9]].map(([a, b, r]) => `<polygon points="${[0,1,2,3,4,5].map(i => (a * R + Math.cos(i * Math.PI / 3) * r * k * 1.6).toFixed(1) + ',' + (b * R + Math.sin(i * Math.PI / 3) * r * k * 1.6).toFixed(1)).join(' ')}" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.55)" stroke-width="${(1.6 * k + .3).toFixed(1)}"/>`).join('');
+        return `<svg class="${cls}" viewBox="${-R * 1.3} ${-R * 1.3} ${R * 2.6} ${R * 2.6}" xmlns="http://www.w3.org/2000/svg">`
+            + `<defs><radialGradient id="${id}g"><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset=".96" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff"/></radialGradient>`
+            + `<mask id="${id}m" maskUnits="userSpaceOnUse" x="${-R * 1.3}" y="${-R * 1.3}" width="${R * 2.6}" height="${R * 2.6}"><circle r="${R}" fill="#fff"/><circle cx="${(cut * 1.5).toFixed(1)}" cy="${(-cut).toFixed(1)}" r="${(R * 1.01).toFixed(1)}" fill="#000"/></mask>`
+            + `<filter id="${id}b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${(R * 0.035).toFixed(1)}"/></filter></defs>`
+            + `<g mask="url(#${id}m)"><g filter="url(#${id}b)">${body}</g><g opacity=".55">${body}</g></g>${ghosts}</svg>`;
+    }
     // --- Dấu + (nút Thêm nhạc trên thanh trên, và nút + lớn khi chưa có nhạc) xoay thành mặt trời ---
     let sunBusy = false, sunTimer = null;
     function sunTargets() {
@@ -568,11 +571,7 @@
             const r = ico.getBoundingClientRect();
             const fx = document.createElement('div'); fx.id = 'sun-fx';
             fx.style.left = (r.left + r.width / 2) + 'px'; fx.style.top = (r.top + r.height / 2) + 'px';
-            fx.innerHTML = '<div class="g"></div><svg class="r" viewBox="-100 -100 200 200" xmlns="http://www.w3.org/2000/svg">'
-                + '<path d="M-62,-30 A70,70 0 0 1 20,-67" stroke-width="3.2" opacity=".95"/>'
-                + '<path d="M62,30 A70,70 0 0 1 -20,67" stroke-width="3.2" opacity=".95"/>'
-                + '<path d="M-78,18 A80,80 0 0 0 -30,74" stroke-width="1.8" opacity=".7"/>'
-                + '<path d="M78,-18 A80,80 0 0 0 30,-74" stroke-width="1.8" opacity=".7"/></svg>';
+            fx.innerHTML = '<div class="g"></div>' + crescentSvg('r', 70, false);
             document.body.appendChild(fx);
             const rays = fx.querySelector('.r');
             fx.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
