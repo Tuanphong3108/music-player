@@ -861,6 +861,10 @@
           <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms">park</span></div><div class="txt"><b data-i="seas_se_t">Đổi chủ đề dựa trên mùa</b><span data-i="seas_se_d">Trang trí trang theo mùa xuân, hè, thu, đông (không đổi màu app).</span></div></div>
           <div class="gs-sw"></div>
         </button>
+        <button type="button" class="set-card wide gs-seas" data-k="sp" id="gs-seas-pc-sp">
+          <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms">power_settings_new</span></div><div class="txt"><b data-i="seas_sp_t">Màn hình khởi động theo mùa</b><span data-i="seas_sp_d">Hiệu ứng riêng cho từng mùa ở màn hình khởi động (hoa đào, lá rơi, tuyết, nắng...).</span></div></div>
+          <div class="gs-sw"></div>
+        </button>
       </div>
     </div></section>
 
@@ -1070,6 +1074,10 @@
         <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms">park</span></div><div class="txt"><b data-i="seas_se_t">Đổi chủ đề dựa trên mùa</b><span data-i="seas_se_d">Trang trí trang theo mùa xuân, hè, thu, đông (không đổi màu app).</span></div></div>
         <div class="gs-sw"></div>
       </button>
+        <button type="button" class="set-card gs-seas" data-k="sp" id="gs-seas-and-sp" style="margin-top:14px;">
+        <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms">power_settings_new</span></div><div class="txt"><b data-i="seas_sp_t">Màn hình khởi động theo mùa</b><span data-i="seas_sp_d">Hiệu ứng riêng cho từng mùa ở màn hình khởi động (hoa đào, lá rơi, tuyết, nắng...).</span></div></div>
+        <div class="gs-sw"></div>
+      </button>
     </div></section>
 
     <!-- Step 7: Battery Optimization -->
@@ -1245,6 +1253,8 @@
       seas_ev_d:'Đổi màu và trang trí trang vào Tết, các ngày lễ Việt Nam và quốc tế.',
       seas_se_t:'Đổi chủ đề dựa trên mùa',
       seas_se_d:'Trang trí trang theo mùa xuân, hè, thu, đông (không đổi màu app).',
+      seas_sp_t:'Màn hình khởi động theo mùa',
+      seas_sp_d:'Hiệu ứng riêng cho từng mùa ở màn hình khởi động (hoa đào, lá rơi, tuyết, nắng...).',
       and_theme_t:'Giao diện ứng dụng',
       and_theme_d:'Chọn tông màu nền bạn thích trước khi bắt đầu khám phá thư viện nhạc.',
       and_theme_dark_d:'Giao diện tối Material 3 dịu mắt và tiết kiệm pin.',
@@ -1341,6 +1351,8 @@
       seas_ev_d:'Changes the color and decorates the page for Tết and Vietnamese / international holidays.',
       seas_se_t:'Change theme by season',
       seas_se_d:'Decorates the page for spring, summer, autumn and winter (app color unchanged).',
+      seas_sp_t:'Seasonal splash screen',
+      seas_sp_d:'A different splash effect for each season (blossoms, leaves, snow, sunlight...).',
       and_theme_t:'App Theme',
       and_theme_d:'Pick the look you want before you start exploring your library.',
       and_theme_dark_d:'The default Material 3 dark look for Media Player.',
@@ -1385,6 +1397,7 @@
     scale: 100,
     seasonalEv: true,
     seasonalSe: false,
+    seasonalSp: true,
     parentScale: 1,
     accents: null,
     systemAccent: null,
@@ -1394,7 +1407,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ step: st.step, lang: st.lang, theme: st.theme, accent: st.accent, scale: st.scale, seasonalEv: st.seasonalEv, seasonalSe: st.seasonalSe })); } catch (e) {} }
+  function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ step: st.step, lang: st.lang, theme: st.theme, accent: st.accent, scale: st.scale, seasonalEv: st.seasonalEv, seasonalSe: st.seasonalSe, seasonalSp: st.seasonalSp })); } catch (e) {} }
   function loadDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)) || null; } catch (e) { return null; } }
   function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 
@@ -1576,7 +1589,7 @@
     var nm = $('#sw-name'); if (nm) nm.textContent = T[st.lang].acc[st.accent] || st.accent;
     $$('#seg-theme button').forEach(function (b) { b.classList.toggle('sel', b.dataset.theme === st.theme); });
     $$('.and-theme-card').forEach(function (c) { c.classList.toggle('sel', c.dataset.andTheme === st.theme); });
-    $$('.gs-seas').forEach(function (c) { var on = c.getAttribute('data-k') === 'se' ? st.seasonalSe : st.seasonalEv; c.classList.toggle('on', !!on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    $$('.gs-seas').forEach(function (c) { var kk = c.getAttribute('data-k'), on = kk === 'se' ? st.seasonalSe : kk === 'sp' ? st.seasonalSp : st.seasonalEv; c.classList.toggle('on', !!on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
   function applyScale() {
     if (isAndroid) return;
@@ -1701,7 +1714,7 @@
     if (ab && typeof ab.setSetupDoneNative === 'function') {
       try { ab.setSetupDoneNative(true); } catch (e) {}
     }
-    toParent({ type: 'gs-done', openGuide: !!openGuide, settings: { lang: st.lang, theme: st.theme, accent: outAccent, scale: st.scale, seasonalEv: st.seasonalEv, seasonalSe: st.seasonalSe, scanLibrary: isAndroidApp } });
+    toParent({ type: 'gs-done', openGuide: !!openGuide, settings: { lang: st.lang, theme: st.theme, accent: outAccent, scale: st.scale, seasonalEv: st.seasonalEv, seasonalSe: st.seasonalSe, seasonalSp: st.seasonalSp, scanLibrary: isAndroidApp } });
   }
 
   /* ---------- PC Events ---------- */
@@ -1840,7 +1853,7 @@
     });
   }
   $$('.gs-seas').forEach(function (b) {
-    b.addEventListener('click', function () { if (b.getAttribute('data-k') === 'se') st.seasonalSe = !st.seasonalSe; else st.seasonalEv = !st.seasonalEv; applyPalette(); saveDraft(); });
+    b.addEventListener('click', function () { var kk = b.getAttribute('data-k'); if (kk === 'se') st.seasonalSe = !st.seasonalSe; else if (kk === 'sp') st.seasonalSp = !st.seasonalSp; else st.seasonalEv = !st.seasonalEv; applyPalette(); saveDraft(); });
   });
   $$('.and-theme-card').forEach(function (card) {
     card.addEventListener('click', function () {
@@ -2005,6 +2018,7 @@
       st.scale = (draft && draft.scale) || d.scale || 100;
       st.seasonalEv = draft && typeof draft.seasonalEv === 'boolean' ? draft.seasonalEv : (typeof d.seasonalEv === 'boolean' ? d.seasonalEv : true);
       st.seasonalSe = draft && typeof draft.seasonalSe === 'boolean' ? draft.seasonalSe : (typeof d.seasonalSe === 'boolean' ? d.seasonalSe : false);
+      st.seasonalSp = draft && typeof draft.seasonalSp === 'boolean' ? draft.seasonalSp : (typeof d.seasonalSp === 'boolean' ? d.seasonalSp : true);
       st.permGateOnly = !!d.permGateOnly;
       var targetStep = st.permGateOnly ? 2 : (draft && typeof draft.step === 'number' ? Math.min(draft.step, TOTAL - 1) : 0);
       if (targetStep > 0 && document.documentElement.classList.contains('gs-intro')) {

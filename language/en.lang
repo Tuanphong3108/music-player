@@ -893,5 +893,7 @@ settings.seasonal_events=Change theme by events
 settings.seasonal_events_desc=Changes the accent color and decorates the page for Tết, Vietnamese holidays and international holidays (Christmas, Halloween...).
 settings.seasonal_season=Change theme by season
 settings.seasonal_season_desc=Decorates the page for spring, summer, autumn and winter (app color unchanged).
+settings.seasonal_splash=Seasonal splash screen
+settings.seasonal_splash_desc=A different splash effect for each season (blossoms, leaves, snow, sunlight...). Works independently of the seasonal decoration switch.
 dev.flag_seasonal=Seasonal & event theme
 dev.flag_seasonal_desc=Force an event or season theme (seasons only decorate, they do not change the color). "Seasonal" follows the date automatically.

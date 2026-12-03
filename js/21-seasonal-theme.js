@@ -9,6 +9,7 @@
 
     const KEY_EV = 'settings_seasonal_events';   // 'false' = tắt; mặc định bật (sự kiện: đổi màu + trang trí)
     const KEY_SE = 'settings_seasonal_season';   // 'true' = bật; mặc định TẮT (mùa: chỉ trang trí)
+    const KEY_SP = 'settings_seasonal_splash';   // 'false' = tắt; mặc định BẬT (hiệu ứng màn hình khởi động theo mùa)
     const KEY_OLD = 'settings_seasonal';         // khoá cũ (một công tắc chung) — dùng làm giá trị khởi đầu
     const KEY_FORCE = 'mp_flag_seasonal_force';  // 'auto' | id giao diện
 
@@ -140,7 +141,7 @@
         const s = { d: d.getDate(), m: d.getMonth() + 1, y: d.getFullYear() };
         let l = { d: 0, m: 0, y: 0, leap: 0 };
         try { l = solarToLunar(s.d, s.m, s.y, 7); } catch (e) {}
-        for (const t of THEMES) { try { if (filtered && (t.season ? !seasonOn() : !eventsOn())) continue; if (t.test(s, l)) return t; } catch (e) {} }
+        for (const t of THEMES) { try { if (filtered === 'season') { if (!t.season) continue; } else if (filtered && (t.season ? !seasonOn() : !eventsOn())) continue; if (t.test(s, l)) return t; } catch (e) {} }
         return null;
     }
     window.__seasonalDetect = detect;
@@ -148,6 +149,7 @@
     // ---------- TRẠNG THÁI ----------
     const flagOn = (k) => { try { const v = localStorage.getItem(k); return (v === null ? localStorage.getItem(KEY_OLD) : v) !== 'false'; } catch (e) { return true; } };
     const eventsOn = () => flagOn(KEY_EV);
+    const splashOn = () => { try { return localStorage.getItem(KEY_SP) !== 'false'; } catch (e) { return true; } };
     const seasonOn = () => { try { return localStorage.getItem(KEY_SE) === 'true'; } catch (e) { return false; } };   // mặc định TẮT
     const forced = () => { try { return localStorage.getItem(KEY_FORCE) || 'auto'; } catch (e) { return 'auto'; } };
     let current = null;
@@ -412,7 +414,7 @@
         }
     }
     function bindUi() {
-        [['setting-seasonal-events', KEY_EV, eventsOn], ['setting-seasonal-season', KEY_SE, seasonOn]].forEach(([id, key, get]) => {
+        [['setting-seasonal-events', KEY_EV, eventsOn], ['setting-seasonal-season', KEY_SE, seasonOn], ['setting-seasonal-splash', KEY_SP, splashOn]].forEach(([id, key, get]) => {
             const sw = document.getElementById(id);
             if (!sw || sw.__bound) return;
             sw.__bound = true;
@@ -556,9 +558,13 @@
     // Gọi từ màn hình chờ ngay trước khi chữ trượt lên. Trả về số ms cần đợi (0 = không có hiệu ứng).
     window.__splashSeasonPre = function (loader) {
         try {
-            if (!loader || !current || !current.season || !motionAllowed()) return 0;
+            if (!loader || !motionAllowed() || !splashOn()) return 0;
+            // màn hình khởi động theo mùa độc lập với công tắc trang trí theo mùa: mùa hiện tại (hoặc mùa được ép trong Flags)
+            const fId = forced(), fT = (fId && fId !== 'auto') ? byId(fId) : null;
+            const spT = fT ? (fT.season ? fT : null) : detect(new Date(), 'season');
+            if (!spT) return 0;
             ensureSunStyle();
-            if (current.id !== 'summer') return splashOther(loader, current.id);
+            if (spT.id !== 'summer') return splashOther(loader, spT.id);
             const light = isLightUi();
             const sun = document.createElement('div'); sun.id = 'lo-sun';
             sun.innerHTML = '<div class="glow"></div>' + crescentSvg('streak', 250, true);
@@ -695,5 +701,5 @@
     window.addEventListener('resize', scheduleRebuild);
     try { new MutationObserver(scheduleRebuild).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] }); } catch (e) {}
     setInterval(() => apply(false), 30 * 60 * 1000);
-    window.addEventListener('storage', (e) => { if (e.key === KEY_EV || e.key === KEY_SE || e.key === KEY_OLD || e.key === KEY_FORCE) apply(true); });
+    window.addEventListener('storage', (e) => { if (e.key === KEY_EV || e.key === KEY_SE || e.key === KEY_SP || e.key === KEY_OLD || e.key === KEY_FORCE) apply(true); });
 })();

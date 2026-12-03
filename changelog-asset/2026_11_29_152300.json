@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Thêm công tắc \"Màn hình khởi động theo mùa\" (mặc định Bật, độc lập với công tắc trang trí theo mùa) ở Cài đặt và Getting Started",
+      "icon": "splitscreen"
+    },
+    {
       "content": "\"Đổi chủ đề dựa trên mùa\" giờ mặc định Tắt (sự kiện vẫn mặc định Bật)",
       "icon": "toggle_off"
     },
@@ -243,6 +247,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Added a \"Seasonal splash screen\" switch (On by default, independent of the seasonal decoration switch) in Settings and Getting Started",
+      "icon": "splitscreen"
+    },
     {
       "content": "\"Change theme by season\" is now Off by default (events stay On by default)",
       "icon": "toggle_off"
