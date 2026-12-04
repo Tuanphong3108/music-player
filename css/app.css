@@ -4669,3 +4669,9 @@ html.m-ui body.m-playlist-open .playlist-card .song-item.selected .icon-play.q-n
 .song-item .icon-play.q-numart.has-art img { opacity: 0; transition: opacity .25s ease; }
 .song-item .icon-play.q-numart.has-art img.loaded { opacity: 1; }
 body.reorder-active .song-item .icon-play.q-numart.is-loading { display: none; }
+/* Màn hình sắp xếp (Reorder): bài có ảnh bìa vẫn hiện ảnh tối nhẹ, icon kéo đè lên (giống số thứ tự ở Queue) */
+.song-item .icon-play.q-numart .rd-in { display: none !important; }
+body.reorder-active .song-item .icon-play.q-numart.has-art { display: grid; }
+body.reorder-active .song-item .icon-play.q-numart.has-art .q-num { display: none; }
+body.reorder-active .song-item .icon-play.q-numart.has-art .rd-in { display: block !important; position: relative; z-index: 1; font-size: 22px; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .65); cursor: grab; }
+body.reorder-active .song-item:has(> .icon-play.q-numart.has-art) > .icon-drag { display: none; }

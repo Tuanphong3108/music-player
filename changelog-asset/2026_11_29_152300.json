@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Màn hình Sắp xếp: bài có ảnh bìa vẫn hiện ảnh tối nhẹ với icon kéo đè lên, giống danh sách phát",
+      "icon": "drag_indicator"
+    },
+    {
       "content": "Icon bên trong công tắc không còn nghiêng, luôn đứng thẳng",
       "icon": "toggle_on"
     },
@@ -275,6 +279,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Reorder screen: tracks with album art keep the dimmed art with the drag icon on top, like the playlist",
+      "icon": "drag_indicator"
+    },
     {
       "content": "Icons inside switches no longer tilt and stay upright",
       "icon": "toggle_on"
