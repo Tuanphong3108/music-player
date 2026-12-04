@@ -1797,24 +1797,30 @@
       var file = impFileEl.files && impFileEl.files[0];
       if (!file) return;
       var reader = new FileReader();
-      reader.onload = function () {
+      reader.onload = async function () {
         var d = T[st.lang];
         try {
           var raw = JSON.parse(String(reader.result || ''));
           var lsMap = raw && typeof raw === 'object' ? (raw.localStorage && typeof raw.localStorage === 'object' ? raw.localStorage : (raw.data && typeof raw.data === 'object' ? raw.data : null)) : null;
           if (!lsMap || (raw.app && raw.app !== 'MediaPlayer')) throw new Error('bad_schema');
           var count = 0;
-          Object.keys(lsMap).forEach(function (k) {
-            if (!k || k.indexOf('getting_started_') === 0) return;
-            var v = lsMap[k];
-            if (typeof v === 'string') {
-              try { localStorage.setItem(k, v); count++; } catch (e) {}
-            }
-          });
-          if (Array.isArray(raw.excludedDirs)) {
-            var ab = getAB();
-            if (ab && typeof ab.setExcludedDirectoriesJson === 'function') {
-              try { ab.setExcludedDirectoriesJson(JSON.stringify(raw.excludedDirs)); count++; } catch (e) {}
+          var par = window.parent;
+          if (par && par !== window && typeof par.__restoreBackupRaw === 'function') {
+            // dùng chung logic với Cài đặt: hỏi mật khẩu để giải mã API key, chỉ khôi phục các khoá được phép
+            count = await par.__restoreBackupRaw(raw);
+          } else {
+            Object.keys(lsMap).forEach(function (k) {
+              if (!k || k.indexOf('getting_started_') === 0) return;
+              var v = lsMap[k];
+              if (typeof v === 'string') {
+                try { localStorage.setItem(k, v); count++; } catch (e) {}
+              }
+            });
+            if (Array.isArray(raw.excludedDirs)) {
+              var ab = getAB();
+              if (ab && typeof ab.setExcludedDirectoriesJson === 'function') {
+                try { ab.setExcludedDirectoriesJson(JSON.stringify(raw.excludedDirs)); count++; } catch (e) {}
+              }
             }
           }
           if (lsMap.settings_language === 'vi' || lsMap.settings_language === 'en') st.lang = lsMap.settings_language;

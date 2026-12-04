@@ -924,6 +924,48 @@
                 }
             });
 
+            // Khôi phục dữ liệu từ nội dung tệp sao lưu (dùng chung cho Cài đặt và Getting Started): giải mã API key (hỏi mật khẩu),
+            // chỉ ghi các khoá trong danh sách cho phép, trả về số mục đã khôi phục. Không hỏi xác nhận, không tải lại trang.
+            async function restoreFromRaw(raw, lsMap) {
+                let restoredKey = null;
+                if (raw.secure && raw.secure.data) {
+                    for (let tries = 0; tries < 3 && !restoredKey; tries++) {
+                        const pw = await askBackupPassword(
+                            trB('settings.backup_pw_title_import', 'Nhập mật khẩu'),
+                            tries ? trB('settings.backup_pw_wrong', 'Mật khẩu chưa đúng, thử lại.') : trB('settings.backup_pw_body_import', 'Tệp này có API key được mã hoá. Nhập mật khẩu đã đặt lúc xuất để khôi phục API key.'),
+                            trB('settings.backup_pw_ok_import', 'Giải mã'),
+                            trB('settings.backup_pw_skip_import', 'Bỏ qua API key')
+                        );
+                        if (!pw) break;
+                        try { const o = await decryptSecret(raw.secure, pw); if (o && o.apiKey) restoredKey = o.apiKey; } catch (e) {}
+                    }
+                }
+                let count = 0;
+                Object.keys(lsMap).forEach((k) => {
+                    if (!isMpKey(k)) return;   // tệp cũ có thể chứa cả lịch sử/bộ nhớ đệm: chỉ khôi phục các mục trong danh sách cho phép
+                    const v = lsMap[k];
+                    if (typeof v === 'string') {
+                        try { localStorage.setItem(k, v); count++; } catch (e) {}
+                    }
+                });
+                if (restoredKey) {
+                    try {
+                        const c = JSON.parse(localStorage.getItem(AI_CFG_LS) || 'null') || {};
+                        c.apiKey = restoredKey;
+                        localStorage.setItem(AI_CFG_LS, JSON.stringify(c));
+                    } catch (e) {}
+                }
+                if (Array.isArray(raw.excludedDirs) && window.AndroidBridge && typeof window.AndroidBridge.setExcludedDirectoriesJson === 'function') {
+                    try { window.AndroidBridge.setExcludedDirectoriesJson(JSON.stringify(raw.excludedDirs)); count++; } catch (e) {}
+                }
+                return count;
+            }
+            window.__restoreBackupRaw = (raw) => {
+                const lsMap = raw && typeof raw === 'object' ? (raw.localStorage && typeof raw.localStorage === 'object' ? raw.localStorage : (raw.data && typeof raw.data === 'object' ? raw.data : null)) : null;
+                if (!lsMap || (raw.app && raw.app !== 'MediaPlayer')) return Promise.reject(new Error('bad_schema'));
+                return restoreFromRaw(raw, lsMap);
+            };
+
             importBtn.addEventListener('click', () => {
                 importInput.value = '';
                 importInput.click();
@@ -949,39 +991,7 @@
                     );
                     if (!ok) return;
 
-                    // Giải mã API key (nếu tệp có) trước khi ghi đè; sai mật khẩu thì vẫn khôi phục phần còn lại
-                    let restoredKey = null;
-                    if (raw.secure && raw.secure.data) {
-                        for (let tries = 0; tries < 3 && !restoredKey; tries++) {
-                            const pw = await askBackupPassword(
-                                trB('settings.backup_pw_title_import', 'Nhập mật khẩu'),
-                                tries ? trB('settings.backup_pw_wrong', 'Mật khẩu chưa đúng, thử lại.') : trB('settings.backup_pw_body_import', 'Tệp này có API key được mã hoá. Nhập mật khẩu đã đặt lúc sao lưu.'),
-                                trB('settings.backup_pw_ok_import', 'Giải mã'),
-                                trB('settings.backup_pw_skip_import', 'Bỏ qua API key')
-                            );
-                            if (!pw) break;
-                            try { const o = await decryptSecret(raw.secure, pw); if (o && o.apiKey) restoredKey = o.apiKey; } catch (e) {}
-                        }
-                    }
-
-                    let count = 0;
-                    Object.keys(lsMap).forEach((k) => {
-                        if (!isMpKey(k)) return;   // tệp cũ có thể chứa cả lịch sử/bộ nhớ đệm: chỉ khôi phục các mục trong danh sách cho phép
-                        const v = lsMap[k];
-                        if (typeof v === 'string') {
-                            try { localStorage.setItem(k, v); count++; } catch (e) {}
-                        }
-                    });
-                    if (restoredKey) {
-                        try {
-                            const c = JSON.parse(localStorage.getItem(AI_CFG_LS) || 'null') || {};
-                            c.apiKey = restoredKey;
-                            localStorage.setItem(AI_CFG_LS, JSON.stringify(c));
-                        } catch (e) {}
-                    }
-                    if (Array.isArray(raw.excludedDirs) && window.AndroidBridge && typeof window.AndroidBridge.setExcludedDirectoriesJson === 'function') {
-                        try { window.AndroidBridge.setExcludedDirectoriesJson(JSON.stringify(raw.excludedDirs)); count++; } catch (e) {}
-                    }
+                    const count = await restoreFromRaw(raw, lsMap);
                     showToast(trB('settings.import_done', 'Đã khôi phục {n} mục dữ liệu. Đang tải lại...').replace('{n}', String(count)), 'check_circle', 2500);
                     setTimeout(() => location.reload(), 900);
                 } catch (err) {
