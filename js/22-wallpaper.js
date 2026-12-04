@@ -1,12 +1,13 @@
 /* ===== HÌNH NỀN TÙY CHỈNH (PC + Android) =====
  * Ảnh người dùng tải lên được thu nhỏ (tối đa 1920px) và lưu trong IndexedDB; lớp #custom-wallpaper nằm ngay trên nền ambient.
  * - settings_wallpaper_opacity : độ mờ hình nền, 0-100 (mặc định 60)
+ * - settings_wallpaper_blur    : độ nhòe, 0-100 (mặc định 0, tối đa ~40px)
  * - settings_wallpaper_accent  : 'true' = lấy màu chủ đạo từ hình nền (mặc định tắt) -> khoá dropdown Màu chủ đạo
  * Thứ tự ưu tiên màu: ép mùa hè > màu theo album art > sự kiện > hình nền > hệ thống > màu đã chọn (xem getActivePalette ở js/01).
  */
 (function () {
     'use strict';
-    const K_OP = 'settings_wallpaper_opacity', K_ACC = 'settings_wallpaper_accent', K_HAS = 'settings_wallpaper_has', K_HEX = 'settings_wallpaper_hex';
+    const K_OP = 'settings_wallpaper_opacity', K_BL = 'settings_wallpaper_blur', K_ACC = 'settings_wallpaper_accent', K_HAS = 'settings_wallpaper_has', K_HEX = 'settings_wallpaper_hex';
     const DB = 'mp_wallpaper', STORE = 'kv', KEY = 'img', MAX_SIDE = 1920;
     const ls = {
         get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -39,6 +40,12 @@
     // ---- lớp hình nền ----
     let layer = null, url = null, hasImg = false;
     const opacity = () => { const v = parseInt(ls.get(K_OP), 10); return isNaN(v) ? 60 : Math.min(100, Math.max(0, v)); };
+    const blur = () => { const v = parseInt(ls.get(K_BL), 10); return isNaN(v) ? 0 : Math.min(100, Math.max(0, v)); };
+    function applyBlur(p) {
+        if (!layer) return;
+        layer.style.filter = p > 0 ? `blur(${(p * 0.4).toFixed(1)}px)` : '';
+        layer.style.transform = p > 0 ? `scale(${(1 + p * 0.0015).toFixed(3)})` : '';   // phóng nhẹ để viền không bị lộ
+    }
     const accentOn = () => ls.get(K_ACC) === 'true';
     function ensureLayer() {
         if (layer) return layer;
@@ -56,6 +63,7 @@
         const l = ensureLayer();
         l.style.backgroundImage = url ? `url("${url}")` : '';
         l.style.opacity = hasImg ? String(opacity() / 100) : '0';
+        applyBlur(blur());
         document.documentElement.classList.toggle('has-wallpaper', hasImg);
     }
     function reapplyColor() {
@@ -122,6 +130,8 @@
         if (hasImg && url) ui.thumb.style.backgroundImage = `url("${url}")`;
         ui.sw.selected = accentOn();
         ui.slider.value = opacity();
+        ui.bslider.value = blur();
+        ui.bval.textContent = Math.round(ui.bslider.value) + '%';
         const lock = hasImg && accentOn();
         const sel = document.getElementById('setting-accent');
         if (sel) { sel.disabled = lock; sel.style.opacity = lock ? '0.45' : ''; sel.style.pointerEvents = lock ? 'none' : ''; }
@@ -139,6 +149,8 @@
             more: root.querySelector('#wallpaper-more'),
             slider: root.querySelector('#wallpaper-opacity'),
             val: root.querySelector('#wallpaper-opacity-val'),
+            bslider: root.querySelector('#wallpaper-blur'),
+            bval: root.querySelector('#wallpaper-blur-val'),
             sw: root.querySelector('#setting-wallpaper-accent')
         };
         const pick = () => { ui.file.value = ''; ui.file.click(); };
@@ -150,8 +162,11 @@
         const setVal = () => { ui.val.textContent = Math.round(ui.slider.value) + '%'; };
         ui.slider.addEventListener('input', () => { setVal(); if (layer && hasImg) layer.style.opacity = String(ui.slider.value / 100); });
         ui.slider.addEventListener('change', () => { ls.set(K_OP, String(Math.round(ui.slider.value))); setVal(); });
+        const setB = () => { ui.bval.textContent = Math.round(ui.bslider.value) + '%'; };
+        ui.bslider.addEventListener('input', () => { setB(); applyBlur(ui.bslider.value); });
+        ui.bslider.addEventListener('change', () => { ls.set(K_BL, String(Math.round(ui.bslider.value))); setB(); });
         ui.sw.addEventListener('change', () => { ls.set(K_ACC, ui.sw.selected ? 'true' : 'false'); updateSeed(); });
-        setVal(); syncUi();
+        setVal(); setB(); syncUi();
     }
 
     // ---- khởi động ----

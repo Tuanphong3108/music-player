@@ -902,6 +902,7 @@ settings.wallpaper_upload=Upload image
 settings.wallpaper_change=Change wallpaper
 settings.wallpaper_remove=Remove wallpaper
 settings.wallpaper_opacity=Wallpaper opacity
+settings.wallpaper_blur=Wallpaper blur
 settings.wallpaper_accent=Use as accent color
 settings.wallpaper_accent_desc=Pick the dominant color of the wallpaper as the accent color. Overridden by the Summer theme and album-art colors.
 settings.wallpaper_done=Wallpaper set.

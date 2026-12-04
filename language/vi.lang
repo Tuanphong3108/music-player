@@ -901,6 +901,7 @@ settings.wallpaper_upload=Tải ảnh lên
 settings.wallpaper_change=Thay hình nền
 settings.wallpaper_remove=Xóa hình nền
 settings.wallpaper_opacity=Độ mờ hình nền
+settings.wallpaper_blur=Độ nhòe hình nền
 settings.wallpaper_accent=Đặt làm màu chủ đạo
 settings.wallpaper_accent_desc=Lấy màu nổi bật của hình nền làm màu chủ đạo. Bị ghi đè bởi theme mùa hè và màu theo ảnh bìa bài hát.
 settings.wallpaper_done=Đã đặt hình nền.

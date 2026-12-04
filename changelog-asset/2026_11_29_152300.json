@@ -2,7 +2,7 @@
   "date": "2026-11-29",
   "vi": [
     {
-      "content": "Hình nền tùy chỉnh: tải ảnh của bạn làm hình nền (Cài đặt → Giao diện), chỉnh độ mờ và có thể lấy màu từ hình nền làm màu chủ đạo",
+      "content": "Hình nền tùy chỉnh: tải ảnh của bạn làm hình nền (Cài đặt → Giao diện), chỉnh độ mờ và độ nhòe và có thể lấy màu từ hình nền làm màu chủ đạo",
       "icon": "wallpaper"
     },
     {
@@ -288,7 +288,7 @@
   ],
   "en": [
     {
-      "content": "Custom wallpaper: use your own image as the app background (Settings → Appearance), adjust its opacity and optionally use its color as the accent",
+      "content": "Custom wallpaper: use your own image as the app background (Settings → Appearance), adjust its opacity and blur and optionally use its color as the accent",
       "icon": "wallpaper"
     },
     {

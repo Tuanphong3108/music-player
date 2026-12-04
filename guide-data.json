@@ -636,7 +636,7 @@
           {
               "platforms": ["android", "desktop"],
               "title": "Hình nền tùy chỉnh",
-              "desc": "Vào Cài đặt → Giao diện → Hình nền tùy chỉnh, bấm Tải ảnh lên. Sau đó bạn có thể Thay hình nền hoặc Xóa hình nền, chỉnh Độ mờ hình nền (mặc định 60%) và bật Đặt làm màu chủ đạo để lấy màu từ hình nền."
+              "desc": "Vào Cài đặt → Giao diện → Hình nền tùy chỉnh, bấm Tải ảnh lên. Sau đó bạn có thể Thay hình nền hoặc Xóa hình nền, chỉnh Độ mờ hình nền (mặc định 60%) và Độ nhòe hình nền và bật Đặt làm màu chủ đạo để lấy màu từ hình nền."
           },
           {
             "platforms": ["android"],
@@ -673,7 +673,7 @@
           {
               "platforms": ["android", "desktop"],
               "title": "Custom wallpaper",
-              "desc": "Go to Settings → Appearance → Custom wallpaper and tap Upload image. You can then Change or Remove the wallpaper, adjust Wallpaper opacity (60% by default) and turn on Use as accent color to pick the accent from the wallpaper."
+              "desc": "Go to Settings → Appearance → Custom wallpaper and tap Upload image. You can then Change or Remove the wallpaper, adjust Wallpaper opacity (60% by default) and Wallpaper blur and turn on Use as accent color to pick the accent from the wallpaper."
           },
           {
             "platforms": ["android"],
