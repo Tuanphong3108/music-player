@@ -43,3 +43,4 @@
 - **Offline: không còn báo "Chưa có kết nối mạng" khi đã tải lần đầu**: khi lỗi tải trang chính, `onReceivedError` thử lại bằng `LOAD_CACHE_ELSE_NETWORK` (bộ nhớ đệm WebView) trước khi hiện `offline.html`.
 - **Next trong app không còn tự tạm dừng bài kế**: sự kiện `advanced` của native luôn coi là đang phát (trước đây suy ra từ trạng thái player còn `idle` nên bị khôi phục ở trạng thái dừng).
 - Hẹn giờ tạm dừng: ngừng tính giờ nghe nền cho tới khi người dùng phát lại (Listening Stats).
+- Hình nền tùy chỉnh: chọn ảnh làm hình nền (Cài đặt → Giao diện), chỉnh độ mờ, tùy chọn lấy màu từ hình nền làm màu chủ đạo

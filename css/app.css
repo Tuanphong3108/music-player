@@ -162,6 +162,21 @@
             z-index: -1; transition: 1s ease;
         }
 
+        #custom-wallpaper {
+            position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background-size: cover; background-position: center; background-repeat: no-repeat;
+            opacity: 0; transition: opacity .4s ease;
+        }
+        .wp-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .wp-thumb { width: 56px; height: 56px; border-radius: 14px; border: 2px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-variant) center/cover no-repeat; cursor: pointer; padding: 0; }
+        #wallpaper-setting .wp-filled { display: none; }
+        #wallpaper-setting.has-img .wp-filled { display: inline-flex; }
+        #wallpaper-setting.has-img .wp-thumb { display: block; }
+        #wallpaper-setting.has-img .wp-empty { display: none; }
+        #wallpaper-more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s ease, opacity .3s ease; }
+        #wallpaper-more.open { grid-template-rows: 1fr; opacity: 1; }
+        #wallpaper-more .wp-more-inner { overflow: hidden; min-height: 0; }
+
         #loading-overlay {
             position: fixed; inset: 0; background: var(--md-sys-color-surface);
             display: flex; flex-direction: column; justify-content: center; align-items: center;

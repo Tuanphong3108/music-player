@@ -634,6 +634,11 @@
             "desc": "Vào Cài đặt → Giao diện để chọn chế độ Sáng, Tối hoặc Theo hệ thống. Bật \"Thay đổi màu chủ đạo dựa trên bài đang phát\" để toàn bộ giao diện tự đổi màu theo ảnh bìa."
           },
           {
+              "platforms": ["android", "desktop"],
+              "title": "Hình nền tùy chỉnh",
+              "desc": "Vào Cài đặt → Giao diện → Hình nền tùy chỉnh, bấm Tải ảnh lên. Sau đó bạn có thể Thay hình nền hoặc Xóa hình nền, chỉnh Độ mờ hình nền (mặc định 60%) và bật Đặt làm màu chủ đạo để lấy màu từ hình nền."
+          },
+          {
             "platforms": ["android"],
             "title": "Đồng bộ Material You trên Android 12+",
             "desc": "Chọn màu chủ đạo \"Hệ thống\" để ứng dụng tự ăn theo tông màu hình nền điện thoại của bạn."
@@ -664,6 +669,11 @@
             "platforms": ["android", "desktop"],
             "title": "Light/Dark theme & Dynamic Accent",
             "desc": "Open Settings → Appearance to pick Light, Dark or System theme. Turn on Dynamic accent to tint the whole interface from the current song's cover art."
+          },
+          {
+              "platforms": ["android", "desktop"],
+              "title": "Custom wallpaper",
+              "desc": "Go to Settings → Appearance → Custom wallpaper and tap Upload image. You can then Change or Remove the wallpaper, adjust Wallpaper opacity (60% by default) and turn on Use as accent color to pick the accent from the wallpaper."
           },
           {
             "platforms": ["android"],

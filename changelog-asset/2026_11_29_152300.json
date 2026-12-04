@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Hình nền tùy chỉnh: tải ảnh của bạn làm hình nền (Cài đặt → Giao diện), chỉnh độ mờ và có thể lấy màu từ hình nền làm màu chủ đạo",
+      "icon": "wallpaper"
+    },
+    {
       "content": "Danh sách phát: sửa lỗi vẫn bị đẩy lên đầu khi sắp xếp hoặc xoá bài (nhớ vị trí cuộn qua nhiều lần vẽ lại liên tiếp)",
       "icon": "swap_vert"
     },
@@ -283,6 +287,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Custom wallpaper: use your own image as the app background (Settings → Appearance), adjust its opacity and optionally use its color as the accent",
+      "icon": "wallpaper"
+    },
     {
       "content": "Playlists: fixed the list still jumping to the top when reordering or removing tracks (scroll position is remembered across back-to-back re-renders)",
       "icon": "swap_vert"
