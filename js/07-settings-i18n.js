@@ -21,14 +21,24 @@
             return dict;
         }
 
+        // Chữ riêng theo nền tảng: nếu có khoá "<key>_android" (điện thoại / app Android) hoặc "<key>_pc" (máy tính) thì ưu tiên dùng,
+        // để giao diện Android không nhắc tính năng chỉ có trên PC (PiP, thanh tiêu đề...) và ngược lại.
+        function platKey(dict, key) {
+            if (!dict) return key;
+            const de = document.documentElement;
+            const phone = de.classList.contains('is-android-app') || de.classList.contains('m-ui') || !!window.IS_ANDROID_APP;
+            const k2 = key + (phone ? '_android' : '_pc');
+            return dict[k2] !== undefined ? k2 : key;
+        }
+
         function applyTranslations(dict, root) {
             root = root || document;
             root.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
+                const key = platKey(dict, el.getAttribute('data-i18n'));
                 if (dict[key] !== undefined) el.innerText = dict[key];
             });
             root.querySelectorAll('[data-i18n-title]').forEach(el => {
-                const key = el.getAttribute('data-i18n-title');
+                const key = platKey(dict, el.getAttribute('data-i18n-title'));
                 if (dict[key] !== undefined) {
                     if (el.hasAttribute('data-tip')) el.setAttribute('data-tip', dict[key]);
                     else el.setAttribute('title', dict[key]);
@@ -71,7 +81,19 @@
             } catch (err) { /* metadataIframe có thể chưa kịp khởi tạo, bỏ qua */ }
         }
 
-        window.__tr = k => (typeof currentLangDict !== 'undefined' && currentLangDict) ? currentLangDict[k] : undefined;
+        // Class nền tảng (m-ui / is-android-app) có thể xuất hiện sau lần dịch đầu -> dịch lại một lần khi nó đổi
+        try {
+            let lastPhone = null;
+            const chk = () => {
+                const de = document.documentElement;
+                const phone = de.classList.contains('is-android-app') || de.classList.contains('m-ui');
+                if (lastPhone === null) { lastPhone = phone; return; }
+                if (phone !== lastPhone) { lastPhone = phone; if (typeof currentLangDict !== 'undefined' && currentLangDict) applyTranslations(currentLangDict, document); }
+            };
+            chk();
+            new MutationObserver(chk).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        } catch (e) {}
+        window.__tr = k => (typeof currentLangDict !== 'undefined' && currentLangDict) ? currentLangDict[platKey(currentLangDict, k)] : undefined;
         const EN_FALLBACK = {
             'contextmenu.cut': 'Cut', 'contextmenu.copy': 'Copy', 'contextmenu.paste': 'Paste', 'contextmenu.select_all': 'Select all', 'contextmenu.play_pause': 'Play / Pause', 'contextmenu.add_media': 'Add music / video', 'contextmenu.fullscreen': 'Fullscreen', 'contextmenu.share_current': 'Share current playing file', 'contextmenu.quick_settings': 'Quick Settings', 'topbar.share': 'Share', 'share.no_file': 'No file is playing to share', 'share.unsupported': 'This browser does not support sharing files', 'share.failed': 'Could not share this file',
             "player.error_title": "Playback error",
