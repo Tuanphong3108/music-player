@@ -129,9 +129,8 @@
         ui.more.classList.toggle('open', hasImg);
         if (hasImg && url) ui.thumb.style.backgroundImage = `url("${url}")`;
         ui.sw.selected = accentOn();
-        ui.slider.value = opacity();
-        ui.bslider.value = blur();
-        ui.bval.textContent = Math.round(ui.bslider.value) + '%';
+        ui.slider.value = opacity(); ui.val.textContent = opacity() + '%';
+        ui.bslider.value = blur(); ui.bval.textContent = blur() + '%';
         const lock = hasImg && accentOn();
         const sel = document.getElementById('setting-accent');
         if (sel) { sel.disabled = lock; sel.style.opacity = lock ? '0.45' : ''; sel.style.pointerEvents = lock ? 'none' : ''; }
@@ -159,14 +158,16 @@
         ui.change.addEventListener('click', pick);
         ui.del.addEventListener('click', clearWallpaper);
         ui.file.addEventListener('change', () => setFromFile(ui.file.files && ui.file.files[0]));
-        const setVal = () => { ui.val.textContent = Math.round(ui.slider.value) + '%'; };
+        const setVal = () => { const v = Math.round(ui.slider.value); if (!isNaN(v)) ui.val.textContent = v + '%'; };
         ui.slider.addEventListener('input', () => { setVal(); if (layer && hasImg) layer.style.opacity = String(ui.slider.value / 100); });
         ui.slider.addEventListener('change', () => { ls.set(K_OP, String(Math.round(ui.slider.value))); setVal(); });
-        const setB = () => { ui.bval.textContent = Math.round(ui.bslider.value) + '%'; };
+        const setB = () => { const v = Math.round(ui.bslider.value); if (!isNaN(v)) ui.bval.textContent = v + '%'; };
         ui.bslider.addEventListener('input', () => { setB(); applyBlur(ui.bslider.value); });
         ui.bslider.addEventListener('change', () => { ls.set(K_BL, String(Math.round(ui.bslider.value))); setB(); });
         ui.sw.addEventListener('change', () => { ls.set(K_ACC, ui.sw.selected ? 'true' : 'false'); updateSeed(); });
         setVal(); setB(); syncUi();
+        // md-slider có thể chưa được định nghĩa lúc này -> đặt lại giá trị khi đã sẵn sàng
+        if (window.customElements && customElements.whenDefined) customElements.whenDefined('md-slider').then(() => { ui.slider.value = opacity(); ui.bslider.value = blur(); });
     }
 
     // ---- khởi động ----
