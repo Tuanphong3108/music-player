@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Danh sách phát: sửa lỗi vẫn bị đẩy lên đầu khi sắp xếp hoặc xoá bài (nhớ vị trí cuộn qua nhiều lần vẽ lại liên tiếp)",
+      "icon": "swap_vert"
+    },
+    {
       "content": "Màn hình Sắp xếp: bài có ảnh bìa vẫn hiện ảnh tối nhẹ với icon kéo đè lên, giống danh sách phát",
       "icon": "drag_indicator"
     },
@@ -279,6 +283,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Playlists: fixed the list still jumping to the top when reordering or removing tracks (scroll position is remembered across back-to-back re-renders)",
+      "icon": "swap_vert"
+    },
     {
       "content": "Reorder screen: tracks with album art keep the dimmed art with the drag icon on top, like the playlist",
       "icon": "drag_indicator"

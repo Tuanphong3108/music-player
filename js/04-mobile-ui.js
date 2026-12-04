@@ -1456,6 +1456,7 @@
                     paneSongs?.classList.add('active');
                 }
                 let openedPlId = null;
+                let plScrollMem = { id: null, top: 0 };
 
                 const loadPls = () => { try { return JSON.parse(localStorage.getItem(PL_STORE_KEY) || '[]'); } catch (e) { return []; } };
                 const savePls = (arr) => { try { localStorage.setItem(PL_STORE_KEY, JSON.stringify(arr)); } catch (e) {} };
@@ -2181,7 +2182,15 @@
                     const pl = loadPls().find(x => x.id === plId) || virtualPls[plId];
                     if (!pl || !plDetailList) return;
                     // Vẽ lại chính danh sách đang mở (xoá / di chuyển bài...) thì giữ nguyên vị trí cuộn
-                    const keepPlScroll = (openedPlId === plId && paneDetail && paneDetail.classList.contains('active')) ? plDetailList.scrollTop : 0;
+                    if (!plDetailList.__scrollMemBound) {
+                        // Nhớ vị trí cuộn liên tục: nhiều lần vẽ lại liên tiếp (lưu -> rerender) không làm mất vị trí vì danh sách bị xoá/clamp về 0
+                        plDetailList.__scrollMemBound = true;
+                        plDetailList.addEventListener('scroll', () => {
+                            if (plDetailList.childElementCount > 0 && plDetailList.scrollHeight > plDetailList.clientHeight) plScrollMem = { id: openedPlId, top: plDetailList.scrollTop };
+                        }, { passive: true });
+                    }
+                    const keepPlScroll = (openedPlId === plId) ? Math.max(plScrollMem.id === plId ? plScrollMem.top : 0, plDetailList.childElementCount > 0 ? plDetailList.scrollTop : 0) : 0;
+                    if (openedPlId !== plId) plScrollMem = { id: plId, top: 0 };
                     openedPlId = plId;
                     detailReturnTab = pl.mode === 'virtual' ? (pl.returnTab || 'artists') : 'playlists';
                     if (!keepModes) { pldRemoveMode = false; pldReorderMode = false; }
@@ -2259,7 +2268,7 @@
                     });
                     if (keepPlScroll) {
                         const restorePl = () => { plDetailList.style.scrollBehavior = 'auto'; plDetailList.scrollTop = keepPlScroll; plDetailList.style.scrollBehavior = ''; };
-                        restorePl(); requestAnimationFrame(restorePl);
+                        restorePl(); requestAnimationFrame(restorePl); setTimeout(restorePl, 140);
                     }
                     document.getElementById('m-pl-detail-play').onclick = () => {
                         if (plTracks.length) replaceQueueAndPlay(plTracks, plTracks[0]);
