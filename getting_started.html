@@ -997,7 +997,7 @@
     <section class="slide android-only" data-and-step="4" data-and-role="import"><div class="slide-inner">
       <div class="and-step-head">
         <h2 data-i="and_imp_t">Khôi phục dữ liệu</h2>
-        <p data-i="and_imp_d">Nếu bạn đã xuất tệp sao lưu (.json) từ trước, hãy chọn tệp đó để khôi phục cài đặt, danh sách phát, bài yêu thích và thư mục loại trừ rồi nhảy thẳng sang bước tiếp theo.</p>
+        <p data-i="and_imp_d">Nếu bạn đã xuất tệp sao lưu (.mepl, hoặc .json bản cũ) từ trước, hãy chọn tệp đó để khôi phục cài đặt, danh sách phát, bài yêu thích và thư mục loại trừ rồi nhảy thẳng sang bước tiếp theo.</p>
       </div>
       <div class="and-collage">
         <div class="c-sat s1"><span class="ms">tune</span></div>
@@ -1008,9 +1008,9 @@
       </div>
       <div class="and-step-actions">
         <button class="and-skip-link" id="and-btn-imp-skip" data-i="and_skip_now">Bỏ qua lúc này</button>
-        <button class="and-action-btn" id="and-btn-imp-pick"><span class="ms" id="and-ico-imp" style="display:none">check</span><span id="and-txt-imp" data-i="and_imp_btn">Chọn tệp sao lưu (.json)</span></button>
+        <button class="and-action-btn" id="and-btn-imp-pick"><span class="ms" id="and-ico-imp" style="display:none">check</span><span id="and-txt-imp" data-i="and_imp_btn">Chọn tệp sao lưu (.mepl)</span></button>
         <div id="and-imp-status" style="font-size:12.5px;min-height:18px;text-align:center;color:var(--on-surface-variant);"></div>
-        <input type="file" id="and-imp-file" accept=".json,.m3u,application/json" style="display:none;">
+        <input type="file" id="and-imp-file" accept=".mepl,.json,.m3u,application/json,application/octet-stream,*/*" style="display:none;">
       </div>
     </div></section>
 
@@ -1239,8 +1239,8 @@
       and_notif_d:'Bật thông báo để điều khiển phát nhạc ngay từ màn hình khoá và thanh thông báo hệ thống.',
       and_notif_btn:'Bật thông báo',
       and_imp_t:'Khôi phục dữ liệu',
-      and_imp_d:'Nếu bạn đã xuất tệp sao lưu (.json) từ trước, hãy chọn tệp đó để khôi phục cài đặt, danh sách phát, bài yêu thích và thư mục loại trừ.',
-      and_imp_btn:'Chọn tệp sao lưu (.json)',
+      and_imp_d:'Nếu bạn đã xuất tệp sao lưu (.mepl, hoặc .json bản cũ) từ trước, hãy chọn tệp đó để khôi phục cài đặt, danh sách phát, bài yêu thích và thư mục loại trừ.',
+      and_imp_btn:'Chọn tệp sao lưu (.mepl)',
       and_imp_done:'Đã nhập dữ liệu ({n} mục)',
       and_imp_err:'Tệp sao lưu không hợp lệ hoặc không đọc được.',
       and_dir_t:'Thư mục loại trừ',
@@ -1337,8 +1337,8 @@
       and_notif_d:'Enable notifications to control your music from the lock screen and notification shade.',
       and_notif_btn:'Enable Notifications',
       and_imp_t:'Import backup data',
-      and_imp_d:'If you exported a backup file (.json) earlier, pick it here to restore your settings, playlists, liked tracks and excluded folders.',
-      and_imp_btn:'Choose backup file (.json)',
+      and_imp_d:'If you exported a backup file (.mepl, or an older .json) earlier, pick it here to restore your settings, playlists, liked tracks and excluded folders.',
+      and_imp_btn:'Choose backup file (.mepl)',
       and_imp_done:'Data restored ({n} items)',
       and_imp_err:'Invalid or unreadable backup file.',
       and_dir_t:'Excluded folders',

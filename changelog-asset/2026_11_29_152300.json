@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Getting Started: bước khôi phục dữ liệu giờ ghi rõ tệp .mepl (vẫn nhận .json cũ)",
+      "icon": "restore"
+    },
+    {
       "content": "Chữ riêng theo nền tảng: Android không còn nhắc tới tính năng chỉ có trên PC (PiP, thanh tiêu đề) và PC không nhắc \"điện thoại\" ở phần kết nối thiết bị",
       "icon": "devices"
     },
@@ -263,6 +267,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Getting Started: the restore step now says .mepl (older .json still accepted)",
+      "icon": "restore"
+    },
     {
       "content": "Platform-specific wording: Android no longer mentions PC-only features (PiP, title bar) and PC no longer says \"phone\" in the device connect sheet",
       "icon": "devices"
