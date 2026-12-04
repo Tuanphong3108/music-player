@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Danh sách phát: xoá hoặc di chuyển bài không còn tự cuộn về đầu trang, giữ nguyên vị trí đang xem",
+      "icon": "swap_vert"
+    },
+    {
       "content": "Listening Stats: các bảng xếp hạng (bài hát, nghệ sĩ, album, thể loại, Top track) giờ sắp xếp và hiển thị theo thời gian nghe thay vì số lượt phát",
       "icon": "leaderboard"
     },
@@ -255,6 +259,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Playlists: removing or moving a track no longer jumps back to the top, the scroll position is kept",
+      "icon": "swap_vert"
+    },
     {
       "content": "Listening Stats: rankings (songs, artists, albums, genres, Top track) are now sorted and shown by listening time instead of play count",
       "icon": "leaderboard"

@@ -2180,6 +2180,8 @@
                 function openPlaylistDetail(plId, keepModes) {
                     const pl = loadPls().find(x => x.id === plId) || virtualPls[plId];
                     if (!pl || !plDetailList) return;
+                    // Vẽ lại chính danh sách đang mở (xoá / di chuyển bài...) thì giữ nguyên vị trí cuộn
+                    const keepPlScroll = (openedPlId === plId && paneDetail && paneDetail.classList.contains('active')) ? plDetailList.scrollTop : 0;
                     openedPlId = plId;
                     detailReturnTab = pl.mode === 'virtual' ? (pl.returnTab || 'artists') : 'playlists';
                     if (!keepModes) { pldRemoveMode = false; pldReorderMode = false; }
@@ -2255,6 +2257,10 @@
                         row.querySelector('.pld-handle')?.addEventListener('pointerdown', (ev) => pldStartDrag(ev, row, plId));
                         plDetailList.appendChild(row);
                     });
+                    if (keepPlScroll) {
+                        const restorePl = () => { plDetailList.style.scrollBehavior = 'auto'; plDetailList.scrollTop = keepPlScroll; plDetailList.style.scrollBehavior = ''; };
+                        restorePl(); requestAnimationFrame(restorePl);
+                    }
                     document.getElementById('m-pl-detail-play').onclick = () => {
                         if (plTracks.length) replaceQueueAndPlay(plTracks, plTracks[0]);
                     };
