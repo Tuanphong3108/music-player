@@ -585,11 +585,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        md-switch:not([selected]) [slot="off-icon"] { transform: rotate(-10deg); }
-        md-switch[selected] [slot="on-icon"] { transform: rotate(10deg); }
+        /* Icon trong công tắc luôn thẳng, không nghiêng */
+        md-switch [slot="on-icon"], md-switch [slot="off-icon"] { transform: none !important; }
 
         /* --- STREAMING_CHUNK:Designing bounce dots and marquee containers... --- */
         .bouncing-dots { display: inline-flex; align-items: flex-end; justify-content: center; height: 1em; gap: 4px; }

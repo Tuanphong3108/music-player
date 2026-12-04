@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Icon bên trong công tắc không còn nghiêng, luôn đứng thẳng",
+      "icon": "toggle_on"
+    },
+    {
       "content": "Getting Started: khôi phục tệp sao lưu giờ dùng chung logic với Cài đặt (hỏi mật khẩu để giải mã API key, chỉ khôi phục các mục được phép)",
       "icon": "key"
     },
@@ -271,6 +275,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Icons inside switches no longer tilt and stay upright",
+      "icon": "toggle_on"
+    },
     {
       "content": "Getting Started: restoring a backup now shares the Settings logic (asks for the password to decrypt the API key, restores only allowed items)",
       "icon": "key"
