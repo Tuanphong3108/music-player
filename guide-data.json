@@ -639,6 +639,11 @@
               "desc": "Vào Cài đặt → Giao diện → Hình nền tùy chỉnh, bấm Tải ảnh lên. Sau đó bạn có thể Thay hình nền hoặc Xóa hình nền, chỉnh Độ mờ hình nền (mặc định 60%) và Độ nhòe hình nền và bật Đặt làm màu chủ đạo để lấy màu từ hình nền."
           },
           {
+            "platforms": ["desktop"],
+            "title": "Kéo thả ảnh làm hình nền",
+            "desc": "Bấm Tải ảnh lên hoặc Thay hình nền để mở hộp thoại, rồi kéo thả ảnh vào khung hoặc bấm Tải lên để chọn ảnh."
+          },
+          {
             "platforms": ["android"],
             "title": "Đồng bộ Material You trên Android 12+",
             "desc": "Chọn màu chủ đạo \"Hệ thống\" để ứng dụng tự ăn theo tông màu hình nền điện thoại của bạn."
@@ -674,6 +679,11 @@
               "platforms": ["android", "desktop"],
               "title": "Custom wallpaper",
               "desc": "Go to Settings → Appearance → Custom wallpaper and tap Upload image. You can then Change or Remove the wallpaper, adjust Wallpaper opacity (60% by default) and Wallpaper blur and turn on Use as accent color to pick the accent from the wallpaper."
+          },
+          {
+            "platforms": ["desktop"],
+            "title": "Drag and drop a wallpaper",
+            "desc": "Click Upload image or Change to open the dialog, then drop an image onto the box or click Upload to choose one."
           },
           {
             "platforms": ["android"],

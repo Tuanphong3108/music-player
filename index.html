@@ -153,6 +153,19 @@
         <div slot="actions"><md-text-button id="mail-provider-cancel" data-i18n="misc.cancel">Huỷ</md-text-button></div>
     </md-dialog>
 
+    <md-dialog id="wallpaper-dialog" style="max-width:min(94vw,520px); width:520px; font-family:var(--app-font);">
+        <div slot="headline" data-i18n="settings.wallpaper_upload">Tải ảnh lên</div>
+        <div slot="content">
+            <div id="wallpaper-drop" class="wp-drop">
+                <span class="material-symbols-rounded">add_photo_alternate</span>
+                <span class="wp-drop-t" data-i18n="settings.wallpaper_drop">Kéo thả ảnh vào đây</span>
+                <span class="wp-drop-d" data-i18n="settings.wallpaper_drop_desc">hoặc chọn ảnh từ máy tính</span>
+                <md-filled-button id="wallpaper-dialog-pick" type="button"><span class="material-symbols-rounded" slot="icon">upload</span><span data-i18n="settings.wallpaper_dialog_btn">Tải lên</span></md-filled-button>
+            </div>
+        </div>
+        <div slot="actions"><md-text-button id="wallpaper-dialog-cancel" type="button" data-i18n="misc.cancel">Huỷ</md-text-button></div>
+    </md-dialog>
+
     <md-dialog id="sleep-fired-dialog" style="max-width:min(92vw,400px); font-family:var(--app-font);">
         <span class="material-symbols-rounded" slot="icon">bedtime</span>
         <div slot="headline" data-i18n="sleep.fired_title">Đã tạm dừng theo hẹn giờ</div>

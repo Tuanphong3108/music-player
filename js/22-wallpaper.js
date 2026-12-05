@@ -102,7 +102,7 @@
     const toast = (m, icon) => { try { if (typeof showToast === 'function') showToast(m, icon || 'check_circle', 2500); } catch (e) {} };
 
     async function setFromFile(file) {
-        if (!file || !/^image\//.test(file.type || 'image/')) { toast(tr('settings.wallpaper_bad', 'Không đọc được hình ảnh này.'), 'error'); return; }
+        if (!file || !/^image\//.test(file.type || 'image/')) { toast(tr('settings.wallpaper_bad', 'Không đọc được hình ảnh này.'), 'error'); return false; }
         try {
             const blob = await toBlob(file);
             await saveBlob(blob);
@@ -110,7 +110,8 @@
             showBlob(blob);
             await updateSeed();
             toast(tr('settings.wallpaper_done', 'Đã đặt hình nền.'));
-        } catch (e) { toast(tr('settings.wallpaper_bad', 'Không đọc được hình ảnh này.'), 'error'); }
+            return true;
+        } catch (e) { toast(tr('settings.wallpaper_bad', 'Không đọc được hình ảnh này.'), 'error'); return false; }
     }
     async function clearWallpaper() {
         try { await delBlob(); } catch (e) {}
@@ -152,12 +153,30 @@
             bval: root.querySelector('#wallpaper-blur-val'),
             sw: root.querySelector('#setting-wallpaper-accent')
         };
-        const pick = () => { ui.file.value = ''; ui.file.click(); };
+        const openPicker = () => { ui.file.value = ''; ui.file.click(); };
+        // Điện thoại: mở thẳng trình chọn ảnh. Máy tính: mở hộp thoại có khung kéo thả + nút Tải lên.
+        const isPhone = () => document.documentElement.classList.contains('m-ui') || !!window.IS_ANDROID_APP || /iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || '');
+        const dlg = document.getElementById('wallpaper-dialog'), drop = document.getElementById('wallpaper-drop');
+        const pick = () => { if (!isPhone() && dlg && typeof dlg.show === 'function') dlg.show(); else openPicker(); };
+        const apply = async (f) => { if (await setFromFile(f) && dlg && dlg.open) dlg.close(); };
+        if (dlg && drop) {
+            drop.addEventListener('click', openPicker);   // nút Tải lên nằm trong khung nên dùng chung sự kiện này
+            document.getElementById('wallpaper-dialog-cancel').addEventListener('click', () => dlg.close());
+            // chặn sự kiện lan lên window, nếu không ảnh thả vào sẽ bị nạp như tệp nhạc
+            ['dragenter', 'dragover'].forEach((t) => dlg.addEventListener(t, (e) => { e.preventDefault(); e.stopPropagation(); drop.classList.add('over'); }));
+            dlg.addEventListener('dragleave', (e) => { if (!dlg.contains(e.relatedTarget)) drop.classList.remove('over'); });
+            dlg.addEventListener('drop', (e) => {
+                e.preventDefault(); e.stopPropagation(); drop.classList.remove('over');
+                const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (f) apply(f);
+            });
+            dlg.addEventListener('close', () => drop.classList.remove('over'));
+        }
         ui.up.addEventListener('click', pick);
         ui.thumb.addEventListener('click', pick);
         ui.change.addEventListener('click', pick);
         ui.del.addEventListener('click', clearWallpaper);
-        ui.file.addEventListener('change', () => setFromFile(ui.file.files && ui.file.files[0]));
+        ui.file.addEventListener('change', () => { const f = ui.file.files && ui.file.files[0]; if (f) apply(f); });
         const setVal = () => { const v = Math.round(ui.slider.value); if (!isNaN(v)) ui.val.textContent = v + '%'; };
         ui.slider.addEventListener('input', () => { setVal(); if (layer && hasImg) layer.style.opacity = String(ui.slider.value / 100); });
         ui.slider.addEventListener('change', () => { ls.set(K_OP, String(Math.round(ui.slider.value))); setVal(); });

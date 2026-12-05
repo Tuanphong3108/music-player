@@ -171,6 +171,11 @@
         }
         .wp-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .wp-thumb { width: 56px; height: 56px; border-radius: 14px; border: 2px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-variant) center/cover no-repeat; cursor: pointer; padding: 0; }
+        .wp-drop { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 20px; text-align: center; border: 2px dashed var(--md-sys-color-outline-variant); border-radius: 20px; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+        .wp-drop > .material-symbols-rounded { font-size: 48px; color: var(--md-sys-color-primary); }
+        .wp-drop:hover, .wp-drop.over { border-color: var(--md-sys-color-primary); background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent); }
+        .wp-drop-t { font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700; color: var(--md-sys-color-on-surface); }
+        .wp-drop-d { font-size: calc(13px * var(--font-scale-factor, 1)); margin-bottom: 8px; }
         #wallpaper-setting .wp-filled { display: none; }
         #wallpaper-setting.has-img .wp-filled { display: inline-flex; }
         #wallpaper-setting.has-img .wp-thumb { display: block; }
@@ -1399,7 +1404,7 @@
             --md-menu-item-selected-label-text-weight: 700;
             font-family: var(--app-font);
         }
-        #sleep-dialog, #sleep-fired-dialog, #mail-provider-dialog, #font-add-dialog, #font-pick-dialog, #font-edit-dialog, #backup-pw-dialog, #export-guide-dialog {
+        #sleep-dialog, #sleep-fired-dialog, #mail-provider-dialog, #wallpaper-dialog, #font-add-dialog, #font-pick-dialog, #font-edit-dialog, #backup-pw-dialog, #export-guide-dialog {
             --md-outlined-button-label-text-font: var(--app-font);
             --md-outlined-button-label-text-color: var(--md-sys-color-primary);
             --md-outlined-button-outline-color: var(--md-sys-color-outline);
@@ -1443,7 +1448,7 @@
             font-family: var(--app-font);
             color: var(--md-sys-color-on-surface);
         }
-        #sleep-dialog::part(scrim), #sleep-fired-dialog::part(scrim), #mail-provider-dialog::part(scrim), #font-add-dialog::part(scrim), #font-pick-dialog::part(scrim), #font-edit-dialog::part(scrim) { background: #000; }
+        #sleep-dialog::part(scrim), #sleep-fired-dialog::part(scrim), #mail-provider-dialog::part(scrim), #wallpaper-dialog::part(scrim), #font-add-dialog::part(scrim), #font-pick-dialog::part(scrim), #font-edit-dialog::part(scrim) { background: #000; }
         #font-edit-dialog .fnt-help { font-size: calc(13px * var(--font-scale-factor, 1)); line-height: 1.5; opacity: .8; margin-bottom: 12px; }
         #font-edit-dialog md-outlined-text-field { width: 100%; }
         #font-edit-dialog [hidden] { display: none; }
