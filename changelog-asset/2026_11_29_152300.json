@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Android: sửa danh sách và Cài đặt bị cắt ngang phía trên thanh điều hướng",
+      "icon": "fullscreen"
+    },
+    {
       "content": "Android: giao diện tràn viền sau thanh trạng thái và thanh điều hướng, kể cả khi không dùng hình nền",
       "icon": "fullscreen"
     },
@@ -307,6 +311,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android: fixed lists and Settings being cut off above the navigation bar",
+      "icon": "fullscreen"
+    },
     {
       "content": "Android: edge-to-edge interface behind the status and navigation bars, even without a wallpaper",
       "icon": "fullscreen"

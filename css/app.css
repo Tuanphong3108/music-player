@@ -4725,3 +4725,11 @@ html.e2e.m-ui #m-lyric-panel { padding-bottom: calc(22px + var(--sab)); }
 html.e2e.m-ui body.lyrics-open .lyric-overlay { height: calc(var(--vh) - 156px - var(--sab)) !important; padding-top: calc(140px + var(--sat)) !important; }
 html.e2e.m-ui body.lyrics-open #fs-stage-overlay, html.e2e.m-ui body.m-playlist-open #fs-stage-overlay { top: calc(68px + var(--sat)) !important; height: calc(var(--vh) - 84px - var(--sat) - var(--sab)) !important; }
 @media (orientation: landscape) and (min-width: 600px) { html.e2e.st-mui #settings-dialog:not(.searching) .st-pane { top: calc(64px + var(--sat)) !important; height: calc(var(--vh) - 64px - var(--sat)) !important; padding-bottom: calc(32px + var(--sab)) !important; } }
+/* Thư viện / Trang chủ: danh sách cuộn xuống tận mép màn hình, đi sau thanh điều hướng; khoảng chừa nằm ở cuối danh sách */
+html.e2e.m-ui body:not(.m-player-expanded):not(.lyrics-open):not(.reorder-active):not(.m-playlist-open):not(.m-selecting):not(.no-track:not(.m-early-card)) .app-container { height: calc(var(--vh) - var(--sat, 0px)); padding-bottom: 0; }
+html.e2e.m-ui body:not(.m-player-expanded):not(.lyrics-open):not(.reorder-active):not(.m-playlist-open):not(.m-selecting):not(.no-track:not(.m-early-card)) .m-lib-list { padding-bottom: calc(12px + var(--sab, 0px)); }
+html.e2e.m-ui body.m-mini-visible:not(.m-player-expanded):not(.lyrics-open):not(.reorder-active):not(.m-playlist-open):not(.m-selecting):not(.no-track:not(.m-early-card)) #m-library-home .m-lib-list { padding-bottom: calc(104px + var(--sab, 0px)); }
+/* Cài đặt: tương tự, phần cuộn kéo xuống tận đáy */
+html.e2e #settings-dialog { padding-bottom: 0 !important; }
+html.e2e #settings-dialog .st-content { padding-bottom: var(--sab, 0px); }
+html.e2e.m-ui body:not(.m-player-expanded):not(.lyrics-open):not(.reorder-active):not(.m-playlist-open):not(.m-selecting):not(.no-track:not(.m-early-card)) #m-library-home { padding-bottom: 0; }
