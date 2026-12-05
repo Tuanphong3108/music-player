@@ -65,6 +65,7 @@
         l.style.opacity = hasImg ? String(opacity() / 100) : '0';
         applyBlur(blur());
         document.documentElement.classList.toggle('has-wallpaper', hasImg);
+        queueFrame();
     }
     function reapplyColor() {
         try { if (typeof applyAccentColor === 'function') applyAccentColor(); } catch (e) {}
@@ -121,6 +122,60 @@
         reapplyColor();
         syncUi();
     }
+
+    // ---- khung app Android: cho hình nền tràn ra sau thanh trạng thái / điều hướng ----
+    // Trang chỉ vẽ trong WebView (giữa 2 thanh), nên: (1) kéo các lớp nền ra đúng cỡ toàn màn hình,
+    // (2) dựng lại y hệt nền đó bằng canvas rồi gửi cho app vẽ phía sau 2 thanh.
+    let frameTimer = null, frameSent = false, frameImgEl = null;
+    const bridge = () => { const b = window.AndroidBridge; return b && b.setFrameImage && b.getFrameMetrics ? b : null; };
+    const stretch = (el, m, k) => { if (el) { el.style.left = m ? `${-m[0] * k}px` : ''; el.style.top = m ? `${-m[1] * k}px` : ''; el.style.right = m ? `${-m[2] * k}px` : ''; el.style.bottom = m ? `${-m[3] * k}px` : ''; } };
+    function queueFrame() { if (!bridge()) return; clearTimeout(frameTimer); frameTimer = setTimeout(() => { renderFrame().catch(() => {}); }, 250); }
+    async function renderFrame() {
+        const AB = bridge(); if (!AB) return;
+        const amb = document.querySelector('.ambient-bg');
+        if (!hasImg || !url) {
+            stretch(layer, null); stretch(amb, null);
+            if (frameSent) { AB.setFrameImage('', false, false); frameSent = false; }
+            return;
+        }
+        const m = JSON.parse(AB.getFrameMetrics() || 'null');
+        if (!m || !m[4] || !m[5]) return;
+        const zoom = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, dpr = window.devicePixelRatio || 1;
+        stretch(layer, m, 1 / (dpr * zoom)); stretch(amb, m, 1 / (dpr * zoom));
+        const src = url;
+        if (!frameImgEl || frameImgEl.src !== src) { frameImgEl = new Image(); frameImgEl.src = src; }
+        await frameImgEl.decode();
+        if (src !== url) return;
+        const q = 0.5, w = Math.round(m[4] * q), h = Math.round(m[5] * q);
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const g = cv.getContext('2d');
+        g.fillStyle = getComputedStyle(document.body.parentElement).backgroundColor; g.fillRect(0, 0, w, h);
+        const cols = amb ? (getComputedStyle(amb).backgroundImage.match(/rgba?\([^)]*\)/g) || []) : [];
+        if (cols.length === 3) {
+            const cx = w * 0.8, cy = h * 0.2, rg = g.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(cx, h - cy));
+            rg.addColorStop(0, cols[0]); rg.addColorStop(0.6, cols[1]); rg.addColorStop(1, cols[2]);
+            g.fillStyle = rg; g.fillRect(0, 0, w, h);
+        }
+        const p = blur(), z = p > 0 ? 1 + p * 0.0015 : 1;
+        const s = Math.max(w / frameImgEl.naturalWidth, h / frameImgEl.naturalHeight) * z;
+        const dw = frameImgEl.naturalWidth * s, dh = frameImgEl.naturalHeight * s;
+        g.globalAlpha = opacity() / 100;
+        if (p > 0) g.filter = `blur(${(p * 0.4 * zoom * dpr * q).toFixed(1)}px)`;
+        g.drawImage(frameImgEl, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        g.filter = 'none'; g.globalAlpha = 1;
+        // icon thanh hệ thống tối hay sáng tuỳ độ sáng của dải ảnh nằm sau nó
+        const isLight = (y, bh) => {
+            const d = g.getImageData(0, Math.max(0, y), w, Math.max(1, bh)).data; let sum = 0, n = 0;
+            for (let i = 0; i < d.length; i += 64) { sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++; }
+            return sum / n > 140;
+        };
+        const th = Math.round(m[1] * q), bh = Math.round(m[3] * q);
+        AB.setFrameImage(cv.toDataURL('image/jpeg', 0.85), isLight(0, th), isLight(h - bh, bh));
+        frameSent = true;
+    }
+    window.__onFrameInsets = queueFrame;
+    window.addEventListener('resize', queueFrame);
+    new MutationObserver(queueFrame).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class', 'data-theme'] });
 
     // ---- giao diện trong Cài đặt ----
     let ui = null;
@@ -179,10 +234,10 @@
         ui.file.addEventListener('change', () => { const f = ui.file.files && ui.file.files[0]; if (f) apply(f); });
         const setVal = () => { const v = Math.round(ui.slider.value); if (!isNaN(v)) ui.val.textContent = v + '%'; };
         ui.slider.addEventListener('input', () => { setVal(); if (layer && hasImg) layer.style.opacity = String(ui.slider.value / 100); });
-        ui.slider.addEventListener('change', () => { ls.set(K_OP, String(Math.round(ui.slider.value))); setVal(); });
+        ui.slider.addEventListener('change', () => { ls.set(K_OP, String(Math.round(ui.slider.value))); setVal(); queueFrame(); });
         const setB = () => { const v = Math.round(ui.bslider.value); if (!isNaN(v)) ui.bval.textContent = v + '%'; };
         ui.bslider.addEventListener('input', () => { setB(); applyBlur(ui.bslider.value); });
-        ui.bslider.addEventListener('change', () => { ls.set(K_BL, String(Math.round(ui.bslider.value))); setB(); });
+        ui.bslider.addEventListener('change', () => { ls.set(K_BL, String(Math.round(ui.bslider.value))); setB(); queueFrame(); });
         ui.sw.addEventListener('change', () => { ls.set(K_ACC, ui.sw.selected ? 'true' : 'false'); updateSeed(); });
         setVal(); setB(); syncUi();
         // md-slider có thể chưa được định nghĩa lúc này -> đặt lại giá trị khi đã sẵn sàng

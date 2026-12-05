@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Android: hình nền tùy chỉnh tràn ra sau thanh trạng thái và thanh điều hướng (cần bản APK mới)",
+      "icon": "fullscreen"
+    },
+    {
       "content": "Hình nền tùy chỉnh: trên máy tính có hộp thoại tải ảnh lên, hỗ trợ kéo thả",
       "icon": "upload"
     },
@@ -295,6 +299,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android: the custom wallpaper now extends behind the status and navigation bars (requires the new APK)",
+      "icon": "fullscreen"
+    },
     {
       "content": "Custom wallpaper: on computers, a new upload dialog with drag and drop",
       "icon": "upload"

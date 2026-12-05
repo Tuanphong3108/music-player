@@ -340,6 +340,7 @@ public class MainActivity extends Activity {
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             if (customView != null) {
                 v.setPadding(0, 0, 0, 0);
+                updateFrameInsets(0, 0, 0, 0);
                 return insets;
             }
             androidx.core.graphics.Insets bars = insets.getInsets(
@@ -347,6 +348,10 @@ public class MainActivity extends Activity {
                             | androidx.core.view.WindowInsetsCompat.Type.displayCutout()
                             | androidx.core.view.WindowInsetsCompat.Type.ime());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            androidx.core.graphics.Insets sys = insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                            | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+            updateFrameInsets(sys.left, sys.top, sys.right, sys.bottom);
             try {
                 androidx.core.graphics.Insets nav = insets.getInsets(
                         androidx.core.view.WindowInsetsCompat.Type.navigationBars());
@@ -1039,6 +1044,39 @@ public class MainActivity extends Activity {
 
     private int themeColor = 0xFF1C1B1F;
 
+    // Hình nền tùy chỉnh tràn ra sau thanh trạng thái / điều hướng: trang gửi ảnh đã dựng sẵn cỡ toàn màn hình, root vẽ làm nền.
+    private android.graphics.drawable.Drawable frameImage;
+    private boolean frameLightTop, frameLightBottom;
+    private final int[] frameInsets = new int[4]; // trái, trên, phải, dưới (px)
+
+    private void applyFrame() {
+        if (root == null) return;
+        boolean on = frameImage != null;
+        if (on) root.setBackground(frameImage); else root.setBackgroundColor(themeColor);
+        if (Build.VERSION.SDK_INT < 35) {
+            androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), !on);
+            getWindow().setStatusBarColor(on ? Color.TRANSPARENT : themeColor);
+            getWindow().setNavigationBarColor(on ? Color.TRANSPARENT : themeColor);
+        }
+        if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(!on);
+        double lum = (0.299 * ((themeColor >> 16) & 255) + 0.587 * ((themeColor >> 8) & 255) + 0.114 * (themeColor & 255)) / 255.0;
+        try {
+            androidx.core.view.WindowInsetsControllerCompat ctrl =
+                    androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+            if (ctrl != null) {
+                ctrl.setAppearanceLightStatusBars(on ? frameLightTop : lum > 0.6);
+                ctrl.setAppearanceLightNavigationBars(on ? frameLightBottom : lum > 0.6);
+            }
+        } catch (Throwable ignored) {}
+        if (customView == null) androidx.core.view.ViewCompat.requestApplyInsets(root);
+    }
+
+    private void updateFrameInsets(int l, int t, int r, int b) {
+        if (frameInsets[0] == l && frameInsets[1] == t && frameInsets[2] == r && frameInsets[3] == b) return;
+        frameInsets[0] = l; frameInsets[1] = t; frameInsets[2] = r; frameInsets[3] = b;
+        if (web != null) web.post(() -> web.evaluateJavascript("window.__onFrameInsets&&window.__onFrameInsets()", null));
+    }
+
     private int barFlags() {
         double lum = (0.299 * ((themeColor >> 16) & 255) + 0.587 * ((themeColor >> 8) & 255) + 0.114 * (themeColor & 255)) / 255.0;
         int f = View.SYSTEM_UI_FLAG_VISIBLE;
@@ -1070,6 +1108,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT < 35 && customView == null) {
             getWindow().getDecorView().setSystemUiVisibility(barFlags());
         }
+        if (frameImage != null) applyFrame();
     }
 
     private void hideBars(boolean hide) {
@@ -4135,6 +4174,34 @@ public class MainActivity extends Activity {
             } catch (Throwable t) {
                 return "";
             }
+        }
+
+        /** [trái, trên, phải, dưới, rộng, cao] của khung app, tính bằng px thật. */
+        @JavascriptInterface
+        public String getFrameMetrics() {
+            if (root == null) return "";
+            return "[" + frameInsets[0] + "," + frameInsets[1] + "," + frameInsets[2] + "," + frameInsets[3]
+                    + "," + root.getWidth() + "," + root.getHeight() + "]";
+        }
+
+        /** Ảnh nền toàn màn hình (data URL JPEG) vẽ sau thanh trạng thái / điều hướng; chuỗi rỗng = trở lại màu đặc. */
+        @JavascriptInterface
+        public void setFrameImage(String dataUrl, boolean lightTop, boolean lightBottom) {
+            try {
+                android.graphics.Bitmap bmp = null;
+                if (dataUrl != null && !dataUrl.isEmpty()) {
+                    byte[] raw = android.util.Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), android.util.Base64.DEFAULT);
+                    bmp = android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.length);
+                }
+                final android.graphics.Bitmap image = bmp;
+                runOnUiThread(() -> {
+                    if (image == null && frameImage == null) return;
+                    frameImage = image == null ? null : new android.graphics.drawable.BitmapDrawable(getResources(), image);
+                    frameLightTop = lightTop;
+                    frameLightBottom = lightBottom;
+                    applyFrame();
+                });
+            } catch (Throwable ignored) {}
         }
 
         @JavascriptInterface
