@@ -4698,7 +4698,7 @@ body.reorder-active .song-item .icon-play.q-numart.has-art .q-num { display: non
 body.reorder-active .song-item .icon-play.q-numart.has-art .rd-in { display: block !important; position: relative; z-index: 1; font-size: 22px; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .65); cursor: grab; }
 body.reorder-active .song-item:has(> .icon-play.q-numart.has-art) > .icon-drag { display: none; }
 
-/* ===== Android tràn viền (khi có hình nền): --sat / --sab = chiều cao thanh trạng thái / điều hướng ===== */
+/* ===== Android tràn viền: --sat / --sab = chiều cao thanh trạng thái / điều hướng ===== */
 html.e2e, html.e2e.nav-buttons { --safe-b: var(--sab, 0px); }
 html.e2e .app-container { height: calc(var(--vh) - var(--sat, 0px) - var(--sab, 0px)); top: var(--sat, 0px); }
 /* trang / hộp phủ kín màn hình: nền tràn ra sau 2 thanh, nội dung chừa lại */
@@ -4711,6 +4711,7 @@ html.e2e #ai-playlist-lab-modal { padding-top: var(--sat) !important; }
 html.e2e .ai-lab-footer { padding-bottom: calc(14px + var(--sab)) !important; }
 html.e2e #ai-local-sheet .ai-ls-box { padding-bottom: calc(20px + var(--sab)) !important; }
 /* bottom sheet */
+html.e2e #loading-report-btn { bottom: calc(40px + var(--sab)); }
 html.e2e .mh-sheet-box { padding-bottom: calc(22px + var(--sab)); }
 html.e2e #cd-sheet .cd-box { max-height: calc(var(--vh) - 72px - var(--sat)); }
 /* thành phần neo mép trên / dưới */

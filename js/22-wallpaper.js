@@ -123,16 +123,16 @@
         syncUi();
     }
 
-    // ---- Android: khi có hình nền, WebView tràn toàn màn hình; CSS (html.e2e) chừa chỗ cho thanh trạng thái / điều hướng ----
+    // ---- Android: WebView luôn tràn toàn màn hình (có hay không có hình nền); CSS (html.e2e) chừa chỗ cho thanh trạng thái / điều hướng ----
     let frameOn = false, frameCss = null;
     const bridge = () => { const b = window.AndroidBridge; return b && b.setEdgeToEdge && b.getFrameMetrics ? b : null; };
     function syncFrame() {
         const AB = bridge(); if (!AB) return;
-        if (frameOn !== hasImg) { frameOn = hasImg; AB.setEdgeToEdge(hasImg); }
+        if (!frameOn) { frameOn = true; AB.setEdgeToEdge(true); }
         const root = document.documentElement;
         let m = null;
         try { m = JSON.parse(AB.getFrameMetrics()); } catch (e) {}
-        const on = hasImg && !!m;
+        const on = !!m;
         root.classList.toggle('e2e', on);
         if (!frameCss) { frameCss = document.createElement('style'); document.head.appendChild(frameCss); }
         const k = (window.devicePixelRatio || 1) * (parseFloat(getComputedStyle(root).zoom) || 1);
@@ -216,6 +216,7 @@
         // dùng màu đã trích sẵn để không bị nháy màu khi mở app
         if (ls.get(K_HAS) === '1' && accentOn() && ls.get(K_HEX)) { window.__wallpaperSeed = ls.get(K_HEX); reapplyColor(); }
         bind();
+        syncFrame();
         if (ls.get(K_HAS) !== '1') { syncUi(); return; }
         try {
             const blob = await loadBlob();

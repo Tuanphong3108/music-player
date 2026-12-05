@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Android: giao diện tràn viền sau thanh trạng thái và thanh điều hướng, kể cả khi không dùng hình nền",
+      "icon": "fullscreen"
+    },
+    {
       "content": "Android: sửa hai thanh hệ thống bị lệch với giao diện khi dùng hình nền (cần bản APK mới)",
       "icon": "fullscreen"
     },
@@ -303,6 +307,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android: edge-to-edge interface behind the status and navigation bars, even without a wallpaper",
+      "icon": "fullscreen"
+    },
     {
       "content": "Android: fixed the system bars not matching the interface when a wallpaper is set (requires the new APK)",
       "icon": "fullscreen"
