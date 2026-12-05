@@ -162,6 +162,8 @@
             z-index: -1; transition: 1s ease;
         }
 
+        /* body có nền đặc sẽ vẽ đè lên các lớp z-index âm -> bỏ nền body khi có hình nền (html vẫn giữ màu nền) */
+        html.has-wallpaper body { background: transparent; }
         #custom-wallpaper {
             position: fixed; inset: 0; z-index: -1; pointer-events: none;
             background-size: cover; background-position: center; background-repeat: no-repeat;
