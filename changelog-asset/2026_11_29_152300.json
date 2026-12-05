@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Android: sửa mini player và các bảng dưới đáy bị thanh điều hướng 3 nút đè lên",
+      "icon": "smart_button"
+    },
+    {
       "content": "Android: sửa danh sách và Cài đặt bị cắt ngang phía trên thanh điều hướng",
       "icon": "fullscreen"
     },
@@ -311,6 +315,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android: fixed the mini player and bottom sheets being covered by the 3-button navigation bar",
+      "icon": "smart_button"
+    },
     {
       "content": "Android: fixed lists and Settings being cut off above the navigation bar",
       "icon": "fullscreen"

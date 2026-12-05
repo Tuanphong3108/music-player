@@ -4733,3 +4733,20 @@ html.e2e.m-ui body.m-mini-visible:not(.m-player-expanded):not(.lyrics-open):not(
 html.e2e #settings-dialog { padding-bottom: 0 !important; }
 html.e2e #settings-dialog .st-content { padding-bottom: var(--sab, 0px); }
 html.e2e.m-ui body:not(.m-player-expanded):not(.lyrics-open):not(.reorder-active):not(.m-playlist-open):not(.m-selecting):not(.no-track:not(.m-early-card)) #m-library-home { padding-bottom: 0; }
+/* Thanh điều hướng 3 nút + tràn viền: các khoảng đáy cố định ở trên phải cộng thêm chiều cao thanh nút */
+html.e2e.m-ui.nav-buttons body.m-mini-visible:not(.m-player-expanded):not(.no-track:not(.m-early-card)):not(.m-playlist-open):not(.lyrics-open):not(.reorder-active):not(.m-selecting) #m-mini-player { bottom: calc(6px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons #ss-root .ss-box { padding-bottom: calc(8px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons #ss-pl-screen { padding-bottom: calc(8px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons #ss-pl-screen .ssp-actions { bottom: calc(10px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons #cd-sheet .cd-foot-bar { padding-bottom: calc(8px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons #cd-sheet .cd-perm { padding-bottom: calc(10px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons #st-sheet .st-sheet-box { padding-bottom: calc(10px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons #share-sheet .share-sheet-box { padding-bottom: calc(16px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons #output-toast { bottom: calc(12px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons #sw-update-banner { bottom: calc(76px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons #android-update-banner:not(.fullscreen-toast) { bottom: calc(8px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons #m-lyric-panel { padding-bottom: calc(10px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons body.m-playlist-open #m-pl-footer { padding-bottom: calc(8px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons #m-pl-more-popup.open { bottom: calc(72px + var(--sab, 0px)); }
+html.e2e.m-ui.nav-buttons body.m-mini-visible:not(.m-player-expanded):not(.no-track:not(.m-early-card)) #m-library-home .m-lib-list { padding-bottom: calc(80px + var(--sab, 0px)); }
+html.e2e.st-mui.nav-buttons #st-m-list, html.e2e.st-mui.nav-buttons .st-pane { padding-bottom: 16px; }
