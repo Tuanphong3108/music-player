@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-06",
+  "vi": [
+    {
+      "content": "Hình nền tùy chỉnh: chữ nằm trực tiếp trên nền tự đổi sáng / tối để không bị chìm; icon thanh trạng thái trên Android cũng vậy (cần bản APK mới)",
+      "icon": "contrast"
+    },
+    {
+      "content": "Android: sửa mini player và các bảng dưới đáy bị thanh điều hướng 3 nút đè lên",
+      "icon": "smart_button"
+    },
+    {
+      "content": "Android: sửa danh sách và Cài đặt bị cắt ngang phía trên thanh điều hướng",
+      "icon": "fullscreen"
+    },
+    {
+      "content": "Android: giao diện tràn viền sau thanh trạng thái và thanh điều hướng, kể cả khi không dùng hình nền",
+      "icon": "fullscreen"
+    },
+    {
+      "content": "Android: sửa hai thanh hệ thống bị lệch với giao diện khi dùng hình nền (cần bản APK mới)",
+      "icon": "fullscreen"
+    },
+    {
+      "content": "Android: hình nền tùy chỉnh tràn ra sau thanh trạng thái và thanh điều hướng (cần bản APK mới)",
+      "icon": "fullscreen"
+    },
+    {
+      "content": "Hình nền tùy chỉnh: trên máy tính có hộp thoại tải ảnh lên, hỗ trợ kéo thả",
+      "icon": "upload"
+    },
+    {
+      "content": "Hình nền tùy chỉnh: sửa lỗi tải ảnh lên nhưng hình nền không hiện",
+      "icon": "wallpaper"
+    },
+    {
+      "content": "Hình nền tùy chỉnh: tải ảnh của bạn làm hình nền (Cài đặt → Giao diện), chỉnh độ mờ và độ nhòe và có thể lấy màu từ hình nền làm màu chủ đạo",
+      "icon": "wallpaper"
+    },
+    {
+      "content": "Danh sách phát: sửa lỗi vẫn bị đẩy lên đầu khi sắp xếp hoặc xoá bài (nhớ vị trí cuộn qua nhiều lần vẽ lại liên tiếp)",
+      "icon": "swap_vert"
+    },
+    {
+      "content": "Màn hình Sắp xếp: bài có ảnh bìa vẫn hiện ảnh tối nhẹ với icon kéo đè lên, giống danh sách phát",
+      "icon": "drag_indicator"
+    },
+    {
+      "content": "Icon bên trong công tắc không còn nghiêng, luôn đứng thẳng",
+      "icon": "toggle_on"
+    },
+    {
+      "content": "Getting Started: khôi phục tệp sao lưu giờ dùng chung logic với Cài đặt (hỏi mật khẩu để giải mã API key, chỉ khôi phục các mục được phép)",
+      "icon": "key"
+    },
+    {
+      "content": "Getting Started: bước khôi phục dữ liệu giờ ghi rõ tệp .mepl (vẫn nhận .json cũ)",
+      "icon": "restore"
+    },
+    {
+      "content": "Chữ riêng theo nền tảng: Android không còn nhắc tới tính năng chỉ có trên PC (PiP, thanh tiêu đề) và PC không nhắc \"điện thoại\" ở phần kết nối thiết bị",
+      "icon": "devices"
+    }
+  ],
+  "en": [
+    {
+      "content": "Custom wallpaper: text sitting directly on it now switches between light and dark to stay readable; Android status bar icons too (requires the new APK)",
+      "icon": "contrast"
+    },
+    {
+      "content": "Android: fixed the mini player and bottom sheets being covered by the 3-button navigation bar",
+      "icon": "smart_button"
+    },
+    {
+      "content": "Android: fixed lists and Settings being cut off above the navigation bar",
+      "icon": "fullscreen"
+    },
+    {
+      "content": "Android: edge-to-edge interface behind the status and navigation bars, even without a wallpaper",
+      "icon": "fullscreen"
+    },
+    {
+      "content": "Android: fixed the system bars not matching the interface when a wallpaper is set (requires the new APK)",
+      "icon": "fullscreen"
+    },
+    {
+      "content": "Android: the custom wallpaper now extends behind the status and navigation bars (requires the new APK)",
+      "icon": "fullscreen"
+    },
+    {
+      "content": "Custom wallpaper: on computers, a new upload dialog with drag and drop",
+      "icon": "upload"
+    },
+    {
+      "content": "Custom wallpaper: fixed the uploaded image not showing behind the app",
+      "icon": "wallpaper"
+    },
+    {
+      "content": "Custom wallpaper: use your own image as the app background (Settings → Appearance), adjust its opacity and blur and optionally use its color as the accent",
+      "icon": "wallpaper"
+    },
+    {
+      "content": "Playlists: fixed the list still jumping to the top when reordering or removing tracks (scroll position is remembered across back-to-back re-renders)",
+      "icon": "swap_vert"
+    },
+    {
+      "content": "Reorder screen: tracks with album art keep the dimmed art with the drag icon on top, like the playlist",
+      "icon": "drag_indicator"
+    },
+    {
+      "content": "Icons inside switches no longer tilt and stay upright",
+      "icon": "toggle_on"
+    },
+    {
+      "content": "Getting Started: restoring a backup now shares the Settings logic (asks for the password to decrypt the API key, restores only allowed items)",
+      "icon": "key"
+    },
+    {
+      "content": "Getting Started: the restore step now says .mepl (older .json still accepted)",
+      "icon": "restore"
+    },
+    {
+      "content": "Platform-specific wording: Android no longer mentions PC-only features (PiP, title bar) and PC no longer says \"phone\" in the device connect sheet",
+      "icon": "devices"
+    }
+  ]
+}
