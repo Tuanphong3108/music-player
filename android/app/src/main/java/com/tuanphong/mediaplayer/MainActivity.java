@@ -1061,6 +1061,21 @@ public class MainActivity extends Activity {
         if (root != null && customView == null) androidx.core.view.ViewCompat.requestApplyInsets(root);
     }
 
+    // Icon thanh hệ thống theo vùng hình nền phía sau: "light" = nền sáng (icon tối), "dark" = nền tối, "" = theo theme
+    private String barTop = "", barBottom = "";
+
+    private void applyBarIcons() {
+        double lum = (0.299 * ((themeColor >> 16) & 255) + 0.587 * ((themeColor >> 8) & 255) + 0.114 * (themeColor & 255)) / 255.0;
+        try {
+            androidx.core.view.WindowInsetsControllerCompat ctrl =
+                    androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+            if (ctrl != null) {
+                ctrl.setAppearanceLightStatusBars(barTop.isEmpty() ? lum > 0.6 : barTop.equals("light"));
+                ctrl.setAppearanceLightNavigationBars(barBottom.isEmpty() ? lum > 0.6 : barBottom.equals("light"));
+            }
+        } catch (Throwable ignored) {}
+    }
+
     private void pushFrameInsets() {
         if (web != null) web.post(() -> web.evaluateJavascript("window.__onFrameInsets&&window.__onFrameInsets()", null));
     }
@@ -1104,6 +1119,7 @@ public class MainActivity extends Activity {
             getWindow().getDecorView().setSystemUiVisibility(barFlags());
         }
         if (edgeToEdge) applyEdgeToEdge();
+        if (!barTop.isEmpty() || !barBottom.isEmpty()) applyBarIcons();
     }
 
     private void hideBars(boolean hide) {
@@ -4175,6 +4191,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String getFrameMetrics() {
             return "[" + frameInsets[0] + "," + frameInsets[1] + "]";
+        }
+
+        @JavascriptInterface
+        public void setBarIcons(String top, String bottom) {
+            runOnUiThread(() -> {
+                barTop = top == null ? "" : top;
+                barBottom = bottom == null ? "" : bottom;
+                if (customView == null) applyBarIcons();
+            });
         }
 
         @JavascriptInterface

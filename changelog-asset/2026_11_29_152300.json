@@ -2,6 +2,10 @@
   "date": "2026-11-29",
   "vi": [
     {
+      "content": "Hình nền tùy chỉnh: chữ nằm trực tiếp trên nền tự đổi sáng / tối để không bị chìm; icon thanh trạng thái trên Android cũng vậy (cần bản APK mới)",
+      "icon": "contrast"
+    },
+    {
       "content": "Android: sửa mini player và các bảng dưới đáy bị thanh điều hướng 3 nút đè lên",
       "icon": "smart_button"
     },
@@ -315,6 +319,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Custom wallpaper: text sitting directly on it now switches between light and dark to stay readable; Android status bar icons too (requires the new APK)",
+      "icon": "contrast"
+    },
     {
       "content": "Android: fixed the mini player and bottom sheets being covered by the 3-button navigation bar",
       "icon": "smart_button"
