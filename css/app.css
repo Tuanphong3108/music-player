@@ -4751,8 +4751,8 @@ html.e2e.m-ui.nav-buttons #m-pl-more-popup.open { bottom: calc(72px + var(--sab,
 html.e2e.m-ui.nav-buttons body.m-mini-visible:not(.m-player-expanded):not(.no-track:not(.m-early-card)) #m-library-home .m-lib-list { padding-bottom: calc(80px + var(--sab, 0px)); }
 html.e2e.st-mui.nav-buttons #st-m-list, html.e2e.st-mui.nav-buttons .st-pane { padding-bottom: 16px; }
 /* chữ nằm trực tiếp trên hình nền: js/23 gắn data-wpc theo độ sáng phía dưới */
-[data-wpc="light"] { color: #fff !important; -webkit-text-fill-color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.65); }
-[data-wpc="dark"] { color: #17171a !important; -webkit-text-fill-color: #17171a; text-shadow: 0 1px 4px rgba(255,255,255,.7); }
+[data-wpc="light"] { color: #fff !important; -webkit-text-fill-color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.9), 0 1px 6px rgba(0,0,0,.8); }
+[data-wpc="dark"] { color: #000 !important; -webkit-text-fill-color: #000; text-shadow: 0 0 3px rgba(255,255,255,.9), 0 1px 6px rgba(255,255,255,.8); }
 /* Hình nền (PC): thanh Độ mờ / Độ nhòe nằm ngang hàng với nhãn, giống Kích thước giao diện */
 html:not(.m-ui) #wallpaper-more .wp-row { display: grid !important; grid-template-columns: 1fr 200px 48px; align-items: center; column-gap: 12px; }
 html:not(.m-ui) #wallpaper-more .wp-row > div { display: contents !important; }
