@@ -4,7 +4,7 @@
     const W = 90;
     let map = null, mw = 0, mh = 0, mapKey = '', img = null, timer = null, last = 0, lastBars = '';
     const orig = new WeakMap();
-    const SKIP = 'button, input, textarea, select, option, svg, script, style, [role="button"], #custom-wallpaper, .material-symbols-rounded, .material-symbols-outlined, .material-icons';   // icon giữ nguyên màu chủ đạo
+    const SKIP = 'input, textarea, select, option, svg, script, style, #custom-wallpaper, .material-symbols-rounded, .material-symbols-outlined, .material-icons';   // icon giữ nguyên màu chủ đạo
 
     const ctx2d = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     function rgba(css) {
@@ -103,11 +103,18 @@
             const want = ratio(1, bg) >= ratio(0.01, bg) ? 'light' : 'dark';
             if (el.getAttribute('data-wpc') !== want) el.setAttribute('data-wpc', want);
         }
-        // icon đứng cạnh một chữ đã đổi màu thì đổi theo chữ đó; icon đứng riêng giữ màu chủ đạo
+        // icon đứng cạnh một chữ đã đổi màu thì đổi theo chữ đó; icon đứng riêng giữ màu chủ đạo, trừ khi bị chìm vào nền (tương phản < 3)
         document.querySelectorAll('.material-symbols-rounded, .material-symbols-outlined').forEach((ic) => {
             const par = ic.parentElement;
-            const sib = par && !boxed(par, cache) && par.querySelector(':scope > [data-wpc]:not(.material-symbols-rounded):not(.material-symbols-outlined)');
-            if (sib) ic.setAttribute('data-wpc', sib.getAttribute('data-wpc')); else ic.removeAttribute('data-wpc');
+            if (!par || boxed(par, cache)) { ic.removeAttribute('data-wpc'); return; }
+            const sib = par.querySelector(':scope > [data-wpc]:not(.material-symbols-rounded):not(.material-symbols-outlined)');
+            if (sib) { ic.setAttribute('data-wpc', sib.getAttribute('data-wpc')); return; }
+            const r = ic.getBoundingClientRect();
+            if (!r.width || !r.height || r.bottom <= 0 || r.top >= H || r.right <= 0 || r.left >= Wv) return;
+            if (!ic.hasAttribute('data-wpc')) orig.set(ic, getComputedStyle(ic).color);
+            const c = rgba(orig.get(ic) || getComputedStyle(ic).color), bg = under(r, box);
+            if (c[3] === 0 || ratio(lum(c[0], c[1], c[2]), bg) >= 3) { ic.removeAttribute('data-wpc'); return; }
+            ic.setAttribute('data-wpc', ratio(1, bg) >= ratio(0.0, bg) ? 'light' : 'dark');
         });
         bars(box);
     }
