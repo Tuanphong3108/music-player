@@ -4,7 +4,7 @@
     const W = 90;
     let map = null, mw = 0, mh = 0, mapKey = '', img = null, timer = null, last = 0, lastBars = '';
     const orig = new WeakMap();
-    const SKIP = 'button, input, textarea, select, option, svg, script, style, [role="button"], #custom-wallpaper';
+    const SKIP = 'button, input, textarea, select, option, svg, script, style, [role="button"], #custom-wallpaper, .material-symbols-rounded, .material-symbols-outlined, .material-icons';   // icon giữ nguyên màu chủ đạo
 
     const ctx2d = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     function rgba(css) {
