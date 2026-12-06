@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Hình nền tùy chỉnh (PC): thanh Độ mờ và Độ nhòe nằm ngang hàng với nhãn, giống Kích thước giao diện",
+      "icon": "tune"
+    },
+    {
       "content": "Hình nền tùy chỉnh: chữ nằm trực tiếp trên nền tự đổi sáng / tối để không bị chìm; icon thanh trạng thái trên Android cũng vậy (cần bản APK mới)",
       "icon": "contrast"
     },
@@ -63,6 +67,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Custom wallpaper (PC): the opacity and blur sliders now sit inline with their labels, like Interface size",
+      "icon": "tune"
+    },
     {
       "content": "Custom wallpaper: text sitting directly on it now switches between light and dark to stay readable; Android status bar icons too (requires the new APK)",
       "icon": "contrast"

@@ -4753,3 +4753,9 @@ html.e2e.st-mui.nav-buttons #st-m-list, html.e2e.st-mui.nav-buttons .st-pane { p
 /* chữ nằm trực tiếp trên hình nền: js/23 gắn data-wpc theo độ sáng phía dưới */
 [data-wpc="light"] { color: #fff !important; -webkit-text-fill-color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.65); }
 [data-wpc="dark"] { color: #17171a !important; -webkit-text-fill-color: #17171a; text-shadow: 0 1px 4px rgba(255,255,255,.7); }
+/* Hình nền (PC): thanh Độ mờ / Độ nhòe nằm ngang hàng với nhãn, giống Kích thước giao diện */
+html:not(.m-ui) #wallpaper-more .wp-row { display: grid !important; grid-template-columns: 1fr 200px 48px; align-items: center; column-gap: 12px; }
+html:not(.m-ui) #wallpaper-more .wp-row > div { display: contents !important; }
+html:not(.m-ui) #wallpaper-more .wp-row > div > span:first-child { grid-column: 1; grid-row: 1; }
+html:not(.m-ui) #wallpaper-more .wp-row > div > span:last-child { grid-column: 3; grid-row: 1; }
+html:not(.m-ui) #wallpaper-more .wp-row > md-slider { grid-column: 2; grid-row: 1; width: 200px !important; }
