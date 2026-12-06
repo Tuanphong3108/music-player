@@ -55,7 +55,7 @@
         if (!el || el === document.body || el === root) return false;
         let v = cache.get(el);
         if (v === undefined) {
-            if (el.matches(SKIP) || el.matches('.visual-stage, #m-lyric-panel, .lyric-overlay') || el.tagName.startsWith('MD-')) v = true;   // khung có ảnh / video riêng: giữ màu chủ đạo
+            if (el.matches(SKIP) || el.matches('.visual-stage, #m-lyric-panel, .lyric-overlay, .playlist-card') || el.tagName.startsWith('MD-')) v = true;   // khung có ảnh / video riêng: giữ màu chủ đạo
             else {
                 const cs = getComputedStyle(el);
                 v = rgba(cs.backgroundColor)[3] >= 0.35 || cs.backgroundImage !== 'none' || boxed(el.parentElement, cache);

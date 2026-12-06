@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Hình nền: Queue có kính mờ khi hình nền được làm nhòe, hoặc nền tối khi không nhòe; chữ trắng, bài đang phát giữ màu chủ đạo nhẹ",
+      "icon": "queue_music"
+    },
+    {
       "content": "Hình nền tùy chỉnh (PC): thanh Độ mờ và Độ nhòe nằm ngang hàng với nhãn, giống Kích thước giao diện",
       "icon": "tune"
     },
@@ -67,6 +71,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Wallpaper: the Queue gets frosted glass when the wallpaper is blurred, or a dark backdrop when it is not; white text, with the playing track in a soft accent color",
+      "icon": "queue_music"
+    },
     {
       "content": "Custom wallpaper (PC): the opacity and blur sliders now sit inline with their labels, like Interface size",
       "icon": "tune"

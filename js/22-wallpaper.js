@@ -42,6 +42,7 @@
     const opacity = () => { const v = parseInt(ls.get(K_OP), 10); return isNaN(v) ? 60 : Math.min(100, Math.max(0, v)); };
     const blur = () => { const v = parseInt(ls.get(K_BL), 10); return isNaN(v) ? 0 : Math.min(100, Math.max(0, v)); };
     function applyBlur(p) {
+        document.documentElement.classList.toggle('wp-blur', p > 0);   // Queue đổi kiểu theo việc hình nền có nhòe hay không
         if (!layer) return;
         layer.style.filter = p > 0 ? `blur(${(p * 0.4).toFixed(1)}px)` : '';
         layer.style.transform = p > 0 ? `scale(${(1 + p * 0.0015).toFixed(3)})` : '';   // phóng nhẹ để viền không bị lộ
