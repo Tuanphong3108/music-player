@@ -4761,16 +4761,15 @@ html:not(.m-ui) #wallpaper-more .wp-row > div > span:last-child { grid-column: 3
 html:not(.m-ui) #wallpaper-more .wp-row > md-slider { grid-column: 2; grid-row: 1; width: 200px !important; }
 
 /* ===== Queue trên hình nền: nhòe bật -> kính mờ; nhòe tắt -> nền tối; chữ trắng, bài đang phát giữ màu chủ đạo nhẹ + chữ tối ===== */
-html.has-wallpaper body .playlist-card { color: #fff; border: 1px solid rgba(255,255,255,.14) !important; box-shadow: none; }
-html.has-wallpaper.wp-blur body .playlist-card { background: rgba(18,18,22,.38) !important; -webkit-backdrop-filter: blur(28px) saturate(1.25); backdrop-filter: blur(28px) saturate(1.25); }
-html.has-wallpaper:not(.wp-blur) body .playlist-card { background: rgba(12,12,16,.78) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-html.has-wallpaper.m-ui body.m-playlist-open .playlist-card { box-shadow: 0 0 0 100vmax rgba(0,0,0,.55) !important; }
-html.has-wallpaper .playlist-card .song-item:not(.active):not(.selected) { background: rgba(255,255,255,.07) !important; color: #fff !important; }
-html.has-wallpaper .playlist-card .song-item:not(.active):hover { background: rgba(255,255,255,.14) !important; }
-html.has-wallpaper .playlist-card .song-item.active { background: color-mix(in srgb, var(--md-sys-color-primary) 70%, #fff 30%) !important; color: #101010 !important; }
-html.has-wallpaper .playlist-card .search-wrapper { background: rgba(255,255,255,.14); }
-html.has-wallpaper .playlist-card .search-input { color: #fff; }
-html.has-wallpaper .playlist-card .search-input::placeholder { color: rgba(255,255,255,.65); }
-html.has-wallpaper .playlist-card .pl-tab-btn:not(.active) { background: rgba(255,255,255,.14); color: #fff; }
+html.has-wallpaper:not(.m-ui) body .playlist-card { color: #fff; border: 1px solid rgba(255,255,255,.14) !important; box-shadow: none; }
+html.has-wallpaper.wp-blur:not(.m-ui) body .playlist-card { background: rgba(18,18,22,.38) !important; -webkit-backdrop-filter: blur(28px) saturate(1.25); backdrop-filter: blur(28px) saturate(1.25); }
+html.has-wallpaper:not(.wp-blur):not(.m-ui) body .playlist-card { background: rgba(12,12,16,.78) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.has-wallpaper:not(.m-ui) .playlist-card .song-item:not(.active):not(.selected) { background: rgba(255,255,255,.07) !important; color: #fff !important; }
+html.has-wallpaper:not(.m-ui) .playlist-card .song-item:not(.active):hover { background: rgba(255,255,255,.14) !important; }
+html.has-wallpaper:not(.m-ui) .playlist-card .song-item.active { background: color-mix(in srgb, var(--md-sys-color-primary) 70%, #fff 30%) !important; color: #101010 !important; }
+html.has-wallpaper:not(.m-ui) .playlist-card .search-wrapper { background: rgba(255,255,255,.14); }
+html.has-wallpaper:not(.m-ui) .playlist-card .search-input { color: #fff; }
+html.has-wallpaper:not(.m-ui) .playlist-card .search-input::placeholder { color: rgba(255,255,255,.65); }
+html.has-wallpaper:not(.m-ui) .playlist-card .pl-tab-btn:not(.active) { background: rgba(255,255,255,.14); color: #fff; }
 [data-wpci="light"] .material-symbols-rounded, [data-wpci="light"] .material-symbols-outlined { color: #fff !important; -webkit-text-fill-color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.9), 0 1px 6px rgba(0,0,0,.8); }
 [data-wpci="dark"] .material-symbols-rounded, [data-wpci="dark"] .material-symbols-outlined { color: #000 !important; -webkit-text-fill-color: #000; text-shadow: 0 0 3px rgba(255,255,255,.9), 0 1px 6px rgba(255,255,255,.8); }

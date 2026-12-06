@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Android: Queue luôn giữ nền đục như mặc định kể cả khi có hình nền; sửa lỗi bấm bài trong Queue làm danh sách tự cuộn lên đầu",
+      "icon": "queue_music"
+    },
+    {
       "content": "Hình nền: Queue có kính mờ khi hình nền được làm nhòe, hoặc nền tối khi không nhòe; chữ trắng, bài đang phát giữ màu chủ đạo nhẹ",
       "icon": "queue_music"
     },
@@ -71,6 +75,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android: Queue always keeps its solid default background even with a wallpaper; fixed the list jumping to the top when tapping a song in the Queue",
+      "icon": "queue_music"
+    },
     {
       "content": "Wallpaper: the Queue gets frosted glass when the wallpaper is blurred, or a dark backdrop when it is not; white text, with the playing track in a soft accent color",
       "icon": "queue_music"

@@ -1487,6 +1487,9 @@
         };
         function updatePlaylistUI() {
             if (window.__plDefer) { window.__plDirty = true; return; }
+            // Giữ nguyên vị trí cuộn khi vẽ lại (bấm chọn bài không làm danh sách nhảy lên đầu)
+            const keepTop = (!isReorderMode && window.__plLastSearch === searchQuery) ? playlistContainer.scrollTop : 0;
+            window.__plLastSearch = searchQuery;
             playlistContainer.innerHTML = '';
             let count = 0;
 
@@ -1628,6 +1631,12 @@
                 plObserver.observe(sentinel);
             }
 
+            if (keepTop > 0) {
+                const st = playlistContainer.style.scrollBehavior;
+                playlistContainer.style.scrollBehavior = 'auto';
+                playlistContainer.scrollTop = keepTop;
+                playlistContainer.style.scrollBehavior = st;
+            }
             if (isReorderMode && findQuery) applyFind(false);
             document.getElementById('track-count').innerText = searchQuery && !isReorderMode ? `${count}/${playlist.length}` : playlist.length;
             const mPlBadge = document.getElementById('m-playlist-badge');
