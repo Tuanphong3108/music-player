@@ -103,6 +103,12 @@
             const want = ratio(1, bg) >= ratio(0.01, bg) ? 'light' : 'dark';
             if (el.getAttribute('data-wpc') !== want) el.setAttribute('data-wpc', want);
         }
+        // icon đứng cạnh một chữ đã đổi màu thì đổi theo chữ đó; icon đứng riêng giữ màu chủ đạo
+        document.querySelectorAll('.material-symbols-rounded, .material-symbols-outlined').forEach((ic) => {
+            const par = ic.parentElement;
+            const sib = par && !boxed(par, cache) && par.querySelector(':scope > [data-wpc]:not(.material-symbols-rounded):not(.material-symbols-outlined)');
+            if (sib) ic.setAttribute('data-wpc', sib.getAttribute('data-wpc')); else ic.removeAttribute('data-wpc');
+        });
         bars(box);
     }
     function queue() {
