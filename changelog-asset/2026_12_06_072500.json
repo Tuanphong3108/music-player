@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Android: sửa màn hình Lyric bị cắt phần dưới, lời bài hát bị hiện lệch xuống dưới",
+      "icon": "lyrics"
+    },
+    {
       "content": "Android: Queue luôn giữ nền đục như mặc định kể cả khi có hình nền; sửa lỗi bấm bài trong Queue làm danh sách tự cuộn lên đầu",
       "icon": "queue_music"
     },
@@ -75,6 +79,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android: fixed the Lyrics screen being cut off at the bottom",
+      "icon": "lyrics"
+    },
     {
       "content": "Android: Queue always keeps its solid default background even with a wallpaper; fixed the list jumping to the top when tapping a song in the Queue",
       "icon": "queue_music"

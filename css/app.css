@@ -4722,7 +4722,7 @@ html.e2e body.reorder-active .reorder-done-btn { bottom: calc(32px + var(--sab))
 html.e2e #output-toast { bottom: calc(28px + var(--sab)); }
 html.e2e #android-update-banner:not(.fullscreen-toast) { bottom: calc(16px + var(--sab)); }
 html.e2e.m-ui #m-lyric-panel { padding-bottom: calc(22px + var(--sab)); }
-html.e2e.m-ui body.lyrics-open .lyric-overlay { height: calc(var(--vh) - 156px - var(--sab)) !important; padding-top: calc(140px + var(--sat)) !important; }
+@media (orientation: landscape) and (min-width: 600px) { html.e2e.m-ui body.lyrics-open .lyric-overlay { height: calc(var(--vh) - 156px - var(--sab)) !important; padding-top: calc(140px + var(--sat)) !important; } }
 html.e2e.m-ui body.lyrics-open #fs-stage-overlay, html.e2e.m-ui body.m-playlist-open #fs-stage-overlay { top: calc(68px + var(--sat)) !important; height: calc(var(--vh) - 84px - var(--sat) - var(--sab)) !important; }
 @media (orientation: landscape) and (min-width: 600px) { html.e2e.st-mui #settings-dialog:not(.searching) .st-pane { top: calc(64px + var(--sat)) !important; height: calc(var(--vh) - 64px - var(--sat)) !important; padding-bottom: calc(32px + var(--sab)) !important; } }
 /* Thư viện / Trang chủ: danh sách cuộn xuống tận mép màn hình, đi sau thanh điều hướng; khoảng chừa nằm ở cuối danh sách */
