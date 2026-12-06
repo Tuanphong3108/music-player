@@ -64,7 +64,7 @@
         }
         return v;
     }
-    function clearAll() { document.querySelectorAll('[data-wpc]').forEach((e) => { e.removeAttribute('data-wpc'); }); }
+    function clearAll() { document.querySelectorAll('[data-wpc],[data-wpci]').forEach((e) => { e.removeAttribute('data-wpc'); e.removeAttribute('data-wpci'); }); }
     function bars(box) {
         const AB = window.AndroidBridge;
         if (!AB || !AB.setBarIcons) return;
@@ -99,22 +99,29 @@
             const c = rgba(orig.get(el) || getComputedStyle(el).color);
             if (c[3] === 0) continue;
             const bg = under(r, box);
-            if (ratio(lum(c[0], c[1], c[2]), bg) >= 4.5) { el.removeAttribute('data-wpc'); continue; }
+            const wasT = el.getAttribute('data-wpc');
+            if (ratio(lum(c[0], c[1], c[2]), bg) >= (wasT ? 5.4 : 4.5)) { if (wasT) el.removeAttribute('data-wpc'); continue; }   // có độ trễ để không nháy
             const want = ratio(1, bg) >= ratio(0.01, bg) ? 'light' : 'dark';
             if (el.getAttribute('data-wpc') !== want) el.setAttribute('data-wpc', want);
         }
-        // icon đứng cạnh một chữ đã đổi màu thì đổi theo chữ đó; icon đứng riêng giữ màu chủ đạo, trừ khi bị chìm vào nền (tương phản < 3)
+        // Icon: đặt thuộc tính lên phần tử CHA (data-wpci) vì JS của app hay thay mới thẻ icon (vd. tai nghe), gắn lên icon sẽ bị nháy.
+        // Icon cạnh chữ đã đổi màu -> theo chữ; icon đứng riêng giữ màu chủ đạo, trừ khi chìm vào nền (tương phản < 3, có độ trễ)
+        const seenPar = new Set();
         document.querySelectorAll('.material-symbols-rounded, .material-symbols-outlined').forEach((ic) => {
             const par = ic.parentElement;
-            if (!par || boxed(par, cache)) { ic.removeAttribute('data-wpc'); return; }
+            if (!par || seenPar.has(par)) return;
+            seenPar.add(par);
+            const setP = (v) => { const cur = par.getAttribute('data-wpci'); if (v) { if (cur !== v) par.setAttribute('data-wpci', v); } else if (cur) par.removeAttribute('data-wpci'); };
+            if (boxed(par, cache)) { setP(null); return; }
             const sib = par.querySelector(':scope > [data-wpc]:not(.material-symbols-rounded):not(.material-symbols-outlined)');
-            if (sib) { ic.setAttribute('data-wpc', sib.getAttribute('data-wpc')); return; }
+            if (sib) { setP(sib.getAttribute('data-wpc')); return; }
             const r = ic.getBoundingClientRect();
             if (!r.width || !r.height || r.bottom <= 0 || r.top >= H || r.right <= 0 || r.left >= Wv) return;
-            if (!ic.hasAttribute('data-wpc')) orig.set(ic, getComputedStyle(ic).color);
-            const c = rgba(orig.get(ic) || getComputedStyle(ic).color), bg = under(r, box);
-            if (c[3] === 0 || ratio(lum(c[0], c[1], c[2]), bg) >= 3) { ic.removeAttribute('data-wpc'); return; }
-            ic.setAttribute('data-wpc', ratio(1, bg) >= ratio(0.0, bg) ? 'light' : 'dark');
+            const was = par.getAttribute('data-wpci');
+            if (!was) orig.set(par, getComputedStyle(ic).color);
+            const c = rgba(orig.get(par) || getComputedStyle(ic).color), bg = under(r, box);
+            if (c[3] === 0 || ratio(lum(c[0], c[1], c[2]), bg) >= (was ? 3.8 : 3)) { setP(null); return; }
+            setP(was || (ratio(1, bg) >= ratio(0.0, bg) ? 'light' : 'dark'));
         });
         bars(box);
     }

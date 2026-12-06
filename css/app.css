@@ -4772,3 +4772,5 @@ html.has-wallpaper .playlist-card .search-wrapper { background: rgba(255,255,255
 html.has-wallpaper .playlist-card .search-input { color: #fff; }
 html.has-wallpaper .playlist-card .search-input::placeholder { color: rgba(255,255,255,.65); }
 html.has-wallpaper .playlist-card .pl-tab-btn:not(.active) { background: rgba(255,255,255,.14); color: #fff; }
+[data-wpci="light"] .material-symbols-rounded, [data-wpci="light"] .material-symbols-outlined { color: #fff !important; -webkit-text-fill-color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.9), 0 1px 6px rgba(0,0,0,.8); }
+[data-wpci="dark"] .material-symbols-rounded, [data-wpci="dark"] .material-symbols-outlined { color: #000 !important; -webkit-text-fill-color: #000; text-shadow: 0 0 3px rgba(255,255,255,.9), 0 1px 6px rgba(255,255,255,.8); }
