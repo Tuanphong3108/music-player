@@ -30,8 +30,7 @@
                 return;
             }
             // Video: chỉ có Subtitle Embed -> mở thẳng trình chỉnh sửa, không cần bảng chọn (không có ảnh bìa để sửa)
-            if (playlist[currentIndex] && playlist[currentIndex].isVideo) { btnEditMetadataFields.click(); return; }
-            editOptionsModal.classList.add('open');
+            btnEditMetadataFields.click();
         });
 
         editOptionsClose.addEventListener('click', () => editOptionsModal.classList.remove('open'));
@@ -678,9 +677,11 @@
             return true;
         };
 
+        let pendingCover;   // undefined = không đổi; null = xoá; dataURL = ảnh mới (chỉ ghi khi bấm Lưu)
         function sendLoadDataToEditor() {
             const track = playlist[currentIndex];
             if (!track) return;
+            pendingCover = undefined;
             metadataIframe.contentWindow.postMessage({
                 type: 'load',
                 title: track.name || '',
@@ -689,7 +690,8 @@
                 genre: track.genre || '',
                 composer: track.composer || '',
                 lyric: track.lyricsRaw || '',
-                video: !!track.isVideo
+                video: !!track.isVideo,
+                cover: track.cover || ''
             }, '*');
         }
 
@@ -763,6 +765,9 @@
                 metadataIframe.style.right = 'calc(-1 * var(--vw))'; 
                 refreshCurrentTrackUI(); // Cập nhật tên/nghệ sĩ/lời bài hát tại chỗ tức thì
             }
+            else if (d && d.type === 'artOptions') {
+                openAlbumArtDialog();
+            }
             else if (d && d.type === 'save' && d.video) {
                 // Video: không ghi vào tệp, chỉ lưu phụ đề trong ứng dụng (theo tên + dung lượng tệp)
                 const track = playlist[currentIndex];
@@ -787,6 +792,12 @@
                 document.getElementById('overwrite-details-album').innerText = albumPrefix + (d.album || 'Unknown');
                 document.getElementById('overwrite-details-genre').innerText = (currentLangDict['confirmoverwrite.field_genre'] || 'Thể loại: ') + (d.genre || '-');
                 document.getElementById('overwrite-details-composer').innerText = (currentLangDict['confirmoverwrite.field_composer'] || 'Nhà soạn nhạc: ') + (d.composer || '-');
+                {
+                    const wrap = document.getElementById('overwrite-art-wrap'), im = document.getElementById('overwrite-art-img'), no = document.getElementById('overwrite-art-none');
+                    wrap.style.display = pendingCover === undefined ? 'none' : '';
+                    if (pendingCover) { im.src = pendingCover; im.style.display = 'block'; no.style.display = 'none'; }
+                    else { im.removeAttribute('src'); im.style.display = 'none'; no.style.display = ''; }
+                }
                 { const ly = document.getElementById('overwrite-details-lyric'); ly.value = d.lyric || ''; ly.scrollTop = 0; }
                 confirmOverwriteModal.classList.add('open');
             }
@@ -802,11 +813,25 @@
             confirmOverwriteModal.classList.remove('open');
             if (!pendingMetadata) return;
 
+            const trk = playlist[currentIndex];
+            const oldCover = trk ? { cover: trk.cover, buf: trk.newCoverBuffer } : null;
+            if (trk && pendingCover !== undefined) {
+                if (pendingCover) {
+                    try { trk.newCoverBuffer = await (await fetch(pendingCover)).arrayBuffer(); trk.cover = pendingCover; } catch (e) {}
+                } else { trk.cover = null; trk.newCoverBuffer = null; }
+            }
             const result = await writeAudioMetadata(pendingMetadata);
+            if (!result.ok && trk && oldCover) { trk.cover = oldCover.cover; trk.newCoverBuffer = oldCover.buf; }
             if (result.ok) {
                 metadataIframe.contentWindow.postMessage({ type: 'saved', persisted: result.persisted }, '*');
                 
                 const track = playlist[currentIndex];
+                if (pendingCover !== undefined) {
+                    if (track.cover) { artImg.src = track.cover; artImg.classList.remove('hidden'); artPlaceholder.classList.add('hidden'); bgPreview.style.backgroundImage = `url(${track.cover})`; }
+                    else { artImg.classList.add('hidden'); artPlaceholder.classList.remove('hidden'); bgPreview.style.backgroundImage = 'none'; }
+                    if (!audio.paused) refreshDynamicAccent(track);
+                    pendingCover = undefined;
+                }
                 trackNameEl.innerText = track.name;
                 trackArtistEl.innerText = `${track.artist} | ${track.ext}`;
                 renderLyrics();
@@ -1118,13 +1143,14 @@
         let startDragX = 0, startDragY = 0;
         let currentCroppedDataUrl = null;
 
-        btnEditThumbnail.addEventListener('click', () => {
+        function openAlbumArtDialog() {
             editOptionsModal.classList.remove('open');
             thumbnailEditorModal.classList.add('open');
             
             const track = playlist[currentIndex];
-            if (track && track.cover) {
-                thumbEditorPreview.src = track.cover;
+            const curCover = pendingCover !== undefined ? pendingCover : (track && track.cover);
+            if (curCover) {
+                thumbEditorPreview.src = curCover;
                 thumbEditorPreview.style.display = 'block';
                 thumbEditorPlaceholder.style.display = 'none';
                 btnThumbDelete.style.display = 'inline-flex'; 
@@ -1133,45 +1159,16 @@
                 thumbEditorPlaceholder.style.display = 'block';
                 btnThumbDelete.style.display = 'none';
             }
-        });
+        }
+        btnEditThumbnail.addEventListener('click', openAlbumArtDialog);
 
         thumbEditorClose.addEventListener('click', () => thumbnailEditorModal.classList.remove('open'));
         btnThumbCancel.addEventListener('click', () => thumbnailEditorModal.classList.remove('open'));
 
-        btnThumbDelete.addEventListener('click', async () => {
-            const track = playlist[currentIndex];
-            if (!track) return;
-            
-            if (await confirmDialog(currentLangDict['thumbnail.delete_confirm'] || "Bạn có chắc chắn muốn xoá ảnh thumbnail của bài hát này?", currentLangDict['thumbnail.delete'] || "Xoá thumbnail", currentLangDict['misc.confirm'])) {
-                track.cover = null;
-                track.newCoverBuffer = null;
-                if (playlist[currentIndex] === track) refreshDynamicAccent(track);
-
-                const result = await writeAudioMetadata({
-                    title: track.name,
-                    artist: track.artist,
-                    album: track.album,
-                    genre: track.genre,
-                    composer: track.composer,
-                    lyric: track.lyricsRaw
-                });
-
-                if (result.ok) {
-                    thumbEditorPreview.style.display = 'none';
-                    thumbEditorPlaceholder.style.display = 'block';
-                    btnThumbDelete.style.display = 'none';
-                    artImg.classList.add('hidden');
-                    artPlaceholder.classList.remove('hidden');
-                    bgPreview.style.backgroundImage = 'none';
-                    updatePlaylistUI();
-                    if(typeof updatePiPUI === 'function') updatePiPUI();
-                    showToast(result.persisted
-                        ? (currentLangDict['thumbnail.delete_success_overwrite'] || "Đã xoá thumbnail và ghi đè trực tiếp vào file gốc thành công!")
-                        : (currentLangDict['thumbnail.delete_success_download'] || "Đã xoá thumbnail. Trình duyệt không có quyền ghi thẳng vào file gốc nên file MP3 đã cập nhật được tự động tải về máy — hãy dùng file vừa tải để thay thế file gốc nếu cần lưu vĩnh viễn."));
-                } else {
-                    showToast(currentLangDict['thumbnail.delete_error'] || "Lỗi xảy ra trong khi xoá thumbnail.");
-                }
-            }
+        btnThumbDelete.addEventListener('click', () => {
+            pendingCover = null;
+            thumbnailEditorModal.classList.remove('open');
+            try { metadataIframe.contentWindow.postMessage({ type: 'coverChanged', cover: '' }, '*'); } catch (e) {}
         });
 
         btnThumbUpload.addEventListener('click', () => thumbFileInput.click());
@@ -1330,42 +1327,10 @@
             cropRotateModal.classList.add('open');
         });
 
-        btnSaveThumbOk.addEventListener('click', async () => {
+        btnSaveThumbOk.addEventListener('click', () => {
             saveThumbConfirmModal.classList.remove('open');
-            
-            const track = playlist[currentIndex];
-            if (!track || !currentCroppedDataUrl) return;
-
-            const response = await fetch(currentCroppedDataUrl);
-            const arrayBuffer = await response.arrayBuffer();
-
-            track.newCoverBuffer = arrayBuffer;
-            track.cover = currentCroppedDataUrl;
-            if (playlist[currentIndex] === track && !audio.paused) refreshDynamicAccent(track);
-
-            const result = await writeAudioMetadata({
-                title: track.name,
-                artist: track.artist,
-                album: track.album,
-                genre: track.genre,
-                composer: track.composer,
-                lyric: track.lyricsRaw
-            });
-
-            if (result.ok) {
-                artImg.src = track.cover;
-                artImg.classList.remove('hidden');
-                artPlaceholder.classList.add('hidden');
-                bgPreview.style.backgroundImage = `url(${track.cover})`;
-                
-                updatePlaylistUI();
-                if(typeof updatePiPUI === 'function') updatePiPUI();
-                showToast(result.persisted
-                    ? (currentLangDict['thumbnail.save_success_overwrite'] || "Đã lưu thumbnail và ghi đè trực tiếp vào file gốc thành công!")
-                    : (currentLangDict['thumbnail.save_success_download'] || "Đã lưu thumbnail. Trình duyệt không có quyền ghi thẳng vào file gốc nên file MP3 đã cập nhật được tự động tải về máy — hãy dùng file vừa tải để thay thế file gốc nếu cần lưu vĩnh viễn."));
-            } else {
-                showToast(currentLangDict['thumbnail.save_error'] || "Xảy ra lỗi trong khi biên dịch thumbnail.");
-            }
+            if (!currentCroppedDataUrl) return;
+            // Chỉ gửi vào Metadata Editor, chưa ghi vào tệp: chỉ lưu khi bấm Lưu ở đó
+            pendingCover = currentCroppedDataUrl;
+            try { metadataIframe.contentWindow.postMessage({ type: 'coverChanged', cover: currentCroppedDataUrl }, '*'); } catch (e) {}
         });
-
-

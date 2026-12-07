@@ -1332,6 +1332,13 @@
             <div style="padding: 20px; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font-size: calc(14px * var(--font-scale-factor, 1)); line-height: 1.5; display:flex; flex-direction:column; gap:12px;">
                 <p data-i18n="confirmoverwrite.body">Hệ thống sẽ tiến hành ghi đè dữ liệu thẻ ID3 Metadata mới vào tệp tin âm nhạc này.</p>
                 <div style="background: var(--md-sys-color-surface-variant); padding: 12px; border-radius: 12px; font-size: calc(12px * var(--font-scale-factor, 1));">
+                    <div id="overwrite-art-wrap" style="display:none; margin-bottom:10px;">
+                        <div style="font-weight:700; margin-bottom:4px;" data-i18n="confirmoverwrite.field_art">Album Art</div>
+                        <div style="width:96px;height:96px;border-radius:12px;overflow:hidden;background:var(--md-sys-color-surface);display:grid;place-items:center;">
+                            <img id="overwrite-art-img" alt="" style="width:100%;height:100%;object-fit:cover;display:none;">
+                            <span id="overwrite-art-none" class="material-symbols-rounded" style="opacity:.4;">hide_image</span>
+                        </div>
+                    </div>
                     <div style="font-weight:700;" id="overwrite-details-title">Tên: -</div>
                     <div id="overwrite-details-artist">Nghệ sĩ: -</div>
                     <div id="overwrite-details-album">Album: -</div>
@@ -1350,7 +1357,7 @@
     </div>
 
     <!-- Modal: Thumbnail Management Modal -->
-    <div id="thumbnail-editor-modal" class="cl-overlay">
+    <div id="thumbnail-editor-modal" class="cl-overlay" style="z-index: 4400;">
         <div class="cl-dialog thumb-md3e" style="max-width: 400px; height: auto; max-height: 92%;">
             <div class="thumb-md3e-head">
                 <span class="material-symbols-rounded thumb-md3e-ico">image</span>
@@ -2017,6 +2024,14 @@
             text-transform: uppercase;
           }
 
+          .art-row { flex-direction: row; align-items: center; gap: 16px; flex-wrap: wrap; }
+          .art-box { width: 112px; height: 112px; flex: 0 0 auto; background: var(--input-bg); border: 1.5px solid var(--input-border); display: grid; place-items: center; overflow: hidden; }
+          .art-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+          .art-box img.hidden { display: none; }
+          .art-box .art-ph { font-size: calc(32px * var(--font-scale-factor, 1)); opacity: .35; }
+          .art-side { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+          .art-note { font-size: calc(10px * var(--font-scale-factor, 1)); color: var(--text-dim); }
+          @media (max-width: 600px) { .art-row { flex-direction: column; align-items: flex-start; gap: 10px; } }
           .field-row {
             background: var(--bg-item);
             border-bottom: 1px solid var(--divider);
@@ -2256,6 +2271,14 @@
         </div>
 
         <div class="page-body" id="mainContent">
+          <div class="section-header" data-art-section data-i18n="metaeditor.section_art">Album Art</div>
+          <div class="field-row art-row" data-art-section>
+            <div class="art-box"><img id="artImg" class="hidden" alt=""><span id="artPh" class="art-ph">♪</span></div>
+            <div class="art-side">
+              <button class="ore-btn ore-btn-gray ore-btn-sm" id="btnArtOptions" type="button" data-i18n="metaeditor.art_options">Album Art options</button>
+              <div class="art-note hidden" id="artNote" data-i18n="metaeditor.art_pending">Ảnh bìa mới sẽ được lưu khi bấm Lưu</div>
+            </div>
+          </div>
           <div class="section-header" data-i18n="metaeditor.section_info">Thông tin bài hát</div>
           <div class="field-row">
             <div class="field-label" data-i18n="metaeditor.field_title">Tên bài hát</div>
@@ -2433,7 +2456,13 @@
             document.getElementById('overlayLrcFill').classList.remove('hidden');
             return true;
           }
-          function hasChanges() { return ORDER.some(k => fields[k].value !== original[k]); }
+          let coverDirty = false;
+          function setArt(url) {
+            const im = document.getElementById('artImg'), ph = document.getElementById('artPh');
+            if (url) { im.src = url; im.classList.remove('hidden'); ph.style.display = 'none'; }
+            else { im.removeAttribute('src'); im.classList.add('hidden'); ph.style.display = ''; }
+          }
+          function hasChanges() { return coverDirty || ORDER.some(k => fields[k].value !== original[k]); }
           function postMsg(msg) { window.parent.postMessage(msg,'*'); }
 
           // Báo đóng cho parent (chỉ vuốt iframe ra, KHÔNG phá huỷ nó), rồi sau ~1s
@@ -2446,6 +2475,7 @@
 
           function resetEditorState() {
             ORDER.forEach(k => { fields[k].value = ''; original[k] = ''; });
+            coverDirty = false; setArt(''); document.getElementById('artNote').classList.add('hidden');
             document.getElementById('overlaySuccess').classList.add('hidden');
             document.getElementById('overlayFail').classList.add('hidden');
             document.getElementById('overlayUnsaved').classList.add('hidden');
@@ -2493,6 +2523,11 @@
               return;
             }
 
+            if (d && typeof d === 'object' && d.type === 'coverChanged') {
+              coverDirty = true; setArt(d.cover || '');
+              document.getElementById('artNote').classList.remove('hidden');
+              return;
+            }
             if (d && typeof d === 'object' && d.type === 'openLrcSearch') { document.getElementById('btnSearchLrc').click(); return; }
             if (d && typeof d === 'object' && d.type === 'androidBack') { handleMetaBack(); return; }
 
@@ -2500,6 +2535,7 @@
               subMode = !!d.video;
               applySubMode();
               ORDER.forEach(k => { fields[k].value = d[k] ?? ''; original[k] = fields[k].value; });
+              coverDirty = false; setArt(d.cover || ''); document.getElementById('artNote').classList.add('hidden');
               postMsg('load_success');
             }
           });
@@ -2508,6 +2544,7 @@
           let subMode = false;
           function applySubMode() {
             document.getElementById('mainContent').classList.toggle('sub-mode', subMode);
+            document.querySelectorAll('[data-art-section]').forEach(el => el.style.display = subMode ? 'none' : '');
             const lab = document.querySelector('[data-sub-label]'), sec = document.querySelector('[data-sub-section]');
             lab.dataset.i18n = subMode ? 'metaeditor.field_subtitle' : 'metaeditor.field_lyric';
             sec.dataset.i18n = subMode ? 'metaeditor.section_subtitle' : 'metaeditor.section_lyric';
@@ -2555,6 +2592,7 @@
             return true;
           }
           window.__metaAndroidBack = handleMetaBack;
+          document.getElementById('btnArtOptions').addEventListener('click', () => postMsg({ type: 'artOptions' }));
           document.getElementById('btnBack').addEventListener('click', tryClose);
           document.getElementById('btnCancel').addEventListener('click', tryClose);
 
