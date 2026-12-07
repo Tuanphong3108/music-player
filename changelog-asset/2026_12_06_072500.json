@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Metadata Editor: thay mọi icon và emoji bằng icon pixel cho đồng bộ phong cách",
+      "icon": "apps"
+    },
+    {
       "content": "Bấm Sửa mở thẳng Metadata Editor; thêm mục Album Art + nút Album Art options. Sửa ảnh bìa chỉ áp vào trình chỉnh sửa, chỉ ghi vào tệp khi bấm Lưu; hộp xác nhận hiện ảnh bìa sau khi sửa",
       "icon": "edit"
     },
@@ -83,6 +87,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Metadata Editor: replaced all icons and emoji with pixel icons to match its style",
+      "icon": "apps"
+    },
     {
       "content": "Edit now opens the Metadata Editor directly, with a new Album Art section and an Album Art options button. Album art changes are staged in the editor and only written to the file when you tap Save; the confirm dialog shows the edited art",
       "icon": "edit"

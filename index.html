@@ -2024,12 +2024,47 @@
             text-transform: uppercase;
           }
 
+          /* Icon pixel (lưới điểm ảnh, dáng theo Material Symbols) thay emoji/ký tự */
+          :root {
+  --px-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1z'/%3E%3C/svg%3E");
+  --px-upload: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM4 4h1v1h-1zM4 5h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1z'/%3E%3C/svg%3E");
+  --px-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M8 0.5h1v1h-1zM7 1.5h1v1h-1zM8 1.5h1v1h-1zM6 2.5h1v1h-1zM7 2.5h1v1h-1zM0 3.5h1v1h-1zM5 3.5h1v1h-1zM6 3.5h1v1h-1zM0 4.5h1v1h-1zM1 4.5h1v1h-1zM4 4.5h1v1h-1zM5 4.5h1v1h-1zM1 5.5h1v1h-1zM2 5.5h1v1h-1zM3 5.5h1v1h-1zM4 5.5h1v1h-1zM2 6.5h1v1h-1zM3 6.5h1v1h-1z'/%3E%3C/svg%3E");
+  --px-warn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM1 7h1v1h-1zM4 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1z'/%3E%3C/svg%3E");
+  --px-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M0 0.5h1v1h-1zM1 0.5h1v1h-1zM7 0.5h1v1h-1zM8 0.5h1v1h-1zM1 1.5h1v1h-1zM2 1.5h1v1h-1zM6 1.5h1v1h-1zM7 1.5h1v1h-1zM2 2.5h1v1h-1zM3 2.5h1v1h-1zM5 2.5h1v1h-1zM6 2.5h1v1h-1zM3 3.5h1v1h-1zM4 3.5h1v1h-1zM5 3.5h1v1h-1zM3 4.5h1v1h-1zM4 4.5h1v1h-1zM5 4.5h1v1h-1zM2 5.5h1v1h-1zM3 5.5h1v1h-1zM5 5.5h1v1h-1zM6 5.5h1v1h-1zM1 6.5h1v1h-1zM2 6.5h1v1h-1zM6 6.5h1v1h-1zM7 6.5h1v1h-1zM0 7.5h1v1h-1zM1 7.5h1v1h-1zM7 7.5h1v1h-1zM8 7.5h1v1h-1z'/%3E%3C/svg%3E");
+  --px-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3.5 0h1v1h-1zM4.5 0h1v1h-1zM2.5 1h1v1h-1zM3.5 1h1v1h-1zM1.5 2h1v1h-1zM2.5 2h1v1h-1zM0.5 3h1v1h-1zM1.5 3h1v1h-1zM1.5 4h1v1h-1zM2.5 4h1v1h-1zM2.5 5h1v1h-1zM3.5 5h1v1h-1zM3.5 6h1v1h-1zM4.5 6h1v1h-1z'/%3E%3C/svg%3E");
+  --px-note: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM4 2h1v1h-1zM8 2h1v1h-1zM4 3h1v1h-1zM8 3h1v1h-1zM4 4h1v1h-1zM8 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1z'/%3E%3C/svg%3E");
+  --px-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h1v1h-1zM4 1h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM4 5h1v1h-1zM4 6h1v1h-1zM4 7h1v1h-1zM4 8h1v1h-1z'/%3E%3C/svg%3E");
+  --px-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M0 0.5h1v1h-1zM1 0.5h1v1h-1zM2 0.5h1v1h-1zM3 0.5h1v1h-1zM4 0.5h1v1h-1zM5 0.5h1v1h-1zM6 0.5h1v1h-1zM7 0.5h1v1h-1zM8 0.5h1v1h-1zM0 1.5h1v1h-1zM8 1.5h1v1h-1zM0 2.5h1v1h-1zM3 2.5h1v1h-1zM8 2.5h1v1h-1zM0 3.5h1v1h-1zM8 3.5h1v1h-1zM0 4.5h1v1h-1zM4 4.5h1v1h-1zM8 4.5h1v1h-1zM0 5.5h1v1h-1zM3 5.5h1v1h-1zM4 5.5h1v1h-1zM5 5.5h1v1h-1zM8 5.5h1v1h-1zM0 6.5h1v1h-1zM2 6.5h1v1h-1zM3 6.5h1v1h-1zM4 6.5h1v1h-1zM5 6.5h1v1h-1zM6 6.5h1v1h-1zM8 6.5h1v1h-1zM0 7.5h1v1h-1zM1 7.5h1v1h-1zM2 7.5h1v1h-1zM3 7.5h1v1h-1zM4 7.5h1v1h-1zM5 7.5h1v1h-1zM6 7.5h1v1h-1zM7 7.5h1v1h-1zM8 7.5h1v1h-1z'/%3E%3C/svg%3E");
+          }
+          [class*="pxb-"]::before, .pxi { content: ''; display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -0.2em; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+          [class*="pxb-"]::before { margin-right: .5em; }
+          .dialog-header[class*="pxb-"]::before { margin-right: 0; }
+          .pxb-back::before { margin-right: 0; width: 1.5em; height: 1.5em; vertical-align: -0.35em; }
+          .pxb-search::before { --m: var(--px-search); }
+          .pxi.pxi-search { --m: var(--px-search); }
+          .pxb-upload::before { --m: var(--px-upload); }
+          .pxi.pxi-upload { --m: var(--px-upload); }
+          .pxb-check::before { --m: var(--px-check); }
+          .pxi.pxi-check { --m: var(--px-check); }
+          .pxb-warn::before { --m: var(--px-warn); }
+          .pxi.pxi-warn { --m: var(--px-warn); }
+          .pxb-close::before { --m: var(--px-close); }
+          .pxi.pxi-close { --m: var(--px-close); }
+          .pxb-back::before { --m: var(--px-back); }
+          .pxi.pxi-back { --m: var(--px-back); }
+          .pxb-note::before { --m: var(--px-note); }
+          .pxi.pxi-note { --m: var(--px-note); }
+          .pxb-plus::before { --m: var(--px-plus); }
+          .pxi.pxi-plus { --m: var(--px-plus); }
+          .pxb-image::before { --m: var(--px-image); }
+          .pxi.pxi-image { --m: var(--px-image); }
           .art-row { flex-direction: row; align-items: center; gap: 16px; flex-wrap: wrap; }
           .art-box { width: 112px; height: 112px; flex: 0 0 auto; background: var(--input-bg); border: 1.5px solid var(--input-border); display: grid; place-items: center; overflow: hidden; }
           .art-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
           .art-box img.hidden { display: none; }
-          .art-box .art-ph { font-size: calc(32px * var(--font-scale-factor, 1)); opacity: .35; }
+          .art-box .art-ph { width: 40%; height: 40%; opacity: .35; }
           .art-side { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+          .art-note.hidden { display: none; }
           .art-note { font-size: calc(10px * var(--font-scale-factor, 1)); color: var(--text-dim); }
           @media (max-width: 600px) { .art-row { flex-direction: column; align-items: flex-start; gap: 10px; } }
           .field-row {
@@ -2266,16 +2301,16 @@
         <body>
 
         <div class="topbar" id="topbarEl">
-          <button class="btn-back" id="btnBack" title="Quay lại" data-i18n-title="metaeditor.back">&lt;</button>
+          <button class="btn-back pxb-back" id="btnBack" title="Quay lại" data-i18n-title="metaeditor.back"></button>
           <span class="topbar-title" data-i18n="metaeditor.header_title">EDIT METADATA</span>
         </div>
 
         <div class="page-body" id="mainContent">
           <div class="section-header" data-art-section data-i18n="metaeditor.section_art">Album Art</div>
           <div class="field-row art-row" data-art-section>
-            <div class="art-box"><img id="artImg" class="hidden" alt=""><span id="artPh" class="art-ph">♪</span></div>
+            <div class="art-box"><img id="artImg" class="hidden" alt=""><span id="artPh" class="art-ph pxi pxi-note"></span></div>
             <div class="art-side">
-              <button class="ore-btn ore-btn-gray ore-btn-sm" id="btnArtOptions" type="button" data-i18n="metaeditor.art_options">Album Art options</button>
+              <button class="ore-btn ore-btn-gray ore-btn-sm pxb-image" id="btnArtOptions" type="button" data-i18n="metaeditor.art_options">Album Art options</button>
               <div class="art-note hidden" id="artNote" data-i18n="metaeditor.art_pending">Ảnh bìa mới sẽ được lưu khi bấm Lưu</div>
             </div>
           </div>
@@ -2305,8 +2340,8 @@
             <div class="lrc-row">
               <div class="field-label" data-sub-label data-i18n="metaeditor.field_lyric">Lyric Embed</div>
               <div style="display:flex; gap:8px;">
-                <button class="ore-btn ore-btn-gray ore-btn-sm" id="btnSearchLrc" title="Tìm lyric trên lrclib.net" data-i18n-title="metaeditor.search_lyric_title" data-i18n="metaeditor.search_lyric">🔍 Tìm kiếm</button>
-                <button class="ore-btn ore-btn-gray ore-btn-sm" id="btnUploadLrc" title="Tải lên file phụ đề .lrc" data-i18n-title="metaeditor.upload_lrc_title" data-i18n="metaeditor.upload_lrc">⬆ Tải lên .lrc</button>
+                <button class="ore-btn ore-btn-gray ore-btn-sm pxb-search" id="btnSearchLrc" title="Tìm lyric trên lrclib.net" data-i18n-title="metaeditor.search_lyric_title" data-i18n="metaeditor.search_lyric">Tìm kiếm</button>
+                <button class="ore-btn ore-btn-gray ore-btn-sm pxb-upload" id="btnUploadLrc" title="Tải lên file phụ đề .lrc" data-i18n-title="metaeditor.upload_lrc_title" data-i18n="metaeditor.upload_lrc">Tải lên .lrc</button>
               </div>
             </div>
             <textarea class="ore-input" id="fieldLyric"></textarea>
@@ -2321,12 +2356,12 @@
 
         <div class="action-bar" id="actionBar">
           <button class="ore-btn ore-btn-ghost" id="btnCancel" title="Huỷ bỏ" data-i18n-title="metaeditor.cancel_title" data-i18n="metaeditor.cancel">Hủy</button>
-          <button class="ore-btn ore-btn-green" id="btnSave" title="Lưu thay đổi" data-i18n-title="metaeditor.save_title" data-i18n="metaeditor.save">✓ Lưu</button>
+          <button class="ore-btn ore-btn-green pxb-check" id="btnSave" title="Lưu thay đổi" data-i18n-title="metaeditor.save_title" data-i18n="metaeditor.save">Lưu</button>
         </div>
 
         <div class="overlay hidden" id="overlayUnsaved">
           <div class="ore-dialog">
-            <div class="dialog-header" data-i18n="metaeditor.unsaved_title">⚠ Thay đổi chưa được lưu</div>
+            <div class="dialog-header pxb-warn" data-i18n="metaeditor.unsaved_title">Thay đổi chưa được lưu</div>
             <div class="dialog-body" data-i18n="metaeditor.unsaved_body">
               Bạn có thay đổi chưa được lưu.<br>
               Nếu thoát ngay bây giờ, mọi chỉnh sửa sẽ bị mất.
@@ -2340,7 +2375,7 @@
 
         <div class="overlay hidden" id="overlayLrcSearch">
           <div class="ore-dialog big">
-            <div class="dialog-header" data-i18n="metaeditor.lrc_title">🔍 Tìm lời bài hát (lrclib.net)</div>
+            <div class="dialog-header pxb-search" data-i18n="metaeditor.lrc_title">Tìm lời bài hát (lrclib.net)</div>
             <div class="dialog-body">
               <input class="ore-input" type="text" id="lrcQuery" autocomplete="off" spellcheck="false" placeholder="Tên bài, nghệ sĩ..." data-i18n-placeholder="metaeditor.lrc_placeholder">
               <div class="lrc-results" id="lrcResults"></div>
@@ -2380,9 +2415,9 @@
 
         <div class="overlay hidden" id="overlaySuccess">
           <div class="ore-dialog">
-            <div class="dialog-header" data-i18n="metaeditor.saved_title">✓ Đã lưu thành công</div>
+            <div class="dialog-header pxb-check" data-i18n="metaeditor.saved_title">Đã lưu thành công</div>
             <div class="dialog-body" style="text-align:center;padding-top:20px;padding-bottom:6px;">
-              <div class="check-circle">✓</div>
+              <div class="check-circle"><i class="pxi pxi-check"></i></div>
               <span id="saveSuccessText" data-i18n="metaeditor.saved_success">Đã lưu metadata thành công!</span>
             </div>
             <div class="dialog-footer" style="justify-content:center;">
@@ -2393,7 +2428,7 @@
 
         <div class="overlay hidden" id="overlayFail">
           <div class="ore-dialog">
-            <div class="dialog-header" data-i18n="metaeditor.fail_title">✕ Lỗi</div>
+            <div class="dialog-header pxb-close" data-i18n="metaeditor.fail_title">Lỗi</div>
             <div class="dialog-body" style="text-align:center;padding-top:22px;padding-bottom:10px;">
               <div style="font-family:'Roboto','Segoe UI',sans-serif;font-size: calc(15px * var(--font-scale-factor, 1));font-weight:700;color:#E53935;margin-bottom:4px;" data-i18n="metaeditor.failed_title">Đã xảy ra lỗi</div>
             </div>
@@ -2450,7 +2485,7 @@
               const isNew = k in map, val = isNew ? map[k] : fields[k].value;
               const row = document.createElement('div');
               row.className = 'fill-row' + (isNew ? ' new' : '');
-              row.innerHTML = '<div class="fill-label">' + esc(T(labels[k][0], labels[k][1])) + (isNew ? ' ＋' : '') + '</div><div class="fill-val">' + (val ? esc(val) : '<span style="opacity:.4">—</span>') + '</div>';
+              row.innerHTML = '<div class="fill-label">' + esc(T(labels[k][0], labels[k][1])) + (isNew ? ' <i class="pxi pxi-plus"></i>' : '') + '</div><div class="fill-val">' + (val ? esc(val) : '<span style="opacity:.4">—</span>') + '</div>';
               box.appendChild(row);
             });
             document.getElementById('overlayLrcFill').classList.remove('hidden');
