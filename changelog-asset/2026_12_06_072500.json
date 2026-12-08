@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Sửa hộp xác nhận ghi đè bị tràn, nút Hủy / Lưu bị đẩy mất khỏi màn hình khi có ảnh bìa",
+      "icon": "save"
+    },
+    {
       "content": "Metadata Editor: thay mọi icon và emoji bằng icon pixel cho đồng bộ phong cách",
       "icon": "apps"
     },
@@ -87,6 +91,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed the overwrite confirmation dialog overflowing and pushing the Cancel / Save buttons off screen when album art is shown",
+      "icon": "save"
+    },
     {
       "content": "Metadata Editor: replaced all icons and emoji with pixel icons to match its style",
       "icon": "apps"
