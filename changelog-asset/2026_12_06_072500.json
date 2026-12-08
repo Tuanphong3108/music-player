@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Metadata Editor: tràn viền xuống sát mép màn hình; icon pixel dùng điểm ảnh hình vuông đúng nghĩa",
+      "icon": "fullscreen"
+    },
+    {
       "content": "Listening Stats: tên bài, nghệ sĩ, album, thể loại giờ cập nhật theo metadata mới sau khi sửa (không còn giữ bản cũ lúc nghe)",
       "icon": "insights"
     },
@@ -95,6 +99,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Metadata Editor: now edge-to-edge down to the screen edges; pixel icons use truly square pixels",
+      "icon": "fullscreen"
+    },
     {
       "content": "Listening Stats: title, artist, album and genre now follow the latest metadata after editing (no longer stuck on the old values from listening time)",
       "icon": "insights"

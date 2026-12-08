@@ -4703,7 +4703,7 @@ html.e2e, html.e2e.nav-buttons { --safe-b: var(--sab, 0px); }
 html.e2e .app-container { height: calc(var(--vh) - var(--sat, 0px) - var(--sab, 0px)); top: var(--sat, 0px); }
 /* trang / hộp phủ kín màn hình: nền tràn ra sau 2 thanh, nội dung chừa lại */
 html.e2e #settings-dialog, html.e2e #getting-started-overlay, html.e2e #reset-overlay { box-sizing: border-box; padding-top: var(--sat) !important; padding-bottom: var(--sab) !important; }
-html.e2e #metadata-iframe { box-sizing: border-box; padding-top: var(--sat); padding-bottom: var(--sab); background: var(--md-sys-color-surface); }
+/* Metadata Editor tràn viền: tự chừa --sat/--sab bên trong iframe */
 html.e2e .cl-overlay:not(#settings-overlay) { padding-top: var(--sat); padding-bottom: var(--sab); }
 html.e2e #mh-page-overlay { padding-top: var(--sat); padding-bottom: var(--sab); }
 html.e2e #ss-pl-screen { padding-top: calc(8px + var(--sat)); }
