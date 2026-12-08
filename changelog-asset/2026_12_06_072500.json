@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Listening Stats: tên bài, nghệ sĩ, album, thể loại giờ cập nhật theo metadata mới sau khi sửa (không còn giữ bản cũ lúc nghe)",
+      "icon": "insights"
+    },
+    {
       "content": "Sửa hộp xác nhận ghi đè bị tràn, nút Hủy / Lưu bị đẩy mất khỏi màn hình khi có ảnh bìa",
       "icon": "save"
     },
@@ -91,6 +95,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Listening Stats: title, artist, album and genre now follow the latest metadata after editing (no longer stuck on the old values from listening time)",
+      "icon": "insights"
+    },
     {
       "content": "Fixed the overwrite confirmation dialog overflowing and pushing the Cancel / Save buttons off screen when album art is shown",
       "icon": "save"

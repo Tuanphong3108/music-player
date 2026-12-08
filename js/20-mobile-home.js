@@ -1059,7 +1059,21 @@
     function computeStats(range) {
         const all = getAllEvents();
         const start = rangeStartTs(range);
-        const events = all.filter(e => (e.ts || 0) >= start);
+        // Lấy metadata MỚI NHẤT từ thư viện (nếu bài còn trong danh sách) thay vì bản chụp lúc nghe,
+        // để khi sửa tên / nghệ sĩ / album / thể loại thì thống kê cũng cập nhật theo.
+        const liveMeta = new Map();
+        try {
+            getPool().forEach(tr => {
+                const m = tr && extractTrackMeta(tr);
+                if (!m) return;
+                liveMeta.set(m.k, m);
+                if (tr.nativeLocation) liveMeta.set(String(tr.nativeLocation).toLowerCase(), m);
+            });
+        } catch (e) {}
+        const events = all.filter(e => (e.ts || 0) >= start).map(e => {
+            const m = liveMeta.get(String(e.k || '').toLowerCase());
+            return m ? Object.assign({}, e, { t: m.title, ar: m.artist, al: m.album, g: m.genre }) : e;
+        });
         const totalSec = events.reduce((a, e) => a + (Number(e.sec) || 0), 0);
         const totalPlays = events.length;
 
