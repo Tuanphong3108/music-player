@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Màn hình loading: thêm Loading Indicator dưới chữ By Phong VN, ẩn khi splash bắt đầu mờ dần hoặc bắt đầu hiệu ứng theo mùa",
+      "icon": "hourglass_top"
+    },
+    {
       "content": "Mọi icon xoay tròn (đang tải, quét thiết bị, dịch lời, nút phát, PiP, Changelog...) đổi thành Loading Indicator biến đổi hình dạng kiểu Material 3 Expressive",
       "icon": "progress_activity"
     },
@@ -103,6 +107,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Splash screen: added a Loading Indicator under \"By Phong VN\", hidden when the splash starts fading out or the seasonal animation begins",
+      "icon": "hourglass_top"
+    },
     {
       "content": "All spinning loaders (loading, device scan, lyric translate, play button, PiP, Changelog...) are now Material 3 Expressive shape-morphing Loading Indicators",
       "icon": "progress_activity"

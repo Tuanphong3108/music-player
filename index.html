@@ -267,10 +267,12 @@
         <img src="https://tuanphong3108.github.io/md3-loading/Loading_Indicator.gif" alt="Loading" style="width:80px; filter:var(--loader-filter);">
     </div>
 
+    <script src="js/24-m3e-loader.js"></script>
     <!-- Loading Screen: chữ "Media Player" ở giữa, đợi tải xong phông chữ + icon rồi trượt lên và mờ dần -->
     <div id="loading-overlay" popover="manual">
         <div id="loading-title" aria-label="Media Player" role="img">Media Player</div>
         <div id="loading-by">By Phong VN</div>
+        <div id="loading-ind" aria-hidden="true"><m3e-loader></m3e-loader></div>
         <!--
           Nút Báo cáo: href tối giản "mailto:phongvn406@gmail.com" được viết cứng thẳng trong HTML,
           KHÔNG phụ thuộc JS -> luôn mở đúng mail kể cả khi app kẹt cứng ở Loading. Chỉ hiện sau ~8 giây
@@ -2779,7 +2781,6 @@
     <script src="js/21-seasonal-theme.js"></script>
     <script src="js/22-wallpaper.js"></script>
     <script src="js/23-wallpaper-contrast.js"></script>
-    <script src="js/24-m3e-loader.js"></script>
 
     <!--
       Script ĐỘC LẬP, tách hẳn khỏi script chính phía trên: dù script chính có ném lỗi

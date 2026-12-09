@@ -204,6 +204,11 @@
             font-size: 14px; line-height: 20px; letter-spacing: .6px; color: var(--md-sys-color-on-surface); opacity: 0; transform: translateY(8px);
             transition: opacity .5s ease .15s, transform .6s cubic-bezier(.34,1.56,.64,1) .15s;
         }
+        /* Loading indicator dưới "By Phong VN": không chiếm chỗ (height 0) để chữ vẫn nằm giữa; ẩn khi splash bắt đầu mờ / chạy hiệu ứng theo mùa */
+        #loading-ind { position: relative; width: 0; height: 0; margin-top: 22px; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+        #loading-ind m3e-loader { position: absolute; left: 50%; top: 0; translate: -50% 0; --m3e-size: 40px; }
+        #loading-overlay.ready:not(.fin) #loading-ind { opacity: 1; transition-delay: .3s; }
+        #loading-overlay.fin #loading-ind, #loading-overlay.done #loading-ind { opacity: 0; transition: opacity .2s ease; }
         #loading-overlay.ready #loading-title { opacity: 1; transform: none; }
         #loading-overlay.ready #loading-by { opacity: .7; transform: none; }
         #loading-overlay.done #loading-by { opacity: .7; transform: translateY(-110vh); transition: transform .65s cubic-bezier(.5,0,.85,.3) .04s; }

@@ -1021,7 +1021,7 @@
                 hidden = true;
                 if (loader) {
                     loader.style.transition = 'none';
-                    loader.classList.add('done');
+                    loader.classList.add('fin', 'done');
                     loader.style.opacity = '0';
                     loader.style.visibility = 'hidden';
                     loader.style.display = 'none';
@@ -1038,6 +1038,7 @@
                 loader.classList.add('ready');
                 const wait = Math.max(0, MIN_SHOW - (performance.now() - t0));
                 waitTimer = setTimeout(() => {
+                    loader.classList.add('fin'); // ẩn loading indicator trước khi splash mờ / hiệu ứng theo mùa
                     // Mùa hè: ánh sáng mặt trời + đàn chim bay trước khi chữ trượt lên (js/21-seasonal-theme.js)
                     let pre = 0;
                     try { if (typeof window.__splashSeasonPre === 'function') pre = window.__splashSeasonPre(loader) || 0; } catch (e) {}
