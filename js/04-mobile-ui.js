@@ -1160,7 +1160,10 @@
                 const ind = document.createElement('div');
                 ind.className = 'm-ptr-ind';
                 ind.setAttribute('aria-hidden', 'true');
-                ind.innerHTML = '<span class="material-symbols-rounded">refresh</span>';
+                ind.innerHTML = '<span class="m3e-ptr-ico"><svg viewBox="-1.27 -1.27 2.54 2.54" aria-hidden="true"><path/></svg></span>';
+                const ptrPath = ind.querySelector('path');
+                const ptrShape = (p) => { try { if (ptrPath && window.m3eMorphPath) ptrPath.setAttribute('d', window.m3eMorphPath(p * 6)); } catch (e) {} };
+                ptrShape(0);
                 home.appendChild(ind);
                 const ico = ind.firstElementChild;
 
@@ -1185,6 +1188,7 @@
                     ind.style.transform = `translate(-50%, ${(y - 44).toFixed(1)}px) scale(${sc.toFixed(3)})`;
                     if (!refreshing && ico) {
                         ico.style.transform = `rotate(${Math.round(prog * 270)}deg)`;
+                        ptrShape(Math.min(1, y / (THRESHOLD * 1.5)));
                     }
                 };
 

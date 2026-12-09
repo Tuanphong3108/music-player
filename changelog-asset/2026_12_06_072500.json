@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Kéo để làm mới: icon biến đổi hình dạng dần theo độ kéo, thả ra thì biến đổi liên tục như Loading Indicator",
+      "icon": "refresh"
+    },
+    {
       "content": "Điện thoại: ẩn nút + cũ trên thanh trên vì đã có FAB menu (tránh 2 nút +)",
       "icon": "add"
     },
@@ -119,6 +123,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Pull to refresh: the icon morphs gradually with the pull distance, then keeps morphing continuously like the Loading Indicator once released",
+      "icon": "refresh"
+    },
     {
       "content": "Phone: hid the old + button in the top bar since the FAB menu replaces it (no more double +)",
       "icon": "add"

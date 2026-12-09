@@ -42,6 +42,11 @@
         'm3e-loader,.m3e-ld-wrap{display:inline-block;width:var(--m3e-size,var(--md-circular-progress-size,40px));height:var(--m3e-size,var(--md-circular-progress-size,40px));color:var(--md-sys-color-primary,currentColor);vertical-align:middle;flex:none;}' +
         '.m3e-ld{display:block;width:100%;height:100%;animation:m3eSpin 4.2s linear infinite;}' +
         '.m3e-ld path{fill:currentColor;d:path("' + pathStr(SHAPES[0], 1, 0, 0) + '");animation:m3eMorph 4.2s infinite;}' +
+        '.m3e-ptr-ico{display:block;width:26px;height:26px;}' +
+        '.m3e-ptr-ico svg{display:block;width:100%;height:100%;}' +
+        '.m3e-ptr-ico path{fill:currentColor;}' +
+        '.m-ptr-ind.refreshing .m3e-ptr-ico{animation:m3eSpin 4.2s linear infinite;}' +
+        '.m-ptr-ind.refreshing .m3e-ptr-ico path{d:path("' + pathStr(SHAPES[0], 1, 0, 0) + '");animation:m3eMorph 4.2s infinite;}' +
         '@keyframes m3eSpin{to{transform:rotate(720deg);}}' +
         '@keyframes m3eMorph{' + frames('d', f => 'path("' + pathStr(f, 1, 0, 0) + '")') + '}' +
         /* biến thể thay icon đang xoay (nút dịch lời, nút quét lại): hình 22px phủ lên glyph */
@@ -50,6 +55,20 @@
         'clip-path:path("' + pathStr(SHAPES[0], 8.7, 11, 11) + '");animation:m3eSpin 4.2s linear infinite,m3eClip 4.2s infinite;}' +
         '@keyframes m3eClip{' + frames('clip-path', f => 'path("' + pathStr(f, 8.7, 11, 11) + '")') + '}';
     const SVG = '<svg class="m3e-ld" viewBox="-1.27 -1.27 2.54 2.54" aria-hidden="true"><path/></svg>';
+    // Hình ở vị trí t (0..SHAPES.length-1, có thể lẻ): nội suy bán kính giữa 2 hình kề nhau -> dùng cho kéo-để-làm-mới (biến đổi dần theo độ kéo)
+    const NORM = SHAPES.map(fn => { let m = 0; for (let i = 0; i < N; i++) m = Math.max(m, fn(i / N * TAU)); return Array.from({ length: N }, (_, i) => fn(i / N * TAU) / m); });
+    window.m3eMorphPath = function (t) {
+        const n = SHAPES.length;
+        t = Math.max(0, Math.min(n - 1, t));
+        const i = Math.min(n - 2, Math.floor(t)), f = t - i;
+        const e = f * f * (3 - 2 * f);
+        let d = '';
+        for (let k = 0; k < N; k++) {
+            const r = NORM[i][k] * (1 - e) + NORM[i + 1][k] * e, a = k / N * TAU;
+            d += (k ? 'L' : 'M') + (r * Math.cos(a)).toFixed(3) + ' ' + (r * Math.sin(a)).toFixed(3);
+        }
+        return d + 'Z';
+    };
     window.m3eLoaderCSS = CSS;
     window.m3eLoaderSVG = SVG;
     function inject() {
