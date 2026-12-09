@@ -304,7 +304,7 @@
             const loading = !!track._metaLoading && !track.cover;
             const cls = 'icon-play q-numart' + (track.cover ? ' has-art' : '') + (loading ? ' is-loading' : '');
             const inner = (track.cover ? `<img src="${String(track.cover).replace(/"/g, '&quot;')}" alt="" decoding="async" onload="this.classList.add('loaded')" onerror="this.parentNode.classList.remove('has-art');this.remove()">` : '')
-                + (loading ? '<md-circular-progress class="q-spin" indeterminate aria-label="Loading"></md-circular-progress>' : '')
+                + (loading ? '<m3e-loader class="q-spin" aria-label="Loading"></m3e-loader>' : '')
                 + `<b class="q-num">${num}</b>`
                 + `<span class="material-symbols-rounded icon-drag rd-in">drag_handle</span>`;   // chỉ hiện ở chế độ sắp xếp, đè lên ảnh bìa
             return { cls, inner };

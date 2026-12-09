@@ -36,6 +36,7 @@ const APP_SHELL = [
   './js/21-seasonal-theme.js',
   './js/22-wallpaper.js',
   './js/23-wallpaper-contrast.js',
+  './js/24-m3e-loader.js',
   './guide-data.json',
   './index_md1.html',
   './index_indev.html',

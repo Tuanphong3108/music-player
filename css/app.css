@@ -534,7 +534,7 @@
             z-index: 10; transition: opacity 0.3s ease, visibility 0.3s ease;
         }
         #cl-loading-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-        #cl-loading-overlay md-circular-progress { --md-circular-progress-active-indicator-color: var(--md-sys-color-primary); }
+        #cl-loading-overlay m3e-loader { --m3e-size: 56px; }
         
         @keyframes cl-bounce {
             0% { transform: scale(1); }
@@ -2821,7 +2821,8 @@ html:not(.no-glass) #cd-sheet .cd-scrim { -webkit-backdrop-filter: blur(8px); ba
 #cd-sheet .cd-round { width: 42px; height: 42px; flex: none; border: none; border-radius: 50%; display: grid; place-items: center; background: var(--md-sys-color-surface-container-highest, #36343b); color: var(--md-sys-color-on-surface, #e6e0e9); cursor: pointer; transition: border-radius .2s, transform .15s; }
 #cd-sheet .cd-round:active { border-radius: 14px; transform: scale(.93); }
 #cd-sheet .cd-round .material-symbols-rounded { font-size: 20px; }
-#cd-sheet .cd-round.spin .material-symbols-rounded, #cd-sheet .material-symbols-rounded.spin { animation: cdSpin 1s linear infinite; }
+#cd-sheet .cd-round.spin .material-symbols-rounded, #cd-sheet .material-symbols-rounded.spin { color: transparent !important; position: relative; }
+#cd-sheet .cd-round.spin .material-symbols-rounded::after, #cd-sheet .material-symbols-rounded.spin::after { content: ''; position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; background: var(--md-sys-color-primary, #6750a4); clip-path: path('M0 0'); animation: m3eSpin 4.2s linear infinite, m3eClip 4.2s infinite; }
 @keyframes cdSpin { to { transform: rotate(360deg); } }
 
 /* Connectivity 2-col tiles (never truncate Bluetooth/Wi-Fi) */
@@ -4686,7 +4687,7 @@ html.m-ui body.m-playlist-open .playlist-card .song-item.selected .icon-play.q-n
 
 /* Queue: đang nạp ảnh bìa -> vòng loading Material Web, số ở giữa */
 .song-item .icon-play.q-numart.is-loading { width: 40px; height: 40px; border-radius: 11px; opacity: 1; background: color-mix(in srgb, var(--md-sys-color-primary) 10%, var(--md-sys-color-surface-container-highest)); }
-.song-item .icon-play.q-numart .q-spin { position: absolute; inset: 0; margin: auto; --md-circular-progress-size: 34px; --md-circular-progress-active-indicator-width: 9; --md-circular-progress-active-indicator-color: var(--md-sys-color-primary); }
+.song-item .icon-play.q-numart .q-spin { position: absolute; inset: 0; margin: auto; --m3e-size: 34px; }
 .song-item .icon-play.q-numart.is-loading .q-num { font-size: 11px; color: var(--md-sys-color-on-surface); }
 .song-item .icon-play.q-numart.has-art img { opacity: 0; transition: opacity .25s ease; }
 .song-item .icon-play.q-numart.has-art img.loaded { opacity: 1; }

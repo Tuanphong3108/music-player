@@ -316,7 +316,7 @@
           .lyric-translate-btn{position:absolute;top:16px;right:16px;height:44px;z-index:16;display:inline-flex;align-items:center;gap:6px;padding:0 16px;border-radius:22px;background:var(--md-sys-color-surface-variant);color:var(--md-sys-color-on-surface-variant);border:1px solid var(--playlist-border);cursor:pointer;font-family:var(--app-font);font-size:calc(13.5px * var(--font-scale-factor, 1));font-weight:700;opacity:0;pointer-events:none;transition:var(--m3-transition),background .2s,color .2s;}
           .lyric-translate-btn:hover{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);}
           .lyric-translate-btn.active{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);border-color:var(--md-sys-color-primary);}
-          .lyric-translate-btn.busy .material-symbols-rounded,#m-lyric-translate.busy .material-symbols-rounded{animation:spin 1s linear infinite;}
+          .lyric-translate-btn.busy .material-symbols-rounded,#m-lyric-translate.busy .material-symbols-rounded{color:transparent!important;position:relative;}.lyric-translate-btn.busy .material-symbols-rounded::after,#m-lyric-translate.busy .material-symbols-rounded::after{content:'';position:absolute;inset:0;margin:auto;width:22px;height:22px;background:var(--md-sys-color-primary,#6750a4);animation:m3eSpin 4.2s linear infinite,m3eClip 4.2s infinite;}
           .lyric-translate-btn .material-symbols-rounded{font-size:19px;}
           body.lyrics-open .lyric-translate-btn{opacity:1;pointer-events:auto;}
           body.fullscreen-active .lyric-translate-btn,html.m-ui .lyric-translate-btn{display:none !important;}

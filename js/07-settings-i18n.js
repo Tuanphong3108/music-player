@@ -1571,7 +1571,7 @@
             // Bottom sheet ở trạng thái đang tải (vòng tròn xoay) / thông báo kèm nút
             function openSheetLoading(title) {
                 sheetTitle.textContent = title || '';
-                sheetList.innerHTML = '<div style="display:flex;justify-content:center;padding:28px 0 24px;"><md-circular-progress indeterminate style="--md-circular-progress-size:44px;"></md-circular-progress></div>';
+                sheetList.innerHTML = '<div style="display:flex;justify-content:center;padding:28px 0 24px;"><m3e-loader style="--m3e-size:44px;"></m3e-loader></div>';
                 sheet.classList.add('open');
                 requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add('show')));
             }

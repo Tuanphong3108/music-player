@@ -506,7 +506,7 @@
         const group = effectiveGroup();
 
         if (!guideData) {
-            root.innerHTML = `<div class="gd-loading"><md-circular-progress indeterminate style="--md-circular-progress-size:36px;"></md-circular-progress></div>`;
+            root.innerHTML = `<div class="gd-loading"><m3e-loader style="--m3e-size:36px;"></m3e-loader></div>`;
             ensureData().then(() => render()).catch(() => {
                 root.innerHTML = `<div class="gd-error"><span class="material-symbols-rounded">menu_book</span><p>${esc(lang === 'en' ? 'Could not load the user guide. Please check your connection and try again.' : 'Không thể tải hướng dẫn sử dụng. Hãy kiểm tra kết nối và thử lại.')}</p><md-filled-tonal-button type="button" id="gd-retry-btn">${esc(lang === 'en' ? 'Retry' : 'Thử lại')}</md-filled-tonal-button></div>`;
                 const rb = root.querySelector('#gd-retry-btn');

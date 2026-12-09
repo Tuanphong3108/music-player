@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Mọi icon xoay tròn (đang tải, quét thiết bị, dịch lời, nút phát, PiP, Changelog...) đổi thành Loading Indicator biến đổi hình dạng kiểu Material 3 Expressive",
+      "icon": "progress_activity"
+    },
+    {
       "content": "Metadata Editor: tràn viền xuống sát mép màn hình; icon pixel dùng điểm ảnh hình vuông đúng nghĩa",
       "icon": "fullscreen"
     },
@@ -99,6 +103,10 @@
     }
   ],
   "en": [
+    {
+      "content": "All spinning loaders (loading, device scan, lyric translate, play button, PiP, Changelog...) are now Material 3 Expressive shape-morphing Loading Indicators",
+      "icon": "progress_activity"
+    },
     {
       "content": "Metadata Editor: now edge-to-edge down to the screen edges; pixel icons use truly square pixels",
       "icon": "fullscreen"

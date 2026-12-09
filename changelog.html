@@ -115,7 +115,7 @@
     .item .txt { flex:1; min-width:0; font-size: calc(15px * var(--font-scale-factor, 1)); font-weight:600; line-height:1.45; }
 
     .state { text-align:center; padding:48px 12px; font-weight:700; color:var(--on-surface-variant); }
-    .spinner { width:36px; height:36px; margin:0 auto 14px; border:4px solid var(--outline-variant); border-top-color:var(--primary); animation:spin .9s linear infinite, morph 3s ease-in-out infinite; }
+    m3e-loader.spinner { --m3e-size:48px; display:block; margin:0 auto 14px; color:var(--primary); }
     .btn { margin-top:14px; border:none; cursor:pointer; padding:12px 24px; font:800 14px 'Google Sans Flex',sans-serif; border-radius:999px; background:var(--primary); color:var(--on-primary); transition:border-radius .35s var(--spring), transform .3s var(--spring); }
     .btn:hover { border-radius:14px; transform:scale(1.05); }
     @keyframes spin { to { rotate:360deg; } }
@@ -149,6 +149,7 @@
     html.m-ui .item .ico, html.is-android-app .item .ico { width: 42px; height: 42px; }
     ::-webkit-scrollbar { width:6px; } ::-webkit-scrollbar-thumb { background:var(--outline-variant); border-radius:99px; }
   </style>
+<script src="js/24-m3e-loader.js"></script>
 </head>
 <body>
   <div class="bg-shape a"></div><div class="bg-shape b"></div>
@@ -253,7 +254,7 @@ function renderStatic() {
 function showState(node) { const v = document.getElementById('versions'); v.innerHTML = ''; v.appendChild(node); }
 
 async function loadList() {
-  const spin = el('div','state'); spin.append(el('div','spinner'), el('div',null,L().loading)); showState(spin);
+  const spin = el('div','state'); spin.append(el('m3e-loader','spinner'), el('div',null,L().loading)); showState(spin);
   try {
     const idx = await fetchJson('index.json');
     versionIds = (Array.isArray(idx) ? idx : idx.versions || []).map(String).sort().reverse(); // tên file tăng dần theo thời gian

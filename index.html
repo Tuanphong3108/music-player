@@ -326,7 +326,7 @@
         <div class="m-empty-t" data-i18n="mobile.empty_title">Chưa có gì để phát</div>
         <div class="m-empty-d" data-i18n="mobile.empty_desc">Thêm nhạc hoặc video từ thiết bị để bắt đầu nghe.</div></div>
     <div id="st-sheet"><div class="st-sheet-box"><div class="st-sheet-grip"></div><div class="st-sheet-title"></div><div class="st-sheet-list" style="display:flex;flex-direction:column;gap:2px;"></div></div></div>
-    <div id="share-sheet" role="dialog" aria-modal="true" aria-live="polite"><div class="share-sheet-box"><md-circular-progress indeterminate style="--md-circular-progress-size: 40px;"></md-circular-progress><div id="share-sheet-text">Đang xác định vị trí tệp...</div></div></div>
+    <div id="share-sheet" role="dialog" aria-modal="true" aria-live="polite"><div class="share-sheet-box"><m3e-loader style="--md-circular-progress-size: 40px;"></m3e-loader><div id="share-sheet-text">Đang xác định vị trí tệp...</div></div></div>
     <div id="settings-overlay" class="cl-overlay" style="align-items: stretch; justify-content: stretch;">
         <div id="settings-dialog" class="cl-dialog" style="width: var(--vw); max-width: var(--vw); height: var(--vh); max-height: var(--vh); border-radius: 0;">
             <div class="cl-header" id="settings-header" style="padding: 16px 32px; gap: 16px;">
@@ -1032,7 +1032,7 @@
                 <iframe src="about.html" class="cl-iframe"></iframe>
                 <div id="cl-loading-overlay">
                     <div id="cl-loading-spinner" style="display:flex; flex-direction:column; gap:16px; justify-content:center; align-items:center;">
-                        <md-circular-progress indeterminate></md-circular-progress>
+                        <m3e-loader></m3e-loader>
                     </div>
                     <div id="cl-loading-error" style="display:none; flex-direction:column; align-items:center; gap:16px; padding: 24px; text-align:center; max-width: 340px;">
                         <span class="material-symbols-rounded" style="font-size:40px; color: var(--md-sys-color-primary);">error</span>
@@ -1515,7 +1515,7 @@
                 
                 <!-- Nút add_circle mở menu Material Web -->
                 <div style="position:relative;" class="m-add">
-                    <button class="btn-m3" id="add-music-trigger" title="Thêm nhạc / video" data-i18n-title="topbar.addmusic"><span class="material-symbols-rounded" id="add-music-icon">add_circle</span><md-circular-progress id="add-music-spinner" indeterminate style="display:none; --md-circular-progress-size:24px; --md-circular-progress-active-indicator-width:12;"></md-circular-progress></button>
+                    <button class="btn-m3" id="add-music-trigger" title="Thêm nhạc / video" data-i18n-title="topbar.addmusic"><span class="material-symbols-rounded" id="add-music-icon">add_circle</span><m3e-loader id="add-music-spinner" style="display:none; --md-circular-progress-size:24px; --md-circular-progress-active-indicator-width:12;"></m3e-loader></button>
                     <md-menu id="add-music-menu" anchor="add-music-trigger" positioning="popover">
                         <md-menu-item id="btn-fs-pick-files">
                             <span class="material-symbols-rounded" slot="start">file_open</span>
@@ -1814,7 +1814,7 @@
                 <button class="btn-m3" id="prev-btn" title="Bài trước" data-i18n-title="player.previous"><span class="material-symbols-rounded">skip_previous</span></button>
                 <button class="btn-m3 btn-play" id="play-btn" title="Phát/Tạm dừng" data-i18n-title="player.play_pause">
                     <span class="material-symbols-rounded" style="font-size: 32px;">play_arrow</span>
-                    <md-circular-progress class="play-btn-spinner" indeterminate style="display:none; --md-circular-progress-size: 28px;"></md-circular-progress>
+                    <m3e-loader class="play-btn-spinner" style="display:none; --md-circular-progress-size: 28px;"></m3e-loader>
                 </button>
                 <button class="btn-m3" id="next-btn" title="Bài tiếp theo" data-i18n-title="player.next"><span class="material-symbols-rounded">skip_next</span></button>
                 <button class="btn-m3" id="repeat-btn" title="Lặp lại" data-i18n-title="player.repeat">
@@ -2779,6 +2779,7 @@
     <script src="js/21-seasonal-theme.js"></script>
     <script src="js/22-wallpaper.js"></script>
     <script src="js/23-wallpaper-contrast.js"></script>
+    <script src="js/24-m3e-loader.js"></script>
 
     <!--
       Script ĐỘC LẬP, tách hẳn khỏi script chính phía trên: dù script chính có ném lỗi

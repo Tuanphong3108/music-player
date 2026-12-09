@@ -357,6 +357,7 @@
                     @media (prefers-reduced-motion: reduce) { #pip-loading-title, #pip-loading-by, #pip-loading-overlay.done #pip-loading-title, #pip-loading-overlay.done #pip-loading-by { transition-duration: .01s; } }
                 `;
                 pipDoc.head.appendChild(style);
+                try { const ls = pipDoc.createElement('style'); ls.textContent = (window.m3eLoaderCSS || '') + '.m3e-ld-wrap{display:none}'; pipDoc.head.appendChild(ls); } catch (e) {}
                 applyPipAccent();
 
                 // Document PiP là 1 browsing context THẬT SỰ RIÊNG BIỆT (giống popup window),
@@ -402,7 +403,7 @@
                             <button class="btn-m3" id="pip-prev-btn" title="Bài trước" data-i18n-title="player.previous"><span class="material-symbols-rounded">skip_previous</span></button>
                             <button class="btn-m3 btn-play" id="pip-play-btn" title="Phát/Tạm dừng" data-i18n-title="player.play_pause">
                                 <span class="material-symbols-rounded">play_arrow</span>
-                                <md-circular-progress class="play-btn-spinner" indeterminate style="display:none; --md-circular-progress-size: 24px;"></md-circular-progress>
+                                <span class="play-btn-spinner m3e-ld-wrap" style="display:none; --m3e-size: 24px;">${window.m3eLoaderSVG || ''}</span>
                             </button>
                             <button class="btn-m3" id="pip-next-btn" title="Bài tiếp theo" data-i18n-title="player.next"><span class="material-symbols-rounded">skip_next</span></button>
                             <button class="btn-m3" id="pip-repeat-btn" title="Lặp lại" data-i18n-title="player.repeat">
