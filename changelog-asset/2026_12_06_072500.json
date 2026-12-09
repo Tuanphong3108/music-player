@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Material 3 Expressive: chuyển động dùng spring thật (token chung), slider âm lượng PC kiểu mới (track dày + handle dạng thanh), thêm FAB menu ở Thư viện (Thêm tệp / Thêm thư mục / Phát ngẫu nhiên)",
+      "icon": "auto_awesome"
+    },
+    {
       "content": "Bỏ trình chặn trình duyệt: không còn màn hình \"Trình duyệt không được hỗ trợ\" trên trình duyệt không phải Chromium",
       "icon": "public"
     },
@@ -111,6 +115,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Material 3 Expressive: motion now uses real springs (shared tokens), new-style PC volume slider (thick track + bar handle), and a FAB menu in the Library (Add files / Add folder / Shuffle)",
+      "icon": "auto_awesome"
+    },
     {
       "content": "Removed the browser blocker: no more \"Browser not supported\" screen on non-Chromium browsers",
       "icon": "public"
