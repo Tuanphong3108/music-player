@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Bỏ trình chặn trình duyệt: không còn màn hình \"Trình duyệt không được hỗ trợ\" trên trình duyệt không phải Chromium",
+      "icon": "public"
+    },
+    {
       "content": "Màn hình loading: thêm Loading Indicator dưới chữ By Phong VN, ẩn khi splash bắt đầu mờ dần hoặc bắt đầu hiệu ứng theo mùa",
       "icon": "hourglass_top"
     },
@@ -107,6 +111,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Removed the browser blocker: no more \"Browser not supported\" screen on non-Chromium browsers",
+      "icon": "public"
+    },
     {
       "content": "Splash screen: added a Loading Indicator under \"By Phong VN\", hidden when the splash starts fading out or the seasonal animation begins",
       "icon": "hourglass_top"
