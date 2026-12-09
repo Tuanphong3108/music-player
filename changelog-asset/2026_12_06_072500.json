@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Điện thoại: ẩn nút + cũ trên thanh trên vì đã có FAB menu (tránh 2 nút +)",
+      "icon": "add"
+    },
+    {
       "content": "Material 3 Expressive: chuyển động dùng spring thật (token chung), slider âm lượng PC kiểu mới (track dày + handle dạng thanh), thêm FAB menu ở Thư viện (Thêm tệp / Thêm thư mục / Phát ngẫu nhiên)",
       "icon": "auto_awesome"
     },
@@ -115,6 +119,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Phone: hid the old + button in the top bar since the FAB menu replaces it (no more double +)",
+      "icon": "add"
+    },
     {
       "content": "Material 3 Expressive: motion now uses real springs (shared tokens), new-style PC volume slider (thick track + bar handle), and a FAB menu in the Library (Add files / Add folder / Shuffle)",
       "icon": "auto_awesome"

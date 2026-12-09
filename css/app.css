@@ -4816,3 +4816,6 @@ body.m-mini-visible #mp-fab-menu .mfm-items { bottom: calc(162px + var(--safe-b,
     transition: transform .45s var(--mp-spring-spatial) calc(var(--i) * 45ms), opacity .2s var(--mp-spring-effects) calc(var(--i) * 45ms), border-radius .3s var(--mp-spring-spatial); }
 #mp-fab-menu.open .mfm-item { opacity: 1; transform: none; }
 #mp-fab-menu .mfm-item:active { border-radius: 14px; transform: scale(.96); }
+
+/* Điện thoại: FAB menu đã thay nút "+" thêm nhạc trên thanh trên -> ẩn nút cũ cho khỏi bị 2 nút + */
+html.m-ui body:not(.m-player-expanded):not(.lyrics-open):not(.reorder-active):not(.m-playlist-open):not(.m-selecting):not(.no-track:not(.m-early-card)) .m-add { display: none !important; }
