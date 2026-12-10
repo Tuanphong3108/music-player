@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Dialog \"Bạn muốn thoát?\" theo Material 3 Expressive: icon trong khối tonal, ba nút xếp dọc dạng nhóm liền kề, hiện lần lượt bằng spring",
+      "icon": "logout"
+    },
+    {
       "content": "Chuyển động Material 3 Expressive toàn app: đổi các đường cong easing cũ sang lò xo (spatial cho vị trí/kích thước/bo góc, effects cho màu/độ mờ); thêm phản hồi rung khi chạm nút, chuyển tab, bật/tắt công tắc, kéo thanh trượt (Android)",
       "icon": "vibration"
     },
@@ -191,6 +195,10 @@
     }
   ],
   "en": [
+    {
+      "content": "\"Do you want to exit?\" dialog in Material 3 Expressive: tonal icon, three stacked connected buttons, springing in one by one",
+      "icon": "logout"
+    },
     {
       "content": "Material 3 Expressive motion app-wide: legacy easing curves replaced by springs (spatial for position/size/corners, effects for color/opacity); added haptics on taps, tab changes, switches and sliders (Android)",
       "icon": "vibration"
