@@ -4971,3 +4971,6 @@ html.m-ui .top-extra #sleep-btn.sl-hide::before { opacity: 0; transform: scale(.
 html.m-ui .top-extra #sleep-btn.sl-hide #sleep-badge { opacity: 0; max-width: 0; margin-left: 0; }
 html.m-ui .top-extra #sleep-badge { font-size: calc(15px * var(--font-scale-factor, 1)); font-weight: 800; }
 html.m-ui .top-extra #sleep-btn.sleep-active #sleep-badge { margin-left: 2px; }
+/* Hẹn giờ đang chạy: thay chữ "Hẹn giờ" bằng số phút / số bài còn lại */
+html.m-ui .top-extra #sleep-btn.sleep-active::before { display: none; }
+html.m-ui .top-extra #sleep-btn.sleep-active #sleep-badge { margin-left: 0; }

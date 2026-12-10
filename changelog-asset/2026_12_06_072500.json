@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Menu 3 chấm: khi hẹn giờ đang chạy, nút hiện số phút/bài còn lại thay cho chữ \"Hẹn giờ\"",
+      "icon": "timer"
+    },
+    {
       "content": "Menu 3 chấm: dùng đúng font Google Sans Flex; tick/\"x\" của hẹn giờ hiện ở vị trí icon, không đè lên chữ",
       "icon": "timer"
     },
@@ -179,6 +183,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Three-dot menu: while a sleep timer is running, the button shows the minutes/tracks left instead of the label",
+      "icon": "timer"
+    },
     {
       "content": "Three-dot menu: now uses the app font (Google Sans Flex); the sleep timer's tick/\"x\" shows at the icon position instead of over the label",
       "icon": "timer"
