@@ -4819,3 +4819,19 @@ body.m-mini-visible #mp-fab-menu .mfm-items { bottom: calc(162px + var(--safe-b,
 
 /* Điện thoại: FAB menu đã thay nút "+" thêm nhạc trên thanh trên -> ẩn nút cũ cho khỏi bị 2 nút + */
 html.m-ui body:not(.m-player-expanded):not(.lyrics-open):not(.reorder-active):not(.m-playlist-open):not(.m-selecting):not(.no-track:not(.m-early-card)) .m-add { display: none !important; }
+
+/* ===== Android tràn viền: lớp phủ thanh trạng thái (trên) và nút điều hướng 3 nút (dưới) =====
+   Blur bật  -> làm mờ kính, độ mờ giảm dần (mask) khi vào phần giữa.
+   Blur tắt  -> khối đặc theo màu Accent, mờ dần (fade-out) khi vào nội dung app. */
+html.e2e::before, html.e2e.nav-buttons::after { content: ''; position: fixed; left: 0; right: 0; z-index: 2147482000; pointer-events: none; }
+html.e2e::before { top: 0; height: calc(var(--sat, 0px) + 28px);
+    background: linear-gradient(to bottom, var(--md-sys-color-primary-container) 0, var(--md-sys-color-primary-container) var(--sat, 0px), transparent 100%); }
+html.e2e.nav-buttons::after { bottom: 0; height: calc(var(--sab, 0px) + 28px);
+    background: linear-gradient(to top, var(--md-sys-color-primary-container) 0, var(--md-sys-color-primary-container) var(--sab, 0px), transparent 100%); }
+html.e2e:not(.no-glass)::before, html.e2e.nav-buttons:not(.no-glass)::after {
+    background: color-mix(in srgb, var(--md-sys-color-primary-container) 22%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); }
+html.e2e:not(.no-glass)::before { -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 var(--sat, 0px), transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 var(--sat, 0px), transparent 100%); }
+html.e2e.nav-buttons:not(.no-glass)::after { -webkit-mask-image: linear-gradient(to top, #000 0, #000 var(--sab, 0px), transparent 100%); mask-image: linear-gradient(to top, #000 0, #000 var(--sab, 0px), transparent 100%); }
+/* Màn hình chờ / toàn màn hình video: không phủ */
+html.lo-active::before, html.lo-active::after, html.e2e body.fullscreen-active ~ *, html:has(body.fullscreen-active)::before, html:has(body.fullscreen-active)::after { display: none; }

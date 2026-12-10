@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Android: vùng thanh trạng thái và nút điều hướng — Blur bật thì làm mờ kính rồi nhạt dần vào giữa; Blur tắt thì khối đặc theo màu Accent rồi mờ dần vào nội dung",
+      "icon": "stay_primary_portrait"
+    },
+    {
       "content": "Kéo để làm mới: icon biến đổi hình dạng dần theo độ kéo, thả ra thì biến đổi liên tục như Loading Indicator",
       "icon": "refresh"
     },
@@ -123,6 +127,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android: status bar and navigation buttons area — with Blur on it is frosted and fades toward the middle; with Blur off it is a solid Accent-colored block that fades into the content",
+      "icon": "stay_primary_portrait"
+    },
     {
       "content": "Pull to refresh: the icon morphs gradually with the pull distance, then keeps morphing continuously like the Loading Indicator once released",
       "icon": "refresh"
