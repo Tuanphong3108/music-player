@@ -4932,3 +4932,23 @@ html.m-ui body.m-more-open .top-extra > *:nth-child(5) { animation-delay: 140ms;
 html.m-ui body.m-more-open .top-extra > *:nth-child(6) { animation-delay: 175ms; }
 @keyframes mpFabIn { from { opacity: 0; transform: translateY(-18px) scale(.7); } to { opacity: 1; transform: none; } }
 html.reduce-motion html.m-ui body.m-more-open .top-extra > *, html.reduce-motion.m-ui body.m-more-open .top-extra > * { animation: none; }
+
+/* ===== Điện thoại: các hộp thoại dạng trang (phản hồi, tạo playlist, thư viện…) mở TOÀN MÀN HÌNH, tràn viền, không còn là dialog nổi ===== */
+@media (max-width: 699px), (orientation: portrait) {
+    html.m-ui :is(#feedback-modal, #m-pl-creator-modal, #lib-excluded-modal, #lib-artists-modal, #dev-flags-modal, #font-manage-overlay).cl-overlay {
+        padding: 0 !important; align-items: stretch !important; justify-content: stretch !important;
+        background: var(--md-sys-color-surface) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    }
+    html.m-ui :is(#feedback-modal, #m-pl-creator-modal, #lib-excluded-modal, #lib-artists-modal, #dev-flags-modal, #font-manage-overlay) .cl-dialog {
+        width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important; margin: 0 !important;
+        border-radius: 0 !important; box-shadow: none !important; box-sizing: border-box;
+        background: var(--md-sys-color-surface) !important;
+        padding-top: var(--sat, 0px); padding-bottom: var(--sab, 0px);
+        transform: translateY(48px) scale(.98); opacity: 0;
+        transition: transform .5s var(--mp-spring-spatial), opacity .25s var(--mp-spring-effects);
+    }
+    html.m-ui :is(#feedback-modal, #m-pl-creator-modal, #lib-excluded-modal, #lib-artists-modal, #dev-flags-modal, #font-manage-overlay).open .cl-dialog { transform: none; opacity: 1; }
+    /* Biểu mẫu phản hồi: nội dung cuộn được, nút gửi sát đáy */
+    html.m-ui #feedback-modal .cl-dialog { overflow-y: auto; }
+    html.m-ui :is(#feedback-modal, #m-pl-creator-modal) .cl-header { border-bottom: none !important; }
+}

@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Điện thoại: các hộp thoại dạng trang (gửi phản hồi, tạo playlist, thư viện…) mở toàn màn hình tràn viền thay vì dialog nổi",
+      "icon": "fullscreen"
+    },
+    {
       "content": "Menu 3 chấm (điện thoại) theo Material 3 Expressive: các nút dạng viên thuốc có icon + nhãn, bung ra lần lượt bằng spring, nhấn thì đổi hình",
       "icon": "more_vert"
     },
@@ -167,6 +171,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Phone: page-style dialogs (feedback, new playlist, library…) now open full-screen edge-to-edge instead of floating dialogs",
+      "icon": "fullscreen"
+    },
     {
       "content": "Three-dot menu (phone) in Material 3 Expressive: pill buttons with icon + label, springing out in sequence and morphing on press",
       "icon": "more_vert"
