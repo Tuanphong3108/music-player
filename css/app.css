@@ -4823,13 +4823,15 @@ html.m-ui body:not(.m-player-expanded):not(.lyrics-open):not(.reorder-active):no
 /* ===== Android tràn viền: lớp phủ thanh trạng thái (trên) và nút điều hướng 3 nút (dưới) =====
    Blur bật  -> làm mờ kính, độ mờ giảm dần (mask) khi vào phần giữa.
    Blur tắt  -> khối đặc theo màu Accent, mờ dần (fade-out) khi vào nội dung app. */
+/* Màu nền lớp phủ thanh hệ thống: accent nhạt pha vào màu nền (tối hơn, ít bão hòa) */
+html.e2e { --mp-bar-tint: color-mix(in srgb, var(--md-sys-color-primary-container) 26%, var(--md-sys-color-surface)); }
 html.e2e::before, html.e2e.nav-buttons::after { content: ''; position: fixed; left: 0; right: 0; z-index: 2147482000; pointer-events: none; }
 html.e2e::before { top: 0; height: calc(var(--sat, 0px) + 28px);
-    background: linear-gradient(to bottom, var(--md-sys-color-primary-container) 0, var(--md-sys-color-primary-container) var(--sat, 0px), transparent 100%); }
+    background: linear-gradient(to bottom, var(--mp-bar-tint) 0, var(--mp-bar-tint) var(--sat, 0px), transparent 100%); }
 html.e2e.nav-buttons::after { bottom: 0; height: calc(var(--sab, 0px) + 28px);
-    background: linear-gradient(to top, var(--md-sys-color-primary-container) 0, var(--md-sys-color-primary-container) var(--sab, 0px), transparent 100%); }
+    background: linear-gradient(to top, var(--mp-bar-tint) 0, var(--mp-bar-tint) var(--sab, 0px), transparent 100%); }
 html.e2e:not(.no-glass)::before, html.e2e.nav-buttons:not(.no-glass)::after {
-    background: color-mix(in srgb, var(--md-sys-color-primary-container) 22%, transparent);
+    background: color-mix(in srgb, var(--mp-bar-tint) 62%, transparent);
     -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); }
 html.e2e:not(.no-glass)::before { -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 var(--sat, 0px), transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 var(--sat, 0px), transparent 100%); }
 html.e2e.nav-buttons:not(.no-glass)::after { -webkit-mask-image: linear-gradient(to top, #000 0, #000 var(--sab, 0px), transparent 100%); mask-image: linear-gradient(to top, #000 0, #000 var(--sab, 0px), transparent 100%); }
