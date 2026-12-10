@@ -5079,3 +5079,4 @@ html.m-ui #m-pl-ai-btn { background: var(--md-sys-color-secondary-container); co
 #exit-confirm-overlay .exit-ic { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
 #exit-confirm-overlay .cl-dialog button.btn-m3 { font-family: var(--app-font) !important; }
 #exit-confirm-overlay #exit-bg-btn { background: var(--md-sys-color-surface-container-highest, var(--md-sys-color-surface-variant)) !important; color: var(--md-sys-color-on-surface) !important; }
+#exit-confirm-overlay #exit-full-btn { background: var(--md-sys-color-error-container, #f9dedc) !important; color: var(--md-sys-color-on-error-container, #410e0b) !important; }
