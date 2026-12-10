@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Thông tin bài hát: đọc thời lượng thẳng từ header tệp (MP3/FLAC/WAV), nhanh và không còn hiện 0:00",
+      "icon": "schedule"
+    },
+    {
       "content": "Thông tin bài hát: bấm Info là trượt lên ngay, hiện loading \"Đang tải...\" trong lúc quét, không đợi quét xong nữa",
       "icon": "info"
     },
@@ -147,6 +151,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Song info: duration is now read straight from the file header (MP3/FLAC/WAV), instant and no longer 0:00",
+      "icon": "schedule"
+    },
     {
       "content": "Song info: the sheet now slides up immediately with a \"Loading...\" indicator while scanning, instead of waiting for the scan",
       "icon": "info"

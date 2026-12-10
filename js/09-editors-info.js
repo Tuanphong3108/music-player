@@ -486,7 +486,81 @@
             return info;
         }
 
-        function probeDurationOnly(file) {
+        // Đọc thời lượng thẳng từ header tệp (nhanh, không cần decode): MP3 (Xing/Info/VBRI hoặc ước CBR), FLAC, WAV
+        async function parseDurationFromHeader(file) {
+            try {
+                const buf = new Uint8Array(await file.slice(0, 131072).arrayBuffer());
+                const dv = new DataView(buf.buffer);
+                const str = (o, n) => String.fromCharCode.apply(null, buf.subarray(o, o + n));
+                if (str(0, 4) === 'fLaC') {
+                    let o = 4;
+                    while (o + 4 < buf.length) {
+                        const type = buf[o] & 0x7F, last = buf[o] & 0x80, len = (buf[o + 1] << 16) | (buf[o + 2] << 8) | buf[o + 3];
+                        if (type === 0 && o + 4 + 18 <= buf.length) {
+                            const rate = (buf[o + 14] << 12) | (buf[o + 15] << 4) | (buf[o + 16] >> 4);
+                            const total = (buf[o + 17] & 0x0F) * 4294967296 + dv.getUint32(o + 18);
+                            return rate > 0 ? total / rate : 0;
+                        }
+                        if (last) break;
+                        o += 4 + len;
+                    }
+                    return 0;
+                }
+                if (str(0, 4) === 'RIFF' && str(8, 4) === 'WAVE') {
+                    let o = 12, byteRate = 0;
+                    while (o + 8 < buf.length) {
+                        const id = str(o, 4), len = dv.getUint32(o + 4, true);
+                        if (id === 'fmt ') byteRate = dv.getUint32(o + 16, true);
+                        else if (id === 'data') return byteRate > 0 ? Math.min(len, file.size - o - 8) / byteRate : 0;
+                        o += 8 + len + (len & 1);
+                    }
+                    return 0;
+                }
+                // MP3
+                let o = 0;
+                if (str(0, 3) === 'ID3') o = 10 + (((buf[6] & 0x7F) << 21) | ((buf[7] & 0x7F) << 14) | ((buf[8] & 0x7F) << 7) | (buf[9] & 0x7F));
+                let tail = buf, base = 0;
+                if (o + 4096 > buf.length) { tail = new Uint8Array(await file.slice(o, o + 8192).arrayBuffer()); base = o; o = 0; }
+                else { tail = buf; base = 0; }
+                const dv2 = new DataView(tail.buffer);
+                const RATES = [[11025, 12000, 8000], [0, 0, 0], [22050, 24000, 16000], [44100, 48000, 32000]];
+                const BR = { 13: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], 12: [0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384], 11: [0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448], 23: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160], 22: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160], 21: [0, 32, 48, 56, 64, 80, 96, 112, 128, 144, 160, 176, 192, 224, 256] };
+                for (let k = o; k < tail.length - 8 && k < o + 8192; k++) {
+                    if (tail[k] !== 0xFF || (tail[k + 1] & 0xE0) !== 0xE0) continue;
+                    const ver = (tail[k + 1] >> 3) & 3, layer = (tail[k + 1] >> 1) & 3, bi = tail[k + 2] >> 4, ri = (tail[k + 2] >> 2) & 3;
+                    if (ver === 1 || layer === 0 || bi === 0 || bi === 15 || ri === 3) continue;
+                    const rate = RATES[ver][ri];
+                    const mpeg1 = ver === 3;
+                    const kbps = (BR[(mpeg1 ? 1 : 2) * 10 + (4 - layer)] || [])[bi] || 0;
+                    if (!rate || !kbps) continue;
+                    const spf = layer === 3 ? 384 : (layer === 2 || mpeg1 ? 1152 : 576);
+                    const mono = ((tail[k + 3] >> 6) & 3) === 3;
+                    const side = mpeg1 ? (mono ? 17 : 32) : (mono ? 9 : 17);
+                    const x = k + 4 + side;
+                    const tag = x + 4 <= tail.length ? String.fromCharCode(tail[x], tail[x + 1], tail[x + 2], tail[x + 3]) : '';
+                    if ((tag === 'Xing' || tag === 'Info') && x + 12 <= tail.length) {
+                        const flags = dv2.getUint32(x + 4);
+                        if (flags & 1) { const frames = dv2.getUint32(x + 8); return frames * spf / rate; }
+                    }
+                    const vb = k + 4 + 32;
+                    if (vb + 18 <= tail.length && String.fromCharCode(tail[vb], tail[vb + 1], tail[vb + 2], tail[vb + 3]) === 'VBRI') {
+                        return dv2.getUint32(vb + 14) * spf / rate;
+                    }
+                    // CBR: ước từ kích thước phần âm thanh
+                    const audioBytes = file.size - (base + k) - (/* ID3v1 */ 128 > file.size ? 0 : 0);
+                    return audioBytes > 0 ? audioBytes * 8 / (kbps * 1000) : 0;
+                }
+            } catch (e) {}
+            return 0;
+        }
+
+        async function probeDurationOnly(file) {
+            const h = await parseDurationFromHeader(file);
+            if (h > 0) return h;
+            return probeDurationViaAudio(file);
+        }
+
+        function probeDurationViaAudio(file) {
             return new Promise(resolve => {
                 let url = null;
                 const a = new Audio();
