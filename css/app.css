@@ -4962,3 +4962,12 @@ html.reduce-motion html.m-ui body.m-more-open .top-extra > *, html.reduce-motion
     }
     html.e2e.m-ui body.m-playlist-open:not(.reorder-active) .playlist-card { top: 0 !important; bottom: 0 !important; }
 }
+
+/* Menu 3 chấm (pill): đúng font app + animation tick/"x" của hẹn giờ nằm ở vị trí icon, không đè lên chữ */
+html.m-ui .top-extra .btn-m3 { font-family: var(--app-font); }
+html.m-ui .top-extra .btn-m3::before { transition: opacity .2s ease, transform .3s var(--mp-spring-spatial); }
+html.m-ui .top-extra #sleep-btn .sl-fb { left: 18px; top: 50%; margin: -12px 0 0 0; font-size: 24px !important; }
+html.m-ui .top-extra #sleep-btn.sl-hide::before { opacity: 0; transform: scale(.8); }
+html.m-ui .top-extra #sleep-btn.sl-hide #sleep-badge { opacity: 0; max-width: 0; margin-left: 0; }
+html.m-ui .top-extra #sleep-badge { font-size: calc(15px * var(--font-scale-factor, 1)); font-weight: 800; }
+html.m-ui .top-extra #sleep-btn.sleep-active #sleep-badge { margin-left: 2px; }
