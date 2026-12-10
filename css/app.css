@@ -2547,20 +2547,34 @@ html.m-ui #m-lib-list.m-locating .m-lib-item { content-visibility: visible; }
         #ss-root .ss-info { display: flex; flex-direction: column; gap: 12px; padding: 2px 0 4px; }
         #ss-root .ss-info-loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 36px 0; color: var(--md-sys-color-on-surface-variant); font-weight: 600; }
         #ss-root .ss-info-loading m3e-loader { width: 36px; height: 36px; }
-        #ss-root .ss-info-group { display: flex; flex-direction: column; gap: 3px; }
+        #ss-root .ss-info-group { display: flex; flex-direction: column; gap: 2px; }
+        /* M3 Expressive: danh sách phân đoạn, góc ngoài lớn - góc trong nhỏ, icon trong khối tonal, đổi hình khi nhấn, vào bằng spring */
         #ss-root .ss-info-card {
-            display: flex; align-items: center; gap: 16px; padding: 14px 18px;
-            background: color-mix(in srgb, var(--md-sys-color-surface-variant) 42%, var(--md-sys-color-surface));
+            display: flex; align-items: center; gap: 16px; padding: 14px 18px 14px 14px;
+            background: color-mix(in srgb, var(--md-sys-color-surface-container-high, var(--md-sys-color-surface-variant)) 70%, var(--md-sys-color-surface));
             border-radius: 6px;
+            transition: border-radius .35s var(--mp-spring-spatial), background-color .2s var(--mp-spring-effects), transform .35s var(--mp-spring-spatial);
+            animation: ssInfoIn .5s var(--mp-spring-spatial) both;
+            animation-delay: calc(var(--i, 0) * 28ms);
         }
-        #ss-root .ss-info-card:first-child { border-radius: 22px 22px 6px 6px; }
-        #ss-root .ss-info-card:last-child { border-radius: 6px 6px 22px 22px; }
-        #ss-root .ss-info-card:only-child { border-radius: 22px; }
-        #ss-root .ss-info-ic { font-size: 24px; color: var(--md-sys-color-on-surface-variant); flex-shrink: 0; }
-        #ss-root .ss-info-txt { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
-        #ss-root .ss-info-lbl { font-size: calc(15px * var(--font-scale-factor, 1)); font-weight: 600; color: var(--md-sys-color-on-surface); line-height: 1.3; }
-        #ss-root .ss-info-val { font-size: calc(13.5px * var(--font-scale-factor, 1)); font-weight: 500; color: var(--md-sys-color-on-surface-variant); opacity: .82; line-height: 1.38; word-break: break-word; user-select: text; }
-        #ss-root .ss-info-sec { font-size: calc(13px * var(--font-scale-factor, 1)); font-weight: 700; color: var(--md-sys-color-primary); padding: 4px 6px 0; letter-spacing: .2px; }
+        #ss-root .ss-info-card:first-child { border-radius: 28px 28px 6px 6px; }
+        #ss-root .ss-info-card:last-child { border-radius: 6px 6px 28px 28px; }
+        #ss-root .ss-info-card:only-child { border-radius: 28px; }
+        #ss-root .ss-info-card:active { border-radius: 16px; transform: scale(.985); }
+        @keyframes ssInfoIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+        #ss-root .ss-info-ic {
+            font-size: 24px; width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center;
+            color: var(--md-sys-color-on-secondary-container); background: var(--md-sys-color-secondary-container);
+            border-radius: 16px; transition: border-radius .4s var(--mp-spring-spatial);
+        }
+        #ss-root .ss-info-card:nth-child(3n+1) .ss-info-ic { border-radius: 50%; }
+        #ss-root .ss-info-card:nth-child(3n+2) .ss-info-ic { border-radius: 14px; }
+        #ss-root .ss-info-card:nth-child(3n) .ss-info-ic { border-radius: 18px 18px 8px 18px; }
+        #ss-root .ss-info-card:active .ss-info-ic { border-radius: 50%; }
+        #ss-root .ss-info-txt { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+        #ss-root .ss-info-lbl { font-size: calc(12.5px * var(--font-scale-factor, 1)); font-weight: 700; letter-spacing: .4px; text-transform: none; color: var(--md-sys-color-primary); line-height: 1.3; }
+        #ss-root .ss-info-val { font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 600; color: var(--md-sys-color-on-surface); line-height: 1.35; word-break: break-word; user-select: text; }
+        #ss-root .ss-info-sec { font-size: calc(14px * var(--font-scale-factor, 1)); font-weight: 800; color: var(--md-sys-color-primary); padding: 10px 8px 2px; letter-spacing: .3px; }
 
         #ss-pl-screen { pointer-events: none; display: none; position: fixed; inset: 0; z-index: 9500; flex-direction: column; padding: 8px 16px calc(14px + var(--safe-b, 0px)); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.9,.25,1); }
         #ss-pl-screen.open { transform: translateY(0); pointer-events: auto; }
@@ -2625,7 +2639,8 @@ html.m-ui #m-lib-list.m-locating .m-lib-item { content-visibility: visible; }
         .dev-tools .dev-chip.on { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-color: transparent; }
         .dev-tools .dev-chip.act { border-color: transparent; background: var(--md-sys-color-surface-container-highest, rgba(255,255,255,.08)); }
         .dev-tools .dev-log-q { width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--md-sys-color-outline-variant, #666); background: transparent; color: var(--md-sys-color-on-surface); font: inherit; font-size: calc(14px * var(--font-scale-factor, 1)); }
-        #ss-root .ss-info-act { margin-top: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 16px; font: inherit; font-weight: 700; font-size: calc(13px * var(--font-scale-factor, 1)); background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+        #ss-root .ss-info-act { margin-top: 10px; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 24px; font: inherit; font-weight: 800; font-size: calc(14px * var(--font-scale-factor, 1)); background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); transition: border-radius .35s var(--mp-spring-spatial), transform .35s var(--mp-spring-spatial); }
+        #ss-root .ss-info-act:active { border-radius: 14px; transform: scale(.97); }
         #ss-root .ss-info-act .material-symbols-rounded { font-size: 18px; }
 
 /* --- Màn hình tải app Android (Material 3 Expressive) --- */

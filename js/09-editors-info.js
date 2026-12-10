@@ -644,7 +644,8 @@
                 label: currentLangDict['moreinfo.date_modified'] || 'Ngày sửa đổi',
                 value: formatModifiedDateVi(track.file ? track.file.lastModified : null)
             });
-            items.push({
+            // Không đọc được thời lượng (0:00) thì ẩn luôn mục này
+            if (isFinite(knownDur) && knownDur > 0) items.push({
                 icon: 'schedule',
                 label: currentLangDict['moreinfo.duration'] || 'Thời lượng',
                 value: formatDurationVi(knownDur)

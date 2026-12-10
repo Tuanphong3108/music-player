@@ -176,8 +176,8 @@
 
     function renderInfoCards(items) {
         if (!Array.isArray(items) || !items.length) return '';
-        return '<div class="ss-info-group">' + items.map(it =>
-            '<div class="ss-info-card">' +
+        return '<div class="ss-info-group">' + items.map((it, i) =>
+            '<div class="ss-info-card" style="--i:' + i + '">' +
             '<span class="material-symbols-rounded ss-info-ic">' + esc(it.icon || 'info') + '</span>' +
             '<div class="ss-info-txt">' +
             '<div class="ss-info-lbl">' + esc(it.label || '') + '</div>' +
