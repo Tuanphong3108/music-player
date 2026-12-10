@@ -2545,6 +2545,8 @@ html.m-ui #m-lib-list.m-locating .m-lib-item { content-visibility: visible; }
         #ss-root .ss-pane { display: none; }
         #ss-root .ss-pane.active { display: block; }
         #ss-root .ss-info { display: flex; flex-direction: column; gap: 12px; padding: 2px 0 4px; }
+        #ss-root .ss-info-loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 36px 0; color: var(--md-sys-color-on-surface-variant); font-weight: 600; }
+        #ss-root .ss-info-loading m3e-loader { width: 36px; height: 36px; }
         #ss-root .ss-info-group { display: flex; flex-direction: column; gap: 3px; }
         #ss-root .ss-info-card {
             display: flex; align-items: center; gap: 16px; padding: 14px 18px;

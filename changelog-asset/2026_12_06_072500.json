@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Thông tin bài hát: bấm Info là trượt lên ngay, hiện loading \"Đang tải...\" trong lúc quét, không đợi quét xong nữa",
+      "icon": "info"
+    },
+    {
       "content": "Thông tin bài hát: bài chưa phát giờ hiện đúng thời lượng thay vì 0:00",
       "icon": "info"
     },
@@ -143,6 +147,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Song info: the sheet now slides up immediately with a \"Loading...\" indicator while scanning, instead of waiting for the scan",
+      "icon": "info"
+    },
     {
       "content": "Song info: tracks that haven't played yet now show their real duration instead of 0:00",
       "icon": "info"

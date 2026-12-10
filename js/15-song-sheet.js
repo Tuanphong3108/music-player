@@ -154,7 +154,7 @@
     function setTab(t, animate) {
         if (animate && t !== tab) {
             let p = null;
-            window.__tabSlide(boxEl0(), () => root.querySelector('.ss-tabs'), () => { applyTab(t); p = t === 'info' ? infoPromise : null; }, () => p);
+            window.__tabSlide(boxEl0(), () => root.querySelector('.ss-tabs'), () => { applyTab(t); }, () => null);
             return;
         }
         applyTab(t);
@@ -191,8 +191,8 @@
         const el = root.querySelector('#ss-info');
         const curTrack = track;
         const seq = ++infoSeq;
-        el.innerHTML = '';
-        if (!curTrack) return;
+        el.innerHTML = '<div class="ss-info-loading"><m3e-loader></m3e-loader><span>' + esc(T('ss.loading', 'Đang tải...')) + '</span></div>';
+        if (!curTrack) { el.innerHTML = ''; return; }
         try {
             if (typeof window.__buildMoreInfoData === 'function') {
                 const data = await window.__buildMoreInfoData(curTrack);
@@ -212,7 +212,7 @@
                 if (seq !== infoSeq || track !== curTrack) return;
                 el.innerHTML = rows.join('');
             }
-        } catch (e) {}
+        } catch (e) { if (seq === infoSeq) el.innerHTML = ''; }
     }
 
     function syncLike() {

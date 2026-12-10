@@ -773,6 +773,7 @@ dev.flag_old_settings=Menu Cài đặt cũ
 dev.flag_old_settings_desc=Dùng giao diện Cài đặt kiểu PC.
 sel.song_info=Thông tin bài hát
 sel.select=Chọn
+ss.loading=Đang tải...
 ss.confirm_title=Đặt làm {type}
 ss.confirm_body=Bạn có muốn đặt "{file}" làm {type} không?
 ss.confirm_ok=Đặt
