@@ -477,9 +477,26 @@
                     }
                 }
             } catch (e) {}
-            if (!info.kbps && f.size && isFinite(audio.duration) && audio.duration > 0) info.kbps = Math.round(f.size * 8 / audio.duration / 1000);
+            if (!info.kbps && f.size) {
+                let dur = (track === playlist[currentIndex]) ? audio.duration : (track.duration || track.dur || 0);
+                if (!isFinite(dur) || dur <= 0) dur = await probeDurationOnly(f);
+                if (dur > 0) info.kbps = Math.round(f.size * 8 / dur / 1000);
+            }
             track._tech = info;
             return info;
+        }
+
+        function probeDurationOnly(file) {
+            return new Promise(resolve => {
+                let url = null;
+                const a = new Audio();
+                const done = (v) => { try { a.removeAttribute('src'); a.load(); } catch (e) {} if (url) URL.revokeObjectURL(url); resolve(v); };
+                const t = setTimeout(() => done(0), 4000);
+                a.preload = 'metadata';
+                a.onloadedmetadata = () => { clearTimeout(t); done(isFinite(a.duration) ? a.duration : 0); };
+                a.onerror = () => { clearTimeout(t); done(0); };
+                try { url = URL.createObjectURL(file); a.src = url; } catch (e) { clearTimeout(t); done(0); }
+            });
         }
 
         async function buildMoreInfoData(track) {
@@ -488,6 +505,13 @@
             let tech = null;
             if (track.file) {
                 try { tech = await probeAudioInfo(track); } catch (e) { tech = null; }
+            }
+
+            // Bài chưa phát: chưa có thời lượng -> đọc nhanh metadata bằng audio tạm
+            let knownDur = isCur ? audio.duration : (track.duration || track.dur || 0);
+            if ((!isFinite(knownDur) || knownDur <= 0) && track.file) {
+                const d = await probeDurationOnly(track.file);
+                if (d > 0) { knownDur = d; if (!isCur) track.duration = d; }
             }
 
             const unknownStr = currentLangDict['moreinfo.unknown'] || 'Không rõ';
@@ -549,7 +573,7 @@
             items.push({
                 icon: 'schedule',
                 label: currentLangDict['moreinfo.duration'] || 'Thời lượng',
-                value: formatDurationVi(isCur ? audio.duration : (track.duration || track.dur || 0))
+                value: formatDurationVi(knownDur)
             });
             items.push({ icon: 'edit', label: currentLangDict['moreinfo.title_label'] || 'Tên bài hát', value: track.name || unknownStr });
             items.push({ icon: 'person', label: currentLangDict['moreinfo.artist_label'] || 'Nghệ sĩ', value: track.artist || unknownStr });
