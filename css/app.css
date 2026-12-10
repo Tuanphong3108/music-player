@@ -9,6 +9,7 @@
             /* Chuyển động kiểu Material 3 Expressive: spring thật (lò xo giảm chấn) xuất ra dạng linear().
                spatial = có nảy nhẹ (vị trí/kích thước/hình dạng), effects = không nảy (độ mờ/màu) */
             --mp-spring-spatial: linear(0, 0.023, 0.083, 0.169, 0.271, 0.38, 0.489, 0.595, 0.692, 0.779, 0.855, 0.919, 0.971, 1.011, 1.041, 1.062, 1.075, 1.082, 1.083, 1.081, 1.075, 1.068, 1.059, 1.05, 1.041, 1.032, 1.024, 1.017, 1.011, 1.006, 1.002, 0.999, 0.996, 1);
+            --mp-spring-page: linear(0, 0.014, 0.049, 0.098, 0.156, 0.218, 0.283, 0.346, 0.408, 0.467, 0.522, 0.573, 0.62, 0.663, 0.702, 0.737, 0.769, 0.797, 0.822, 0.844, 0.864, 0.881, 0.897, 0.91, 0.922, 0.932, 0.941, 0.949, 0.956, 0.962, 0.967, 0.972, 0.976, 0.979, 0.982, 0.984, 0.987, 0.988, 0.99, 0.991, 1);
             --mp-spring-effects: linear(0, 0.038, 0.125, 0.232, 0.344, 0.449, 0.545, 0.628, 0.699, 0.758, 0.807, 0.847, 0.879, 0.905, 0.926, 0.942, 0.955, 0.965, 0.973, 0.979, 0.984, 0.988, 0.99, 1);
             --md-icon-font: 'Material Symbols Rounded';
             --app-font: 'Google Sans Flex', sans-serif;
@@ -1704,12 +1705,12 @@
         #st-sheet { position: fixed; inset: 0; z-index: 9600; align-items: flex-end; justify-content: center; background: rgba(0,0,0,0); transition: background .25s; }
         #st-sheet.open { display: flex; background: rgba(0,0,0,.5); }
         #st-sheet.show { background: rgba(0,0,0,.5); }
-        #st-sheet .st-sheet-box { width: 100%; max-width: 560px; max-height: 80%; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px calc(20px + var(--safe-b, 0px)); border-radius: 28px 28px 0 0; background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface)); color: var(--md-sys-color-on-surface); transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); overflow-y: auto; }
+        #st-sheet .st-sheet-box { width: 100%; max-width: 560px; max-height: 80%; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px calc(20px + var(--safe-b, 0px)); border-radius: 28px 28px 0 0; background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface)); color: var(--md-sys-color-on-surface); transform: translateY(100%); transition: transform .5s var(--mp-spring-page); overflow-y: auto; }
         #st-sheet.show .st-sheet-box { transform: translateY(0); }
         #share-sheet { display: none; position: fixed; inset: 0; z-index: 9700; align-items: flex-end; justify-content: center; background: rgba(0,0,0,0); transition: background .25s; }
         #share-sheet.open { display: flex; }
         #share-sheet.show { background: rgba(0,0,0,.5); }
-        #share-sheet .share-sheet-box { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 28px 24px calc(32px + var(--safe-b, 0px)); border-radius: 28px 28px 0 0; background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface)); color: var(--md-sys-color-on-surface); transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); text-align: center; box-shadow: 0 -8px 32px rgba(0,0,0,.35); }
+        #share-sheet .share-sheet-box { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 28px 24px calc(32px + var(--safe-b, 0px)); border-radius: 28px 28px 0 0; background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface)); color: var(--md-sys-color-on-surface); transform: translateY(100%); transition: transform .5s var(--mp-spring-page); text-align: center; box-shadow: 0 -8px 32px rgba(0,0,0,.35); }
         #share-sheet.show .share-sheet-box { transform: translateY(0); }
         #share-sheet-text { font-family: var(--app-font); font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700; color: var(--md-sys-color-on-surface); }
         .st-sheet-grip { width: 36px; height: 4px; border-radius: 2px; background: currentColor; opacity: .3; margin: 0 auto 8px; flex: 0 0 auto; }
@@ -1760,11 +1761,11 @@
         @keyframes pgInUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
         @keyframes pgFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
         .st-pane.active { animation: pgFade .28s var(--mp-spring-effects) both; }
-        html.st-mui #settings-dialog.st-m-detail .st-pane.active { animation: pgInFwd 0.45s var(--mp-spring-spatial) both; }
-        html.st-mui #settings-dialog:not(.st-m-detail) #st-m-list, html.st-mui #settings-dialog:not(.st-m-detail) #st-m-bigtitle { animation: pgInBack 0.45s var(--mp-spring-spatial) both; }
-        html.m-ui body.m-playlist-open .playlist-card { animation: pgInUp 0.45s var(--mp-spring-spatial) both; }
+        html.st-mui #settings-dialog.st-m-detail .st-pane.active { animation: pgInFwd 0.5s var(--mp-spring-page) both; }
+        html.st-mui #settings-dialog:not(.st-m-detail) #st-m-list, html.st-mui #settings-dialog:not(.st-m-detail) #st-m-bigtitle { animation: pgInBack 0.5s var(--mp-spring-page) both; }
+        html.m-ui body.m-playlist-open .playlist-card { animation: pgInUp 0.5s var(--mp-spring-page) both; }
         html.m-ui body.m-more-open .top-extra { animation: pgFade .22s var(--mp-spring-effects) both; }
-        body.lyrics-open .lyric-overlay { animation: pgInUp 0.45s var(--mp-spring-spatial) backwards; }
+        body.lyrics-open .lyric-overlay { animation: pgInUp 0.5s var(--mp-spring-page) backwards; }
         /* Animation thoát (bản điện thoại): đóng trang thì trượt xuống + mờ dần, đối xứng với lúc mở */
         html.m-ui .cl-overlay { transition: opacity .28s var(--mp-spring-effects),  visibility 0s linear .28s; }
         html.m-ui .cl-overlay.open { transition: opacity .28s var(--mp-spring-effects),  visibility 0s; }
@@ -2131,7 +2132,7 @@
         html.m-ui body:not(.m-player-expanded) #m-collapse-player-btn { display: none !important; }
         html.m-ui body.m-player-expanded:not(.lyrics-open) #fs-cover-wrap,
         html.m-ui body.m-player-expanded:not(.lyrics-open) .player-shell {
-            animation: pgInUp 0.45s var(--mp-spring-spatial) backwards;
+            animation: pgInUp 0.5s var(--mp-spring-page) backwards;
         }
         html.m-ui body.lyrics-open .visual-stage {
             animation: none !important;
@@ -2298,7 +2299,7 @@
             display: flex; flex-direction: column; align-items: center; gap: 10px;
             position: absolute; left: 16px; right: 16px; bottom: calc(82px + var(--safe-b, 0px));
             z-index: 3200; pointer-events: auto;
-            animation: pgInUp 0.45s var(--mp-spring-spatial) both;
+            animation: pgInUp 0.5s var(--mp-spring-page) both;
         }
         html.m-ui .m-pl-more-pill {
             height: 44px; padding: 0 20px; border: none; border-radius: 999px; cursor: pointer;
@@ -2514,7 +2515,7 @@ html.m-ui #m-lib-list.m-locating .m-lib-item { content-visibility: visible; }
             position: absolute; left: 0; right: 0; bottom: 0; max-height: 92%; display: flex; flex-direction: column;
             background: var(--md-sys-color-surface-container-low, var(--md-sys-color-surface)); color: var(--md-sys-color-on-surface);
             border-radius: 32px 32px 0 0; padding: 10px 16px calc(14px + var(--safe-b, 0px));
-            transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.9,.25,1);
+            transform: translateY(100%); transition: transform .5s var(--mp-spring-page);
             outline: none;
         }
         #ss-root.open .ss-box { transform: translateY(0); }
@@ -2778,7 +2779,7 @@ html:not(.no-glass) #cd-sheet .cd-scrim { -webkit-backdrop-filter: blur(8px); ba
   background: var(--md-sys-color-surface-container-low, var(--md-sys-color-surface, #1d1b20));
   color: var(--md-sys-color-on-surface, #e6e0e9);
   border-radius: 28px 28px 0 0; box-shadow: 0 -8px 32px rgba(0,0,0,.35);
-  transform: translateY(100%); transition: transform .4s cubic-bezier(.2,0,0,1);
+  transform: translateY(100%); transition: transform .5s var(--mp-spring-page);
 }
 #cd-sheet.open .cd-box { transform: translateY(0); }
 #cd-sheet .cd-head { flex: none; padding: 0 20px 10px; touch-action: none; }
@@ -3994,7 +3995,7 @@ html.reduce-motion .gd-mock *::after { animation: none !important; }
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: transform 0.45s var(--mp-spring-spatial), opacity .2s var(--mp-spring-effects), visibility 0s linear 0s;
+    transition: transform 0.5s var(--mp-spring-page), opacity .2s var(--mp-spring-effects), visibility 0s linear 0s;
 }
 body.m-player-expanded #mh-page-overlay {
     pointer-events: none;
@@ -4204,7 +4205,7 @@ body.m-player-expanded #mh-page-overlay {
     gap: 14px;
     box-shadow: 0 -10px 34px rgba(0, 0, 0, .35);
     transform: translate3d(0, 100%, 0);
-    transition: transform 0.45s var(--mp-spring-spatial);
+    transition: transform 0.5s var(--mp-spring-page);
     will-change: transform;
 }
 .mh-sheet-scrim.open .mh-sheet-box {
@@ -4945,7 +4946,7 @@ html.reduce-motion html.m-ui body.m-more-open .top-extra > *, html.reduce-motion
         background: var(--md-sys-color-surface) !important;
         padding-top: var(--sat, 0px); padding-bottom: var(--sab, 0px);
         transform: translateY(48px) scale(.98); opacity: 0;
-        transition: transform .5s var(--mp-spring-spatial), opacity .25s var(--mp-spring-effects);
+        transition: transform .5s var(--mp-spring-page), opacity .25s var(--mp-spring-effects);
     }
     html.m-ui :is(#feedback-modal, #m-pl-creator-modal, #lib-excluded-modal, #lib-artists-modal, #dev-flags-modal, #font-manage-overlay).open .cl-dialog { transform: none; opacity: 1; }
     /* Biểu mẫu phản hồi: nội dung cuộn được, nút gửi sát đáy */

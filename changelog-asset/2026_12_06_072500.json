@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Sửa chuyển động: trang/sheet toàn màn hình (Thống kê, Daily Mix, Queue, Cài đặt, sheet bài hát…) dùng lò xo không nảy nên không còn trượt lố sang một bên rồi mới về",
+      "icon": "swipe"
+    },
+    {
       "content": "Dialog \"Bạn muốn thoát?\" theo Material 3 Expressive: icon trong khối tonal, ba nút xếp dọc dạng nhóm liền kề, hiện lần lượt bằng spring",
       "icon": "logout"
     },
@@ -195,6 +199,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Motion fix: full-screen pages and sheets (Stats, Daily Mix, Queue, Settings, song sheet…) now use a no-overshoot spring, so they no longer slide past and drift back",
+      "icon": "swipe"
+    },
     {
       "content": "\"Do you want to exit?\" dialog in Material 3 Expressive: tonal icon, three stacked connected buttons, springing in one by one",
       "icon": "logout"
