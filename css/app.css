@@ -201,12 +201,12 @@
             font-size: clamp(36px, 11vw, 56px); letter-spacing: -.5px; line-height: 1.1; text-align: center;
             color: var(--md-sys-color-primary);
             opacity: 0; transform: scale(.94);
-            transition: opacity .45s ease, transform .6s var(--mp-spring-spatial);
+            transition: opacity .45s var(--mp-spring-effects), transform .6s var(--mp-spring-spatial);
         }
         #loading-by {
             margin-top: 10px; font-family: 'Google Sans Flex', sans-serif; font-weight: 500; font-variation-settings: "ROND" 100;
             font-size: 14px; line-height: 20px; letter-spacing: .6px; color: var(--md-sys-color-on-surface); opacity: 0; transform: translateY(8px);
-            transition: opacity .5s ease .15s, transform .6s var(--mp-spring-spatial) .15s;
+            transition: opacity .5s var(--mp-spring-effects) .15s, transform .6s var(--mp-spring-spatial) .15s;
         }
         /* Loading indicator dưới "By Phong VN": không chiếm chỗ (height 0) để chữ vẫn nằm giữa; ẩn khi splash bắt đầu mờ / chạy hiệu ứng theo mùa */
         #loading-ind { position: relative; width: 0; height: 0; margin-top: 22px; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
@@ -318,7 +318,7 @@
         .playlist-card.collapsed .playlist-header h3 { display: none; }
         
         .expand-icon-group { display: flex; align-items: center; gap: 8px; }
-        .expand-icon { transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .expand-icon { transition: transform 0.6s var(--mp-spring-spatial); }
         .playlist-card.collapsed .expand-icon { transform: rotate(-90deg); }
         .hide-text { font-family: 'Minecraft'; font-size: calc(10px * var(--font-scale-factor, 1)); opacity: 0.6; display: block; }
         .playlist-card.collapsed .hide-text { display: none; }
@@ -371,7 +371,7 @@
         .song-item:hover { background: rgba(0, 0, 0, 0.05); transform: scale(1.02); }
         .song-item.song-enter { animation: songIn .5s var(--mp-spring-spatial) backwards; }
         @keyframes songIn { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-        .song-item.song-exit { transition: transform .28s cubic-bezier(.4,0,1,1), opacity .28s ease !important; transform: scale(.3) !important; opacity: 0; pointer-events: none; }
+        .song-item.song-exit { transition: transform .28s cubic-bezier(.4,0,1,1), opacity .28s var(--mp-spring-effects) !important; transform: scale(.3) !important; opacity: 0; pointer-events: none; }
         html.reduce-motion .song-item.song-enter { animation: none; }
         /* Tối ưu cho máy yếu (giao diện điện thoại): bỏ blur toàn màn hình ở lớp phủ, giảm bán kính blur nền, chỉ vẽ các dòng playlist đang nhìn thấy */
         html.m-ui .cl-overlay { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0,0,0,0.55); }
@@ -423,7 +423,7 @@
             width: calc(var(--vw) - 64px) !important;
             max-width: 1000px !important;
             z-index: 1600 !important;
-            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s !important;
+            transition: transform 0.5s var(--mp-spring-spatial),  opacity 0.5s !important;
         }
         body.fullscreen-active .player-shell.controls-hidden {
             transform: translate(-50%, 150%) !important;
@@ -433,7 +433,7 @@
         /* Tự ẩn con trỏ chuột khi thanh media control đã trượt xuống ở Full screen mode
            (chỉ áp dụng trong fullscreen, đồng bộ với cùng bộ đếm idle của thanh control) */
         /* Nút Full screen đi cùng thanh media control: ẩn khi thanh trượt xuống, hiện lại khi thanh hiện lên */
-        body.fullscreen-active #fullscreen-btn { transition: opacity .5s, transform .5s cubic-bezier(0.34, 1.56, 0.64, 1), background .2s; }
+        body.fullscreen-active #fullscreen-btn { transition: opacity .5s,  transform 0.5s var(--mp-spring-spatial),  background .2s; }
         body.fullscreen-active:has(.player-shell.controls-hidden) #fullscreen-btn {
             opacity: 0 !important; transform: translateY(150%) !important; pointer-events: none !important;
         }
@@ -552,7 +552,7 @@
             80% { transform: scale(1.1); }
             100% { transform: scale(1); }
         }
-        .cl-bounce-anim { animation: cl-bounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .cl-bounce-anim { animation: cl-bounce 0.6s var(--mp-spring-spatial); }
 
         .top-active-lyric {
             position: absolute; top: 32px; left: 50%; transform: translateX(-50%);
@@ -735,7 +735,7 @@
             background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);
             border: none; display: flex; align-items: center; justify-content: center; gap: 8px;
             box-shadow: 0 8px 24px rgba(0,0,0,0.4); cursor: pointer; z-index: 2000;
-            transition: bottom 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.2s;
+            transition: bottom 0.6s var(--mp-spring-spatial),  transform 0.2s;
             font-family: var(--app-font); font-weight: 700; font-size: calc(16px * var(--font-scale-factor, 1));
         }
         .reorder-done-btn:hover { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); transform: translateX(-50%) scale(1.05); }
@@ -935,7 +935,7 @@
         }
         /* Màn hình ngang trên Android (máy tính bảng / điện thoại xoay ngang): khung lớn bên trái, điều khiển bên phải */
         #getting-started-overlay {
-            transition: transform 0.42s cubic-bezier(0.2, 0, 0, 1), opacity 0.35s ease;
+            transition: transform 0.45s var(--mp-spring-spatial), opacity 0.35s var(--mp-spring-effects);
             transform: translateY(0);
             opacity: 1;
             will-change: transform, opacity;
@@ -1334,7 +1334,7 @@
             box-shadow: 0 8px 28px rgba(0,0,0,.4);
             overflow: visible; align-items: center; gap: 8px;
             opacity: 0; transform: translateX(-50%) scale(.85);
-            transition: opacity .25s ease, transform .25s var(--mp-spring-spatial);
+            transition: opacity .25s var(--mp-spring-effects), transform .25s var(--mp-spring-spatial);
         }
         #output-toast:popover-open { display: flex; }
         #output-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
@@ -1387,16 +1387,16 @@
         #sleep-btn { position: relative; display:flex; align-items:center; justify-content:center; }
         #sleep-btn.sleep-active { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
         #sleep-btn { width: auto; min-width: 44px; padding: 0 12px; box-sizing: border-box; border-radius: 22px;
-            transition: background .3s ease, color .3s ease, border-radius .45s cubic-bezier(.2,0,0,1), transform .25s ease; }
+            transition: background .3s var(--mp-spring-effects), color .3s var(--mp-spring-effects), border-radius 0.45s var(--mp-spring-spatial), transform 0.45s var(--mp-spring-spatial); }
         #sleep-btn.sleep-active { border-radius: 16px; }
         #sleep-btn:hover { border-radius: 16px; }
-        #sleep-btn .sl-ico { transition: transform .35s var(--mp-spring-spatial), opacity .2s ease; }
+        #sleep-btn .sl-ico { transition: transform .35s var(--mp-spring-spatial), opacity .2s var(--mp-spring-effects); }
         #sleep-btn .sl-fb { position:absolute; left:50%; top:50%; margin:-10px 0 0 -10px; transform:scale(0); opacity:0; pointer-events:none; }
         #sleep-btn.sl-fb-show .sl-fb { transform:scale(1); opacity:1; }
         #sleep-btn.sl-hide .sl-main { transform:scale(0); opacity:0; }
         #sleep-badge { display:inline-block; max-width:0; margin-left:0; opacity:0; overflow:hidden; white-space:nowrap; transform:scale(.6); transform-origin:left center;
             font-size: calc(12px * var(--font-scale-factor, 1)); font-weight:700; font-family:var(--app-font);
-            transition: max-width .45s cubic-bezier(.2,0,0,1), margin-left .45s cubic-bezier(.2,0,0,1), opacity .25s ease, transform .45s var(--mp-spring-spatial); }
+            transition: max-width 0.45s var(--mp-spring-spatial), margin-left 0.45s var(--mp-spring-spatial), opacity .25s var(--mp-spring-effects), transform .45s var(--mp-spring-spatial); }
         #sleep-btn.sleep-active #sleep-badge { max-width:100px; margin-left:4px; opacity:1; transform:scale(1); }
         #sleep-menu, #add-music-menu {
             --md-ref-typeface-plain: var(--app-font);
@@ -1607,7 +1607,7 @@
         #settings-dialog.searching #settings-close-btn { transform: scale(0); opacity: 0; width: 0 !important; margin-left: -16px; pointer-events: none; }
         #settings-dialog.searching #st-back-wrap { width: 52px !important; }
         #settings-dialog.searching #st-search-back { transform: scale(1) !important; }
-        .st-sidebar { transition: margin-left .35s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+        .st-sidebar { transition: margin-left 0.45s var(--mp-spring-spatial),  opacity .25s; }
         .st-body.searching .st-sidebar { margin-left: -280px; opacity: 0; pointer-events: none; }
         .st-search-empty { display: none; padding: 48px 6%; text-align: center; opacity: .6; font-weight: 600; }
         .st-body.searching.no-results .st-search-empty { display: block; }
@@ -1666,7 +1666,7 @@
             font-weight: 700; letter-spacing: 0 !important; line-height: 1.25;
             overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
             opacity: 0; transform: translateY(14px); pointer-events: none;
-            transition: opacity .22s cubic-bezier(.2, 0, 0, 1), transform .26s cubic-bezier(.2, 0, 0, 1);
+            transition: opacity .22s var(--mp-spring-effects),  transform 0.45s var(--mp-spring-spatial);
             will-change: opacity, transform;
         }
         html.st-mui #settings-dialog.st-m-scrolled:not(.searching) #settings-header h2 {
@@ -1733,7 +1733,7 @@
 
         /* ===== Nút điều khiển: bo vuông -> bo tròn khi kích hoạt (có animation) ===== */
         html.m-ui #shuffle-btn, html.m-ui #repeat-btn, html.m-ui .controls-group > div > #speed-btn, html.m-ui #play-btn, html.m-ui #prev-btn, html.m-ui #next-btn {
-            transition: border-radius .35s cubic-bezier(.34, 1.56, .64, 1), background-color .25s, color .25s, transform .15s; }
+            transition: border-radius 0.45s var(--mp-spring-spatial),  background-color .25s,  color .25s,  transform .15s; }
         html.m-ui #shuffle-btn.active, html.m-ui #repeat-btn.active, html.m-ui .controls-group > div > #speed-btn.active { border-radius: 28px !important;
             background: var(--md-sys-color-tertiary-container, var(--md-sys-color-primary-container)) !important; color: var(--md-sys-color-on-tertiary-container, inherit) !important; }
         html.m-ui #play-btn { border-radius: 24px !important; }
@@ -1759,15 +1759,15 @@
         @keyframes pgInBack { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
         @keyframes pgInUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
         @keyframes pgFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-        .st-pane.active { animation: pgFade .28s cubic-bezier(.2, 0, 0, 1) both; }
-        html.st-mui #settings-dialog.st-m-detail .st-pane.active { animation: pgInFwd .32s cubic-bezier(.2, 0, 0, 1) both; }
-        html.st-mui #settings-dialog:not(.st-m-detail) #st-m-list, html.st-mui #settings-dialog:not(.st-m-detail) #st-m-bigtitle { animation: pgInBack .32s cubic-bezier(.2, 0, 0, 1) both; }
-        html.m-ui body.m-playlist-open .playlist-card { animation: pgInUp .32s cubic-bezier(.2, 0, 0, 1) both; }
-        html.m-ui body.m-more-open .top-extra { animation: pgFade .22s cubic-bezier(.2, 0, 0, 1) both; }
-        body.lyrics-open .lyric-overlay { animation: pgInUp .35s cubic-bezier(.2, 0, 0, 1) backwards; }
+        .st-pane.active { animation: pgFade .28s var(--mp-spring-effects) both; }
+        html.st-mui #settings-dialog.st-m-detail .st-pane.active { animation: pgInFwd 0.45s var(--mp-spring-spatial) both; }
+        html.st-mui #settings-dialog:not(.st-m-detail) #st-m-list, html.st-mui #settings-dialog:not(.st-m-detail) #st-m-bigtitle { animation: pgInBack 0.45s var(--mp-spring-spatial) both; }
+        html.m-ui body.m-playlist-open .playlist-card { animation: pgInUp 0.45s var(--mp-spring-spatial) both; }
+        html.m-ui body.m-more-open .top-extra { animation: pgFade .22s var(--mp-spring-effects) both; }
+        body.lyrics-open .lyric-overlay { animation: pgInUp 0.45s var(--mp-spring-spatial) backwards; }
         /* Animation thoát (bản điện thoại): đóng trang thì trượt xuống + mờ dần, đối xứng với lúc mở */
-        html.m-ui .cl-overlay { transition: opacity .28s cubic-bezier(.2, 0, 0, 1), visibility 0s linear .28s; }
-        html.m-ui .cl-overlay.open { transition: opacity .28s cubic-bezier(.2, 0, 0, 1), visibility 0s; }
+        html.m-ui .cl-overlay { transition: opacity .28s var(--mp-spring-effects),  visibility 0s linear .28s; }
+        html.m-ui .cl-overlay.open { transition: opacity .28s var(--mp-spring-effects),  visibility 0s; }
         html.m-ui .cl-overlay .cl-dialog { transform: translateY(28px) scale(.96); opacity: 0; transition: transform .3s cubic-bezier(.2, 0, 0, 1), opacity .24s linear; }
         html.m-ui .cl-overlay.open .cl-dialog { transform: none; opacity: 1; }
         html.m-ui .lyric-overlay { transform: translateY(24px); transition: opacity .28s cubic-bezier(.2, 0, 0, 1), transform .3s cubic-bezier(.2, 0, 0, 1); }
@@ -1821,7 +1821,7 @@
             will-change: transform, opacity;
         }
         html.m-ui .m-ptr-ind.anim {
-            transition: transform .26s cubic-bezier(.2,0,0,1), opacity .22s ease, background .2s ease, color .2s ease;
+            transition: transform 0.45s var(--mp-spring-spatial), opacity .22s var(--mp-spring-effects), background .2s var(--mp-spring-effects), color .2s var(--mp-spring-effects);
         }
         html.m-ui .m-ptr-ind.ready {
             background: var(--md-sys-color-primary-container);
@@ -2084,7 +2084,7 @@
             z-index: 2200; align-items: center; gap: 10px; padding: 8px 10px 8px 10px; border-radius: 28px;
             background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
             box-shadow: 0 8px 28px rgba(0,0,0,.28); cursor: pointer; touch-action: pan-y; user-select: none;
-            transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .25s ease;
+            transition: transform 0.45s var(--mp-spring-spatial), opacity .25s var(--mp-spring-effects);
         }
         html.m-ui #m-mini-player.swiping { transition: none; }
         html.m-ui .m-mini-art {
@@ -2131,7 +2131,7 @@
         html.m-ui body:not(.m-player-expanded) #m-collapse-player-btn { display: none !important; }
         html.m-ui body.m-player-expanded:not(.lyrics-open) #fs-cover-wrap,
         html.m-ui body.m-player-expanded:not(.lyrics-open) .player-shell {
-            animation: pgInUp .28s cubic-bezier(.2,0,0,1) backwards;
+            animation: pgInUp 0.45s var(--mp-spring-spatial) backwards;
         }
         html.m-ui body.lyrics-open .visual-stage {
             animation: none !important;
@@ -2298,7 +2298,7 @@
             display: flex; flex-direction: column; align-items: center; gap: 10px;
             position: absolute; left: 16px; right: 16px; bottom: calc(82px + var(--safe-b, 0px));
             z-index: 3200; pointer-events: auto;
-            animation: pgInUp .22s cubic-bezier(.2,0,0,1) both;
+            animation: pgInUp 0.45s var(--mp-spring-spatial) both;
         }
         html.m-ui .m-pl-more-pill {
             height: 44px; padding: 0 20px; border: none; border-radius: 999px; cursor: pointer;
@@ -2732,7 +2732,7 @@ html:not(.m-ui) #ss-root .ss-pc-close .material-symbols-rounded { font-size: 24p
 #pc-tooltip{position:fixed;z-index:2147483000;display:none;pointer-events:none;white-space:nowrap;word-wrap:break-word;padding:5px 10px;border-radius:8px;
   background:var(--md-sys-color-inverse-surface,#313033);color:var(--md-sys-color-inverse-on-surface,#f4eff4);
   font:500 12px/16px 'Google Sans Flex',sans-serif!important;font-variation-settings:"ROND" 100!important;box-shadow:0 2px 8px rgba(0,0,0,.3);opacity:0;transform:scale(.5)}
-#pc-tooltip.show{animation:pcTipIn .26s cubic-bezier(.2,0,0,1) forwards}
+#pc-tooltip.show{animation: pcTipIn 0.45s var(--mp-spring-spatial) forwards}
 #pc-tooltip.hiding{animation:pcTipOut .16s cubic-bezier(.4,0,1,1) forwards}
 #pc-tooltip.seek-lyric{text-align:center;padding:6px 11px}
 #pc-tooltip .pc-tip-lyric{font-weight:600;line-height:1.35}
@@ -2828,7 +2828,7 @@ html:not(.no-glass) #cd-sheet .cd-scrim { -webkit-backdrop-filter: blur(8px); ba
   position: absolute; left: clamp(2px, var(--p, 50%), calc(100% - 2px)); top: -4px; bottom: -4px; width: 4px;
   transform: translateX(-50%); border-radius: 99px;
   background: var(--md-sys-color-primary, #d0bcff);
-  transition: width .16s cubic-bezier(.2,0,0,1);
+  transition: width 0.45s var(--mp-spring-spatial);
 }
 #cd-sheet .cd-vol.dragging .cd-vol-handle { width: 2px; }
 #cd-sheet .cd-vol-inactive {
@@ -2934,7 +2934,7 @@ html.st-mui #settings-dialog.pb-peek #st-m-list { display: flex !important; posi
 html.st-mui #settings-dialog.pb-peek .st-pane.active { animation: none !important; position: relative; z-index: 2; background: var(--md-sys-color-surface); min-height: 100%; }
 /* About / Changelog: khi mở chi tiết một mục thì thanh đầu của Settings trượt lên và ẩn đi (CHỈ trên điện thoại Android 1 cột; PC và Tablet 2 cột luôn giữ hiện) */
 #settings-dialog { --st-hdr-h: 68px; }
-#settings-dialog #settings-header, html.st-mui #settings-dialog:not(.searching) #settings-header { transition: margin-top .34s cubic-bezier(.2,0,0,1), opacity .22s ease, background .22s ease; }
+#settings-dialog #settings-header, html.st-mui #settings-dialog:not(.searching) #settings-header { transition: margin-top 0.45s var(--mp-spring-spatial), opacity .22s var(--mp-spring-effects), background .22s var(--mp-spring-effects); }
 html.m-ui.st-mui #settings-dialog.st-embed-detail #settings-header { margin-top: calc(-1 * var(--st-hdr-h)); opacity: 0; pointer-events: none; }
 @media (min-width: 700px), (orientation: landscape) and (min-width: 600px) {
     html.m-ui.st-mui #settings-dialog.st-embed-detail #settings-header { margin-top: 0; opacity: 1; pointer-events: auto; }
@@ -3027,7 +3027,7 @@ html.reduce-motion .gd-wrap { animation: none; }
     border: none; background: transparent; color: var(--md-sys-color-on-surface-variant);
     padding: 6px 12px; border-radius: 999px; cursor: pointer; font-family: var(--app-font);
     font-size: calc(12px * var(--font-scale-factor, 1)); font-weight: 700;
-    transition: background .2s ease, color .2s ease, transform .14s ease;
+    transition: background .2s var(--mp-spring-effects), color .2s var(--mp-spring-effects), transform 0.45s var(--mp-spring-spatial);
 }
 .gd-os-switch button:active { transform: scale(.95); }
 .gd-os-switch button.on {
@@ -3040,7 +3040,7 @@ html.reduce-motion .gd-wrap { animation: none; }
     border-radius: 8px; text-align: left; cursor: pointer; font-family: var(--app-font);
     background: color-mix(in srgb, var(--md-sys-color-surface-variant) 44%, var(--md-sys-color-surface));
     color: var(--md-sys-color-on-surface);
-    transition: background .18s ease, transform .14s cubic-bezier(.2,0,0,1), border-radius .2s ease;
+    transition: background .18s var(--mp-spring-effects), transform 0.45s var(--mp-spring-spatial), border-radius 0.45s var(--mp-spring-spatial);
 }
 .gd-topic-card:first-child { border-radius: 22px 22px 8px 8px; }
 .gd-topic-card:last-child { border-radius: 8px 8px 22px 22px; }
@@ -3085,7 +3085,7 @@ html.reduce-motion .gd-wrap { animation: none; }
     border: none; border-radius: 999px; cursor: pointer; font-family: var(--app-font);
     font-size: calc(13px * var(--font-scale-factor, 1)); font-weight: 700;
     background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
-    transition: transform .14s ease, border-radius .2s ease;
+    transition: transform 0.45s var(--mp-spring-spatial), border-radius 0.45s var(--mp-spring-spatial);
 }
 .gd-back-chip:active { transform: scale(.96); border-radius: 12px; }
 .gd-back-chip .material-symbols-rounded { font-size: 18px; }
@@ -3332,7 +3332,7 @@ html.reduce-motion .gd-wrap { animation: none; }
 .gd-lrc-stage { display: flex; flex-direction: column; gap: 5px; }
 .gd-lrc-line {
     font-size: 13px; font-weight: 700; line-height: 1.32; opacity: .4; transform: scale(.96);
-    transition: color .25s ease, opacity .25s ease, transform .25s ease;
+    transition: color .25s var(--mp-spring-effects), opacity .25s var(--mp-spring-effects), transform 0.45s var(--mp-spring-spatial);
 }
 .gd-lrc-line.l1 { animation: gdLrc1 5.4s ease-in-out infinite; }
 .gd-lrc-line.l2 { animation: gdLrc2 5.4s ease-in-out infinite; }
@@ -3681,7 +3681,7 @@ html.reduce-motion .gd-mock *::after { animation: none !important; }
     background: var(--md-sys-color-tertiary-container, var(--md-sys-color-primary-container));
     color: var(--md-sys-color-on-tertiary-container, var(--md-sys-color-on-primary-container));
     box-shadow: 0 8px 24px color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
-    transition: transform .2s var(--mp-spring-spatial), border-radius .22s ease;
+    transition: transform .2s var(--mp-spring-spatial), border-radius 0.45s var(--mp-spring-spatial);
 }
 .mh-shuffle-fab:active { transform: scale(.92); border-radius: 26px; }
 .mh-shuffle-fab .material-symbols-rounded { font-size: 30px; }
@@ -3811,7 +3811,7 @@ html.reduce-motion .gd-mock *::after { animation: none !important; }
     border-radius: 18px;
     cursor: pointer;
     background: color-mix(in srgb, var(--md-sys-color-surface) 84%, transparent);
-    transition: transform .14s ease, background .18s ease;
+    transition: transform 0.45s var(--mp-spring-spatial), background .18s var(--mp-spring-effects);
 }
 .mh-track-row:active { transform: scale(.985); }
 .mh-track-tx { flex: 1; min-width: 0; }
@@ -3958,7 +3958,7 @@ html.reduce-motion .gd-mock *::after { animation: none !important; }
     max-width: 30px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--md-sys-color-primary) 42%, transparent);
-    transition: height .3s ease;
+    transition: height 0.45s var(--mp-spring-spatial);
 }
 .mh-mbar.has {
     background: var(--md-sys-color-primary);
@@ -3994,7 +3994,7 @@ html.reduce-motion .gd-mock *::after { animation: none !important; }
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: transform .34s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, visibility 0s linear 0s;
+    transition: transform 0.45s var(--mp-spring-spatial), opacity .2s var(--mp-spring-effects), visibility 0s linear 0s;
 }
 body.m-player-expanded #mh-page-overlay {
     pointer-events: none;
@@ -4131,7 +4131,7 @@ body.m-player-expanded #mh-page-overlay {
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
-    transition: transform .15s ease;
+    transition: transform 0.45s var(--mp-spring-spatial);
 }
 .mh-big-pill:active { transform: scale(.96); }
 .mh-big-pill.primary {
@@ -4184,13 +4184,13 @@ body.m-player-expanded #mh-page-overlay {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity .26s ease, visibility 0s linear .26s;
+    transition: opacity .26s var(--mp-spring-effects), visibility 0s linear .26s;
 }
 .mh-sheet-scrim.open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity .22s ease, visibility 0s linear 0s;
+    transition: opacity .22s var(--mp-spring-effects), visibility 0s linear 0s;
 }
 .mh-sheet-box {
     width: 100%;
@@ -4204,7 +4204,7 @@ body.m-player-expanded #mh-page-overlay {
     gap: 14px;
     box-shadow: 0 -10px 34px rgba(0, 0, 0, .35);
     transform: translate3d(0, 100%, 0);
-    transition: transform .34s cubic-bezier(.22, 1, .36, 1);
+    transition: transform 0.45s var(--mp-spring-spatial);
     will-change: transform;
 }
 .mh-sheet-scrim.open .mh-sheet-box {
@@ -4669,7 +4669,7 @@ html.reduce-motion .mh-sheet-box {
 .mh-top-nav { position: sticky; top: 0; z-index: 30; pointer-events: none; padding: 4px 0; margin-bottom: -4px; }
 .mh-top-nav > * { pointer-events: auto; }
 .mh-top-nav .mh-nav-circle { box-shadow: 0 2px 10px rgba(0,0,0,.18); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.mh-dm-c1, .mh-dm-c2, .mh-dm-c3, .mh-dm-row { transition: box-shadow .35s ease, background-color .35s ease; }
+.mh-dm-c1, .mh-dm-c2, .mh-dm-c3, .mh-dm-row { transition: box-shadow .35s var(--mp-spring-effects), background-color .35s var(--mp-spring-effects); }
 .mh-dm-c1.mh-now, .mh-dm-c2.mh-now, .mh-dm-c3.mh-now {
     box-shadow: 0 0 0 3px var(--md-sys-color-primary), 0 0 22px 2px color-mix(in srgb, var(--md-sys-color-primary) 60%, transparent);
     animation: mhNowGlow 2.2s ease-in-out infinite;
@@ -4686,7 +4686,7 @@ html.reduce-motion .mh-sheet-box {
 html.reduce-motion .mh-now { animation: none !important; }
 
 /* Home chính: ô ảnh bài đang phát viền sáng (theo đúng hình khối), hàng trong Daily Mix sáng như tab Songs */
-.mh-col-item { transition: transform .22s var(--mp-spring-spatial), filter .35s ease; }
+.mh-col-item { transition: transform .22s var(--mp-spring-spatial), filter .35s var(--mp-spring-effects); }
 .mh-col-item.mh-now {
     filter: drop-shadow(2.5px 0 0 var(--md-sys-color-primary)) drop-shadow(-2.5px 0 0 var(--md-sys-color-primary)) drop-shadow(0 2.5px 0 var(--md-sys-color-primary)) drop-shadow(0 -2.5px 0 var(--md-sys-color-primary)) drop-shadow(0 0 14px color-mix(in srgb, var(--md-sys-color-primary) 75%, transparent));
     animation: mhColGlow 2.2s ease-in-out infinite;
@@ -4696,7 +4696,7 @@ html.reduce-motion .mh-now { animation: none !important; }
     0%, 100% { filter: drop-shadow(2.5px 0 0 var(--md-sys-color-primary)) drop-shadow(-2.5px 0 0 var(--md-sys-color-primary)) drop-shadow(0 2.5px 0 var(--md-sys-color-primary)) drop-shadow(0 -2.5px 0 var(--md-sys-color-primary)) drop-shadow(0 0 8px color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent)); }
     50% { filter: drop-shadow(2.5px 0 0 var(--md-sys-color-primary)) drop-shadow(-2.5px 0 0 var(--md-sys-color-primary)) drop-shadow(0 2.5px 0 var(--md-sys-color-primary)) drop-shadow(0 -2.5px 0 var(--md-sys-color-primary)) drop-shadow(0 0 20px color-mix(in srgb, var(--md-sys-color-primary) 85%, transparent)); }
 }
-.mh-track-row { transition: background-color .3s ease; }
+.mh-track-row { transition: background-color .3s var(--mp-spring-effects); }
 .mh-track-row.mh-now { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); border-radius: 26px; }
 .mh-track-row.mh-now .mh-track-a { color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 72%, transparent); }
 
@@ -4965,7 +4965,7 @@ html.reduce-motion html.m-ui body.m-more-open .top-extra > *, html.reduce-motion
 
 /* Menu 3 chấm (pill): đúng font app + animation tick/"x" của hẹn giờ nằm ở vị trí icon, không đè lên chữ */
 html.m-ui .top-extra .btn-m3 { font-family: var(--app-font); }
-html.m-ui .top-extra .btn-m3::before { transition: opacity .2s ease, transform .3s var(--mp-spring-spatial); }
+html.m-ui .top-extra .btn-m3::before { transition: opacity .2s var(--mp-spring-effects), transform .3s var(--mp-spring-spatial); }
 html.m-ui .top-extra #sleep-btn .sl-fb { left: 18px; top: 50%; margin: -12px 0 0 0; font-size: 24px !important; }
 html.m-ui .top-extra #sleep-btn.sl-hide::before { opacity: 0; transform: scale(.8); }
 html.m-ui .top-extra #sleep-btn.sl-hide #sleep-badge { opacity: 0; max-width: 0; margin-left: 0; }

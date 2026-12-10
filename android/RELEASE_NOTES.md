@@ -1,1 +1,1 @@
-- **Liên kết mở tab mới giờ mở bằng trình duyệt mặc định**: các link dạng `target=_blank` / `window.open` (GitHub, Google Play, mailto…) được chuyển sang trình duyệt mặc định của máy thay vì mở trong app.
+- **Phản hồi rung (haptic) kiểu Material 3 Expressive**: rung nhẹ khi chạm nút, chuyển tab, bật/tắt công tắc (rung riêng cho bật và tắt) và kéo thanh trượt.

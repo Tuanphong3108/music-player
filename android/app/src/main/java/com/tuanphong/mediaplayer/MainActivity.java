@@ -3637,6 +3637,27 @@ public class MainActivity extends Activity {
     class Bridge {
         private FileOutputStream shareOut; private File shareFile; private String shareId;
 
+        // Phản hồi rung (haptic) theo cử chỉ, dùng API của View nên không cần quyền VIBRATE
+        @JavascriptInterface
+        public void haptic(final String kind) {
+            runOnUiThread(() -> {
+                try {
+                    if (web == null) return;
+                    int c;
+                    int sdk = Build.VERSION.SDK_INT;
+                    switch (kind == null ? "tick" : kind) {
+                        case "toggle_on":  c = sdk >= 34 ? android.view.HapticFeedbackConstants.TOGGLE_ON  : android.view.HapticFeedbackConstants.CONTEXT_CLICK; break;
+                        case "toggle_off": c = sdk >= 34 ? android.view.HapticFeedbackConstants.TOGGLE_OFF : android.view.HapticFeedbackConstants.CLOCK_TICK; break;
+                        case "confirm":    c = sdk >= 30 ? android.view.HapticFeedbackConstants.CONFIRM : android.view.HapticFeedbackConstants.CONTEXT_CLICK; break;
+                        case "heavy":      c = android.view.HapticFeedbackConstants.LONG_PRESS; break;
+                        case "segment":    c = sdk >= 34 ? android.view.HapticFeedbackConstants.SEGMENT_TICK : android.view.HapticFeedbackConstants.CLOCK_TICK; break;
+                        default:           c = android.view.HapticFeedbackConstants.CLOCK_TICK;
+                    }
+                    web.performHapticFeedback(c);
+                } catch (Throwable ignored) {}
+            });
+        }
+
         @JavascriptInterface
         public String shareChunk(String id, String b64, boolean last, String name, String mime) {
             try {
