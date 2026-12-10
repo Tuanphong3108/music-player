@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Điện thoại: màn hình Queue mở toàn màn hình tràn viền thay vì thẻ nổi",
+      "icon": "queue_music"
+    },
+    {
       "content": "Điện thoại: các hộp thoại dạng trang (gửi phản hồi, tạo playlist, thư viện…) mở toàn màn hình tràn viền thay vì dialog nổi",
       "icon": "fullscreen"
     },
@@ -171,6 +175,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Phone: the Queue screen now opens full-screen edge-to-edge instead of a floating card",
+      "icon": "queue_music"
+    },
     {
       "content": "Phone: page-style dialogs (feedback, new playlist, library…) now open full-screen edge-to-edge instead of floating dialogs",
       "icon": "fullscreen"
