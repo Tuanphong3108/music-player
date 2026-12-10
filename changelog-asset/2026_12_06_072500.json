@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Android: liên kết mở sang tab mới giờ mở bằng trình duyệt mặc định của máy",
+      "icon": "open_in_new"
+    },
+    {
       "content": "Thông tin bài hát: đọc thời lượng thẳng từ header tệp (MP3/FLAC/WAV), nhanh và không còn hiện 0:00",
       "icon": "schedule"
     },
@@ -151,6 +155,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android: links that open in a new tab now open in the device's default browser",
+      "icon": "open_in_new"
+    },
     {
       "content": "Song info: duration is now read straight from the file header (MP3/FLAC/WAV), instant and no longer 0:00",
       "icon": "schedule"

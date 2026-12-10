@@ -1,1 +1,1 @@
-- **Hết khựng khi đổi màu chủ đạo**: khung native (thanh trạng thái / nút điều hướng) không đổi màu nữa, để WebView tự vẽ lớp phủ màu nên mượt hơn.
+- **Liên kết mở tab mới giờ mở bằng trình duyệt mặc định**: các link dạng `target=_blank` / `window.open` (GitHub, Google Play, mailto…) được chuyển sang trình duyệt mặc định của máy thay vì mở trong app.

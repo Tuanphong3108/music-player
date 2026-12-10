@@ -6,11 +6,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Message;
 import android.provider.DocumentsContract;
 import android.provider.OpenableColumns;
 import android.view.View;
@@ -377,6 +379,7 @@ public class MainActivity extends Activity {
         }
 
         WebSettings s = web.getSettings();
+        s.setSupportMultipleWindows(true);
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
@@ -510,6 +513,31 @@ public class MainActivity extends Activity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            // Liên kết mở tab mới (target=_blank / window.open): mở bằng trình duyệt mặc định của máy
+            @Override
+            public boolean onCreateWindow(WebView v, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                final WebView tmp = new WebView(v.getContext());
+                tmp.setWebViewClient(new WebViewClient() {
+                    private boolean done = false;
+                    private void go(WebView w, String url) {
+                        if (done || url == null || url.equals("about:blank")) return;
+                        done = true;
+                        try {
+                            Intent it = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(it);
+                        } catch (Exception ignored) {}
+                        w.post(() -> { try { w.stopLoading(); w.destroy(); } catch (Throwable ignored) {} });
+                    }
+                    @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) { go(w, r.getUrl().toString()); return true; }
+                    @Override public void onPageStarted(WebView w, String url, Bitmap fav) { go(w, url); }
+                });
+                WebView.WebViewTransport t = (WebView.WebViewTransport) resultMsg.obj;
+                t.setWebView(tmp);
+                resultMsg.sendToTarget();
+                return true;
+            }
+
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (filePathCb != null) filePathCb.onReceiveValue(null);
