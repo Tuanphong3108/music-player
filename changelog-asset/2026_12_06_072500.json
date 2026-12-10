@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Menu 3 chấm (điện thoại) theo Material 3 Expressive: các nút dạng viên thuốc có icon + nhãn, bung ra lần lượt bằng spring, nhấn thì đổi hình",
+      "icon": "more_vert"
+    },
+    {
       "content": "Áp dụng Material 3 Expressive toàn app: nút tròn đầy co góc khi nhấn, dialog/menu bo lớn, slider track dày + tay cầm dạng thanh, mục bài hát đổi hình khi nhấn",
       "icon": "palette"
     },
@@ -163,6 +167,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Three-dot menu (phone) in Material 3 Expressive: pill buttons with icon + label, springing out in sequence and morphing on press",
+      "icon": "more_vert"
+    },
     {
       "content": "Material 3 Expressive across the app: pill buttons that morph on press, larger dialog/menu corners, thick-track sliders with bar handles, song rows that change shape on press",
       "icon": "palette"

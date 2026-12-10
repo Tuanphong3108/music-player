@@ -4897,3 +4897,38 @@ md-slider {
 .song-item { transition: border-radius .35s var(--mp-spring-spatial), background-color .2s, transform .35s var(--mp-spring-spatial); }
 .song-item:active { border-radius: 12px; }
 html.reduce-motion md-filled-button, html.reduce-motion md-filled-tonal-button, html.reduce-motion md-outlined-button, html.reduce-motion md-text-button, html.reduce-motion .song-item { transition: none; }
+
+/* ===== M3 Expressive: menu 3 chấm (điện thoại) = menu nút nổi: cột viên thuốc có icon + nhãn, bật lên bằng spring ===== */
+html.m-ui .top-extra {
+    padding: 0; gap: 8px; background: transparent; box-shadow: none; border-radius: 0;
+    align-items: flex-end; right: 16px;
+}
+html.m-ui .top-extra > div { display: flex; justify-content: flex-end; }
+html.m-ui .top-extra .btn-m3 {
+    --mp-pill-r: 28px;
+    width: auto; min-width: 0; height: 56px; padding: 0 22px 0 18px; gap: 12px; border-radius: var(--mp-pill-r);
+    background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+    box-shadow: 0 2px 8px rgba(0,0,0,.28);
+    font-weight: 800; font-size: calc(15px * var(--font-scale-factor, 1)); letter-spacing: .1px; white-space: nowrap;
+    transition: border-radius .35s var(--mp-spring-spatial), transform .35s var(--mp-spring-spatial), background-color .2s;
+}
+html.m-ui .top-extra .btn-m3:hover { transform: none; background: var(--md-sys-color-primary-container); }
+html.m-ui .top-extra .btn-m3:active { border-radius: 14px; transform: scale(.96); }
+html.m-ui .top-extra .btn-m3::before { content: attr(title); order: 2; }
+html.m-ui .top-extra #sleep-badge { order: 3; margin-left: 0; }
+html.m-ui .top-extra #sleep-btn { border-radius: 28px; }
+html.m-ui .top-extra #sleep-btn.sleep-active { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 28px; }
+html.m-ui .top-extra #sleep-btn.sleep-active:active { border-radius: 14px; }
+html.m-ui .top-extra .material-symbols-rounded { font-size: 24px !important; }
+body.cl-unseen html.m-ui #settings-btn::after, html.m-ui body.cl-unseen .top-extra #settings-btn::after { top: 12px; left: 34px; right: auto; }
+/* Vào lần lượt, từ nút 3 chấm bung xuống */
+html.m-ui body.m-more-open .top-extra { animation: none; }
+html.m-ui body.m-more-open .top-extra > * { animation: mpFabIn .45s var(--mp-spring-spatial) backwards; transform-origin: top right; }
+html.m-ui body.m-more-open .top-extra > *:nth-child(1) { animation-delay: 0ms; }
+html.m-ui body.m-more-open .top-extra > *:nth-child(2) { animation-delay: 35ms; }
+html.m-ui body.m-more-open .top-extra > *:nth-child(3) { animation-delay: 70ms; }
+html.m-ui body.m-more-open .top-extra > *:nth-child(4) { animation-delay: 105ms; }
+html.m-ui body.m-more-open .top-extra > *:nth-child(5) { animation-delay: 140ms; }
+html.m-ui body.m-more-open .top-extra > *:nth-child(6) { animation-delay: 175ms; }
+@keyframes mpFabIn { from { opacity: 0; transform: translateY(-18px) scale(.7); } to { opacity: 1; transform: none; } }
+html.reduce-motion html.m-ui body.m-more-open .top-extra > *, html.reduce-motion.m-ui body.m-more-open .top-extra > * { animation: none; }
