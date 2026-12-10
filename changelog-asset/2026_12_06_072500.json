@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Đồng bộ Material 3 Expressive cho điện thoại: tab thư viện dạng nhóm nút (chữ thường, mục chọn bo tròn đầy), thanh công cụ cao 48px, nút icon đồng nhất, danh sách bài hát / Hàng đợi / Cài đặt dạng phân đoạn (góc ngoài lớn, góc trong nhỏ), mục đang phát bo tròn đầy",
+      "icon": "palette"
+    },
+    {
       "content": "Menu 3 chấm: khi hẹn giờ đang chạy, nút hiện số phút/bài còn lại thay cho chữ \"Hẹn giờ\"",
       "icon": "timer"
     },
@@ -183,6 +187,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Material 3 Expressive unified on phone: library tabs as a button group (sentence case, selected one fully rounded), 48px toolbar, consistent icon buttons, segmented song / Queue / Settings lists (large outer, small inner corners), now-playing row fully rounded",
+      "icon": "palette"
+    },
     {
       "content": "Three-dot menu: while a sleep timer is running, the button shows the minutes/tracks left instead of the label",
       "icon": "timer"

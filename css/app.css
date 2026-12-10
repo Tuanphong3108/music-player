@@ -4974,3 +4974,84 @@ html.m-ui .top-extra #sleep-btn.sleep-active #sleep-badge { margin-left: 2px; }
 /* Hẹn giờ đang chạy: thay chữ "Hẹn giờ" bằng số phút / số bài còn lại */
 html.m-ui .top-extra #sleep-btn.sleep-active::before { display: none; }
 html.m-ui .top-extra #sleep-btn.sleep-active #sleep-badge { margin-left: 0; }
+
+/* =====================================================================
+   M3 Expressive — ĐỒNG BỘ ngôn ngữ hình khối cho các màn chính (điện thoại)
+   Quy tắc chung:
+   - Nhóm mục = danh sách phân đoạn: góc ngoài 28px, góc trong 8px, khe 3px
+   - Nút chỉ có icon = vuông bo 16px ("squircle"); nút có chữ = viên thuốc
+   - Mục đang chọn/đang phát = viên thuốc đầy (đổi hình bằng spring)
+   - Nhóm tab/nút liền kề: mục chọn bo tròn đầy, mục chưa chọn bo nhỏ hơn
+   ===================================================================== */
+:root { --mp-r-s: 8px; --mp-r-m: 12px; --mp-r-l: 16px; --mp-r-xl: 28px; --mp-seg-gap: 3px; }
+
+/* ---- 1. Tab thư viện: nhóm nút liền kề, chữ thường (không IN HOA) ---- */
+html.m-ui .m-lib-tabs { gap: 4px; padding: 2px 0 6px; }
+html.m-ui .m-lib-tab {
+    height: 44px; padding: 0 20px; border-radius: var(--mp-r-m); text-transform: none; letter-spacing: .1px;
+    font-size: calc(15px * var(--font-scale-factor, 1)); font-weight: 700;
+    background: var(--md-sys-color-surface-container-high, color-mix(in srgb, var(--md-sys-color-surface-variant) 70%, var(--md-sys-color-surface)));
+    transition: border-radius .45s var(--mp-spring-spatial), background-color .2s var(--mp-spring-effects), color .2s, transform .35s var(--mp-spring-spatial);
+}
+html.m-ui .m-lib-tab.active { border-radius: 22px; }
+html.m-ui .m-lib-tab:active { border-radius: 22px; transform: scale(.96); }
+
+/* ---- 2. Thanh công cụ thư viện: cao 48px đồng nhất, nút icon = squircle ---- */
+html.m-ui .m-lib-actions { gap: 8px; }
+html.m-ui .m-lib-shuffle-btn { height: 48px; padding: 0 20px; font-size: calc(15px * var(--font-scale-factor, 1)); transition: border-radius .4s var(--mp-spring-spatial), transform .35s var(--mp-spring-spatial); }
+html.m-ui .m-lib-shuffle-btn:active { border-radius: var(--mp-r-m); }
+html.m-ui .m-lib-search-wrap { height: 48px; border-radius: 24px; padding: 0 16px; gap: 10px; background: var(--md-sys-color-surface-container-high, color-mix(in srgb, var(--md-sys-color-surface-variant) 70%, var(--md-sys-color-surface))); }
+html.m-ui .m-lib-search-wrap .material-symbols-rounded { font-size: 22px; }
+html.m-ui .m-lib-search-wrap input { font-size: calc(15px * var(--font-scale-factor, 1)); }
+html.m-ui .m-lib-icon-btn {
+    width: 48px; height: 48px; border-radius: var(--mp-r-l);
+    background: var(--md-sys-color-surface-container-high, color-mix(in srgb, var(--md-sys-color-surface-variant) 70%, var(--md-sys-color-surface)));
+    transition: border-radius .4s var(--mp-spring-spatial), transform .35s var(--mp-spring-spatial);
+}
+html.m-ui .m-lib-icon-btn:active { border-radius: 24px; transform: scale(.94); }
+
+/* ---- 3. Danh sách bài hát (Thư viện + Hàng đợi): phân đoạn ---- */
+html.m-ui .playlist-items { display: flex; flex-direction: column; gap: var(--mp-seg-gap); }
+html.m-ui .playlist-items > .song-item {
+    margin-bottom: 0; border-radius: var(--mp-r-s);
+    background: var(--md-sys-color-surface-container, color-mix(in srgb, var(--md-sys-color-surface-variant) 40%, var(--md-sys-color-surface)));
+    transition: border-radius .45s var(--mp-spring-spatial), background-color .2s var(--mp-spring-effects), transform .35s var(--mp-spring-spatial);
+}
+html.m-ui .playlist-items > .song-item:first-child { border-radius: var(--mp-r-xl) var(--mp-r-xl) var(--mp-r-s) var(--mp-r-s); }
+html.m-ui .playlist-items > .song-item:last-child { border-radius: var(--mp-r-s) var(--mp-r-s) var(--mp-r-xl) var(--mp-r-xl); }
+html.m-ui .playlist-items > .song-item:only-child { border-radius: var(--mp-r-xl); }
+html.m-ui .playlist-items > .song-item.active,
+html.m-ui .playlist-items > .song-item:first-child.active,
+html.m-ui .playlist-items > .song-item:last-child.active { border-radius: var(--mp-r-xl); background: var(--md-sys-color-primary-container); }
+html.m-ui .playlist-items > .song-item:active { border-radius: var(--mp-r-l); }
+html.m-ui body.m-playlist-open .playlist-card .playlist-items > .song-item { margin-bottom: 0; }
+html.m-ui body.m-playlist-open .playlist-card .playlist-items > .song-item:not(.active) { background: var(--md-sys-color-surface-container, color-mix(in srgb, var(--md-sys-color-surface-variant) 40%, var(--md-sys-color-surface))); }
+
+/* ---- 4. Hàng đợi: ô tìm kiếm, nút trong ô, chữ "Ẩn" ---- */
+html.m-ui .playlist-card .hide-text { font-family: var(--app-font) !important; font-weight: 700; font-size: calc(14px * var(--font-scale-factor, 1)); }
+html.m-ui .playlist-card .search-wrapper { border-radius: 24px; }
+html.m-ui .playlist-card .search-wrapper .btn-m3 { width: 36px !important; height: 36px !important; border-radius: var(--mp-r-m) !important; transition: border-radius .4s var(--mp-spring-spatial), transform .3s var(--mp-spring-spatial); }
+html.m-ui .playlist-card .search-wrapper .btn-m3:active { border-radius: 18px !important; }
+
+/* ---- 5. Cài đặt: danh mục = danh sách phân đoạn; hàng trong mục có tiêu đề phần cũng phân đoạn ---- */
+html.st-mui #st-m-list { gap: var(--mp-seg-gap); }
+html.st-mui .st-m-card { border-radius: var(--mp-r-s); transition: border-radius .45s var(--mp-spring-spatial), transform .35s var(--mp-spring-spatial); }
+html.st-mui .st-m-card:first-child { border-radius: var(--mp-r-xl) var(--mp-r-xl) var(--mp-r-s) var(--mp-r-s); }
+html.st-mui .st-m-card:last-child { border-radius: var(--mp-r-s) var(--mp-r-s) var(--mp-r-xl) var(--mp-r-xl); }
+html.st-mui .st-m-card:active { border-radius: var(--mp-r-l); transform: scale(.985); }
+html.st-mui .st-m-card .st-m-ic { border-radius: 18px; }
+html.st-mui .st-pane:not(.st-pane-about):not([data-pane="android"]) > .lib-sec-hdr + div { border-radius: var(--mp-r-xl) var(--mp-r-xl) var(--mp-r-s) var(--mp-r-s); }
+html.st-mui .st-pane:not(.st-pane-about):not([data-pane="android"]) > div:has(+ .lib-sec-hdr) { border-radius: var(--mp-r-s) var(--mp-r-s) var(--mp-r-xl) var(--mp-r-xl); }
+html.st-mui .st-pane:not(.st-pane-about):not([data-pane="android"]) > .lib-sec-hdr + div:has(+ .lib-sec-hdr),
+html.st-mui .st-pane:not(.st-pane-about):not([data-pane="android"]) > .lib-sec-hdr + div:last-child { border-radius: var(--mp-r-xl); }
+html.st-mui .st-pane > .lib-sec-hdr { margin-top: 10px; }
+/* Hàng đợi: ghi đè rule riêng của Queue (độ ưu tiên cao hơn) để cũng phân đoạn */
+html.m-ui body.m-playlist-open .playlist-card .playlist-items > .song-item { border-radius: var(--mp-r-s); }
+html.m-ui body.m-playlist-open .playlist-card .playlist-items > .song-item:first-child { border-radius: var(--mp-r-xl) var(--mp-r-xl) var(--mp-r-s) var(--mp-r-s); }
+html.m-ui body.m-playlist-open .playlist-card .playlist-items > .song-item:last-child { border-radius: var(--mp-r-s) var(--mp-r-s) var(--mp-r-xl) var(--mp-r-xl); }
+html.m-ui body.m-playlist-open .playlist-card .playlist-items > .song-item:only-child,
+html.m-ui body.m-playlist-open .playlist-card .playlist-items > .song-item.active { border-radius: var(--mp-r-xl); }
+html.m-ui body.m-playlist-open .playlist-card .playlist-items > .song-item:active { border-radius: var(--mp-r-l); }
+/* Nhóm nút hành động (Danh sách phát): giãn đều thành hàng, nút thứ hai tonal để phân cấp */
+html.m-ui .m-lib-actions[style*="flex-wrap"] > .m-lib-shuffle-btn { flex: 1 1 auto; justify-content: center; }
+html.m-ui #m-pl-ai-btn { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
