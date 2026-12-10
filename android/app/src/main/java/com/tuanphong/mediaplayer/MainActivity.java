@@ -1098,7 +1098,15 @@ public class MainActivity extends Activity {
 
     /** Khung app (thanh trạng thái, thanh điều hướng, nền WebView) ăn theo màu accent của trang, tương thích Edge-to-Edge SDK 35-37. */
     void applyTheme(int c) {
-        themeColor = 0xFF000000 | c;
+        final int newColor = 0xFF000000 | c;
+        if (edgeToEdge && newColor == themeColor) return;   // không làm gì thừa -> không khựng
+        themeColor = newColor;
+        if (edgeToEdge) {
+            // Tràn viền: màu thanh trạng thái / nút điều hướng do WebView vẽ (lớp phủ trong trang), khung native để trong suốt
+            // và KHÔNG đổi màu / không relayout nữa -> hết khựng khi đổi màu chủ đạo. Chỉ cập nhật màu icon thanh hệ thống.
+            applyBarIcons();
+            return;
+        }
         if (Build.VERSION.SDK_INT < 35) {
             getWindow().setStatusBarColor(themeColor);
             getWindow().setNavigationBarColor(themeColor);

@@ -1,1 +1,1 @@
-- **Icon thanh trạng thái tự đổi sáng / tối theo hình nền**: giờ, pin và sóng không còn bị chìm vào ảnh.
+- **Hết khựng khi đổi màu chủ đạo**: khung native (thanh trạng thái / nút điều hướng) không đổi màu nữa, để WebView tự vẽ lớp phủ màu nên mượt hơn.
