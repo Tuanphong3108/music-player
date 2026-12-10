@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Áp dụng Material 3 Expressive toàn app: nút tròn đầy co góc khi nhấn, dialog/menu bo lớn, slider track dày + tay cầm dạng thanh, mục bài hát đổi hình khi nhấn",
+      "icon": "palette"
+    },
+    {
       "content": "Thông tin bài hát: giao diện Material 3 Expressive (thẻ phân đoạn, icon trong khối tonal đổi hình, hiệu ứng spring); ẩn mục Thời lượng khi không đọc được",
       "icon": "info"
     },
@@ -159,6 +163,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Material 3 Expressive across the app: pill buttons that morph on press, larger dialog/menu corners, thick-track sliders with bar handles, song rows that change shape on press",
+      "icon": "palette"
+    },
     {
       "content": "Song info: Material 3 Expressive look (segmented cards, shape-changing tonal icons, spring motion); Duration is hidden when it can't be read",
       "icon": "info"

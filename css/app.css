@@ -4837,3 +4837,63 @@ body.m-mini-visible #mp-fab-menu .mfm-items { bottom: calc(162px + var(--safe-b,
 /* Điện thoại: FAB menu đã thay nút "+" thêm nhạc trên thanh trên -> ẩn nút cũ cho khỏi bị 2 nút + */
 html.m-ui body:not(.m-player-expanded):not(.lyrics-open):not(.reorder-active):not(.m-playlist-open):not(.m-selecting):not(.no-track:not(.m-early-card)) .m-add { display: none !important; }
 
+
+/* =====================================================================
+   Material 3 Expressive — lớp áp dụng toàn app (đặt cuối để ghi đè mặc định M3)
+   - Hình khối: nút tròn đầy -> co góc khi nhấn; dialog 28px; menu 20px; ô nhập 16px
+   - Slider kiểu M3E: track dày, tay cầm dạng thanh
+   - Chuyển động: spring (--mp-spring-*), đổi hình thay vì chỉ đổi màu
+   ===================================================================== */
+@property --mp-btn-r { syntax: '<length>'; inherits: true; initial-value: 28px; }
+:root {
+    --mp-btn-h: 48px;
+    --mp-btn-r: 28px;
+    --md-sys-shape-corner-extra-large: 28px;
+    --md-sys-shape-corner-large: 20px;
+    --md-sys-shape-corner-medium: 16px;
+}
+md-filled-button, md-filled-tonal-button, md-outlined-button, md-text-button {
+    --mp-btn-r: 24px;
+    transition: --mp-btn-r .35s var(--mp-spring-spatial), transform .35s var(--mp-spring-spatial);
+    --md-filled-button-container-height: var(--mp-btn-h);
+    --md-filled-tonal-button-container-height: var(--mp-btn-h);
+    --md-outlined-button-container-height: var(--mp-btn-h);
+    --md-text-button-container-height: var(--mp-btn-h);
+    --md-filled-button-container-shape: var(--mp-btn-r);
+    --md-filled-tonal-button-container-shape: var(--mp-btn-r);
+    --md-outlined-button-container-shape: var(--mp-btn-r);
+    --md-text-button-container-shape: var(--mp-btn-r);
+    --md-filled-button-label-text-weight: 700;
+    --md-filled-tonal-button-label-text-weight: 700;
+    --md-outlined-button-label-text-weight: 700;
+    --md-text-button-label-text-weight: 700;
+    --md-filled-button-label-text-size: 15px;
+    --md-filled-tonal-button-label-text-size: 15px;
+    --md-outlined-button-label-text-size: 15px;
+    --md-text-button-label-text-size: 15px;
+}
+md-filled-button:active, md-filled-tonal-button:active, md-outlined-button:active, md-text-button:active { --mp-btn-r: 12px; transform: scale(.97); }
+
+/* Dialog / menu / ô nhập */
+md-dialog { --md-dialog-container-shape: 28px; --md-dialog-headline-weight: 800; }
+md-menu { --md-menu-container-shape: 20px; }
+md-outlined-text-field { --md-outlined-text-field-container-shape: 16px; }
+md-outlined-select { --md-outlined-select-text-field-container-shape: 16px; }
+
+/* Slider kiểu M3E: track dày, tay cầm dạng thanh đứng */
+md-slider {
+    --md-slider-active-track-height: 16px;
+    --md-slider-inactive-track-height: 16px;
+    --md-slider-active-track-shape: 8px;
+    --md-slider-inactive-track-shape: 8px;
+    --md-slider-handle-width: 4px;
+    --md-slider-handle-height: 44px;
+    --md-slider-handle-shape: 2px;
+    --md-slider-pressed-handle-width: 2px;
+    --md-slider-with-overlap-handle-outline-width: 4px;
+}
+
+/* Thẻ / mục danh sách: nhấn thì đổi hình (góc co lại) */
+.song-item { transition: border-radius .35s var(--mp-spring-spatial), background-color .2s, transform .35s var(--mp-spring-spatial); }
+.song-item:active { border-radius: 12px; }
+html.reduce-motion md-filled-button, html.reduce-motion md-filled-tonal-button, html.reduce-motion md-outlined-button, html.reduce-motion md-text-button, html.reduce-motion .song-item { transition: none; }
