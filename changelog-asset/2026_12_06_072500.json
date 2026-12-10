@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Android: bỏ lớp phủ màu ở thanh trạng thái và nút điều hướng vì lệch tông",
+      "icon": "delete"
+    },
+    {
       "content": "Android: khung native không đổi màu nữa (WebView tự vẽ), hết khựng khi đổi màu chủ đạo",
       "icon": "speed"
     },
@@ -135,6 +139,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android: removed the colored overlay on the status bar and navigation buttons (it clashed with the theme)",
+      "icon": "delete"
+    },
     {
       "content": "Android: the native frame no longer changes color (the WebView draws it), fixing the stutter when the accent color changes",
       "icon": "speed"
