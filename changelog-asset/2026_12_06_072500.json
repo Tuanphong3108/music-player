@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Getting Started trên máy tính: nút dùng phông Google Sans Flex bo tròn, icon trong nút căn giữa chuẩn.",
+      "icon": "smart_button"
+    },
+    {
       "content": "Màn hình Bắt đầu (Getting Started) đồng bộ Material 3 Expressive: chuyển động lò xo không giật lệch, nút 56px đổi hình khi nhấn, rung khi chạm.",
       "icon": "waving_hand"
     },
@@ -219,6 +223,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Getting Started on desktop: buttons use the rounded Google Sans Flex font and icons are properly centered.",
+      "icon": "smart_button"
+    },
     {
       "content": "Getting Started screen synced to Material 3 Expressive: drift-free spring motion, 56px buttons that morph on press, haptics on touch.",
       "icon": "waving_hand"

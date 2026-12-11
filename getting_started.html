@@ -755,6 +755,13 @@
   .and-skip-link { min-height:48px; }
   html.is-android .and-bottom-bar { margin-bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--sab, 0px))); }
   .lang-card:active { border-radius:16px; transform:scale(.97); }
+
+  /* Phông Flex bo tròn (ROND) cho mọi nút/ô nhập; icon căn giữa chuẩn */
+  body, button, input, select, textarea { font-family: var(--font); font-variation-settings: "ROND" 100; }
+  button .ms, .btn .ms, .icon-btn .ms, .seg .ms, .and-action-btn .ms, .and-fab-next .ms { display:inline-grid; place-items:center; width:1em; height:1em; flex:none; line-height:1; vertical-align:baseline; }
+  .ms.opt-left { transform: translateX(-1.5px); }
+  .icon-btn { padding:0; }
+  .icon-btn .ms { font-size:22px; }
 </style>
 </head>
 <body>
@@ -1689,7 +1696,7 @@
     $('#btn-back').disabled = st.step === 0;
     var last = st.step === TOTAL - 1;
     $('#next-text').textContent = last ? d.finish : d.next;
-    $('#next-ico').textContent = last ? 'play_arrow' : 'arrow_forward';
+    $('#next-ico').textContent = last ? 'play_arrow' : 'arrow_forward'; $('#next-ico').classList.toggle('opt-left', !!last);
   }
   function go(n) {
     var target = Math.max(0, Math.min(TOTAL - 1, n));
