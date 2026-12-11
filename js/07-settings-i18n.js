@@ -265,6 +265,14 @@
             } catch (e) { return false; }
         }
         function showGettingStartedOverlay() {
+            gettingStartedIframe.onload = function () {
+                try {
+                    const cs = getComputedStyle(document.documentElement);
+                    const d = gettingStartedIframe.contentDocument.documentElement;
+                    d.style.setProperty('--sat', cs.getPropertyValue('--sat').trim() || '0px');
+                    d.style.setProperty('--sab', cs.getPropertyValue('--sab').trim() || '0px');
+                } catch (e) {}
+            };
             gettingStartedIframe.src = 'getting_started.html';
             gettingStartedOverlay.style.display = 'block';
             // Đang ở màn hình Getting Started: dừng quét thư viện và tạm dừng nhạc; quét lại từ đầu khi kết thúc

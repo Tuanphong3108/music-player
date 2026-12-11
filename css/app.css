@@ -4730,7 +4730,7 @@ body.reorder-active .song-item:has(> .icon-play.q-numart.has-art) > .icon-drag {
 html.e2e, html.e2e.nav-buttons { --safe-b: var(--sab, 0px); }
 html.e2e .app-container { height: calc(var(--vh) - var(--sat, 0px) - var(--sab, 0px)); top: var(--sat, 0px); }
 /* trang / hộp phủ kín màn hình: nền tràn ra sau 2 thanh, nội dung chừa lại */
-html.e2e #settings-dialog, html.e2e #getting-started-overlay, html.e2e #reset-overlay { box-sizing: border-box; padding-top: var(--sat) !important; padding-bottom: var(--sab) !important; }
+html.e2e #settings-dialog, html.e2e #reset-overlay { box-sizing: border-box; padding-top: var(--sat) !important; padding-bottom: var(--sab) !important; }
 /* Metadata Editor tràn viền: tự chừa --sat/--sab bên trong iframe */
 html.e2e .cl-overlay:not(#settings-overlay) { padding-top: var(--sat); padding-bottom: var(--sab); }
 html.e2e #mh-page-overlay { padding-top: var(--sat); padding-bottom: var(--sab); }
@@ -5109,3 +5109,7 @@ html.m-ui body.m-more-closing .top-extra > *:nth-last-child(5) { animation-delay
 #share-sheet-btn { font-family: var(--app-font); font-size: calc(14px * var(--font-scale-factor, 1)); font-weight: 700; min-height: 48px; padding: 0 28px; border: 0; border-radius: 24px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); cursor: pointer; margin-top: 4px; transition: border-radius .45s var(--mp-spring-spatial), transform .45s var(--mp-spring-spatial); }
 #share-sheet-btn:active { border-radius: 12px; transform: scale(.97); }
 #share-sheet-btn[hidden] { display: none; }
+
+/* Getting Started: iframe phủ kín, tự xử lý safe-area bên trong (không đẩy xuống) */
+#getting-started-overlay { padding: 0 !important; overflow: hidden; }
+#getting-started-overlay > iframe { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
