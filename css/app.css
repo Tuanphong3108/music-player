@@ -5101,3 +5101,6 @@ html.m-ui body.m-more-closing .top-extra > *:nth-last-child(3) { animation-delay
 html.m-ui body.m-more-closing .top-extra > *:nth-last-child(4) { animation-delay: 75ms; }
 html.m-ui body.m-more-closing .top-extra > *:nth-last-child(5) { animation-delay: 100ms; }
 @keyframes mpFabOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-16px) scale(.7); } }
+
+/* Lớp chuyển cảnh không được chặn thao tác chạm: chạm xuyên xuống trang thật */
+::view-transition, ::view-transition-group(*), ::view-transition-image-pair(*), ::view-transition-old(*), ::view-transition-new(*) { pointer-events: none; }

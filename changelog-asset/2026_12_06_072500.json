@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Chuyển cảnh Mini Player: lớp chuyển cảnh không chặn thao tác chạm nữa và có chốt an toàn tự bỏ qua nếu kẹt",
+      "icon": "touch_app"
+    },
+    {
       "content": "Mini Player ↔ Player: chuyển cảnh liền mạch (bìa album bay từ mini lên, khối điều khiển mở rộng ra và thu ngược về mini khi đóng); menu 3 chấm có animation thu về; bỏ kiểu hiện icon trễ khi mở Player",
       "icon": "open_in_full"
     },
@@ -203,6 +207,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Mini Player transition: the transition layer no longer blocks taps and has a safety timeout that skips it if it hangs",
+      "icon": "touch_app"
+    },
     {
       "content": "Mini Player ↔ Player: seamless container transform (album art flies up from the mini player, controls expand, and collapse back on close); three-dot menu now animates out; removed the delayed icon fade-in when opening the Player",
       "icon": "open_in_full"

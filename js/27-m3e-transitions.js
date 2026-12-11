@@ -15,6 +15,8 @@
             var t = document.startViewTransition(function () { fn(); });
             var done = function () { body.classList.remove('mp-morphing'); };
             t.finished.then(done, done);
+            // Chốt an toàn: nếu chuyển cảnh kẹt (WebView chậm/ẩn) thì bỏ qua để trang luôn nhận được thao tác chạm
+            setTimeout(function () { try { t.skipTransition(); } catch (e) {} done(); }, 1200);
         } catch (e) { body.classList.remove('mp-morphing'); fn(); }
     };
 
