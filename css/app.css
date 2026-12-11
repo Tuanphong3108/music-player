@@ -5117,3 +5117,10 @@ html.m-ui body.m-more-closing .top-extra > *:nth-last-child(5) { animation-delay
 /* Phông Flex bo tròn (ROND) toàn app + nút/ô nhập kế thừa phông; icon trong nút căn giữa theo khung 1em */
 body, button, input, select, textarea { font-family: var(--app-font); font-variation-settings: "ROND" 100; }
 button .material-symbols-rounded, .btn-m3 .material-symbols-rounded { display: inline-grid; place-items: center; width: 1em; height: 1em; flex: none; line-height: 1; }
+
+/* Material Web: ép typeface hệ thống về Google Sans Flex (nút/dialog/ô nhập trong shadow DOM) */
+:root { --md-ref-typeface-brand: var(--app-font); --md-ref-typeface-plain: var(--app-font); }
+md-dialog, md-menu, md-menu-item, md-filled-button, md-outlined-button, md-text-button, md-filled-tonal-button, md-outlined-text-field, md-filled-text-field, md-list-item, md-select-option, md-outlined-select, md-filled-select, md-tabs, md-primary-tab, md-secondary-tab, md-chip-set, md-assist-chip, md-filter-chip, md-input-chip, md-suggestion-chip, md-fab, md-branded-fab { font-family: var(--app-font); font-variation-settings: "ROND" 100; }
+
+/* Icon trong md-*-button (slot=icon): căn giữa dọc theo chữ */
+:is(md-filled-button, md-outlined-button, md-text-button, md-filled-tonal-button, md-fab, md-icon-button) > .material-symbols-rounded { display: inline-grid; place-items: center; width: 1em; height: 1em; line-height: 1; vertical-align: middle; }

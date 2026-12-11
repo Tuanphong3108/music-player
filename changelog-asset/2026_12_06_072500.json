@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Các hộp thoại Material (md-dialog) và nút Material Web: dùng phông Google Sans Flex bo tròn, icon trong nút căn giữa với chữ.",
+      "icon": "smart_button"
+    },
+    {
       "content": "Trang chính: nút và ô nhập dùng phông Google Sans Flex bo tròn, icon trong nút căn giữa chuẩn.",
       "icon": "text_fields"
     },
@@ -227,6 +231,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Material dialogs and Material Web buttons: rounded Google Sans Flex font, with button icons centered against the label.",
+      "icon": "smart_button"
+    },
     {
       "content": "Main page: buttons and inputs use the rounded Google Sans Flex font, with icons properly centered.",
       "icon": "text_fields"
