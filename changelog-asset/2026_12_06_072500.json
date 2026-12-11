@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Sửa lỗi bấm vào ô nhập lần đầu sau khi mở app không hiện bàn phím.",
+      "icon": "keyboard"
+    },
+    {
       "content": "Tệp sao lưu .mepl giờ hoạt động như một tệp ZIP: 1 tệp cài đặt, 1 tệp API key đã mã hoá và 1 hình ảnh (hình nền app). Tệp cũ vẫn nhập được.",
       "icon": "folder_zip"
     },
@@ -235,6 +239,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed the keyboard not showing on the first tap of a text box after opening the app.",
+      "icon": "keyboard"
+    },
     {
       "content": "Backup .mepl files now work like a ZIP: one settings file, one encrypted API key file and one image (the app wallpaper). Older backups can still be imported.",
       "icon": "folder_zip"

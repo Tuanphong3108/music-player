@@ -1,1 +1,1 @@
-- **Tệp sao lưu .mepl mới**: giờ là một tệp ZIP gồm cài đặt (settings.json), API key đã mã hoá (key.enc) và hình nền app. Tệp .mepl/.json cũ vẫn khôi phục được.
+- **Sửa lỗi bàn phím**: bấm vào ô nhập lần đầu sau khi mở app giờ hiện bàn phím ngay (WebView được giữ focus từ đầu và lấy lại khi bị chạm hoặc quay lại app).

@@ -378,6 +378,14 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
 
+        // Lần chạm đầu vào ô nhập phải bật được bàn phím: WebView cần giữ focus ngay từ đầu và lấy lại khi bị chạm
+        web.setFocusable(true);
+        web.setFocusableInTouchMode(true);
+        web.requestFocus();
+        web.setOnTouchListener((v, ev) -> {
+            if (ev.getAction() == android.view.MotionEvent.ACTION_DOWN && !v.hasFocus()) v.requestFocus();
+            return false;
+        });
         WebSettings s = web.getSettings();
         s.setSupportMultipleWindows(true);
         s.setJavaScriptEnabled(true);
@@ -3561,6 +3569,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        try { if (web != null && !web.hasFocus()) web.requestFocus(); } catch (Throwable ignored) {}
         registerSystemSoundObserver();
         cleanupUnusedManagedSoundsAsync(true);
         pingHandler.postDelayed(() -> cleanupUnusedManagedSoundsAsync(true), 900L);
