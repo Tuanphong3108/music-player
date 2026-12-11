@@ -1817,7 +1817,11 @@
       reader.onload = async function () {
         var d = T[st.lang];
         try {
-          var raw = JSON.parse(String(reader.result || ''));
+          // .mepl mới là ZIP: để app cha đọc (settings.json + key.enc + wallpaper); bản JSON cũ vẫn đọc được
+          var parentWin = window.parent;
+          var raw = (parentWin && parentWin !== window && typeof parentWin.__parseBackupBuffer === 'function')
+            ? await parentWin.__parseBackupBuffer(reader.result)
+            : JSON.parse(new TextDecoder().decode(new Uint8Array(reader.result)));
           var lsMap = raw && typeof raw === 'object' ? (raw.localStorage && typeof raw.localStorage === 'object' ? raw.localStorage : (raw.data && typeof raw.data === 'object' ? raw.data : null)) : null;
           if (!lsMap || (raw.app && raw.app !== 'MediaPlayer')) throw new Error('bad_schema');
           var count = 0;
@@ -1872,7 +1876,7 @@
           impStatusEl.textContent = T[st.lang].and_imp_err;
         }
       };
-      reader.readAsText(file, 'UTF-8');
+      reader.readAsArrayBuffer(file, 'UTF-8');
     });
   }
   $$('.gs-seas').forEach(function (b) {

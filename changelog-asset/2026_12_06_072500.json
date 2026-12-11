@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Tệp sao lưu .mepl giờ hoạt động như một tệp ZIP: 1 tệp cài đặt, 1 tệp API key đã mã hoá và 1 hình ảnh (hình nền app). Tệp cũ vẫn nhập được.",
+      "icon": "folder_zip"
+    },
+    {
       "content": "Các hộp thoại Material (md-dialog) và nút Material Web: dùng phông Google Sans Flex bo tròn, icon trong nút căn giữa với chữ.",
       "icon": "smart_button"
     },
@@ -231,6 +235,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Backup .mepl files now work like a ZIP: one settings file, one encrypted API key file and one image (the app wallpaper). Older backups can still be imported.",
+      "icon": "folder_zip"
+    },
     {
       "content": "Material dialogs and Material Web buttons: rounded Google Sans Flex font, with button icons centered against the label.",
       "icon": "smart_button"

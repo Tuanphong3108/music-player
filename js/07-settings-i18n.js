@@ -769,6 +769,80 @@
                 const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(box.iv) }, key, b64d(box.data));
                 return JSON.parse(new TextDecoder().decode(pt));
             }
+            // --- .mepl = tệp ZIP: settings.json (cài đặt), key.enc (API key đã mã hoá), wallpaper.* (hình nền app) ---
+            const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
+            const crc32 = (u8) => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+            function zipStore(entries) {
+                const enc = new TextEncoder(), chunks = [], central = [];
+                let off = 0;
+                const d = new Date();
+                const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+                const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+                entries.forEach((e) => {
+                    const name = enc.encode(e.name), data = e.data, crc = crc32(data);
+                    const lh = new DataView(new ArrayBuffer(30));
+                    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+                    lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+                    lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+                    chunks.push(new Uint8Array(lh.buffer), name, data);
+                    const ch = new DataView(new ArrayBuffer(46));
+                    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+                    ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+                    ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+                    ch.setUint32(42, off, true);
+                    central.push(new Uint8Array(ch.buffer), name);
+                    off += 30 + name.length + data.length;
+                });
+                let cdSize = 0; central.forEach((c) => { cdSize += c.length; });
+                const eo = new DataView(new ArrayBuffer(22));
+                eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, entries.length, true); eo.setUint16(10, entries.length, true);
+                eo.setUint32(12, cdSize, true); eo.setUint32(16, off, true);
+                const all = chunks.concat(central, [new Uint8Array(eo.buffer)]);
+                let total = 0; all.forEach((c) => { total += c.length; });
+                const out = new Uint8Array(total); let p = 0; all.forEach((c) => { out.set(c, p); p += c.length; });
+                return out;
+            }
+            const isZip = (u8) => u8.length > 22 && u8[0] === 0x50 && u8[1] === 0x4B && (u8[2] === 3 || u8[2] === 5);
+            async function zipRead(u8) {
+                const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+                let e = -1;
+                for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) { if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; } }
+                if (e < 0) throw new Error('bad_zip');
+                const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+                const dec = new TextDecoder(), files = {};
+                for (let k = 0; k < n; k++) {
+                    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('bad_zip');
+                    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+                    const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+                    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+                    const lnl = dv.getUint16(lo + 26, true), lel = dv.getUint16(lo + 28, true), ds = lo + 30 + lnl + lel;
+                    let data = u8.subarray(ds, ds + csize);
+                    if (method === 8) {
+                        if (typeof DecompressionStream !== 'function') throw new Error('no_inflate');
+                        data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+                    } else if (method !== 0) throw new Error('bad_method');
+                    files[name] = data;
+                    p += 46 + nl + el + cl;
+                }
+                return files;
+            }
+            const WP_MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif' };
+            const wpExt = (type) => (type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : type === 'image/avif' ? 'avif' : type === 'image/gif' ? 'gif' : 'jpg');
+            // Đọc tệp sao lưu (ZIP .mepl mới hoặc JSON cũ) -> đối tượng raw dùng cho restoreFromRaw
+            async function parseBackupBuffer(buf) {
+                const u8 = new Uint8Array(buf);
+                if (!isZip(u8)) return JSON.parse(new TextDecoder().decode(u8));
+                const f = await zipRead(u8);
+                if (!f['settings.json']) throw new Error('bad_schema');
+                const raw = JSON.parse(new TextDecoder().decode(f['settings.json']));
+                if (f['key.enc']) { try { raw.secure = JSON.parse(new TextDecoder().decode(f['key.enc'])); } catch (e) {} }
+                const wn = Object.keys(f).find((n) => /^wallpaper\.[a-z0-9]+$/i.test(n));
+                if (wn) raw._wallpaperBlob = new Blob([f[wn]], { type: WP_MIME[wn.split('.').pop().toLowerCase()] || 'image/jpeg' });
+                raw._fromZip = true;
+                return raw;
+            }
+            window.__parseBackupBuffer = parseBackupBuffer;
+            const bytesToB64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
             // Hộp thoại nhập mật khẩu -> Promise<string|null> (null = bỏ qua / huỷ)
             function askBackupPassword(title, body, okText, skipText) {
                 return new Promise((resolve) => {
@@ -885,28 +959,42 @@
             exportBtn.addEventListener('click', async () => {
                 try {
                     const payload = await buildBackupPayload();
-                    const jsonText = JSON.stringify(payload, null, 2);
                     const now = new Date();
                     const p2 = (n) => String(n).padStart(2, '0');
                     const fileName = `mediaplayer-backup-${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}_${p2(now.getHours())}-${p2(now.getMinutes())}.mepl`;
+                    const AB = window.IS_ANDROID_APP ? window.AndroidBridge : null;
+                    const canBytes = !!(AB && typeof AB.saveBackupBytes === 'function');
 
-                    if (window.IS_ANDROID_APP && window.AndroidBridge && typeof window.AndroidBridge.saveBackupFile === 'function') {
-                        const savedPath = window.AndroidBridge.saveBackupFile(fileName, jsonText);
-                        if (savedPath) {
-                            showToast(trB('settings.export_saved', 'Đã lưu bản sao lưu vào {path}').replace('{path}', savedPath), 'download_done', 4500);
-                            return;
+                    // APK cũ chưa nhận được tệp nhị phân: giữ định dạng JSON cũ (vẫn khôi phục được)
+                    if (window.IS_ANDROID_APP && !canBytes) {
+                        const jsonText = JSON.stringify(payload, null, 2);
+                        if (AB && typeof AB.saveBackupFile === 'function') {
+                            const savedPath = AB.saveBackupFile(fileName, jsonText);
+                            if (savedPath) { showToast(trB('settings.export_saved', 'Đã lưu bản sao lưu vào {path}').replace('{path}', savedPath), 'download_done', 4500); return; }
                         }
-                    }
-
-                    // APK cũ chưa có saveBackupFile: WebView không tự tải được tệp -> mở trang hướng dẫn tạo tệp thủ công
-                    if (window.IS_ANDROID_APP && !(window.AndroidBridge && typeof window.AndroidBridge.saveBackupFile === 'function')) {
                         showLegacyExportGuide(jsonText, fileName);
                         return;
                     }
 
+                    // Định dạng mới: ZIP gồm settings.json + key.enc (nếu có API key) + wallpaper.* (nếu có hình nền)
+                    const enc = new TextEncoder();
+                    const secure = payload.secure; delete payload.secure;
+                    payload.format = 'zip-v2';
+                    const entries = [{ name: 'settings.json', data: enc.encode(JSON.stringify(payload, null, 2)) }];
+                    if (secure) entries.push({ name: 'key.enc', data: enc.encode(JSON.stringify(secure, null, 2)) });
+                    try {
+                        const wp = window.__wallpaperIO && await window.__wallpaperIO.get();
+                        if (wp && wp.size) entries.push({ name: 'wallpaper.' + wpExt(wp.type), data: new Uint8Array(await wp.arrayBuffer()) });
+                    } catch (e) {}
+                    const bytes = zipStore(entries);
+
+                    if (canBytes) {
+                        const savedPath = AB.saveBackupBytes(fileName, bytesToB64(bytes));
+                        if (savedPath) { showToast(trB('settings.export_saved', 'Đã lưu bản sao lưu vào {path}').replace('{path}', savedPath), 'download_done', 4500); return; }
+                    }
                     if (window.IS_ANDROID_APP && navigator.share && typeof File === 'function') {
                         try {
-                            const f = new File([jsonText], fileName, { type: 'application/octet-stream' });
+                            const f = new File([bytes], fileName, { type: 'application/octet-stream' });
                             if (!navigator.canShare || navigator.canShare({ files: [f] })) {
                                 await navigator.share({ files: [f], title: fileName });
                                 showToast(trB('settings.export_done', 'Đã xuất tệp sao lưu thành công.'), 'download_done', 3500);
@@ -917,7 +1005,7 @@
                         }
                     }
 
-                    const blob = new Blob([jsonText], { type: 'application/octet-stream' });
+                    const blob = new Blob([bytes], { type: 'application/octet-stream' });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
@@ -956,6 +1044,13 @@
                         try { localStorage.setItem(k, v); count++; } catch (e) {}
                     }
                 });
+                // Hình nền (chỉ có trong .mepl dạng ZIP): có ảnh thì khôi phục, không có thì bỏ cờ hình nền đã sao chép từ cài đặt
+                if (raw._fromZip) {
+                    try {
+                        if (raw._wallpaperBlob && window.__wallpaperIO) { await window.__wallpaperIO.set(raw._wallpaperBlob); count++; }
+                        else { localStorage.removeItem('settings_wallpaper_has'); localStorage.removeItem('settings_wallpaper_hex'); }
+                    } catch (e) {}
+                }
                 if (restoredKey) {
                     try {
                         const c = JSON.parse(localStorage.getItem(AI_CFG_LS) || 'null') || {};
@@ -983,8 +1078,7 @@
                 const file = importInput.files && importInput.files[0];
                 if (!file) return;
                 try {
-                    const text = await file.text();
-                    const raw = JSON.parse(text);
+                    const raw = await parseBackupBuffer(await file.arrayBuffer());
                     const lsMap = raw && typeof raw === 'object'
                         ? (raw.localStorage && typeof raw.localStorage === 'object' ? raw.localStorage : (raw.data && typeof raw.data === 'object' ? raw.data : null))
                         : null;

@@ -37,6 +37,12 @@
     const loadBlob = () => idb('readonly', (s) => s.get(KEY));
     const delBlob = () => idb('readwrite', (s) => s.delete(KEY));
 
+    // Dùng cho sao lưu/khôi phục .mepl: lấy / đặt nguyên tệp ảnh nền đã lưu (không xử lý lại)
+    window.__wallpaperIO = {
+        get: async () => { try { return ls.get(K_HAS) === '1' ? (await loadBlob()) || null : null; } catch (e) { return null; } },
+        set: async (blob) => { await saveBlob(blob); ls.set(K_HAS, '1'); ls.del(K_HEX); }
+    };
+
     // ---- lớp hình nền ----
     let layer = null, url = null, hasImg = false;
     const opacity = () => { const v = parseInt(ls.get(K_OP), 10); return isNaN(v) ? 60 : Math.min(100, Math.max(0, v)); };

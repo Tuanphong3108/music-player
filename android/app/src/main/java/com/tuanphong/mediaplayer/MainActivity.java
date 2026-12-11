@@ -4213,12 +4213,24 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String saveBackupFile(String fileName, String content) {
             if (content == null) return "";
+            return saveBackupBytesInternal(fileName, content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+
+        /** Lưu tệp sao lưu dạng nhị phân (.mepl = ZIP). Nội dung truyền vào là base64. */
+        @JavascriptInterface
+        public String saveBackupBytes(String fileName, String base64) {
+            if (base64 == null || base64.isEmpty()) return "";
+            try {
+                return saveBackupBytesInternal(fileName, android.util.Base64.decode(base64, android.util.Base64.DEFAULT));
+            } catch (Throwable t) { return ""; }
+        }
+
+        private String saveBackupBytesInternal(String fileName, byte[] bytes) {
             String safeName = (fileName == null || fileName.trim().isEmpty())
                     ? ("mediaplayer-backup-" + System.currentTimeMillis() + ".mepl")
                     : fileName.replaceAll("[^a-zA-Z0-9._-]", "_");
             String lower = safeName.toLowerCase(java.util.Locale.ROOT);
             if (!lower.endsWith(".mepl") && !lower.endsWith(".json")) safeName += ".mepl";
-            byte[] bytes = content.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     android.content.ContentValues cv = new android.content.ContentValues();
