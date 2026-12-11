@@ -35,3 +35,37 @@
         wasOpen = open;
     }).observe(body, { attributes: true, attributeFilter: ['class'] });
 })();
+
+/* Đóng hộp thoại / sheet đang có ô nhập được focus -> bỏ focus để bàn phím ảo tự đóng theo (không phải bấm Back) */
+(function () {
+    'use strict';
+    function blurIfInside(box) {
+        try {
+            var a = document.activeElement;
+            if (!a || a === document.body) return;
+            if (box === a || (box.contains && box.contains(a))) {
+                if (a.blur) a.blur();
+                // md-text-field: ô input thật nằm trong shadow DOM
+                if (a.shadowRoot && a.shadowRoot.activeElement && a.shadowRoot.activeElement.blur) a.shadowRoot.activeElement.blur();
+            }
+        } catch (e) {}
+    }
+    // md-dialog: sự kiện close/closed không nổi bọt -> bắt ở pha capture
+    ['close', 'closed'].forEach(function (t) {
+        document.addEventListener(t, function (e) { if (e.target && e.target.tagName === 'MD-DIALOG') blurIfInside(e.target); }, true);
+    });
+    // Overlay/sheet tự làm: mất class 'open' / 'show' hoặc bị ẩn
+    new MutationObserver(function (list) {
+        for (var i = 0; i < list.length; i++) {
+            var m = list[i], el = m.target;
+            if (!el || el.nodeType !== 1) continue;
+            var old = m.oldValue || '';
+            if (m.attributeName === 'class') {
+                var cls = el.className && el.className.split ? el.className : '';
+                if ((/\b(open|show)\b/.test(old)) && !/\b(open|show)\b/.test(cls)) blurIfInside(el);
+            } else if (m.attributeName === 'style') {
+                if (el.style && el.style.display === 'none' && !/display:\s*none/.test(old)) blurIfInside(el);
+            }
+        }
+    }).observe(document.documentElement, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style'] });
+})();

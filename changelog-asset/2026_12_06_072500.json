@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Đóng hộp thoại khi đang bật bàn phím giờ tự ẩn bàn phím, không cần bấm Back.",
+      "icon": "keyboard_hide"
+    },
+    {
       "content": "Sửa lỗi bấm vào ô nhập lần đầu sau khi mở app không hiện bàn phím.",
       "icon": "keyboard"
     },
@@ -239,6 +243,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Closing a dialog while the keyboard is open now hides the keyboard automatically, no Back press needed.",
+      "icon": "keyboard_hide"
+    },
     {
       "content": "Fixed the keyboard not showing on the first tap of a text box after opening the app.",
       "icon": "keyboard"
