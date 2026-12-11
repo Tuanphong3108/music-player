@@ -579,6 +579,7 @@ public class MainActivity extends Activity {
                             if (allowMultiple) imgIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                         }
                         startActivityForResult(imgIntent, 42);
+                        pickerState("waiting");
                         return true;
                     } catch (Throwable ignored) {
                         try {
@@ -587,6 +588,7 @@ public class MainActivity extends Activity {
                             fallback.setType("image/*");
                             fallback.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, allowMultiple);
                             startActivityForResult(Intent.createChooser(fallback, null), 42);
+                            pickerState("waiting");
                             return true;
                         } catch (Exception e) {
                             filePathCb = null; cb.onReceiveValue(null); return false;
@@ -604,6 +606,7 @@ public class MainActivity extends Activity {
                 i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, allowMultiple);
                 try { startActivityForResult(Intent.createChooser(i, null), 42); }
                 catch (Exception e) { filePathCb = null; cb.onReceiveValue(null); return false; }
+                pickerState("waiting");
                 return true;
             }
 
@@ -2416,6 +2419,8 @@ public class MainActivity extends Activity {
         });
     }
 
+    void pickerState(String st) { callJs("window.__onAndroidPicker&&window.__onAndroidPicker('" + st + "')"); }
+
     void callJs(final String js) {
         runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
     }
@@ -3283,6 +3288,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         if (req == 43 || req == 44) {
+            boolean gotPick = res == RESULT_OK && data != null && (data.getData() != null || data.getClipData() != null);
+            pickerState(gotPick ? "done" : "error");
             if (res != RESULT_OK || data == null) { callJs("window.addBtnCancel&&addBtnCancel()"); }
             else if (req == 44 && data.getData() != null) {
                 takePersistableRwPermission(data.getData(), data);
@@ -3337,6 +3344,7 @@ public class MainActivity extends Activity {
             }
             filePathCb.onReceiveValue(out);
             filePathCb = null;
+            pickerState(out != null && out.length > 0 ? "done" : "error");
         } else if (req == REQ_DELETE_MEDIA) {
             synchronized (delDoneKeys) {
                 if (res == RESULT_OK) delDoneKeys.addAll(delPendingKeys); else delFailed += delPendingKeys.size();
@@ -4316,7 +4324,7 @@ public class MainActivity extends Activity {
                 i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*", "text/*", "application/x-subrip"});
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                try { startActivityForResult(i, 43); } catch (Exception e) { callJs("window.addBtnCancel&&addBtnCancel()"); }
+                try { startActivityForResult(i, 43); pickerState("waiting"); } catch (Exception e) { callJs("window.addBtnCancel&&addBtnCancel()"); }
             });
         }
 
@@ -4327,6 +4335,7 @@ public class MainActivity extends Activity {
                     Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
                     i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
                     startActivityForResult(i, 44);
+                    pickerState("waiting");
                 }
                 catch (Exception e) { callJs("window.addBtnCancel&&addBtnCancel()"); }
             });

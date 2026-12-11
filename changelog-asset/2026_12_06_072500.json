@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Khi app mở trình chọn tệp/ảnh sẽ hiện bottom sheet \"Waiting for response...\" cho tới khi nhận được tệp; nếu trình chọn đóng mà không có tệp thì báo lỗi và có nút \"I understand\" để đóng.",
+      "icon": "hourglass_top"
+    },
+    {
       "content": "Sửa lỗi app đơ khi bấm menu 3 chấm (vòng lặp vô hạn ở phần animation thu về của menu)",
       "icon": "bug_report"
     },
@@ -211,6 +215,10 @@
     }
   ],
   "en": [
+    {
+      "content": "When the app opens a file/image picker, a bottom sheet shows \"Waiting for response...\" until files arrive; if the picker closes with no file, an error appears with an \"I understand\" button.",
+      "icon": "hourglass_top"
+    },
     {
       "content": "Fixed the app freezing when opening the three-dot menu (infinite loop in the menu's close animation)",
       "icon": "bug_report"

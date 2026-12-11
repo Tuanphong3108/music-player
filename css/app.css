@@ -5104,3 +5104,8 @@ html.m-ui body.m-more-closing .top-extra > *:nth-last-child(5) { animation-delay
 
 /* Lớp chuyển cảnh không được chặn thao tác chạm: chạm xuyên xuống trang thật */
 ::view-transition, ::view-transition-group(*), ::view-transition-image-pair(*), ::view-transition-old(*), ::view-transition-new(*) { pointer-events: none; }
+
+/* Picker waiting sheet */
+#share-sheet-btn { font-family: var(--app-font); font-size: calc(14px * var(--font-scale-factor, 1)); font-weight: 700; min-height: 48px; padding: 0 28px; border: 0; border-radius: 24px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); cursor: pointer; margin-top: 4px; transition: border-radius .45s var(--mp-spring-spatial), transform .45s var(--mp-spring-spatial); }
+#share-sheet-btn:active { border-radius: 12px; transform: scale(.97); }
+#share-sheet-btn[hidden] { display: none; }

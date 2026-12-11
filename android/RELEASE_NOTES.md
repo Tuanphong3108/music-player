@@ -1,1 +1,1 @@
-- **Phản hồi rung (haptic) kiểu Material 3 Expressive**: rung nhẹ khi chạm nút, chuyển tab, bật/tắt công tắc (rung riêng cho bật và tắt) và kéo thanh trượt.
+- **Bottom sheet chờ trình chọn tệp/ảnh**: hiện "Waiting for response..." khi picker đang mở; nhận được tệp thì tự đóng, picker đóng mà không có tệp thì báo lỗi kèm nút "I understand".

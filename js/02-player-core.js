@@ -411,7 +411,9 @@
             const map = {
                 locating: ['share.locating', 'Đang xác định vị trí tệp...'],
                 preparing: ['share.preparing', 'Đang chuẩn bị tệp...'],
-                sharing: ['share.sharing', 'Đang chia sẻ...']
+                sharing: ['share.sharing', 'Đang chia sẻ...'],
+                pickerWait: ['picker.waiting', 'Waiting for response...'],
+                pickerError: ['picker.error', 'No file was received from the picker.']
             };
             const item = map[step];
             shareSheetTextEl.textContent = item ? tr2(item[0], item[1]) : String(step || '');
@@ -429,6 +431,29 @@
             shareSheetEl.classList.remove('show');
             shareSheetCloseTimer = setTimeout(() => shareSheetEl.classList.remove('open'), 300);
         }
+        const shareSheetBtnEl = document.getElementById('share-sheet-btn');
+        let pickerSheetActive = false;
+        if (shareSheetBtnEl) shareSheetBtnEl.addEventListener('click', () => { pickerSheetActive = false; shareSheetBtnEl.hidden = true; closeShareSheet(); });
+        // Picker (Android): waiting | done | error
+        window.__onAndroidPicker = function (state) {
+            if (!shareSheetEl) return;
+            const loader = shareSheetEl.querySelector('m3e-loader');
+            if (state === 'waiting') {
+                pickerSheetActive = true;
+                if (shareSheetBtnEl) shareSheetBtnEl.hidden = true;
+                if (loader) loader.style.display = '';
+                openShareSheet('pickerWait');
+            } else if (state === 'error') {
+                pickerSheetActive = true;
+                if (loader) loader.style.display = 'none';
+                setShareSheetStep('pickerError');
+                if (shareSheetBtnEl) { shareSheetBtnEl.textContent = tr2('picker.understand', 'I understand'); shareSheetBtnEl.hidden = false; }
+                openShareSheet('pickerError');
+                try { navigator.vibrate && navigator.vibrate(0); } catch (e) {}
+            } else {
+                if (pickerSheetActive) { pickerSheetActive = false; if (shareSheetBtnEl) shareSheetBtnEl.hidden = true; if (loader) loader.style.display = ''; closeShareSheet(); }
+            }
+        };
         window.__onAndroidShareStatus = function (status) {
             if (!status) return;
             if (status === 'done' || status === 'error') {
