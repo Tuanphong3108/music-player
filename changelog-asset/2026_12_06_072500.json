@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Mini Player ↔ Player: chuyển cảnh liền mạch (bìa album bay từ mini lên, khối điều khiển mở rộng ra và thu ngược về mini khi đóng); menu 3 chấm có animation thu về; bỏ kiểu hiện icon trễ khi mở Player",
+      "icon": "open_in_full"
+    },
+    {
       "content": "Sửa chuyển động: trang/sheet toàn màn hình (Thống kê, Daily Mix, Queue, Cài đặt, sheet bài hát…) dùng lò xo không nảy nên không còn trượt lố sang một bên rồi mới về",
       "icon": "swipe"
     },
@@ -199,6 +203,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Mini Player ↔ Player: seamless container transform (album art flies up from the mini player, controls expand, and collapse back on close); three-dot menu now animates out; removed the delayed icon fade-in when opening the Player",
+      "icon": "open_in_full"
+    },
     {
       "content": "Motion fix: full-screen pages and sheets (Stats, Daily Mix, Queue, Settings, song sheet…) now use a no-overshoot spring, so they no longer slide past and drift back",
       "icon": "swipe"

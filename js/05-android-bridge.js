@@ -443,8 +443,10 @@
                         return true;
                     }
                     if (document.body.classList.contains('m-player-expanded')) {
-                        document.body.classList.remove('m-player-expanded');
-                        if (currentIndex >= 0 && playlist[currentIndex]) document.body.classList.add('m-mini-visible');
+                        (window.__mpMorph || (f => f()))(() => {
+                            document.body.classList.remove('m-player-expanded');
+                            if (currentIndex >= 0 && playlist[currentIndex]) document.body.classList.add('m-mini-visible');
+                        });
                         return true;
                     }
                     if (typeof window.__closeMobilePlDetailIfOpen === 'function' && window.__closeMobilePlDetailIfOpen()) {
@@ -1530,7 +1532,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_12_02_android_only_history_y1z2abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ23456789012345678901234567890123456', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_12_02_android_only_history_y1z2abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ234567890123456789012345678901234567', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}

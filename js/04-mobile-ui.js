@@ -1289,8 +1289,10 @@
             })();
             if (mCollapseBtn) {
                 mCollapseBtn.addEventListener('click', () => {
-                    document.body.classList.remove('m-player-expanded');
-                    if (currentIndex >= 0 && playlist[currentIndex]) document.body.classList.add('m-mini-visible');
+                    (window.__mpMorph || (f => f()))(() => {
+                        document.body.classList.remove('m-player-expanded');
+                        if (currentIndex >= 0 && playlist[currentIndex]) document.body.classList.add('m-mini-visible');
+                    });
                 });
             }
             if (mMiniPrev) mMiniPrev.addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('prev-btn').click(); });
@@ -1349,8 +1351,10 @@
                 mMiniPlayer.addEventListener('touchcancel', endMiniSwipe, { passive: true });
                 mMiniPlayer.addEventListener('click', (e) => {
                     if (swMoved || e.target.closest('.m-mini-btn')) return;
-                    document.body.classList.add('m-player-expanded');
-                    updateFsUI();
+                    (window.__mpMorph || (f => f()))(() => {
+                        document.body.classList.add('m-player-expanded');
+                        updateFsUI();
+                    });
                 });
             }
 
