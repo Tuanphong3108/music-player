@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Trang chính: nút và ô nhập dùng phông Google Sans Flex bo tròn, icon trong nút căn giữa chuẩn.",
+      "icon": "text_fields"
+    },
+    {
       "content": "Getting Started trên máy tính: nút dùng phông Google Sans Flex bo tròn, icon trong nút căn giữa chuẩn.",
       "icon": "smart_button"
     },
@@ -223,6 +227,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Main page: buttons and inputs use the rounded Google Sans Flex font, with icons properly centered.",
+      "icon": "text_fields"
+    },
     {
       "content": "Getting Started on desktop: buttons use the rounded Google Sans Flex font and icons are properly centered.",
       "icon": "smart_button"

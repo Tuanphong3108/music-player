@@ -5113,3 +5113,7 @@ html.m-ui body.m-more-closing .top-extra > *:nth-last-child(5) { animation-delay
 /* Getting Started: iframe phủ kín, tự xử lý safe-area bên trong (không đẩy xuống) */
 #getting-started-overlay { padding: 0 !important; overflow: hidden; }
 #getting-started-overlay > iframe { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+
+/* Phông Flex bo tròn (ROND) toàn app + nút/ô nhập kế thừa phông; icon trong nút căn giữa theo khung 1em */
+body, button, input, select, textarea { font-family: var(--app-font); font-variation-settings: "ROND" 100; }
+button .material-symbols-rounded, .btn-m3 .material-symbols-rounded { display: inline-grid; place-items: center; width: 1em; height: 1em; flex: none; line-height: 1; }
