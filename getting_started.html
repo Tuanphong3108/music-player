@@ -41,9 +41,10 @@
     --surface-3:color-mix(in srgb, var(--surface), var(--on-surface) 15%);
     --bg-grad:radial-gradient(circle at 80% 20%, #2a2140 0%, #141218 60%, #000 100%);
     --font:'Google Sans Flex',sans-serif;
-    --spring:cubic-bezier(.34,1.56,.64,1);
-    --ease-r:cubic-bezier(.2,0,0,1);
-    --ease:cubic-bezier(.2,0,0,1);
+    --spring:linear(0, 0.023, 0.083, 0.169, 0.271, 0.38, 0.489, 0.595, 0.692, 0.779, 0.855, 0.919, 0.971, 1.011, 1.041, 1.062, 1.075, 1.082, 1.083, 1.081, 1.075, 1.068, 1.059, 1.05, 1.041, 1.032, 1.024, 1.017, 1.011, 1.006, 1.002, 0.999, 0.996, 1);
+    --spring-page:linear(0, 0.014, 0.049, 0.098, 0.156, 0.218, 0.283, 0.346, 0.408, 0.467, 0.522, 0.573, 0.62, 0.663, 0.702, 0.737, 0.769, 0.797, 0.822, 0.844, 0.864, 0.881, 0.897, 0.91, 0.922, 0.932, 0.941, 0.949, 0.956, 0.962, 0.967, 0.972, 0.976, 0.979, 0.982, 0.984, 0.987, 0.988, 0.99, 0.991, 1);
+    --ease-r:linear(0, 0.023, 0.083, 0.169, 0.271, 0.38, 0.489, 0.595, 0.692, 0.779, 0.855, 0.919, 0.971, 1.011, 1.041, 1.062, 1.075, 1.082, 1.083, 1.081, 1.075, 1.068, 1.059, 1.05, 1.041, 1.032, 1.024, 1.017, 1.011, 1.006, 1.002, 0.999, 0.996, 1);
+    --ease:linear(0, 0.038, 0.125, 0.232, 0.344, 0.449, 0.545, 0.628, 0.699, 0.758, 0.807, 0.847, 0.879, 0.905, 0.926, 0.942, 0.955, 0.965, 0.973, 0.979, 0.984, 0.988, 0.99, 1);
     --z:1;
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -76,7 +77,7 @@
 
   /* ===== Slides ===== */
   main { position:relative; flex:1; min-height:0; overflow:hidden; }
-  .slide { position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; padding:20px clamp(16px,4vw,40px); display:flex; flex-direction:column; align-items:center; opacity:0; pointer-events:none; transform:translateX(60px) scale(.97); transition:opacity .4s var(--ease), transform .55s var(--spring); }
+  .slide { position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; padding:20px clamp(16px,4vw,40px); display:flex; flex-direction:column; align-items:center; opacity:0; pointer-events:none; transform:translateX(60px) scale(.97); transition:opacity .4s var(--ease), transform .55s var(--spring-page); }
   .slide.active { opacity:1; pointer-events:auto; transform:none; }
   .slide.before { transform:translateX(-60px) scale(.97); }
   .slide-inner { width:100%; max-width:920px; margin:auto 0; display:flex; flex-direction:column; gap:22px; }
@@ -94,7 +95,7 @@
   .hero-icon img { width:60px; height:60px; object-fit:contain; display:block; }
   .hero-icon { width:112px; height:112px; border-radius:36px; background:var(--primary-container); color:var(--on-primary-container); display:grid; place-items:center; font-size:60px; margin:0 auto; animation:float 4s ease-in-out infinite; box-shadow:0 18px 50px color-mix(in srgb, var(--primary) 30%, transparent); }
   @keyframes float { 50% { transform:translateY(-8px) rotate(-3deg); border-radius:44px 30px 44px 30px; } }
-  .lang-label { font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--on-surface-variant); margin-bottom:12px; }
+  .lang-label { font-size:14px; font-weight:800; letter-spacing:.1px; color:var(--on-surface-variant); margin-bottom:12px; }
   .lang-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; max-width:460px; margin:0 auto; }
   .lang-card { border:2px solid transparent; background:var(--surface-1); color:var(--on-surface); font:800 16px var(--font); padding:20px 12px; border-radius:28px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; transition:border-radius .35s var(--ease-r), transform .25s var(--spring), background .2s, border-color .2s; }
   .lang-card small { font-weight:600; font-size:12px; color:var(--on-surface-variant); }
@@ -722,7 +723,7 @@
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition-duration:.01ms !important; } }
 
   /* ===== Intro: hiện lời chào giữa màn hình -> đẩy lên, rồi các UI còn lại trượt vào ===== */
-  header, .stepper, .step-meta, footer, .and-bottom-bar { transition: translate .7s var(--spring), opacity .45s var(--ease); }
+  header, .stepper, .step-meta, footer, .and-bottom-bar { transition: translate .7s var(--spring-page), opacity .45s var(--ease); }
   .and-welcome-head, .slide[data-step="0"] h2 { transition: translate .9s var(--ease); }
   html.gs-intro:not(.gs-ready) .and-welcome-head,
   html.gs-intro:not(.gs-ready) .slide[data-step="0"] h2 { opacity:0; }
@@ -745,6 +746,15 @@
   html:not(.is-android) .slide[data-step="0"] .slide-inner > :nth-child(3) { transition-delay:.2s; }
   html:not(.is-android) .slide[data-step="0"] .slide-inner > :nth-child(4) { transition-delay:.3s; }
   html:not(.is-android) footer { transition-delay:.3s; }
+
+  /* M3E sync: nút 56px pill, đổi hình khi nhấn; bar nổi tôn trọng safe-area */
+  .and-action-btn, .btn { min-height:56px; }
+  .and-action-btn { transition: border-radius .45s var(--spring), transform .45s var(--spring), background .25s var(--ease), color .25s var(--ease), opacity .2s var(--ease); }
+  .and-action-btn:active, .btn:active { border-radius:16px; transform:scale(.97); }
+  .and-fab-next:active { border-radius:16px !important; }
+  .and-skip-link { min-height:48px; }
+  html.is-android .and-bottom-bar { margin-bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--sab, 0px))); }
+  .lang-card:active { border-radius:16px; transform:scale(.97); }
 </style>
 </head>
 <body>
@@ -2254,6 +2264,18 @@
 </script>
 <script>
     try { window.parent.__installCtxMenu(document, 'm3-plain'); } catch (e) {}
+</script>
+<script>
+(function(){
+  function B(){ try { return (window.parent && window.parent.AndroidBridge) || window.AndroidBridge || null; } catch (e) { return null; } }
+  var last = 0;
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') return;
+    if (!e.target.closest || !e.target.closest('button, .lang-card, .sw, .step-pill, .and-theme-card, [role=button]')) return;
+    var t = Date.now(); if (t - last < 40) return; last = t;
+    var b = B(); try { b && typeof b.haptic === 'function' && b.haptic('tick'); } catch (x) {}
+  }, true);
+})();
 </script>
 </body>
 </html>

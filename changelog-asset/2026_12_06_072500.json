@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Màn hình Bắt đầu (Getting Started) đồng bộ Material 3 Expressive: chuyển động lò xo không giật lệch, nút 56px đổi hình khi nhấn, rung khi chạm.",
+      "icon": "waving_hand"
+    },
+    {
       "content": "Khi app mở trình chọn tệp/ảnh sẽ hiện bottom sheet \"Waiting for response...\" cho tới khi nhận được tệp; nếu trình chọn đóng mà không có tệp thì báo lỗi và có nút \"Tôi hiểu\" để đóng.",
       "icon": "hourglass_top"
     },
@@ -215,6 +219,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Getting Started screen synced to Material 3 Expressive: drift-free spring motion, 56px buttons that morph on press, haptics on touch.",
+      "icon": "waving_hand"
+    },
     {
       "content": "When the app opens a file/image picker, a bottom sheet shows \"Waiting for response...\" until files arrive; if the picker closes with no file, an error appears with an \"I understand\" button.",
       "icon": "hourglass_top"
