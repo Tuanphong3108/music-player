@@ -2,7 +2,7 @@
   "date": "2026-12-06",
   "vi": [
     {
-      "content": "Khi app mở trình chọn tệp/ảnh sẽ hiện bottom sheet \"Waiting for response...\" cho tới khi nhận được tệp; nếu trình chọn đóng mà không có tệp thì báo lỗi và có nút \"I understand\" để đóng.",
+      "content": "Khi app mở trình chọn tệp/ảnh sẽ hiện bottom sheet \"Waiting for response...\" cho tới khi nhận được tệp; nếu trình chọn đóng mà không có tệp thì báo lỗi và có nút \"Tôi hiểu\" để đóng.",
       "icon": "hourglass_top"
     },
     {
