@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Sửa lỗi app đơ khi bấm menu 3 chấm (vòng lặp vô hạn ở phần animation thu về của menu)",
+      "icon": "bug_report"
+    },
+    {
       "content": "Chuyển cảnh Mini Player: lớp chuyển cảnh không chặn thao tác chạm nữa và có chốt an toàn tự bỏ qua nếu kẹt",
       "icon": "touch_app"
     },
@@ -207,6 +211,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed the app freezing when opening the three-dot menu (infinite loop in the menu's close animation)",
+      "icon": "bug_report"
+    },
     {
       "content": "Mini Player transition: the transition layer no longer blocks taps and has a safety timeout that skips it if it hangs",
       "icon": "touch_app"

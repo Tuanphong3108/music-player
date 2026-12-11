@@ -24,7 +24,9 @@
     var wasOpen = body.classList.contains('m-more-open'), timer = 0;
     new MutationObserver(function () {
         var open = body.classList.contains('m-more-open');
-        if (open) { body.classList.remove('m-more-closing'); clearTimeout(timer); }
+        // Chỉ chạm vào class khi thật sự đổi trạng thái: classList.add/remove luôn ghi lại thuộc tính -> sẽ kích hoạt lại observer (vòng lặp vô hạn)
+        if (open === wasOpen) return;
+        if (open) { clearTimeout(timer); if (body.classList.contains('m-more-closing')) body.classList.remove('m-more-closing'); }
         else if (wasOpen && !reduce()) {
             body.classList.add('m-more-closing');
             clearTimeout(timer);
