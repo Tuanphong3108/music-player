@@ -1,1 +1,1 @@
-- **Sửa lỗi bàn phím**: bấm vào ô nhập lần đầu sau khi mở app giờ hiện bàn phím ngay (WebView được giữ focus từ đầu và lấy lại khi bị chạm hoặc quay lại app).
+- **Picker**: bấm Huỷ/Back trong trình chọn tệp hoặc ảnh giờ chỉ đóng bottom sheet và quay lại màn hình trước (ví dụ màn sửa), không báo lỗi. Chỉ báo lỗi khi picker trả về mà không có tệp nào.

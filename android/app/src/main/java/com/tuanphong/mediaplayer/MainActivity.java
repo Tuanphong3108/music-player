@@ -3297,7 +3297,8 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         if (req == 43 || req == 44) {
             boolean gotPick = res == RESULT_OK && data != null && (data.getData() != null || data.getClipData() != null);
-            pickerState(gotPick ? "done" : "error");
+            // Người dùng bấm Huỷ/Back trong picker -> chỉ đóng sheet, quay lại màn hình trước; có kết quả OK nhưng rỗng mới báo lỗi
+            pickerState(gotPick || res != RESULT_OK ? "done" : "error");
             if (res != RESULT_OK || data == null) { callJs("window.addBtnCancel&&addBtnCancel()"); }
             else if (req == 44 && data.getData() != null) {
                 takePersistableRwPermission(data.getData(), data);
@@ -3352,7 +3353,7 @@ public class MainActivity extends Activity {
             }
             filePathCb.onReceiveValue(out);
             filePathCb = null;
-            pickerState(out != null && out.length > 0 ? "done" : "error");
+            pickerState((out != null && out.length > 0) || res != RESULT_OK ? "done" : "error");
         } else if (req == REQ_DELETE_MEDIA) {
             synchronized (delDoneKeys) {
                 if (res == RESULT_OK) delDoneKeys.addAll(delPendingKeys); else delFailed += delPendingKeys.size();

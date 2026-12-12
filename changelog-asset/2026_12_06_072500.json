@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Bấm Huỷ trong trình chọn tệp/ảnh giờ quay lại màn hình trước thay vì báo lỗi.",
+      "icon": "undo"
+    },
+    {
       "content": "Các hộp thoại Thông tin khác, Chỉnh sửa bài hát, Xác nhận ghi đè và Phản hồi được làm lại theo Material 3 Expressive: bo 28px, nút pill, chuyển động lò xo.",
       "icon": "dialogs"
     },
@@ -259,6 +263,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Cancelling a file/image picker now returns to the previous screen instead of showing an error.",
+      "icon": "undo"
+    },
     {
       "content": "More info, Edit song, Confirm overwrite and Feedback dialogs redesigned in Material 3 Expressive: 28px corners, pill buttons, spring motion.",
       "icon": "dialogs"
