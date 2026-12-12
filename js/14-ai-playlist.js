@@ -448,9 +448,9 @@
         }).join('');
         const savedTransCount = countSavedTranslations();
         const usageDescHtml = isMobileUi
-            ? (esc(tr('ai.usage_mobile', 'Đã tạo {runs} danh sách phát • Đã lưu {trans} bản dịch lời • Ước tính {tokens} token', { runs: usage.runs, trans: savedTransCount, tokens: usage.tokensEst }))
-                + (usage.lastPlaylist ? esc(tr('ai.usage_mobile_latest', ' • Gần nhất: {name}', { name: usage.lastPlaylist })) : ''))
-            : esc(tr('ai.usage_pc', 'Đã lưu {trans} bản dịch lời bài hát trong ứng dụng • Ước tính {tokens} token', { trans: savedTransCount, tokens: usage.tokensEst }));
+            ? (esc(tr('ai.usage_desc_mobile', 'Đã tạo {runs} danh sách phát • Đã lưu {trans} bản dịch lời • Ước tính {tokens} token', { runs: usage.runs, trans: savedTransCount, tokens: usage.tokensEst }))
+                + (usage.lastPlaylist ? esc(tr('ai.usage_desc_mobile_latest', ' • Gần nhất: {name}', { name: usage.lastPlaylist })) : ''))
+            : esc(tr('ai.usage_desc_pc', 'Đã lưu {trans} bản dịch lời bài hát trong ứng dụng • Ước tính {tokens} token', { trans: savedTransCount, tokens: usage.tokensEst }));
 
         host.innerHTML = `
           ${pendingOpenLabAfterSetup ? `<div class="ai-sr ai-sr-banner ai-mobile-only">

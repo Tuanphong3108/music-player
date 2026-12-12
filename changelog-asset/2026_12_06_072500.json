@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Sửa tiêu đề mục \"Mức sử dụng AI\" bị hiện nhầm thành câu mô tả có {trans}, {tokens}.",
+      "icon": "bug_report"
+    },
+    {
       "content": "Bấm Hủy ở hộp thoại \"Overwrite the original file?\" giờ quay lại màn hình sửa metadata thay vì báo lỗi.",
       "icon": "undo"
     },
@@ -267,6 +271,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed the \"AI Usage Report\" heading wrongly showing the description with raw {trans} and {tokens}.",
+      "icon": "bug_report"
+    },
     {
       "content": "Cancel in the \"Overwrite the original file?\" dialog now returns to the metadata editor instead of showing an error.",
       "icon": "undo"
