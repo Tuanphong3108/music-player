@@ -2,7 +2,7 @@
   "date": "2026-12-06",
   "vi": [
     {
-      "content": "Sửa đuôi thanh tua dạng sóng: sóng chạm sát con trỏ và thu biên độ dần về đường giữa, giống ChromeOS",
+      "content": "Sửa thanh tua dạng sóng: sóng chạm sát con trỏ, đuôi nhấp nhô theo pha (không cố định một điểm) giống ChromeOS",
       "icon": "waves"
     },
     {
@@ -276,7 +276,7 @@
   ],
   "en": [
     {
-      "content": "Fixed the seek wave tail: the wave now meets the thumb and tapers to the centre line, like ChromeOS",
+      "content": "Fixed the seek wave: it meets the thumb and the tail bobs with the wave phase instead of being pinned, like ChromeOS",
       "icon": "waves"
     },
     {

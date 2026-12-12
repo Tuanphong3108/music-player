@@ -200,22 +200,17 @@
                         ctx.strokeStyle = colV; ctx.beginPath(); ctx.moveTo(tx, cy); ctx.lineTo(W - STROKE / 2, cy); ctx.stroke();
                         ctx.fillStyle = colP; ctx.beginPath(); ctx.arc(W - STROKE / 2, cy, DOT / 2, 0, Math.PI * 2); ctx.fill();
                     }
-                    // Đuôi sóng (theo ChromeOS): chạm sát con trỏ, biên độ thu dần về đường giữa trong ~14dp cuối nên không kết thúc ở đỉnh/đáy
+                    // Sóng (theo ChromeOS): sin thuần cắt hai đầu, không thu biên độ; đuôi chạm sát con trỏ và nhấp nhô theo pha
                     const xe = x - tw / 2 + 1;
                     if (xe > STROKE / 2) {
                         ctx.strokeStyle = colP; ctx.beginPath();
-                        const a = AMP * amp, TAPER = 14;
-                        const ease = t => t * t * (3 - 2 * t);
-                        const yAt = px => {
-                            const edge = Math.min(1, (px - STROKE / 2) / 10);
-                            const tail = Math.min(1, Math.max(0, (xe - px) / TAPER));
-                            return cy + Math.sin((px / WL) * Math.PI * 2 + phase) * a * ease(edge) * ease(tail);
-                        };
+                        const a = AMP * amp;
+                        const yAt = px => cy + Math.sin((px / WL) * Math.PI * 2 + phase) * a;
                         for (let px = STROKE / 2; px <= xe; px += 1.5) {
                             const y = yAt(px);
                             if (px === STROKE / 2) ctx.moveTo(px, y); else ctx.lineTo(px, y);
                         }
-                        ctx.lineTo(xe, cy); ctx.stroke();
+                        ctx.lineTo(xe, yAt(xe)); ctx.stroke();
                     }
                 }
                 function stopRaf() {
