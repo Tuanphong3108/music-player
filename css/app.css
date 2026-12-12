@@ -5124,3 +5124,6 @@ md-dialog, md-menu, md-menu-item, md-filled-button, md-outlined-button, md-text-
 
 /* Icon trong md-*-button (slot=icon): căn giữa dọc theo chữ */
 :is(md-filled-button, md-outlined-button, md-text-button, md-filled-tonal-button, md-fab, md-icon-button) > .material-symbols-rounded { display: inline-grid; place-items: center; width: 1em; height: 1em; line-height: 1; vertical-align: middle; }
+
+/* Hàng tab thư viện cuộn ngang tràn hết chiều rộng màn hình (không bị cắt cứng ở lề 12px) */
+html.m-ui .m-lib-tabs { margin-inline: -12px; padding-inline: 12px; scroll-padding-inline: 12px; }
