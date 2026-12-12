@@ -307,6 +307,15 @@
                     // Dialog của Material Web (md-dialog) nằm trong top layer nên luôn nằm trên mọi thứ khác -> đóng trước
                     const mdTop = window.__mdTopDialog && window.__mdTopDialog();
                     if (mdTop) { try { mdTop.close(); } catch (e) { mdTop.open = false; } return true; }
+                    // Sửa Thumbnail: đóng lớp trên cùng trước (xác nhận lưu -> cắt/xoay -> trình sửa thumbnail), dùng đúng nút Huỷ/Đóng của từng lớp
+                    for (const [mid, bid] of [['save-thumb-confirm-modal', 'btn-save-thumb-cancel'], ['crop-rotate-modal', 'btn-crop-cancel'], ['thumbnail-editor-modal', 'thumb-editor-close']]) {
+                        const m = document.getElementById(mid);
+                        if (m && m.classList.contains('open')) {
+                            const bb = document.getElementById(bid);
+                            if (bb) bb.click(); else m.classList.remove('open');
+                            return true;
+                        }
+                    }
                     // Hộp thoại xác nhận ghi đè metadata nổi trên iframe -> hủy đúng luồng để iframe thoát trạng thái đang lưu
                     const confirmOv = document.getElementById('confirm-overwrite-modal');
                     if (confirmOv && confirmOv.classList.contains('open')) {
@@ -1532,7 +1541,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_12_02_android_only_history_y1z2abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ23456789012345678901234567890123456789abcdefghijk', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_12_02_android_only_history_y1z2abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ23456789012345678901234567890123456789abcdefghijkl', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
