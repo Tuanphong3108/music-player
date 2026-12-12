@@ -40,3 +40,45 @@
     ['loadedmetadata', 'play', 'emptied'].forEach(ev => { try { audio.addEventListener(ev, syncBtn); } catch (e) {} });
     syncBtn();
 })();
+
+
+// ===== Trái tim đỏ ở góc dưới bên phải ảnh bìa của bài đã thích (danh sách thư viện, Queue, thẻ Trang chủ) =====
+(function () {
+    const keyOf = (t) => (t && (t.nativeLocation || t.rawName || t.name || '')).toLowerCase();
+    const ART_SEL = '.m-lib-art, .q-numart';
+    function rowKey(row) {
+        if (row.dataset && row.dataset.tid) return row.dataset.tid;
+        if (row.classList.contains('song-item') && row.dataset.index != null && typeof playlist !== 'undefined') return keyOf(playlist[+row.dataset.index]);
+        return '';
+    }
+    function decorate(row) {
+        const art = row.querySelector(ART_SEL);
+        if (!art) return;
+        const k = rowKey(row);
+        const liked = !!k && !!(window.__isLiked && window.__isLiked({ name: k, rawName: k, nativeLocation: k }));
+        const has = art.querySelector(':scope > .liked-badge');
+        if (liked && !has) {
+            const b = document.createElement('span');
+            b.className = 'liked-badge material-symbols-rounded';
+            b.setAttribute('aria-hidden', 'true');
+            b.textContent = 'favorite';
+            art.appendChild(b);
+        } else if (!liked && has) has.remove();
+    }
+    const ROW_SEL = '.m-lib-item[data-tid], .song-item[data-index]';
+    function decorateAll() { document.querySelectorAll(ROW_SEL).forEach(decorate); }
+    const pending = new Set(); let raf = 0;
+    function queue(row) { pending.add(row); if (!raf) raf = requestAnimationFrame(() => { raf = 0; pending.forEach((r) => { if (r.isConnected) decorate(r); }); pending.clear(); }); }
+    new MutationObserver((list) => {
+        for (const m of list) {
+            m.addedNodes.forEach((n) => {
+                if (n.nodeType !== 1 || (n.classList && n.classList.contains('liked-badge'))) return;
+                const r = n.closest && n.closest(ROW_SEL);
+                if (r) queue(r);
+                else if (n.querySelectorAll) n.querySelectorAll(ROW_SEL).forEach(queue);
+            });
+        }
+    }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('mp-liked-changed', decorateAll);
+    decorateAll();
+})();

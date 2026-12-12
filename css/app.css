@@ -5127,3 +5127,7 @@ md-dialog, md-menu, md-menu-item, md-filled-button, md-outlined-button, md-text-
 
 /* Hàng tab thư viện cuộn ngang tràn hết chiều rộng màn hình (không bị cắt cứng ở lề 12px) */
 html.m-ui .m-lib-tabs { margin-inline: -12px; padding-inline: 12px; scroll-padding-inline: 12px; }
+
+/* Trái tim đỏ của bài đã thích: góc dưới bên phải ảnh bìa */
+.liked-badge { position: absolute; right: 2px; bottom: 2px; width: 18px; height: 18px; display: grid; place-items: center; font-size: 13px; line-height: 1; color: #ff3b57; font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20; background: color-mix(in srgb, var(--md-sys-color-surface, #111) 78%, transparent); border-radius: 50%; pointer-events: none; z-index: 2; box-shadow: 0 0 0 1px color-mix(in srgb, var(--md-sys-color-surface, #111) 40%, transparent); }
+.q-numart { position: relative; }

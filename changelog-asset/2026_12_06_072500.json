@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Bài được yêu thích giờ có thêm trái tim đỏ ở góc dưới bên phải ảnh bìa trong danh sách.",
+      "icon": "favorite"
+    },
+    {
       "content": "Bottom sheet báo lỗi của trình chọn tệp giờ đóng được bằng nút/cử chỉ Back.",
       "icon": "arrow_back"
     },
@@ -251,6 +255,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Liked songs now show a red heart at the bottom-right of their album art in lists.",
+      "icon": "favorite"
+    },
     {
       "content": "The picker error bottom sheet can now be dismissed with Back.",
       "icon": "arrow_back"
