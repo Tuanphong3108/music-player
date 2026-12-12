@@ -55,7 +55,9 @@
         const art = row.querySelector(ART_SEL);
         if (!art) return;
         const k = rowKey(row);
-        const liked = !!k && !!(window.__isLiked && window.__isLiked({ name: k, rawName: k, nativeLocation: k }));
+        // Tab Yêu thích đã có trái tim ở bên phải mỗi dòng -> không thêm trái tim ở ảnh bìa (tránh trùng)
+        const dup = !!row.querySelector('[aria-label="Unlike"]');
+        const liked = !dup && !!k && !!(window.__isLiked && window.__isLiked({ name: k, rawName: k, nativeLocation: k }));
         const has = art.querySelector(':scope > .liked-badge');
         if (liked && !has) {
             const b = document.createElement('span');
