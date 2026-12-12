@@ -2507,6 +2507,15 @@
               return;
             }
 
+            if (d === 'cancelSave') {
+              // Người dùng bấm Huỷ ở hộp thoại ghi đè: tắt màn hình đang lưu, giữ nguyên form để sửa tiếp
+              document.getElementById('savingScreen').classList.remove('active');
+              document.getElementById('mainContent').style.display = '';
+              document.getElementById('actionBar').style.display = '';
+              document.getElementById('topbarEl').style.display = '';
+              return;
+            }
+
             if (d === 'fail') {
               document.getElementById('savingScreen').classList.remove('active');
               document.getElementById('overlayFail').classList.remove('hidden');

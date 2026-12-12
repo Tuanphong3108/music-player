@@ -904,7 +904,7 @@
 
         document.getElementById('confirm-overwrite-cancel').addEventListener('click', () => {
             confirmOverwriteModal.classList.remove('open');
-            metadataIframe.contentWindow.postMessage('fail', '*');
+            metadataIframe.contentWindow.postMessage('cancelSave', '*');
             pendingMetadata = null;
         });
 

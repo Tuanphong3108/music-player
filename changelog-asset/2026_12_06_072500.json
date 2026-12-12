@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Bấm Hủy ở hộp thoại \"Overwrite the original file?\" giờ quay lại màn hình sửa metadata thay vì báo lỗi.",
+      "icon": "undo"
+    },
+    {
       "content": "Bấm Huỷ trong trình chọn tệp/ảnh giờ quay lại màn hình trước thay vì báo lỗi.",
       "icon": "undo"
     },
@@ -263,6 +267,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Cancel in the \"Overwrite the original file?\" dialog now returns to the metadata editor instead of showing an error.",
+      "icon": "undo"
+    },
     {
       "content": "Cancelling a file/image picker now returns to the previous screen instead of showing an error.",
       "icon": "undo"
