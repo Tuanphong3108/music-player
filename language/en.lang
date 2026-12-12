@@ -110,7 +110,7 @@ editoptions.warning=This is an experimental feature, please back up your music f
 metaeditor.timeout_title=Could not load the editor
 
 ## --- Overwrite confirmation dialog ---
-confirmoverwrite.title=⚠ Overwrite the original file?
+confirmoverwrite.title=Overwrite the original file?
 confirmoverwrite.body=The system will overwrite new ID3 Metadata tag data into this music file.
 confirmoverwrite.field_title=Title: 
 confirmoverwrite.field_artist=Artist: 

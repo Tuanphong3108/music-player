@@ -110,7 +110,7 @@ editoptions.warning=Tính năng này là tính năng thử nghiệm, vui lòng s
 metaeditor.timeout_title=Không thể tải trình chỉnh sửa
 
 ## --- Dialog xác nhận ghi đè ---
-confirmoverwrite.title=⚠ Bạn có chắc muốn ghi đè?
+confirmoverwrite.title=Bạn có chắc muốn ghi đè?
 confirmoverwrite.body=Hệ thống sẽ tiến hành ghi đè dữ liệu thẻ ID3 Metadata mới vào tệp tin âm nhạc này.
 confirmoverwrite.field_title=Tên: 
 confirmoverwrite.field_artist=Nghệ sĩ: 
