@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Bottom sheet báo lỗi của trình chọn tệp giờ đóng được bằng nút/cử chỉ Back.",
+      "icon": "arrow_back"
+    },
+    {
       "content": "Nút/cử chỉ Back giờ đóng được hộp thoại Sửa Thumbnail (cả lớp cắt/xoay và xác nhận lưu).",
       "icon": "arrow_back"
     },
@@ -247,6 +251,10 @@
     }
   ],
   "en": [
+    {
+      "content": "The picker error bottom sheet can now be dismissed with Back.",
+      "icon": "arrow_back"
+    },
     {
       "content": "Back now closes the Edit Thumbnail dialog (including the crop/rotate and save-confirm layers).",
       "icon": "arrow_back"

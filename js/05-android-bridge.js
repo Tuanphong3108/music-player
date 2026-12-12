@@ -294,6 +294,9 @@
                     };
                     const shareSheet = document.getElementById('share-sheet');
                     if (shareSheet && (shareSheet.classList.contains('open') || shareSheet.classList.contains('show'))) {
+                        // Sheet lỗi của picker (có nút "I understand"): Back = bấm nút đó
+                        const pickBtn = document.getElementById('share-sheet-btn');
+                        if (pickBtn && !pickBtn.hidden) { pickBtn.click(); return true; }
                         if (isElShown(shareSheet)) return true;
                         shareSheet.classList.remove('open', 'show');
                     }
@@ -1541,7 +1544,7 @@
                 if (ev && ev.data && ev.data.type === 'SW_UPDATED') triggerSwReload();
             });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=2026_12_02_android_only_history_y1z2abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ23456789012345678901234567890123456789abcdefghijkl', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js?v=2026_12_02_android_only_history_y1z2abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ23456789012345678901234567890123456789abcdefghijklm', { updateViaCache: 'none' })
                     .then(registration => {
                         console.log('SW Registered with scope:', registration.scope);
                         try { registration.update(); } catch (e) {}
