@@ -223,6 +223,18 @@
         }
     }
     let libScanFinished = false;
+    // Đã khôi phục sớm (song song với quét): quét xong thì nhập nốt các tệp còn thiếu và dựng lại hàng đợi đầy đủ (bài tạm được thay bằng bài thật)
+    async function reconcileAfterScan() {
+        try {
+            if (window.__externalOpenActive) return;
+            await importMissingSavedPaths(window.__nativeBoot, window.__nativeBootQueue);
+            const bq = window.__nativeBootQueue;
+            if (bq) { if (!applyNativeQueue(bq)) { qDone = false; restoreQueue(); } }
+            else { qDone = false; restoreQueue(); }
+            if (typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
+        } catch (e) {}
+        finally { qArmed = true; }
+    }
     (function () {
         const o = window.__onAndroidLibraryScanDone;
         window.__onAndroidLibraryScanDone = function (count, missingPerm) {
@@ -234,7 +246,8 @@
                 setTimeout(() => {
                     window.__plDefer = false;
                     if (typeof window.__plFlush === 'function') window.__plFlush();
-                    if (!trackDone && !window.__externalOpenActive) tryRestore(false);
+                    if (earlyRestored) reconcileAfterScan();
+                    else if (!trackDone && !window.__externalOpenActive) tryRestore(false);
                     else restoreQueue();
                     if (typeof window.__refreshMobileLibraryViews === 'function') window.__refreshMobileLibraryViews();
                 }, 220);
@@ -388,6 +401,7 @@
         } catch (e) {}
     }
 
+    let earlyRestored = false;
     function tryRestore(forceNow) {
         if (window.__externalOpenActive) { trackDone = true; armed = true; return true; }
         if (!saved && !(card && card.key) && !window.__nativeBoot && !(window.AndroidBridge && typeof window.AndroidBridge.nativeAudioQueueState === 'function')) return true;
@@ -396,7 +410,11 @@
         if (touched || (typeof currentIndex !== 'undefined' && currentIndex >= 0)) { trackDone = true; return true; }
         if (typeof playlist === 'undefined') return false;
         // Bước 1: Đợi load xong toàn bộ thư viện / playlist trước rồi mới khôi phục hàng đợi và chọn bài (trừ khi người dùng chủ động bấm Play sớm)
+        // Chế độ 'early': chạy song song với quét thư viện (không đợi quét xong) - dùng bài tạm (stub) dựng từ thông tin native/thẻ đã lưu
+        const early = forceNow === 'early';
         if (!forceNow && (!libScanFinished || window.__ingestBusy > 0)) return false;
+        if (early && libScanFinished) return tryRestore(false);
+        if (early) earlyRestored = true;
 
         // Bước 2: Request khung app lấy trạng thái + hàng đợi (live trước, không có thì lấy bản lưu SharedPreferences)
         let boot = window.__nativeBoot || null;
@@ -448,16 +466,21 @@
         (async () => {
             try {
                 // Bước 2.5: Nếu có bài đã lưu đường dẫn tệp (/storage/... hoặc content://...) chưa có trong thư viện quét -> import trực tiếp từ native trước khi dựng hàng đợi
-                await importMissingSavedPaths(boot, bootQ);
+                if (!early) await importMissingSavedPaths(boot, bootQ);
                 // Bước 3: Nhập lại playlist tạm (kèm đúng thứ tự Shuffle nếu bật) và đợi DOM playlist dựng xong hẳn
-                if (bootQ) {
+                // (early: bỏ qua, hàng đợi đầy đủ được dựng lại ngay khi quét xong - xem reconcileAfterScan)
+                if (early) {
+                    // giữ __plDefer để không dựng danh sách phát khi thư viện còn đang nạp
+                } else if (bootQ) {
                     applyNativeQueue(bootQ);
                 } else {
                     restoreQueue();
                 }
-                window.__plDefer = false;
-                window.__plDirty = false;
-                if (typeof updatePlaylistUI === 'function') updatePlaylistUI();
+                if (!early) {
+                    window.__plDefer = false;
+                    window.__plDirty = false;
+                    if (typeof updatePlaylistUI === 'function') updatePlaylistUI();
+                }
                 await waitFrames();
                 await waitMs(120);
 
@@ -552,6 +575,7 @@
                         let k = 0;
                         const iv2 = setInterval(() => {
                             k++;
+                            if (!libScanFinished && k <= 70) return;
                             try { applyNativeQueue(bootQ); } catch (e) {}
                             if ((!(window.__ingestBusy > 0) && k > 3) || k > 70) clearInterval(iv2);
                         }, 1500);
@@ -577,7 +601,7 @@
                 prioritizeTrack(idx);
                 applyPanels();
                 navApplied = false; applyNav();
-                if (typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
+                if (!(early && stubbed) && typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
                 if (typeof window.__syncMobileMiniPlayer === 'function') window.__syncMobileMiniPlayer();
                 armed = true;
                 // Người dùng đã bấm Play lúc đang khôi phục: phát tiếp từ đúng vị trí vừa tua
@@ -611,6 +635,11 @@
         try { audio.addEventListener('play', guard); audio.addEventListener('playing', guard); } catch (e) {}
     }
     window.__armBootPauseGuard = armBootPauseGuard;
+
+    // Khởi động khôi phục SONG SONG với quét thư viện (Android): không đợi quét xong mới hiện lại bài đang phát
+    if (window.AndroidBridge && !hasExtLaunch) {
+        setTimeout(() => { if (!trackDone && !libScanFinished && !window.__externalOpenActive) { try { tryRestore('early'); } catch (e) {} } }, 300);
+    }
 
     window.__hasPendingRestore = function () {
         if (window.__externalOpenActive || trackDone) return false;

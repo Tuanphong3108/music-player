@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Khôi phục bài đang phát chạy song song với quét thư viện: không đợi quét xong, hiện lại bài và vị trí ngay khi mở app; quét xong thì tự dựng lại hàng đợi đầy đủ",
+      "icon": "bolt"
+    },
+    {
       "content": "Không còn bị đóng đột ngột khi hệ thống thu hồi WebView lúc đang phát nhạc ở nền: nhạc vẫn phát, giao diện tự dựng lại khi quay về app",
       "icon": "memory"
     },
@@ -279,6 +283,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Playback restore now runs in parallel with the library scan: the track and position come back right away, and the full queue is rebuilt once the scan finishes",
+      "icon": "bolt"
+    },
     {
       "content": "No more abrupt app close when the system reclaims the WebView while music plays in the background: playback continues and the UI rebuilds on return",
       "icon": "memory"
