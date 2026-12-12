@@ -1,1 +1,1 @@
-- **Picker**: bấm Huỷ/Back trong trình chọn tệp hoặc ảnh giờ chỉ đóng bottom sheet và quay lại màn hình trước (ví dụ màn sửa), không báo lỗi. Chỉ báo lỗi khi picker trả về mà không có tệp nào.
+- **Ổn định**: khi đang phát nhạc ở nền mà hệ thống thu hồi tiến trình WebView vì thiếu RAM, app không còn tự huỷ cả ứng dụng và hiện "Ứng dụng vừa bị đóng đột ngột" nữa. Nhạc vẫn tiếp tục phát, giao diện được dựng lại sạch khi bạn quay lại app.

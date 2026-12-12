@@ -464,6 +464,19 @@ public class MainActivity extends Activity {
                 }
                 String detailMsg = (didCrash ? "WebView renderer crashed" : "WebView renderer killed by OS (low memory/background)")
                         + (prio >= 0 ? " (priority=" + prio + ")" : "");
+                if (appLeftHome && !didCrash && NativeAudio.active()) {
+                    // Đang phát nhạc ở nền (âm thanh chạy bằng native + dịch vụ foreground) mà hệ thống chỉ thu hồi tiến trình WebView vì thiếu RAM:
+                    // không tự huỷ cả app nữa (nhạc không bị ngắt, không hiện lỗi). Bỏ WebView cũ, lần quay lại app sẽ dựng lại sạch.
+                    pageReady = false;
+                    pageResponded = false;
+                    pingHandler.removeCallbacks(loadTimeoutRunnable);
+                    pingHandler.removeCallbacks(pingTimeoutRunnable);
+                    destroyWebViewForSelfDestruct();
+                    autoRecoveries = 0;
+                    keepPlaybackOnRecreate = true;
+                    if (!isFinishing() && !isDestroyed()) pingHandler.post(() -> { try { recreate(); } catch (Throwable ignored) {} });
+                    return true;
+                }
                 if (appLeftHome) {
                     // Đang chạy ở nền mà WebView bị sập/kill -> BOOM tự hủy toàn bộ để lần mở sau tải sạch và hiện mã lỗi
                     triggerBackgroundSelfDestruct(MainActivity.this,
