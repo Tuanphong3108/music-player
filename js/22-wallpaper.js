@@ -44,7 +44,7 @@
     };
 
     // ---- lớp hình nền ----
-    let layer = null, url = null, curBlob = null, hasImg = false;
+    let layer = null, wpImg = null, url = null, curBlob = null, hasImg = false;
     const opacity = () => { const v = parseInt(ls.get(K_OP), 10); return isNaN(v) ? 60 : Math.min(100, Math.max(0, v)); };
     const blur = () => { const v = parseInt(ls.get(K_BL), 10); return isNaN(v) ? 0 : Math.min(100, Math.max(0, v)); };
     function applyBlur(p) {
@@ -59,6 +59,11 @@
         layer = document.createElement('div');
         layer.id = 'custom-wallpaper';
         layer.setAttribute('aria-hidden', 'true');
+        wpImg = document.createElement('img');
+        wpImg.className = 'wp-img';
+        wpImg.alt = '';
+        wpImg.decoding = 'async';
+        layer.appendChild(wpImg);
         const amb = document.querySelector('.ambient-bg');
         if (amb && amb.parentNode) amb.parentNode.insertBefore(layer, amb.nextSibling); else document.body.insertBefore(layer, document.body.firstChild);
         return layer;
@@ -69,7 +74,17 @@
         url = blob ? URL.createObjectURL(blob) : null;
         hasImg = !!blob;
         const l = ensureLayer();
-        l.style.backgroundImage = url ? `url("${url}")` : '';
+        l.style.backgroundImage = '';
+        l.dataset.wpSrc = url || '';
+        if (wpImg) {
+            if (url) {
+                wpImg.src = url;
+                wpImg.style.display = 'block';
+            } else {
+                wpImg.removeAttribute('src');
+                wpImg.style.display = 'none';
+            }
+        }
         l.style.opacity = hasImg ? String(opacity() / 100) : '0';
         applyBlur(blur());
         document.documentElement.classList.toggle('has-wallpaper', hasImg);
@@ -128,15 +143,21 @@
     // ---- xử lý ảnh tải lên ----
     async function toBlob(file) {
         const gif = await isGifBlob(file);
+        if (gif) {
+            const buf = await file.arrayBuffer();
+            const blob = new Blob([buf], { type: 'image/gif' });
+            await new Promise((resolve, reject) => {
+                const u = URL.createObjectURL(blob), img = new Image();
+                img.onload = () => { URL.revokeObjectURL(u); resolve(); };
+                img.onerror = () => { URL.revokeObjectURL(u); reject(new Error('decode')); };
+                img.src = u;
+            });
+            return blob;
+        }
         return new Promise((resolve, reject) => {
             const u = URL.createObjectURL(file), img = new Image();
             img.onload = () => {
                 try {
-                    if (gif) {
-                        URL.revokeObjectURL(u);
-                        resolve(file.type === 'image/gif' ? file : new Blob([file], { type: 'image/gif' }));
-                        return;
-                    }
                     const r = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
                     const w = Math.max(1, Math.round(img.naturalWidth * r)), h = Math.max(1, Math.round(img.naturalHeight * r));
                     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
