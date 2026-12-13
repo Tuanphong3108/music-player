@@ -168,12 +168,13 @@
     }, true);
 
     document.addEventListener('scroll', function () {
-        if (down) cancelDown();
+        if (down && !down.up) cancelDown();
     }, true);
 
     document.addEventListener('pointerup', function (e) {
         if (!down || e.pointerId !== down.id) return;
         var d = down;
+        d.up = true;
         clearTimeout(d.delayTimer);
         if (d.moved) { down = null; return; }
         if (d.active) {
@@ -189,6 +190,12 @@
         cancelDown();
     }, true);
 
+    function findReplacement(key) {
+        if (!key) return null;
+        var attr = key.charAt(0) === 'r' ? '[data-st-range="' + key.slice(2) + '"]' : '[data-mlib="' + key.slice(2) + '"]';
+        return document.querySelector(attr);
+    }
+
     document.addEventListener('click', function (e) {
         if (!e.isTrusted) return;
         var el = e.target.closest && e.target.closest(SEL);
@@ -199,23 +206,29 @@
             clearTimeout(d.cleanupTimer);
             down = null;
             if (d.moved) return;
+            var target = el.isConnected ? el : findReplacement(d.key);
+            if (!target) return;
             if (!d.active) {
                 var now = performance.now();
-                applyPress(el, false);
-                scheduleRelease(el, now);
+                if (target !== el) {
+                    // Chip thống kê vừa bị dựng lại sau chạm nhanh: cho 1 frame trạng thái nghỉ rồi mới phình & thu
+                    requestAnimationFrame(function () {
+                        applyPress(target, false);
+                        scheduleRelease(target, now);
+                    });
+                } else {
+                    applyPress(target, false);
+                    scheduleRelease(target, now);
+                }
                 return;
             }
-            // Chip thống kê bị dựng lại ngay khi bấm: áp hiệu ứng thu về cho nút mới cùng khoá
-            if (!d.el.isConnected && d.key) {
-                var attr = d.key.charAt(0) === 'r' ? '[data-st-range="' + d.key.slice(2) + '"]' : '[data-mlib="' + d.key.slice(2) + '"]';
-                var n = document.querySelector(attr);
-                if (n) {
-                    applyPress(n, true);
-                    requestAnimationFrame(function () {
-                        clearTimeout(relTimer);
-                        relTimer = setTimeout(function () { clearPress(n); }, Math.max(30, MIN_MS - (performance.now() - d.t0)));
-                    });
-                }
+            // Chip thống kê bị dựng lại khi đang nhấn giữ: giữ nguyên độ phình rồi thu về
+            if (target !== el) {
+                applyPress(target, true);
+                requestAnimationFrame(function () {
+                    clearTimeout(relTimer);
+                    relTimer = setTimeout(function () { clearPress(target); }, Math.max(30, MIN_MS - (performance.now() - d.t0)));
+                });
             }
             return;
         }
