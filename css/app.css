@@ -5165,3 +5165,35 @@ html.m-ui .m-lib-tabs { margin-inline: -12px; padding-inline: 12px; scroll-paddi
 html.m-ui :is(#more-info-modal, #edit-options-modal, #confirm-overwrite-modal) .cl-dialog { transition: transform .5s var(--mp-spring-page), opacity .25s var(--mp-spring-effects); }
 #confirm-overwrite-cancel, #confirm-overwrite-save { white-space: nowrap; flex: none; width: auto !important; min-width: 0; }
 #confirm-overwrite-modal #overwrite-details-lyric { background: var(--md-sys-color-surface-container-low, var(--md-sys-color-surface)) !important; border: 0 !important; border-radius: 16px !important; padding: 12px !important; font-family: var(--app-font); }
+
+/* ===== Hỗ trợ tiếp cận (accessibility-skills: keyboard, color-contrast, touch-pointer, user-personalization) ===== */
+.a11y-sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* Focus bàn phím luôn thấy rõ (chỉ hiện khi dùng bàn phím, không ảnh hưởng thao tác chạm) */
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex="0"]:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px;
+}
+html[data-a11y-cues] :is(button, a, [role="button"], [tabindex="0"], summary):focus-visible { outline-width: 4px; outline-offset: 3px; }
+html[data-a11y-cues] a { text-decoration: underline; text-decoration-thickness: 0.12em; text-underline-offset: 0.18em; }
+html[data-a11y-cues] md-switch { --md-switch-track-outline-width: 2px; --md-switch-selected-track-outline-width: 2px; --md-switch-track-outline-color: var(--md-sys-color-outline); --md-switch-selected-track-outline-color: var(--md-sys-color-primary); }
+html[data-a11y-cues] :is(.st-tab.active, .m-lib-tab.active, .m-lib-tab[aria-selected="true"], .st-m-card:focus-visible) { font-weight: 800; }
+html[data-a11y-cues] :is(.m-lib-item, .song-item, .playlist-card):focus-visible { outline-width: 4px; }
+
+/* Tương phản cao hơn: tăng viền, chữ phụ, chữ mờ; vẫn giữ hệ màu của app */
+html[data-a11y-contrast="more"] {
+    --playlist-border: color-mix(in srgb, var(--md-sys-color-on-surface) 55%, transparent);
+    --md-sys-color-on-surface-variant: var(--md-sys-color-on-surface);
+    --md-sys-color-outline: color-mix(in srgb, var(--md-sys-color-on-surface) 88%, var(--md-sys-color-surface));
+    --lyric-text: rgba(255, 255, 255, 0.72);
+}
+html[data-a11y-contrast="more"].theme-light, html[data-a11y-contrast="more"].theme-light body { --lyric-text: rgba(0, 0, 0, 0.7); }
+html[data-a11y-contrast="more"] :is([style*="opacity: 0.4"], [style*="opacity:0.4"], [style*="opacity: 0.5"], [style*="opacity:0.5"], [style*="opacity: 0.6"], [style*="opacity:0.6"], [style*="opacity: 0.65"], [style*="opacity: 0.7"], [style*="opacity:0.7"]) { opacity: 0.92 !important; }
+html[data-a11y-contrast="more"] :is(button, a, [role="button"], [tabindex="0"], summary):focus-visible { outline-width: 3px; }
+@media (forced-colors: active) {
+    .a11y-sr-only { forced-color-adjust: auto; }
+    button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 3px solid Highlight; }
+}
+
+/* Vùng chạm lớn hơn: nút chỉ có biểu tượng tối thiểu ~48px (đệm nằm trên chính phần tử tương tác) */
+html[data-a11y-targets] :is(.icon-btn, md-icon-button, md-filled-icon-button, md-filled-tonal-icon-button, md-outlined-icon-button) { min-width: 48px; min-height: 48px; --md-icon-button-state-layer-width: 48px; --md-icon-button-state-layer-height: 48px; }
+html[data-a11y-targets] :is(button, [role="button"]):not(.st-tab):not(.st-m-card):not(.m-lib-tab):not(.m-lib-item):not(.song-item):not(.lang-card):not(.and-theme-card):not(.set-card):not(.and-perm-item) { min-height: 44px; }
+html[data-a11y-targets] :is(.icon-btn, button[aria-label]:not([class*="m-lib"])) { min-width: 44px; }

@@ -298,6 +298,7 @@
                     <button class="st-tab" data-tab="lyrics"><span class="material-symbols-rounded">lyrics</span><span data-i18n="settings.cat_lyrics">Lyric</span></button>
                     <button class="st-tab" data-tab="mixer"><span class="material-symbols-rounded">equalizer</span><span data-i18n="settings.cat_mixer">Bộ trộn âm thanh</span></button>
                     <button class="st-tab" data-tab="performance"><span class="material-symbols-rounded">speed</span><span data-i18n="settings.cat_performance">Hiệu năng & hiệu ứng</span></button>
+                    <button class="st-tab" data-tab="a11y"><span class="material-symbols-rounded">accessibility_new</span><span data-i18n="settings.cat_a11y">Hỗ trợ tiếp cận</span></button>
                     <div class="st-tab-spacer"></div>
                     <button class="st-tab" data-tab="ai"><span class="material-symbols-rounded">auto_awesome</span><span data-i18n="settings.cat_ai">AI Integration (β)</span></button>
                     <button class="st-tab" data-tab="developer"><span class="material-symbols-rounded">code</span><span data-i18n="settings.cat_developer">Developer Features</span></button>
@@ -690,6 +691,75 @@
                         <span class="material-symbols-rounded" slot="on-icon">check</span>
                         <span class="material-symbols-rounded" slot="off-icon">close</span>
                     </md-switch>
+                </div>
+                </div>
+                <div class="st-pane" data-pane="a11y">
+                    <h3 class="st-pane-title" data-i18n="settings.cat_a11y">Hỗ trợ tiếp cận</h3>
+                <p style="margin: 0 0 4px; font-size: calc(13px * var(--font-scale-factor, 1)); line-height: 1.5; opacity: 0.75;" data-i18n="a11y.note">Các tuỳ chọn này bổ sung cho cài đặt tiếp cận của thiết bị (TalkBack, cỡ chữ, tương phản...), không thay thế chúng.</p>
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <span id="a11y-motion-label" style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="a11y.motion">Giảm chuyển động</span>
+                        <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="a11y.motion_desc">Giảm chuyển động, hoạt ảnh và hiệu ứng nảy. Giống tuỳ chọn trong Hiệu năng & hiệu ứng.</span>
+                    </div>
+                    <md-switch icons id="a11y-motion" aria-labelledby="a11y-motion-label">
+                        <span class="material-symbols-rounded" slot="on-icon">check</span>
+                        <span class="material-symbols-rounded" slot="off-icon">close</span>
+                    </md-switch>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <span id="a11y-contrast-label" style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="a11y.contrast">Tăng độ tương phản</span>
+                        <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="a11y.contrast_desc">Chữ, viền và dấu hiệu rõ hơn. Tự bật nếu hệ thống đã yêu cầu tương phản cao.</span>
+                    </div>
+                    <md-switch icons id="a11y-contrast" aria-labelledby="a11y-contrast-label">
+                        <span class="material-symbols-rounded" slot="on-icon">check</span>
+                        <span class="material-symbols-rounded" slot="off-icon">close</span>
+                    </md-switch>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <span id="a11y-cues-label" style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="a11y.cues">Dấu hiệu nhìn thấy rõ hơn</span>
+                        <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="a11y.cues_desc">Viền focus dày hơn, gạch chân liên kết, chữ đậm cho mục đang chọn.</span>
+                    </div>
+                    <md-switch icons id="a11y-cues" aria-labelledby="a11y-cues-label">
+                        <span class="material-symbols-rounded" slot="on-icon">check</span>
+                        <span class="material-symbols-rounded" slot="off-icon">close</span>
+                    </md-switch>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <span id="a11y-targets-label" style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="a11y.targets">Vùng chạm lớn hơn</span>
+                        <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="a11y.targets_desc">Nút bấm nhỏ được phóng to lên khoảng 48px để dễ chạm hơn.</span>
+                    </div>
+                    <md-switch icons id="a11y-targets" aria-labelledby="a11y-targets-label">
+                        <span class="material-symbols-rounded" slot="on-icon">check</span>
+                        <span class="material-symbols-rounded" slot="off-icon">close</span>
+                    </md-switch>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <span id="a11y-transparency-label" style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="a11y.transparency">Giảm độ trong suốt</span>
+                        <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="a11y.transparency_desc">Tắt hiệu ứng kính mờ (blur) ở thanh, menu và hộp thoại để chữ dễ đọc hơn.</span>
+                    </div>
+                    <md-switch icons id="a11y-transparency" aria-labelledby="a11y-transparency-label">
+                        <span class="material-symbols-rounded" slot="on-icon">check</span>
+                        <span class="material-symbols-rounded" slot="off-icon">close</span>
+                    </md-switch>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <span id="a11y-announce-label" style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="a11y.announce">Thông báo cho trình đọc màn hình</span>
+                        <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="a11y.announce_desc">Đọc tên bài hát khi đổi bài cho người dùng trình đọc màn hình (TalkBack, VoiceOver, NVDA).</span>
+                    </div>
+                    <md-switch icons id="a11y-announce" aria-labelledby="a11y-announce-label">
+                        <span class="material-symbols-rounded" slot="on-icon">check</span>
+                        <span class="material-symbols-rounded" slot="off-icon">close</span>
+                    </md-switch>
+                </div>
+                <div>
+                    <md-outlined-button id="a11y-reset" type="button"><span class="material-symbols-rounded" slot="icon">restart_alt</span><span data-i18n="a11y.reset">Đặt lại mặc định</span></md-outlined-button>
+                </div>
                 </div>
                 </div>
                 <div class="st-pane" data-pane="library">
@@ -2732,6 +2802,7 @@
     <script src="js/25-fab-menu.js"></script>
     <script src="js/26-m3e-haptics.js"></script>
     <script src="js/27-m3e-transitions.js"></script>
+    <script src="js/28-a11y.js"></script>
 
     <!--
       Script ĐỘC LẬP, tách hẳn khỏi script chính phía trên: dù script chính có ném lỗi

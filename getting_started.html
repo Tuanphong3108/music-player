@@ -126,14 +126,14 @@
 
   /* Settings slide */
   .set-card { background:var(--surface-1); border-radius:28px; padding:20px 22px; display:flex; flex-direction:column; gap:14px; }
-  .gs-seas { cursor:pointer; user-select:none; flex-direction:row; align-items:center; gap:14px; text-align:left; border:none; font-family:inherit; color:inherit; width:100%; }
-  .gs-seas .txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
-  .gs-seas .txt b { font-size:16px; font-weight:800; }
-  .gs-seas .txt span { font-size:13px; line-height:1.4; color:var(--on-surface-variant); }
+  .gs-seas, .gs-a11y { cursor:pointer; user-select:none; flex-direction:row; align-items:center; gap:14px; text-align:left; border:none; font-family:inherit; color:inherit; width:100%; }
+  .gs-seas .txt, .gs-a11y .txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .gs-seas .txt b, .gs-a11y .txt b { font-size:16px; font-weight:800; }
+  .gs-seas .txt span, .gs-a11y .txt span { font-size:13px; line-height:1.4; color:var(--on-surface-variant); }
   .gs-sw { flex:none; position:relative; width:52px; height:32px; border-radius:16px; background:var(--surface-variant); border:2px solid var(--outline); transition:background .2s,border-color .2s; }
   .gs-sw::after { content:''; position:absolute; top:50%; left:6px; width:16px; height:16px; margin-top:-8px; border-radius:50%; background:var(--outline); transition:left .2s,width .2s,height .2s,margin-top .2s,background .2s; }
-  .gs-seas.on .gs-sw { background:var(--primary); border-color:var(--primary); }
-  .gs-seas.on .gs-sw::after { left:24px; width:24px; height:24px; margin-top:-12px; background:var(--on-primary, #fff); }
+  .gs-seas.on .gs-sw, .gs-a11y.on .gs-sw { background:var(--primary); border-color:var(--primary); }
+  .gs-seas.on .gs-sw::after, .gs-a11y.on .gs-sw::after { left:24px; width:24px; height:24px; margin-top:-12px; background:var(--on-primary, #fff); }
   .set-head { display:flex; align-items:center; gap:12px; }
   .set-head .ico { width:40px; height:40px; border-radius:14px; background:var(--primary-container); color:var(--on-primary-container); display:grid; place-items:center; font-size:22px; }
   .set-head h3 { margin:0; font-size:16px; font-weight:800; } .set-head p { margin:2px 0 0; font-size:12px; color:var(--on-surface-variant); }
@@ -882,6 +882,23 @@
           <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms">power_settings_new</span></div><div class="txt"><b data-i="seas_sp_t">Màn hình khởi động theo mùa</b><span data-i="seas_sp_d">Hiệu ứng riêng cho từng mùa ở màn hình khởi động (hoa đào, lá rơi, tuyết, nắng...).</span></div></div>
           <div class="gs-sw"></div>
         </button>
+        <div class="set-card wide" style="gap:6px;"><div class="set-head"><div class="ico"><span class="ms" aria-hidden="true">accessibility_new</span></div><div><h3 data-i="acc_group_t">Hỗ trợ tiếp cận</h3><p data-i="acc_group_d">Làm app dễ nhìn và dễ dùng hơn. Có thể đổi lại trong Cài đặt.</p></div></div></div>
+        <button type="button" class="set-card wide gs-a11y" data-a="motion" id="gs-a11y-pc-motion" role="switch" aria-checked="false">
+          <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms" aria-hidden="true">animation</span></div><div class="txt"><b data-i="acc_motion_t">Giảm chuyển động</b><span data-i="acc_motion_d"></span></div></div>
+          <div class="gs-sw"></div>
+        </button>
+        <button type="button" class="set-card wide gs-a11y" data-a="contrast" id="gs-a11y-pc-contrast" role="switch" aria-checked="false">
+          <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms" aria-hidden="true">contrast</span></div><div class="txt"><b data-i="acc_contrast_t">Tăng độ tương phản</b><span data-i="acc_contrast_d"></span></div></div>
+          <div class="gs-sw"></div>
+        </button>
+        <button type="button" class="set-card wide gs-a11y" data-a="cues" id="gs-a11y-pc-cues" role="switch" aria-checked="false">
+          <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms" aria-hidden="true">visibility</span></div><div class="txt"><b data-i="acc_cues_t">Dấu hiệu rõ hơn</b><span data-i="acc_cues_d"></span></div></div>
+          <div class="gs-sw"></div>
+        </button>
+        <button type="button" class="set-card wide gs-a11y" data-a="targets" id="gs-a11y-pc-targets" role="switch" aria-checked="false">
+          <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms" aria-hidden="true">touch_app</span></div><div class="txt"><b data-i="acc_targets_t">Vùng chạm lớn hơn</b><span data-i="acc_targets_d"></span></div></div>
+          <div class="gs-sw"></div>
+        </button>
       </div>
     </div></section>
 
@@ -954,7 +971,31 @@
       <div></div>
     </div></section>
 
-    <!-- Step 2: Media Permission (Audio + All Images + All Files) -->
+    <!-- Step 2: Accessibility (quick options) -->
+    <section class="slide android-only" data-and-step="a11y"><div class="slide-inner">
+      <div class="and-step-head">
+        <h2 data-i="and_a11y_t">Hỗ trợ tiếp cận</h2>
+        <p data-i="and_a11y_d">Bật nhanh các tuỳ chọn giúp app dễ nhìn và dễ chạm hơn. Bạn có thể đổi lại trong Cài đặt → Hỗ trợ tiếp cận.</p>
+      </div>
+        <button type="button" class="set-card gs-a11y" data-a="motion" id="gs-a11y-and-motion" role="switch" aria-checked="false" style="margin-top:12px;">
+          <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms" aria-hidden="true">animation</span></div><div class="txt"><b data-i="acc_motion_t">Giảm chuyển động</b><span data-i="acc_motion_d"></span></div></div>
+          <div class="gs-sw"></div>
+        </button>
+        <button type="button" class="set-card gs-a11y" data-a="contrast" id="gs-a11y-and-contrast" role="switch" aria-checked="false" style="margin-top:12px;">
+          <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms" aria-hidden="true">contrast</span></div><div class="txt"><b data-i="acc_contrast_t">Tăng độ tương phản</b><span data-i="acc_contrast_d"></span></div></div>
+          <div class="gs-sw"></div>
+        </button>
+        <button type="button" class="set-card gs-a11y" data-a="cues" id="gs-a11y-and-cues" role="switch" aria-checked="false" style="margin-top:12px;">
+          <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms" aria-hidden="true">visibility</span></div><div class="txt"><b data-i="acc_cues_t">Dấu hiệu rõ hơn</b><span data-i="acc_cues_d"></span></div></div>
+          <div class="gs-sw"></div>
+        </button>
+        <button type="button" class="set-card gs-a11y" data-a="targets" id="gs-a11y-and-targets" role="switch" aria-checked="false" style="margin-top:12px;">
+          <div class="set-head" style="flex:1;min-width:0;"><div class="ico"><span class="ms" aria-hidden="true">touch_app</span></div><div class="txt"><b data-i="acc_targets_t">Vùng chạm lớn hơn</b><span data-i="acc_targets_d"></span></div></div>
+          <div class="gs-sw"></div>
+        </button>
+    </div></section>
+
+    <!-- Step 3: Media Permission (Audio + All Images + All Files) -->
     <section class="slide android-only" data-and-step="2"><div class="slide-inner">
       <div class="and-step-head">
         <h2 data-i="and_media_t">Quyền truy cập nhạc &amp; hình ảnh</h2>
@@ -1187,7 +1228,7 @@
     try { return (window.parent && window.parent.AndroidBridge) || window.AndroidBridge || null; } catch (e) { return null; }
   }
 
-  var TOTAL = isAndroid ? 9 : 5;
+  var TOTAL = isAndroid ? 10 : 5;
   var T = {
     vi: {
       hdr_sub:'Hướng dẫn bắt đầu', skip:'Bỏ qua', back:'Quay lại', next:'Tiếp theo', finish:'Bắt đầu nghe nhạc',
@@ -1272,6 +1313,14 @@
       seas_se_d:'Trang trí trang theo mùa xuân, hè, thu, đông (không đổi màu app).',
       seas_sp_t:'Màn hình khởi động theo mùa',
       seas_sp_d:'Hiệu ứng riêng cho từng mùa ở màn hình khởi động (hoa đào, lá rơi, tuyết, nắng...).',
+      acc_group_t:'Hỗ trợ tiếp cận',
+      acc_group_d:'Làm app dễ nhìn và dễ dùng hơn. Có thể đổi lại trong Cài đặt.',
+      acc_motion_t:'Giảm chuyển động', acc_motion_d:'Giảm hoạt ảnh và hiệu ứng nảy.',
+      acc_contrast_t:'Tăng độ tương phản', acc_contrast_d:'Chữ và viền rõ hơn.',
+      acc_cues_t:'Dấu hiệu rõ hơn', acc_cues_d:'Viền focus dày, gạch chân liên kết.',
+      acc_targets_t:'Vùng chạm lớn hơn', acc_targets_d:'Nút nhỏ được phóng to để dễ chạm.',
+      and_a11y_t:'Hỗ trợ tiếp cận',
+      and_a11y_d:'Bật nhanh các tuỳ chọn giúp app dễ nhìn và dễ chạm hơn. Bạn có thể đổi lại trong Cài đặt → Hỗ trợ tiếp cận.',
       and_theme_t:'Giao diện ứng dụng',
       and_theme_d:'Chọn tông màu nền bạn thích trước khi bắt đầu khám phá thư viện nhạc.',
       and_theme_dark_d:'Giao diện tối Material 3 dịu mắt và tiết kiệm pin.',
@@ -1370,6 +1419,14 @@
       seas_se_d:'Decorates the page for spring, summer, autumn and winter (app color unchanged).',
       seas_sp_t:'Seasonal splash screen',
       seas_sp_d:'A different splash effect for each season (blossoms, leaves, snow, sunlight...).',
+      acc_group_t:'Accessibility',
+      acc_group_d:'Make the app easier to see and use. You can change these later in Settings.',
+      acc_motion_t:'Reduce motion', acc_motion_d:'Fewer animations and bouncy effects.',
+      acc_contrast_t:'Increase contrast', acc_contrast_d:'Clearer text and borders.',
+      acc_cues_t:'Stronger visual cues', acc_cues_d:'Thicker focus rings and underlined links.',
+      acc_targets_t:'Larger touch targets', acc_targets_d:'Small buttons grow so they are easier to tap.',
+      and_a11y_t:'Accessibility',
+      and_a11y_d:'Quickly turn on options that make the app easier to see and tap. You can change them later in Settings → Accessibility.',
       and_theme_t:'App Theme',
       and_theme_d:'Pick the look you want before you start exploring your library.',
       and_theme_dark_d:'The default Material 3 dark look for Media Player.',
@@ -1415,6 +1472,7 @@
     seasonalEv: true,
     seasonalSe: false,
     seasonalSp: true,
+    a11y: { motion: false, contrast: false, cues: false, targets: false },
     parentScale: 1,
     accents: null,
     systemAccent: null,
@@ -1424,7 +1482,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ step: st.step, lang: st.lang, theme: st.theme, accent: st.accent, scale: st.scale, seasonalEv: st.seasonalEv, seasonalSe: st.seasonalSe, seasonalSp: st.seasonalSp })); } catch (e) {} }
+  function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ step: st.step, lang: st.lang, theme: st.theme, accent: st.accent, scale: st.scale, seasonalEv: st.seasonalEv, seasonalSe: st.seasonalSe, seasonalSp: st.seasonalSp, a11y: st.a11y })); } catch (e) {} }
   function loadDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)) || null; } catch (e) { return null; } }
   function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 
@@ -1606,6 +1664,7 @@
     var nm = $('#sw-name'); if (nm) nm.textContent = T[st.lang].acc[st.accent] || st.accent;
     $$('#seg-theme button').forEach(function (b) { b.classList.toggle('sel', b.dataset.theme === st.theme); });
     $$('.and-theme-card').forEach(function (c) { c.classList.toggle('sel', c.dataset.andTheme === st.theme); });
+    $$('.gs-a11y').forEach(function (c) { var on = !!st.a11y[c.getAttribute('data-a')]; c.classList.toggle('on', on); c.setAttribute('aria-checked', on ? 'true' : 'false'); });
     $$('.gs-seas').forEach(function (c) { var kk = c.getAttribute('data-k'), on = kk === 'se' ? st.seasonalSe : kk === 'sp' ? st.seasonalSp : st.seasonalEv; c.classList.toggle('on', !!on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
   function applyScale() {
@@ -1646,8 +1705,8 @@
   }
   function isAndroidStepGateOk(stepIdx) {
     if (!isAndroid || !isAndroidApp) return true;
-    if (stepIdx === 2) return !!st.perms.media;
-    if (stepIdx === 3) return !!st.perms.notifications;
+    if (stepIdx === 3) return !!st.perms.media;
+    if (stepIdx === 4) return !!st.perms.notifications;
     return true;
   }
   function updateStepUI() {
@@ -1731,7 +1790,7 @@
     if (ab && typeof ab.setSetupDoneNative === 'function') {
       try { ab.setSetupDoneNative(true); } catch (e) {}
     }
-    toParent({ type: 'gs-done', openGuide: !!openGuide, settings: { lang: st.lang, theme: st.theme, accent: outAccent, scale: st.scale, seasonalEv: st.seasonalEv, seasonalSe: st.seasonalSe, seasonalSp: st.seasonalSp, scanLibrary: isAndroidApp } });
+    toParent({ type: 'gs-done', openGuide: !!openGuide, settings: { lang: st.lang, theme: st.theme, accent: outAccent, scale: st.scale, seasonalEv: st.seasonalEv, seasonalSe: st.seasonalSe, seasonalSp: st.seasonalSp, a11y: st.a11y, scanLibrary: isAndroidApp } });
   }
 
   /* ---------- PC Events ---------- */
@@ -1860,8 +1919,8 @@
           toParent({ type: 'gs-imported', count: count, settings: { lang: st.lang, theme: st.theme, accent: st.accent, scale: st.scale } });
           var slides = visibleSlides();
           var batSlide = document.querySelector('.slide.android-only[data-and-role="battery"]');
-          var batIdx = batSlide ? slides.indexOf(batSlide) : 7;
-          if (batIdx < 0) batIdx = Math.min(TOTAL - 1, 7);
+          var batIdx = batSlide ? slides.indexOf(batSlide) : 8;
+          if (batIdx < 0) batIdx = Math.min(TOTAL - 1, 8);
           setTimeout(function () { go(batIdx); }, 420);
         } catch (err) {
           if (impStatusEl) {
@@ -1879,6 +1938,9 @@
       reader.readAsArrayBuffer(file, 'UTF-8');
     });
   }
+  $$('.gs-a11y').forEach(function (b) {
+    b.addEventListener('click', function () { var k = b.getAttribute('data-a'); st.a11y[k] = !st.a11y[k]; applyPalette(); saveDraft(); });
+  });
   $$('.gs-seas').forEach(function (b) {
     b.addEventListener('click', function () { var kk = b.getAttribute('data-k'); if (kk === 'se') st.seasonalSe = !st.seasonalSe; else if (kk === 'sp') st.seasonalSp = !st.seasonalSp; else st.seasonalEv = !st.seasonalEv; applyPalette(); saveDraft(); });
   });
@@ -2034,7 +2096,7 @@
         document.documentElement.classList.add('is-android');
       }
       if (typeof d.isAndroidApp === 'boolean') isAndroidApp = d.isAndroidApp;
-      TOTAL = isAndroid ? 9 : 5;
+      TOTAL = isAndroid ? 10 : 5;
       if (d.systemAccent) st.systemAccent = d.systemAccent;
       st.accents = d.accents || st.accents;
       st.parentScale = d.parentScale || 1;
@@ -2046,8 +2108,9 @@
       st.seasonalEv = draft && typeof draft.seasonalEv === 'boolean' ? draft.seasonalEv : (typeof d.seasonalEv === 'boolean' ? d.seasonalEv : true);
       st.seasonalSe = draft && typeof draft.seasonalSe === 'boolean' ? draft.seasonalSe : (typeof d.seasonalSe === 'boolean' ? d.seasonalSe : false);
       st.seasonalSp = draft && typeof draft.seasonalSp === 'boolean' ? draft.seasonalSp : (typeof d.seasonalSp === 'boolean' ? d.seasonalSp : true);
+      (function () { var base = d.a11y && typeof d.a11y === 'object' ? d.a11y : {}, dr = draft && draft.a11y ? draft.a11y : {}; ['motion', 'contrast', 'cues', 'targets'].forEach(function (k) { st.a11y[k] = typeof dr[k] === 'boolean' ? dr[k] : !!base[k]; }); })();
       st.permGateOnly = !!d.permGateOnly;
-      var targetStep = st.permGateOnly ? 2 : (draft && typeof draft.step === 'number' ? Math.min(draft.step, TOTAL - 1) : 0);
+      var targetStep = st.permGateOnly ? 3 : (draft && typeof draft.step === 'number' ? Math.min(draft.step, TOTAL - 1) : 0);
       if (targetStep > 0 && document.documentElement.classList.contains('gs-intro')) {
         window.__gsIntroResumeStep = targetStep;
         st.step = 0;

@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Thêm mục Hỗ trợ tiếp cận trong Cài đặt: giảm chuyển động, tăng tương phản, dấu hiệu rõ hơn, vùng chạm lớn hơn, giảm trong suốt và đọc tên bài cho trình đọc màn hình. Cũng có trong bước Cài đặt nhanh khi mở app lần đầu",
+      "icon": "accessibility_new"
+    },
+    {
       "content": "Khôi phục bài đang phát chạy song song với quét thư viện: không đợi quét xong, hiện lại bài và vị trí ngay khi mở app; quét xong thì tự dựng lại hàng đợi đầy đủ",
       "icon": "bolt"
     },
@@ -283,6 +287,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Added an Accessibility section in Settings: reduce motion, higher contrast, stronger cues, larger touch targets, reduced transparency and screen reader track announcements. Also available in the quick setup on first launch",
+      "icon": "accessibility_new"
+    },
     {
       "content": "Playback restore now runs in parallel with the library scan: the track and position come back right away, and the full queue is rebuilt once the scan finishes",
       "icon": "bolt"

@@ -349,6 +349,7 @@
                 settingAccent.value = cfg.accent;
                 applyAccentColor();
             }
+            try { if (cfg.a11y && window.__a11y) window.__a11y.applyConfig(cfg.a11y); } catch (e) {}
             if (typeof cfg.seasonalEv === 'boolean' || typeof cfg.seasonalSe === 'boolean' || typeof cfg.seasonalSp === 'boolean') {
                 if (typeof cfg.seasonalSp === 'boolean') { gsStore.set('settings_seasonal_splash', cfg.seasonalSp ? 'true' : 'false'); const x = document.getElementById('setting-seasonal-splash'); if (x) x.selected = cfg.seasonalSp; }
                 if (typeof cfg.seasonalEv === 'boolean') { gsStore.set('settings_seasonal_events', cfg.seasonalEv ? 'true' : 'false'); const x = document.getElementById('setting-seasonal-events'); if (x) x.selected = cfg.seasonalEv; }
@@ -389,6 +390,7 @@
                 seasonalEv: (gsStore.get('settings_seasonal_events') || gsStore.get('settings_seasonal')) !== 'false',
                 seasonalSe: gsStore.get('settings_seasonal_season') === 'true',
                 seasonalSp: gsStore.get('settings_seasonal_splash') !== 'false',
+                a11y: (window.__a11y && window.__a11y.state) ? window.__a11y.state() : null,
                 parentScale: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1,
                 accents: JSON.parse(JSON.stringify(accents)),
                 isAndroidDevice: !!window.IS_ANDROID_DEVICE,
@@ -741,7 +743,7 @@
                 'mp_ai_integration_v1', 'mp_ai_lyric_show_v1', 'mp_ai_lyric_trans_v1',                 // AI: cấu hình (API key), bật/tắt lời dịch, lời đã dịch
                 'mp_mobile_playlists_v1', 'mp_playlists_v1', 'custom_playlists',                         // danh sách phát
                 'mp_liked_v1', 'liked_tracks', 'liked_songs',                                            // bài yêu thích
-                'mp_library_cfg_v1', 'mp_always_up_to_date', 'mp_dev_console'                            // thiết lập thư viện / dev
+                'mp_library_cfg_v1', 'mp_always_up_to_date', 'mp_dev_console', 'a11y_prefs_v1'                        // thiết lập thư viện / dev
             ]);
             const isMpKey = (k) => {
                 if (!k || k.startsWith('getting_started_')) return false;
@@ -1126,7 +1128,7 @@
              'settings_reduce_effects','settings_reduce_motion','settings_perf','settings_repeat_mode','settings_show_fs_lyric',
              'settings_show_main_lyric','settings_show_pip_lyric','settings_shuffle','settings_theme','settings_ui_scale',
              'settings_volume','settings_wake_lock','settings_mixer','settings_subs','getting_started_done','getting_started_pending',
-             'mp_ai_lyric_trans_v1','mp_ai_lyric_show_v1','mp_ai_integration_v1','mp_ai_usage_v1','mp_gemini_models_v1'
+             'a11y_prefs_v1','mp_ai_lyric_trans_v1','mp_ai_lyric_show_v1','mp_ai_integration_v1','mp_ai_usage_v1','mp_gemini_models_v1'
             ].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
             try { localStorage.setItem('getting_started_pending', '1'); } catch (e) {}
             try {
@@ -1494,6 +1496,7 @@
                 lyrics: ['#e8a33d', 'settings.desc_lyrics', 'Cách hiển thị lời bài hát'],
                 mixer: ['#3fae86', 'settings.desc_mixer', 'Equalizer, preamp, cân bằng trái/phải'],
                 performance: ['#9b72e0', 'settings.desc_performance', 'Hiệu ứng và hiệu năng'],
+                a11y: ['#14b8a6', 'settings.desc_a11y', 'Giảm chuyển động, tương phản, vùng chạm và trình đọc màn hình'],
                 ai: ['#8b5cf6', 'settings.desc_ai', 'Nhà cung cấp AI, API Key, model và prompt tạo playlist'],
                 experimental: ['#ff7043', 'settings.desc_experimental', 'Tùy chọn giao diện thử nghiệm'],
                 developer: ['#00b894', 'settings.desc_developer', 'Bảng điều khiển (Console) và công cụ gỡ lỗi'],
