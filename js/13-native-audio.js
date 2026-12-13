@@ -70,7 +70,7 @@
             if (!(N.startMs > 0) && rh.ms > 0) N.startMs = rh.ms;
             window.__restoreHint = null;
         }
-        N.loaded = true; N.ended = false; N.err = false; N.hadMeta = false; N.wasReady = false; N.isPlaying = false; N.paused = !play; N.pos = N.startMs; N.stamp = now(); N.dur = 0; N.st = 'buffering'; N.suppressEndedId = ''; N.seekGuard = 0; N.seekable = true;
+        N.loaded = true; N.ended = false; N.err = false; N.hadMeta = false; N.wasReady = false; N.isPlaying = false; N.paused = !play; N.pos = N.startMs; N.stamp = now(); N.dur = 0; N.st = 'buffering'; N.suppressEndedId = ''; N.seekTarget = Math.round(N.startMs); N.seekGuard = now() + 1400; N.seekable = true;
         if (play) { N.userPaused = false; N.playGuard = now() + 1800; }
         else { N.playGuard = 0; }
         syncSeekDisabledUi();
@@ -127,9 +127,16 @@
                 seekTargetMs = Math.round(ro.pos * 1000);
             }
             if (ro && typeof ro.play === 'boolean') wantPlay = ro.play;
-            // Native tự chuyển bài (đã phát sẵn từ 0:00): chỉ đồng bộ giao diện, KHÔNG tua / play / pause lại native để tránh đua trạng thái
-            const nativeAdvanced = !!(ro && ro.advanced && wantPlay);
-            if (nativeAdvanced) seekTargetMs = -1;
+            // Native tự chuyển bài (đã phát sẵn từ 0:00): không lấy nhầm pos cũ từ nativeAudioState, đồng bộ UI về 0:00 và chặn gói tick trễ của bài trước
+            const isAdv = !!(ro && ro.advanced);
+            const nativeAdvanced = !!(isAdv && wantPlay);
+            if (isAdv) {
+                N.pos = 0;
+                N.startMs = 0;
+                N.seekTarget = 0;
+                N.seekGuard = now() + 1400;
+                seekTargetMs = nativeAdvanced ? -1 : 0;
+            }
             if (window.__wasCrashOrClosed) wantPlay = false;
             // Mặc định trên Android khi mở app là tạm dừng trừ khi phiên native thực sự đang Playing
             if (!ro && !wantPlay) wantPlay = false;
@@ -314,18 +321,17 @@
                 const i = matchTrackIdxForNativeEv(e);
                 if (i >= 0 && i !== currentIndex) {
                     if (N.adoptId === eid && window.__adoptNative) return;
-                    // 'advanced' = native vừa tự chuyển bài và phát ngay (loadImpl play=true), nhưng lúc phát sự kiện player thường còn 'idle'/chưa loaded
-                    // nên không được suy ra "tạm dừng" từ st/pwr, nếu không bài kế bị khôi phục ở trạng thái dừng (bấm Next là tự tạm dừng)
-                    const shouldPlay = e.ev === 'advanced' ? e.pwr !== false : !!(e.pwr && e.st !== 'ended');
+                    // 'advanced' (hoặc sự kiện đổi bài ngay sau khi bài trước vừa kết thúc): bài mới luôn bắt đầu từ 0:00; pos/dur trong sự kiện lúc này có thể còn là của bài cũ nên không dùng
+                    const isAdv = e.ev === 'advanced' || (isNative() && typeof currentIndex === 'number' && currentIndex >= 0 && (e.ev === 'load' || N.ended || (N.autoAdvAt && now() - N.autoAdvAt < 4000)));
+                    const shouldPlay = isAdv ? e.pwr !== false : !!(e.pwr && e.st !== 'ended');
                     N.adoptId = eid;
-                    if (e.ev === 'advanced' && shouldPlay) N.playGuard = now() + 1500;   // bỏ qua sự kiện pwr=false đến muộn lúc đổi bài
+                    if (isAdv && shouldPlay) N.playGuard = now() + 1500;   // bỏ qua sự kiện pwr=false đến muộn lúc đổi bài
                     window.__adoptNative = true;
                     window.__restoreOnce = {
-                        // 'advanced': bài mới luôn bắt đầu từ 0:00; pos/dur trong sự kiện lúc này còn là của bài cũ (vd. 4:10) nên không dùng
-                        pos: e.ev === 'advanced' ? 0 : Math.max(0, Number(e.pos || 0) / 1000),
-                        dur: e.ev === 'advanced' ? 0 : Math.max(0, Number(e.dur || 0) / 1000),
+                        pos: isAdv ? 0 : Math.max(0, Number(e.pos || 0) / 1000),
+                        dur: isAdv ? 0 : Math.max(0, Number(e.dur || 0) / 1000),
                         play: shouldPlay,
-                        advanced: e.ev === 'advanced',
+                        advanced: isAdv,
                         fromNativeSession: true
                     };
                     playTrack(i);
