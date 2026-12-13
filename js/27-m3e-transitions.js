@@ -69,3 +69,43 @@
         }
     }).observe(document.documentElement, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style'] });
 })();
+
+// Tab thư viện + chip thống kê: nhấn là phình rộng ra (đẩy nút bên cạnh), nhả ra thì thu về. Tối thiểu 180ms để cú chạm nhanh vẫn thấy hiệu ứng.
+(function () {
+    var SEL = '.m-lib-tab, .mh-pill-chip';
+    var MIN_MS = 180, down = null;
+    function keyOf(el) { return el.dataset.stRange ? 'r:' + el.dataset.stRange : el.dataset.mlib ? 'l:' + el.dataset.mlib : ''; }
+    function release(el, t0) {
+        var wait = Math.max(0, MIN_MS - (performance.now() - t0));
+        setTimeout(function () { el.classList.remove('mp-pressed'); }, wait);
+    }
+    document.addEventListener('pointerdown', function (e) {
+        var el = e.target.closest && e.target.closest(SEL);
+        if (!el) return;
+        down = { el: el, t0: performance.now(), key: keyOf(el) };
+        el.classList.add('mp-pressed');
+    }, true);
+    function end() { if (down) { release(down.el, down.t0); } }
+    document.addEventListener('pointerup', end, true);
+    document.addEventListener('pointercancel', function () { if (down) { release(down.el, down.t0); down = null; } }, true);
+    document.addEventListener('click', function (e) {
+        var el = e.target.closest && e.target.closest(SEL);
+        if (!el) return;
+        var d = down; down = null;
+        if (!d) { // bàn phím / click giả: phình nhanh rồi thu
+            el.classList.add('mp-pressed'); release(el, performance.now()); return;
+        }
+        // Chip thống kê bị dựng lại ngay khi bấm: áp hiệu ứng thu về cho nút mới cùng khoá
+        if (!d.el.isConnected && d.key) {
+            var attr = d.key.charAt(0) === 'r' ? '[data-st-range="' + d.key.slice(2) + '"]' : '[data-mlib="' + d.key.slice(2) + '"]';
+            var n = document.querySelector(attr);
+            if (n) {
+                n.style.transition = 'none';
+                n.classList.add('mp-pressed');
+                void n.offsetWidth;
+                n.style.transition = '';
+                requestAnimationFrame(function () { setTimeout(function () { n.classList.remove('mp-pressed'); }, Math.max(30, MIN_MS - (performance.now() - d.t0))); });
+            }
+        }
+    }, false);
+})();

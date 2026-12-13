@@ -5197,3 +5197,13 @@ html[data-a11y-contrast="more"] :is(button, a, [role="button"], [tabindex="0"], 
 html[data-a11y-targets] :is(.icon-btn, md-icon-button, md-filled-icon-button, md-filled-tonal-icon-button, md-outlined-icon-button) { min-width: 48px; min-height: 48px; --md-icon-button-state-layer-width: 48px; --md-icon-button-state-layer-height: 48px; }
 html[data-a11y-targets] :is(button, [role="button"]):not(.st-tab):not(.st-m-card):not(.m-lib-tab):not(.m-lib-item):not(.song-item):not(.lang-card):not(.and-theme-card):not(.set-card):not(.and-perm-item) { min-height: 44px; }
 html[data-a11y-targets] :is(.icon-btn, button[aria-label]:not([class*="m-lib"])) { min-width: 44px; }
+
+/* ---- Nhóm tab/chip: nhấn vào thì nút phình rộng ra (đẩy các nút bên cạnh) rồi thu về, kiểu M3E button group ---- */
+html.m-ui .m-lib-tab, .mh-pill-chip { --mp-press-grow: 10px; padding-inline: calc(var(--mp-pad-x, 20px) + var(--mp-pad-grow, 0px)); }
+.mh-pill-chip { --mp-pad-x: 18px; transition: padding-inline .5s var(--mp-spring-spatial), background-color .2s var(--mp-spring-effects), color .2s; }
+html.m-ui .m-lib-tab { transition: padding-inline .5s var(--mp-spring-spatial), border-radius .45s var(--mp-spring-spatial), background-color .2s var(--mp-spring-effects), color .2s; }
+html.m-ui .m-lib-tab.mp-pressed, .mh-pill-chip.mp-pressed { --mp-pad-grow: var(--mp-press-grow); }
+html.m-ui .m-lib-tab:active { transform: none; }
+html.reduce-motion .m-lib-tab, html.reduce-motion .mh-pill-chip { transition-property: background-color, color; }
+html.reduce-motion .m-lib-tab.mp-pressed, html.reduce-motion .mh-pill-chip.mp-pressed { --mp-pad-grow: 0px; }
+@media (prefers-reduced-motion: reduce) { html:not([class*="reduce-motion"]) .m-lib-tab.mp-pressed { --mp-pad-grow: 0px; } }
