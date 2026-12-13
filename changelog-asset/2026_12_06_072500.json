@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Làm lại biểu tượng đang tải theo từng khung hình bản gốc: 7 hình đổi liên tục bằng spring có độ nảy, xoay đều mỗi 4,7 giây",
+      "icon": "progress_activity"
+    },
+    {
       "content": "Sửa lỗi bài được khôi phục không phát được và bấm lại vẫn ra bài cũ: chỉ khôi phục sớm khi phiên phát còn sống, còn lại đợi quét xong rồi khớp theo đường dẫn",
       "icon": "bug_report"
     },
@@ -295,6 +299,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Rebuilt the loading indicator from the original frames: 7 shapes morphing with a bouncy spring while rotating every 4.7 seconds",
+      "icon": "progress_activity"
+    },
     {
       "content": "Fixed the restored song not playing and replaying the old song: early restore now only runs while the playback session is alive; otherwise it waits for the scan and matches by file path",
       "icon": "bug_report"
