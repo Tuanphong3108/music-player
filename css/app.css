@@ -379,7 +379,7 @@
         html.reduce-motion .song-item.song-enter { animation: none; }
         /* Tối ưu cho máy yếu (giao diện điện thoại): bỏ blur toàn màn hình ở lớp phủ, giảm bán kính blur nền, chỉ vẽ các dòng playlist đang nhìn thấy */
         html.m-ui .cl-overlay { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0,0,0,0.55); }
-        html.m-ui .bg-thumb-preview { filter: blur(32px) brightness(0.4); transform: translateZ(0); }
+        html.m-ui .bg-thumb-preview { filter: blur(32px) brightness(0.4); transform: scale(1.25) translateZ(0); }
         html.m-ui .song-item { content-visibility: auto; contain-intrinsic-size: auto 64px; }
         html.m-ui .song-item:hover { transform: none; }
         .song-item.active { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
@@ -638,7 +638,8 @@
         .bg-thumb-preview {
             position: absolute; inset: 0; background-size: cover; background-position: center;
             filter: blur(80px) brightness(0.4); opacity: 0; transition: opacity 2s ease;
-            border-radius: 32px; z-index: 1;
+            transform: scale(1.3) translateZ(0);
+            border-radius: 0; z-index: 1;
         }
         .bg-thumb-preview.visible { opacity: 1; }
 
