@@ -22,15 +22,17 @@
     // dựng bản thu nhỏ của đúng thứ đang hiện: màu nền + ảnh (cover, theo độ mờ)
     async function buildMap() {
         const layer = document.getElementById('custom-wallpaper');
+        const imgEl = layer && layer.querySelector('.wp-img');
         const m = layer && /url\("?(.*?)"?\)/.exec(layer.style.backgroundImage);
-        if (!m) return false;
+        const src = (layer && layer.dataset.wpSrc) || (imgEl && imgEl.getAttribute('src')) || (m && m[1]) || '';
+        if (!src) return false;
         const r = layer.getBoundingClientRect();
         if (!r.width || !r.height) return false;
         const surface = getComputedStyle(root).backgroundColor, op = parseFloat(layer.style.opacity);
         const h = Math.max(1, Math.round(W * r.height / r.width));
-        const key = [m[1], surface, op, h].join('|');
+        const key = [src, surface, op, h].join('|');
         if (key === mapKey) return true;
-        if (!img || img.src !== m[1]) { img = new Image(); img.src = m[1]; }
+        if (!img || img.src !== src) { img = new Image(); img.src = src; }
         await img.decode();
         const cv = document.createElement('canvas'); cv.width = W; cv.height = h;
         const g = cv.getContext('2d', { willReadFrequently: true });
