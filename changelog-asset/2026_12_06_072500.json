@@ -2,7 +2,7 @@
   "date": "2026-12-06",
   "vi": [
     {
-      "content": "Làm lại biểu tượng đang tải theo từng khung hình bản gốc: 7 hình đổi liên tục bằng spring có độ nảy, xoay đều mỗi 4,7 giây",
+      "content": "Làm lại biểu tượng đang tải theo từng khung hình bản gốc: 7 hình đổi liên tục bằng spring có độ nảy, xoay đều và xoay nhanh thêm một vòng mỗi lần đổi hình",
       "icon": "progress_activity"
     },
     {
@@ -300,7 +300,7 @@
   ],
   "en": [
     {
-      "content": "Rebuilt the loading indicator from the original frames: 7 shapes morphing with a bouncy spring while rotating every 4.7 seconds",
+      "content": "Rebuilt the loading indicator from the original frames: 7 shapes morphing with a bouncy spring, rotating steadily and spinning one extra fast turn on every morph",
       "icon": "progress_activity"
     },
     {

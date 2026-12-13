@@ -1,7 +1,7 @@
 /* Loading Indicator dạng biến đổi hình dạng (Material 3 Expressive), dựng lại theo từng khung hình của bản gốc:
    một khối đặc đổi lần lượt 7 hình (soft burst, cookie 9 cạnh, ngũ giác, pill, sunny, cookie 4 cạnh, oval) rồi quay về soft burst.
    - Mỗi hình giữ ~667ms (7 hình = 4,667ms, khớp bản gốc 70 khung / 15fps); biến đổi bằng spring có overshoot (ζ=0,6, ω=√200) nên khối phình nhẹ khi đổi hình.
-   - Cả khối quay đều 360° mỗi vòng 4,667ms.
+   - Cả khối quay đều 360° mỗi vòng 4,667ms và xoay nhanh thêm 1 vòng mỗi lần đổi hình.
    - Hồ sơ bán kính của 7 hình lấy trực tiếp từ các khung hình giữ của GIF gốc (đã gióng theo trục đối xứng, chuẩn hoá theo hình lớn nhất).
    Thuần CSS (animate thuộc tính d / clip-path) nên dùng được cả trong cửa sổ PiP và các trang riêng.
    - <m3e-loader style="--m3e-size:40px"></m3e-loader>  (hoặc window.m3eLoaderSVG cho document khác)
@@ -53,6 +53,19 @@
         s += '100%{' + prop + ':path("' + pathOf(PROFILES[0], scale, cx, cy) + '");}';
         return s;
     }
+    // Quay: đều 360°/vòng + mỗi lần đổi hình khối xoay nhanh thêm 1 vòng (theo cùng spring, nên cũng nảy nhẹ khi dừng)
+    const SPIN_T = [0, .03, .06, .09, .12, .16, .2, .25, .31, .38, .46, .55];
+    function spinFrames() {
+        let s = '';
+        for (let i = 0; i < n; i++) {
+            SPIN_T.forEach(function (ts) {
+                const t = i * STEP_MS + ts * 1000;
+                const ang = 360 * t / LOOP_MS + 360 * (i + spring(ts));
+                s += ((t / LOOP_MS) * 100).toFixed(3) + '%{transform:rotate(' + ang.toFixed(1) + 'deg);animation-timing-function:linear;}';
+            });
+        }
+        return s + '100%{transform:rotate(' + (360 + 360 * n) + 'deg);}';
+    }
     const D0 = pathOf(PROFILES[0], 1, 0, 0);
     const CSS =
         'm3e-loader,.m3e-ld-wrap{display:inline-block;width:var(--m3e-size,var(--md-circular-progress-size,40px));height:var(--m3e-size,var(--md-circular-progress-size,40px));color:var(--md-sys-color-primary,currentColor);vertical-align:middle;flex:none;}' +
@@ -63,7 +76,7 @@
         '.m3e-ptr-ico path{fill:currentColor;}' +
         '.m-ptr-ind.refreshing .m3e-ptr-ico{animation:m3eSpin ' + LOOP_MS + 'ms linear infinite;}' +
         '.m-ptr-ind.refreshing .m3e-ptr-ico path{d:path("' + D0 + '");animation:m3eMorph ' + LOOP_MS + 'ms linear infinite;}' +
-        '@keyframes m3eSpin{to{transform:rotate(360deg);}}' +
+        '@keyframes m3eSpin{' + spinFrames() + '}' +
         '@keyframes m3eMorph{' + frames('d', 1, 0, 0) + '}' +
         /* biến thể thay icon đang xoay (nút dịch lời, nút quét lại): hình 22px phủ lên glyph */
         '.m3e-icon-busy{position:relative;color:transparent!important;}' +
