@@ -2111,6 +2111,31 @@
             }
             document.body.classList.toggle('is-video-track', !!track.isVideo);
             document.body.classList.remove('has-video');   // sẽ bật lại khi loadedmetadata báo tệp có hình
+            // Khi chuyển sang bài khác (không phải khôi phục vị trí cũ): tua về 0:00 trước rồi mới nạp bài mới
+            if (!(restoreOpts && restoreOpts.pos > 0)) {
+                if (!window.__adoptNative) {
+                    try { if (audio.currentSrc || audio.readyState > 0) audio.currentTime = 0; } catch (e) {}
+                }
+                if (typeof seekDragging === 'undefined' || !seekDragging) {
+                    if (seekSlider) {
+                        seekSlider.value = 0;
+                        if (typeof updateSliderFill === 'function') updateSliderFill(seekSlider);
+                    }
+                    const curTimeEl = document.getElementById('current-time');
+                    if (curTimeEl) curTimeEl.innerText = '0:00';
+                }
+                const mLyricSeek = document.getElementById('m-lyric-seek');
+                if (mLyricSeek && !mLyricSeek.__dragging) mLyricSeek.value = 0;
+                if (typeof customPipWindow !== 'undefined' && customPipWindow && (typeof pipSeeking === 'undefined' || !pipSeeking)) {
+                    try {
+                        const pipDoc = customPipWindow.document;
+                        const pSeek = pipDoc.getElementById('pip-seek');
+                        const pCur = pipDoc.getElementById('pip-cur');
+                        if (pSeek) pSeek.value = 0;
+                        if (pCur) pCur.innerText = '0:00';
+                    } catch (e) {}
+                }
+            }
             audio.src = isDirectLibStream ? track.nativeStreamUrl : track.url;
             window.__pendingRestoreSession = null;
             if (isDirectLibStream) {
