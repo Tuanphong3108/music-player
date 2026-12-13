@@ -70,42 +70,160 @@
     }).observe(document.documentElement, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style'] });
 })();
 
-// Tab thư viện + chip thống kê: nhấn là phình rộng ra (đẩy nút bên cạnh), nhả ra thì thu về. Tối thiểu 180ms để cú chạm nhanh vẫn thấy hiệu ứng.
+// Tab thư viện + chip thống kê: chỉ khi thực sự nhấn mới phình rộng ra (đẩy nút ở 2 bên, trừ đầu/cuối chỉ đẩy 1 hướng), nhả ra thì thu về.
 (function () {
     var SEL = '.m-lib-tab, .mh-pill-chip';
-    var MIN_MS = 180, down = null;
+    var MIN_MS = 180, TOUCH_DELAY_MS = 55, MOVE_PX = 8;
+    var down = null, relTimer = 0, activeEl = null;
+
     function keyOf(el) { return el.dataset.stRange ? 'r:' + el.dataset.stRange : el.dataset.mlib ? 'l:' + el.dataset.mlib : ''; }
-    function release(el, t0) {
-        var wait = Math.max(0, MIN_MS - (performance.now() - t0));
-        setTimeout(function () { el.classList.remove('mp-pressed'); }, wait);
-    }
-    document.addEventListener('pointerdown', function (e) {
-        var el = e.target.closest && e.target.closest(SEL);
-        if (!el) return;
-        down = { el: el, t0: performance.now(), key: keyOf(el) };
-        el.classList.add('mp-pressed');
-    }, true);
-    function end() { if (down) { release(down.el, down.t0); } }
-    document.addEventListener('pointerup', end, true);
-    document.addEventListener('pointercancel', function () { if (down) { release(down.el, down.t0); down = null; } }, true);
-    document.addEventListener('click', function (e) {
-        var el = e.target.closest && e.target.closest(SEL);
-        if (!el) return;
-        var d = down; down = null;
-        if (!d) { // bàn phím / click giả: phình nhanh rồi thu
-            el.classList.add('mp-pressed'); release(el, performance.now()); return;
+    function visibleSiblings(el) {
+        var p = el && el.parentElement;
+        if (!p) return [];
+        var out = [], ch = p.children;
+        for (var i = 0; i < ch.length; i++) {
+            var c = ch[i];
+            if (c.matches && c.matches(SEL) && getComputedStyle(c).display !== 'none') out.push(c);
         }
-        // Chip thống kê bị dựng lại ngay khi bấm: áp hiệu ứng thu về cho nút mới cùng khoá
-        if (!d.el.isConnected && d.key) {
-            var attr = d.key.charAt(0) === 'r' ? '[data-st-range="' + d.key.slice(2) + '"]' : '[data-mlib="' + d.key.slice(2) + '"]';
-            var n = document.querySelector(attr);
-            if (n) {
-                n.style.transition = 'none';
-                n.classList.add('mp-pressed');
-                void n.offsetWidth;
-                n.style.transition = '';
-                requestAnimationFrame(function () { setTimeout(function () { n.classList.remove('mp-pressed'); }, Math.max(30, MIN_MS - (performance.now() - d.t0))); });
+        return out;
+    }
+    function clearPress(el) {
+        clearTimeout(relTimer);
+        var target = el || activeEl;
+        if (!target) return;
+        target.classList.remove('mp-pressed');
+        var p = target.parentElement;
+        if (p) {
+            var ch = p.children;
+            for (var i = 0; i < ch.length; i++) {
+                ch[i].classList.remove('mp-pressed');
+                ch[i].style.removeProperty('--mp-tx');
             }
+        }
+        if (target === activeEl) activeEl = null;
+    }
+    function applyPress(el, instant) {
+        if (activeEl && activeEl !== el) clearPress(activeEl);
+        clearTimeout(relTimer);
+        var items = visibleSiblings(el), idx = items.indexOf(el), last = items.length - 1;
+        var tx = '0px';
+        if (items.length >= 2 && idx !== -1) {
+            if (idx === 0) tx = '0px';
+            else if (idx === last) tx = 'calc(var(--mp-press-grow) * -2)';
+            else tx = 'calc(var(--mp-press-grow) * -1)';
+        }
+        if (instant) {
+            for (var i = 0; i < items.length; i++) items[i].style.transition = 'none';
+        }
+        for (var j = 0; j < items.length; j++) {
+            items[j].style.setProperty('--mp-tx', tx);
+        }
+        el.classList.add('mp-pressed');
+        activeEl = el;
+        if (instant) {
+            void el.offsetWidth;
+            for (var k = 0; k < items.length; k++) items[k].style.transition = '';
+        }
+    }
+    function scheduleRelease(el, t0) {
+        clearTimeout(relTimer);
+        var wait = Math.max(0, MIN_MS - (performance.now() - t0));
+        relTimer = setTimeout(function () { clearPress(el); }, wait);
+    }
+    function cancelDown() {
+        if (!down) return;
+        clearTimeout(down.delayTimer);
+        clearTimeout(down.cleanupTimer);
+        down.moved = true;
+        if (down.active) clearPress(down.el);
+        down = null;
+    }
+
+    document.addEventListener('pointerdown', function (e) {
+        if (!e.isTrusted) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        var el = e.target.closest && e.target.closest(SEL);
+        if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+        if (down) cancelDown();
+        var d = { el: el, id: e.pointerId, x: e.clientX, y: e.clientY, t0: 0, moved: false, active: false, delayTimer: 0, cleanupTimer: 0 };
+        down = d;
+        if (e.pointerType === 'touch') {
+            // Chờ nhẹ để phân biệt chạm thật với vuốt/cuộn ngang
+            d.delayTimer = setTimeout(function () {
+                if (down !== d || d.moved) return;
+                d.active = true;
+                d.t0 = performance.now();
+                applyPress(d.el, false);
+            }, TOUCH_DELAY_MS);
+        } else {
+            d.active = true;
+            d.t0 = performance.now();
+            applyPress(d.el, false);
+        }
+    }, true);
+
+    document.addEventListener('pointermove', function (e) {
+        if (!down || e.pointerId !== down.id) return;
+        if (Math.abs(e.clientX - down.x) > MOVE_PX || Math.abs(e.clientY - down.y) > MOVE_PX) cancelDown();
+    }, true);
+
+    document.addEventListener('scroll', function () {
+        if (down) cancelDown();
+    }, true);
+
+    document.addEventListener('pointerup', function (e) {
+        if (!down || e.pointerId !== down.id) return;
+        var d = down;
+        clearTimeout(d.delayTimer);
+        if (d.moved) { down = null; return; }
+        if (d.active) {
+            scheduleRelease(d.el, d.t0);
+        } else {
+            // Chạm nhanh (< 55ms): giữ chờ sự kiện click thật kích hoạt; tự dọn nếu click không nổ
+            d.cleanupTimer = setTimeout(function () { if (down === d) down = null; }, 90);
+        }
+    }, true);
+
+    document.addEventListener('pointercancel', function (e) {
+        if (!down || e.pointerId !== down.id) return;
+        cancelDown();
+    }, true);
+
+    document.addEventListener('click', function (e) {
+        if (!e.isTrusted) return;
+        var el = e.target.closest && e.target.closest(SEL);
+        if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+        var d = down;
+        if (d) {
+            clearTimeout(d.delayTimer);
+            clearTimeout(d.cleanupTimer);
+            down = null;
+            if (d.moved) return;
+            if (!d.active) {
+                var now = performance.now();
+                applyPress(el, false);
+                scheduleRelease(el, now);
+                return;
+            }
+            // Chip thống kê bị dựng lại ngay khi bấm: áp hiệu ứng thu về cho nút mới cùng khoá
+            if (!d.el.isConnected && d.key) {
+                var attr = d.key.charAt(0) === 'r' ? '[data-st-range="' + d.key.slice(2) + '"]' : '[data-mlib="' + d.key.slice(2) + '"]';
+                var n = document.querySelector(attr);
+                if (n) {
+                    applyPress(n, true);
+                    requestAnimationFrame(function () {
+                        clearTimeout(relTimer);
+                        relTimer = setTimeout(function () { clearPress(n); }, Math.max(30, MIN_MS - (performance.now() - d.t0)));
+                    });
+                }
+            }
+            return;
+        }
+        // Kích hoạt bằng bàn phím (Enter/Space)
+        if (e.detail === 0) {
+            var t0 = performance.now();
+            applyPress(el, false);
+            scheduleRelease(el, t0);
         }
     }, false);
 })();
