@@ -2597,14 +2597,38 @@
                 updateSleepUI();
                 if (typeof window.__syncNativeSleep === 'function') window.__syncNativeSleep(true);
             }
-            if (repeatMode === 2) { audio.play(); return; }
-            if (repeatMode === 1) { document.getElementById('next-btn').click(); return; }
+            const resetSeekToZero = () => {
+                window.__lastPos = 0;
+                try { if (audio.currentSrc || audio.readyState > 0) audio.currentTime = 0; } catch (e) {}
+                if (typeof seekDragging === 'undefined' || !seekDragging) {
+                    if (seekSlider) {
+                        seekSlider.value = 0;
+                        if (typeof updateSliderFill === 'function') updateSliderFill(seekSlider);
+                    }
+                    const curTimeEl = document.getElementById('current-time');
+                    if (curTimeEl) curTimeEl.innerText = '0:00';
+                }
+                const mLyricSeek = document.getElementById('m-lyric-seek');
+                if (mLyricSeek && !mLyricSeek.__dragging) mLyricSeek.value = 0;
+                if (typeof customPipWindow !== 'undefined' && customPipWindow && (typeof pipSeeking === 'undefined' || !pipSeeking)) {
+                    try {
+                        const pipDoc = customPipWindow.document;
+                        const pSeek = pipDoc.getElementById('pip-seek');
+                        const pCur = pipDoc.getElementById('pip-cur');
+                        if (pSeek) pSeek.value = 0;
+                        if (pCur) pCur.innerText = '0:00';
+                    } catch (e) {}
+                }
+            };
+            if (repeatMode === 2) { resetSeekToZero(); audio.play(); return; }
+            if (repeatMode === 1) { resetSeekToZero(); document.getElementById('next-btn').click(); return; }
             // Không lặp: chỉ tự next nếu chưa phải bài cuối cùng trong danh sách đang phát
             // (thứ tự Playlist bình thường, hoặc thứ tự shuffleOrder nếu Shuffle đang bật)
             if (isShuffle) {
                 const pos = shuffleOrder.indexOf(currentIndex);
-                if (pos !== -1 && pos < shuffleOrder.length - 1) document.getElementById('next-btn').click();
+                if (pos !== -1 && pos < shuffleOrder.length - 1) { resetSeekToZero(); document.getElementById('next-btn').click(); }
             } else if (currentIndex < playlist.length - 1) {
+                resetSeekToZero();
                 document.getElementById('next-btn').click();
             }
         });
