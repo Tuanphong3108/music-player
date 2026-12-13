@@ -44,7 +44,7 @@
     };
 
     // ---- lớp hình nền ----
-    let layer = null, url = null, hasImg = false;
+    let layer = null, url = null, curBlob = null, hasImg = false;
     const opacity = () => { const v = parseInt(ls.get(K_OP), 10); return isNaN(v) ? 60 : Math.min(100, Math.max(0, v)); };
     const blur = () => { const v = parseInt(ls.get(K_BL), 10); return isNaN(v) ? 0 : Math.min(100, Math.max(0, v)); };
     function applyBlur(p) {
@@ -65,6 +65,7 @@
     }
     function showBlob(blob) {
         if (url) { try { URL.revokeObjectURL(url); } catch (e) {} }
+        curBlob = blob || null;
         url = blob ? URL.createObjectURL(blob) : null;
         hasImg = !!blob;
         const l = ensureLayer();
@@ -77,12 +78,46 @@
     function reapplyColor() {
         try { if (typeof applyAccentColor === 'function') applyAccentColor(); } catch (e) {}
     }
+    async function isGifBlob(blob) {
+        if (!blob) return false;
+        if (blob.type === 'image/gif' || /\.gif$/i.test(blob.name || '')) return true;
+        try {
+            const buf = new Uint8Array(await blob.slice(0, 6).arrayBuffer());
+            const hdr = String.fromCharCode.apply(null, buf);
+            return hdr === 'GIF87a' || hdr === 'GIF89a';
+        } catch (e) { return false; }
+    }
+    // Với ảnh GIF: chỉ giải mã frame đầu tiên (index 0) để trích màu chủ đạo
+    async function getColorSourceForBlob(blob, fallbackUrl) {
+        if (!blob || !(await isGifBlob(blob))) return { src: fallbackUrl, revoke: null };
+        if (typeof window.ImageDecoder === 'function') {
+            let dec = null;
+            try {
+                dec = new window.ImageDecoder({ data: await blob.arrayBuffer(), type: 'image/gif' });
+                const res = await dec.decode({ frameIndex: 0 });
+                const imgFrame = res && res.image;
+                if (imgFrame) {
+                    const cv = document.createElement('canvas');
+                    cv.width = 48; cv.height = 48;
+                    cv.getContext('2d').drawImage(imgFrame, 0, 0, 48, 48);
+                    try { imgFrame.close(); } catch (e) {}
+                    return { src: cv.toDataURL('image/png'), revoke: null };
+                }
+            } catch (e) {}
+            finally { try { if (dec && typeof dec.close === 'function') dec.close(); } catch (e) {} }
+        }
+        const u0 = URL.createObjectURL(blob);
+        return { src: u0, revoke: () => { try { URL.revokeObjectURL(u0); } catch (e) {} } };
+    }
     async function updateSeed() {
         if (hasImg && accentOn()) {
             let hex = ls.get(K_HEX);
             if (!hex && url && typeof extractDominantColor === 'function') {
-                hex = await extractDominantColor(url);
-                if (hex) ls.set(K_HEX, hex);
+                const { src, revoke } = await getColorSourceForBlob(curBlob, url);
+                try {
+                    hex = await extractDominantColor(src);
+                    if (hex) ls.set(K_HEX, hex);
+                } finally { if (revoke) revoke(); }
             }
             window.__wallpaperSeed = hex || null;
         } else window.__wallpaperSeed = null;
@@ -91,11 +126,17 @@
     }
 
     // ---- xử lý ảnh tải lên ----
-    function toBlob(file) {
+    async function toBlob(file) {
+        const gif = await isGifBlob(file);
         return new Promise((resolve, reject) => {
             const u = URL.createObjectURL(file), img = new Image();
             img.onload = () => {
                 try {
+                    if (gif) {
+                        URL.revokeObjectURL(u);
+                        resolve(file.type === 'image/gif' ? file : new Blob([file], { type: 'image/gif' }));
+                        return;
+                    }
                     const r = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
                     const w = Math.max(1, Math.round(img.naturalWidth * r)), h = Math.max(1, Math.round(img.naturalHeight * r));
                     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
