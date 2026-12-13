@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Sửa lỗi bài được khôi phục không phát được và bấm lại vẫn ra bài cũ: chỉ khôi phục sớm khi phiên phát còn sống, còn lại đợi quét xong rồi khớp theo đường dẫn",
+      "icon": "bug_report"
+    },
+    {
       "content": "Tab thư viện và bộ lọc thời gian trong Thống kê nghe nhạc: nhấn vào thì nút phình rộng ra, đẩy các nút bên cạnh rồi thu về",
       "icon": "width"
     },
@@ -291,6 +295,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed the restored song not playing and replaying the old song: early restore now only runs while the playback session is alive; otherwise it waits for the scan and matches by file path",
+      "icon": "bug_report"
+    },
     {
       "content": "Library tabs and the Listening stats range chips now widen when pressed, pushing their neighbours, then spring back",
       "icon": "width"

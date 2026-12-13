@@ -461,6 +461,8 @@
             }
         }
         const isLiveBoot = !!(boot && !boot.fromBackup && boot.loaded && boot.id);
+        // Khôi phục sớm chỉ an toàn khi phiên native còn sống (ID bài còn hợp lệ). Bản lưu sau khi app bị đóng có ID cũ -> bài tạm không phát được, phải đợi quét xong rồi khớp theo đường dẫn
+        if (early && !isLiveBoot) { earlyRestored = false; return false; }
         restorePipelineRunning = true;
 
         (async () => {
