@@ -1123,21 +1123,52 @@
             await new Promise(r => setTimeout(r, 60));
             // Chỉ xoá đúng các khoá của app này (localStorage dùng chung cho cả tên miền,
             // nên KHÔNG dùng clear() kẻo xoá luôn dữ liệu của các app khác cùng domain).
-            ['settings_accent','settings_dynamic_accent','settings_font','settings_font_entries','settings_font_scale',
-             'settings_font_scale_sync','settings_language','settings_output_device','settings_playback_speed',
-             'settings_reduce_effects','settings_reduce_motion','settings_perf','settings_repeat_mode','settings_show_fs_lyric',
-             'settings_show_main_lyric','settings_show_pip_lyric','settings_shuffle','settings_theme','settings_ui_scale',
-             'settings_volume','settings_wake_lock','settings_mixer','settings_subs','getting_started_done','getting_started_pending',
-             'a11y_prefs_v1','mp_ai_lyric_trans_v1','mp_ai_lyric_show_v1','mp_ai_integration_v1','mp_ai_usage_v1','mp_gemini_models_v1'
-            ].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
-            try { localStorage.setItem('getting_started_pending', '1'); } catch (e) {}
+            const MP_PREFIXES = ['settings_', 'mp_', 'm_playlists', 'lang_cache_', 'changelog_seen_', 'getting_started_'];
+            const MP_EXACT = new Set(['a11y_prefs_v1', 'liked_tracks', 'liked_songs', 'custom_playlists']);
             try {
-                await new Promise((res) => {
-                    const r = indexedDB.deleteDatabase('audioplayer_fonts');
-                    r.onsuccess = r.onerror = r.onblocked = () => res();
-                    setTimeout(res, 1500);
+                Object.keys(localStorage).forEach(k => {
+                    if (MP_EXACT.has(k) || MP_PREFIXES.some(p => k.startsWith(p))) {
+                        try { localStorage.removeItem(k); } catch (e) {}
+                    }
                 });
             } catch (e) {}
+            try { localStorage.setItem('getting_started_pending', '1'); } catch (e) {}
+            try {
+                await Promise.all(['audioplayer_fonts', 'mp_wallpaper'].map(name => new Promise((res) => {
+                    try {
+                        const r = indexedDB.deleteDatabase(name);
+                        r.onsuccess = r.onerror = r.onblocked = () => res();
+                        setTimeout(res, 1500);
+                    } catch (e) { res(); }
+                })));
+            } catch (e) {}
+            // Chỉ xoá CacheStorage của Media Player (media-player-* / audio-player-*), giữ nguyên cache của các app khác cùng domain
+            if ('caches' in window) {
+                try {
+                    const cacheKeys = await caches.keys();
+                    await Promise.all(
+                        cacheKeys
+                            .filter(k => k.startsWith('media-player-') || k.startsWith('audio-player-'))
+                            .map(k => caches.delete(k).catch(() => false))
+                    );
+                } catch (e) {}
+            }
+            // Chỉ huỷ đăng ký Service Worker thuộc phạm vi của Media Player
+            if ('serviceWorker' in navigator) {
+                try {
+                    const appScope = new URL('./', location.href).href;
+                    const appSwUrl = new URL('./sw.js', location.href).href;
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(
+                        regs
+                            .filter(r => r.scope === appScope ||
+                                (r.active && r.active.scriptURL === appSwUrl) ||
+                                (r.waiting && r.waiting.scriptURL === appSwUrl) ||
+                                (r.installing && r.installing.scriptURL === appSwUrl))
+                            .map(r => r.unregister().catch(() => false))
+                    );
+                } catch (e) {}
+            }
             await new Promise(r => setTimeout(r, 900));
             location.reload();
         });
