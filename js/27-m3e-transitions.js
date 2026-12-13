@@ -145,7 +145,7 @@
         var el = e.target.closest && e.target.closest(SEL);
         if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
         if (down) cancelDown();
-        var d = { el: el, id: e.pointerId, x: e.clientX, y: e.clientY, t0: 0, moved: false, active: false, delayTimer: 0, cleanupTimer: 0 };
+        var d = { el: el, key: keyOf(el), id: e.pointerId, x: e.clientX, y: e.clientY, t0: 0, moved: false, active: false, up: false, delayTimer: 0, cleanupTimer: 0 };
         down = d;
         if (e.pointerType === 'touch') {
             // Chờ nhẹ để phân biệt chạm thật với vuốt/cuộn ngang
