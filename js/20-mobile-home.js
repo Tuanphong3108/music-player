@@ -1948,9 +1948,14 @@
 
     function renderSubpageContent(host, keepScroll) {
         const y = keepScroll ? host.scrollTop : 0;
+        const chipX = keepScroll ? (host.querySelector('.mh-chip-scroll')?.scrollLeft || 0) : 0;
         if (view === 'daily_mix') renderDailyMixDetail(host);
         else if (view === 'stats') renderListeningStats(host);
-        if (keepScroll) host.scrollTop = y;
+        if (keepScroll) {
+            host.scrollTop = y;
+            const cs = host.querySelector('.mh-chip-scroll');
+            if (cs && chipX) cs.scrollLeft = chipX;
+        }
     }
 
     // Listening Stats tự cập nhật mỗi phút khi đang mở trang (nút refresh cập nhật ngay)
