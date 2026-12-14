@@ -476,11 +476,23 @@
                 order: useOrder ? shuffleOrder : null,
                 repeat: Number(repeatMode) || 0
             }));
+            syncRepeatNow();
+        } catch (e) {}
+    }
+    function syncRepeatNow(mode) {
+        try {
+            if (typeof AB.nativeAudioSetRepeat === 'function') {
+                const m = mode != null ? Number(mode) : (typeof repeatMode !== 'undefined' ? Number(repeatMode) : 0);
+                AB.nativeAudioSetRepeat(m || 0);
+            }
         } catch (e) {}
     }
     let nt = null;
     function scheduleNext() { clearTimeout(nt); nt = setTimeout(() => syncQueue(false), 400); }
     ['shuffle-btn', 'repeat-btn', 'reshuffle-btn'].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener('click', scheduleNext); });
+    const repeatBtnEl = document.getElementById('repeat-btn');
+    if (repeatBtnEl) repeatBtnEl.addEventListener('click', () => setTimeout(() => syncRepeatNow(), 0));
+    setTimeout(() => syncRepeatNow(), 300);
     a.addEventListener('playing', scheduleNext);
     setInterval(() => { if (!document.hidden && isNative()) syncQueue(false); }, 8000);
     // Hẹn giờ ngủ: báo cho app giữ để vẫn dừng đúng lúc dù WebView bị đóng băng
@@ -497,6 +509,7 @@
     setInterval(() => { if (!document.hidden) syncSleep(false); }, 3000);
     window.__syncNativeSleep = (force) => syncSleep(force !== false);
     window.__syncNativeQueue = () => syncQueue(true);
+    window.__syncNativeRepeat = (mode) => syncRepeatNow(mode);
     window.__syncNativeShuffle = function (enabled) {
         try {
             const val = !!enabled;
@@ -558,6 +571,8 @@
     ['pause', 'ended'].forEach(ev => a.addEventListener(ev, () => { if (vizSent) { vizSent = false; try { AB.nativeAudioViz(false); } catch (e) {} } }));
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
+            syncQueue(false);
+            syncRepeatNow();
             syncSleep(true);
             if (vizSent) { vizSent = false; try { AB.nativeAudioViz(false); } catch (e) {} }
             if (restoreMuteActive) setRestoreMute(false);
@@ -571,6 +586,7 @@
         }
     });
     window.addEventListener('pagehide', () => {
+        syncRepeatNow();
         syncSleep(true);
         if (restoreMuteActive) setRestoreMute(false);
         else {
