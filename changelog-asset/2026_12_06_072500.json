@@ -2,7 +2,7 @@
   "date": "2026-12-06",
   "vi": [
     {
-      "content": "Kết nối Gemini bền hơn ở nền: giữ dịch vụ foreground và CPU khi bật, không tắt khi dừng nhạc hoặc vuốt app.",
+      "content": "Kết nối Gemini giờ chạy bằng dịch vụ nền riêng: sống sau khi đóng app chính, không hiện trong đa nhiệm, tắt công tắc là dừng.",
       "icon": "hub"
     },
     {
@@ -308,7 +308,7 @@
   ],
   "en": [
     {
-      "content": "More reliable Gemini connection in the background: keeps the foreground service and CPU awake while enabled, even when music stops or the app is swiped away.",
+      "content": "Gemini connection now runs as its own background service: it survives closing the main app, stays out of Recents, and stops when you turn the switch off.",
       "icon": "hub"
     },
     {

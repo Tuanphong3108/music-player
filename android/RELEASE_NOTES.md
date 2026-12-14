@@ -1,2 +1,2 @@
-- Sửa lỗi kết nối Gemini bị đứt khi app chạy nền: khi đang bật "Kết nối với Gemini", dịch vụ nền luôn ở foreground (kể cả lúc dừng nhạc) và không tự tắt khi vuốt app khỏi đa nhiệm.
-- Giữ CPU thức khi kết nối Gemini bật để tắt màn hình không làm đứt kết nối (tắt công tắc là nhả ngay).
+- Khi bật "Kết nối với Gemini", app tạo một dịch vụ nền riêng (thông báo nhỏ, im lặng) để giữ kết nối: không phụ thuộc việc đang phát nhạc, không hiện trong đa nhiệm và vẫn sống sau khi đóng app chính. Tắt công tắc là dịch vụ dừng ngay. (Buộc dừng ứng dụng trong Cài đặt hệ thống thì vẫn sẽ tắt.)
+- Giữ CPU thức khi kết nối Gemini bật để tắt màn hình không làm đứt kết nối.

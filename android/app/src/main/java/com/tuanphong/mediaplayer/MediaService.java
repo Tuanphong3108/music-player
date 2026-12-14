@@ -32,7 +32,7 @@ public class MediaService extends Service {
     private PowerManager.WakeLock wake;
     private final android.os.Handler fgHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable stopFgRunnable = () -> {
-        if (!playing && !GeminiMcpClient.isEnabled(this)) {
+        if (!playing) {
             try {
                 stopForeground(STOP_FOREGROUND_DETACH);
             } catch (Throwable ignored) {}
@@ -76,7 +76,7 @@ public class MediaService extends Service {
             @Override public void onSkipToNext() { skip(true); }
             @Override public void onSkipToPrevious() { skip(false); }
             @Override public void onSeekTo(long p) { android.util.Log.d("MPSeek", "onSeekTo " + p + " active=" + NativeAudio.active() + " metaDur=" + dur + " curPos=" + pos); if (NativeAudio.active()) NativeAudio.seek(p); else if (playing || !NativeAudio.resumeFromSaved(MediaService.this, p, false)) cmd("seek:" + p); }
-            @Override public void onStop() { NativeAudio.release(); clearSession(); if (!GeminiMcpClient.isEnabled(MediaService.this)) stopSelf(); }
+            @Override public void onStop() { NativeAudio.release(); clearSession(); stopSelf(); }
         });
         session.setActive(false);
         try { GeminiMcpClient.get(this).ensureConnected(false); } catch (Throwable ignored) {}
@@ -308,7 +308,7 @@ public class MediaService extends Service {
             Notification.Builder b = new Notification.Builder(this, CH)
                     .setSmallIcon(R.drawable.ic_stat_music_note)
                     .setContentTitle(title.isEmpty() ? "Media Player" : title)
-                    .setContentText(title.isEmpty() && GeminiMcpClient.isEnabled(this) ? "Đang kết nối với Gemini" : artist)
+                    .setContentText(artist)
                     .setContentIntent(open)
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
@@ -411,12 +411,6 @@ public class MediaService extends Service {
                 session.setMetadata(null);
                 session.setActive(false);
             } catch (Exception ignored) {}
-        }
-        if (GeminiMcpClient.isEnabled(this)) {
-            // Đang bật kết nối Gemini: giữ service ở foreground (thông báo nhàn rỗi) để Android không kill app dưới nền
-            title = ""; artist = "";
-            ensureForegroundStarted();
-            return;
         }
         try {
             stopForeground(STOP_FOREGROUND_REMOVE);
@@ -580,14 +574,13 @@ public class MediaService extends Service {
         } catch (Throwable ignored) {}
         try { MediaWidgetProvider.resetToIdle(this); } catch (Throwable ignored) {}
         try { MediaWidgetProvider.resetWidgetColors(this); } catch (Throwable ignored) {}
-        if (!GeminiMcpClient.isEnabled(this)) stopSelf();   // Gemini bật: giữ service chạy nền để vẫn điều khiển được
+        stopSelf();
         super.onTaskRemoved(rootIntent);
     }
 
     @Override
     public void onDestroy() {
         inst = null;
-        try { GeminiMcpClient.get(this).stop(); } catch (Throwable ignored) {}
         NativeAudio.release();
         clearSession();
         if (session != null) { session.release(); session = null; }

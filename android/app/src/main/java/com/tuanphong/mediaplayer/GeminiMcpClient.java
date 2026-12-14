@@ -236,11 +236,9 @@ final class GeminiMcpClient {
     }
 
     private void ensureServiceAlive() {
-        if (MediaService.inst != null) return;
+        if (GeminiService.inst != null) return;
         try {
-            Intent si = new Intent(appCtx, MediaService.class)
-                    .setAction(MediaService.ACTION_GEMINI_MCP_SYNC)
-                    .putExtra(MediaService.EXTRA_FG_START, true);
+            Intent si = new Intent(appCtx, GeminiService.class);
             if (Build.VERSION.SDK_INT >= 26) appCtx.startForegroundService(si);
             else appCtx.startService(si);
         } catch (Throwable ignored) {}
@@ -287,6 +285,7 @@ final class GeminiMcpClient {
         UI.removeCallbacks(healthCheckRunnable);
         running.set(false);
         holdCpu(false);
+        try { appCtx.stopService(new Intent(appCtx, GeminiService.class)); } catch (Throwable ignored) {}
         stopSocketOnly();
         if (wsThread != null) {
             try { wsThread.interrupt(); } catch (Throwable ignored) {}
