@@ -392,6 +392,159 @@
         }
     }
 
+    function buildStepMockup(type, lang) {
+        const en = lang === 'en';
+        switch (type) {
+            case 'gem_step_copy':
+                return `
+                <div class="gd-sm" aria-hidden="true">
+                    <div class="gd-sm-top">
+                        <span class="gd-sm-pill on"><span class="material-symbols-rounded">hub</span>${en ? 'Connected' : 'Đã kết nối'}</span>
+                        <span class="gd-sm-sw"><i></i></span>
+                    </div>
+                    <div class="gd-sm-kv">
+                        <span class="gd-sm-k">MCP URL</span>
+                        <code>https://…workers.dev/mcp</code>
+                        <span class="gd-sm-cp"><span class="material-symbols-rounded">content_copy</span></span>
+                    </div>
+                    <div class="gd-sm-kv">
+                        <span class="gd-sm-k">${en ? 'Client ID' : 'Tên máy khách'}</span>
+                        <code>mp_1d1413966db843b2</code>
+                        <span class="gd-sm-cp"><span class="material-symbols-rounded">content_copy</span></span>
+                    </div>
+                    <div class="gd-sm-kv">
+                        <span class="gd-sm-k">${en ? 'Client secret' : 'Khoá OAuth'}</span>
+                        <code>mps_••••••••••••••••</code>
+                        <span class="gd-sm-cp"><span class="material-symbols-rounded">content_copy</span></span>
+                    </div>
+                </div>`;
+            case 'gem_step_plus':
+                return `
+                <div class="gd-sm gd-sm-web" aria-hidden="true">
+                    <div class="gd-sm-addr">
+                        <span class="material-symbols-rounded">lock</span>
+                        <span>gemini.google.com/customize/connectors</span>
+                    </div>
+                    <div class="gd-sm-bar">
+                        <span class="material-symbols-rounded">drag_handle</span>
+                        <div class="gd-sm-bar-r">
+                            <span class="material-symbols-rounded">search</span>
+                            <span class="gd-sm-plus-hl"><span class="material-symbols-rounded">add</span></span>
+                        </div>
+                    </div>
+                    <div class="gd-sm-tabs">
+                        <span>${en ? 'Discover' : 'Khám phá'}</span>
+                        <span class="on">${en ? 'Connectors' : 'Trình kết nối'}</span>
+                        <span>${en ? 'Skills' : 'Kỹ năng'}</span>
+                    </div>
+                </div>`;
+            case 'gem_step_url':
+                return `
+                <div class="gd-sm gd-sm-dlg" aria-hidden="true">
+                    <div class="gd-sm-dh">
+                        <b>${en ? 'Connect to MCP server' : 'Kết nối với máy chủ MCP'}</b>
+                        <span class="material-symbols-rounded">close</span>
+                    </div>
+                    <div class="gd-sm-lbl">${en ? 'MCP server URL' : 'URL của máy chủ MCP'}</div>
+                    <div class="gd-sm-inp hl">
+                        <span>https://music-player-mcp.phongvn406.workers.dev/mcp</span>
+                    </div>
+                    <div class="gd-sm-more">
+                        <span>${en ? 'Additional settings' : 'Cài đặt bổ sung'}</span>
+                        <span class="gd-sm-more-btn">${en ? 'Show more' : 'Hiện thêm'} <span class="material-symbols-rounded">unfold_more</span></span>
+                    </div>
+                    <div class="gd-sm-acts">
+                        <span class="gd-sm-btn ghost">${en ? 'Cancel' : 'Huỷ'}</span>
+                        <span class="gd-sm-btn">${en ? 'Next' : 'Tiếp theo'}</span>
+                    </div>
+                </div>`;
+            case 'gem_step_creds':
+                return `
+                <div class="gd-sm gd-sm-dlg" aria-hidden="true">
+                    <div class="gd-sm-dh">
+                        <b>${en ? 'Connect to MCP server' : 'Kết nối với máy chủ MCP'}</b>
+                        <span class="gd-sm-more-btn">${en ? 'Show less' : 'Ẩn bớt'} <span class="material-symbols-rounded">unfold_less</span></span>
+                    </div>
+                    <div class="gd-sm-lbl">${en ? 'Client ID' : 'Mã ứng dụng khách'}</div>
+                    <div class="gd-sm-inp hl"><span>mp_1d1413966db843b2</span></div>
+                    <div class="gd-sm-lbl">${en ? 'Client secret' : 'Khoá bí mật của ứng dụng khách'}</div>
+                    <div class="gd-sm-inp hl"><span>••••••••••••••••••••••</span></div>
+                    <div class="gd-sm-acts">
+                        <span class="gd-sm-btn ghost">${en ? 'Cancel' : 'Huỷ'}</span>
+                        <span class="gd-sm-btn pri">${en ? 'Next' : 'Tiếp theo'}</span>
+                    </div>
+                </div>`;
+            case 'gem_step_risk':
+                return `
+                <div class="gd-sm gd-sm-dlg" aria-hidden="true">
+                    <div class="gd-sm-gem-hd">
+                        <span class="material-symbols-rounded">auto_awesome</span>
+                        <b>${en ? 'Connect this MCP server' : 'Kết nối máy chủ MCP này'}</b>
+                    </div>
+                    <div class="gd-sm-chk hl">
+                        <span class="gd-sm-box on"><span class="material-symbols-rounded">check</span></span>
+                        <span>${en ? 'I understand and accept the security & privacy risks...' : 'Tôi hiểu và chấp nhận các rủi ro về bảo mật và quyền riêng tư...'}</span>
+                    </div>
+                    <div class="gd-sm-acts">
+                        <span class="gd-sm-btn ghost">${en ? 'Cancel' : 'Huỷ'}</span>
+                        <span class="gd-sm-btn pri">${en ? 'Connect' : 'Kết nối'}</span>
+                    </div>
+                </div>`;
+            case 'gem_step_google':
+                return `
+                <div class="gd-sm gd-sm-dlg" aria-hidden="true">
+                    <div class="gd-sm-ghead">
+                        <span class="gd-sm-g">G</span>
+                        <b>${en ? 'Link your Google Account with [Custom]' : 'Liên kết Tài khoản Google của bạn với [Tuỳ chỉnh]'}</b>
+                    </div>
+                    <div class="gd-sm-scroll">
+                        <span class="material-symbols-rounded">arrow_downward</span>
+                        <span>${en ? 'Scroll to the bottom' : 'Kéo xuống cuối trang'}</span>
+                    </div>
+                    <div class="gd-sm-col-acts">
+                        <span class="gd-sm-pill-btn ghost">${en ? 'Cancel' : 'Huỷ'}</span>
+                        <span class="gd-sm-pill-btn pri">${en ? 'Agree and continue' : 'Đồng ý và tiếp tục'}</span>
+                    </div>
+                </div>`;
+            case 'gem_step_link':
+                return `
+                <div class="gd-sm gd-sm-dlg" aria-hidden="true">
+                    <div class="gd-sm-addr">
+                        <span class="material-symbols-rounded">lock</span>
+                        <span>music-player-mcp.phongvn406.workers.dev</span>
+                    </div>
+                    <div class="gd-sm-app-hd">
+                        <span class="gd-sm-app-ic"><span class="material-symbols-rounded">play_arrow</span></span>
+                        <div>
+                            <b>Media Player Android</b>
+                            <span>${en ? 'Link account with AI Assistant?' : 'Liên kết tài khoản với Trợ lý AI?'}</span>
+                        </div>
+                    </div>
+                    <div class="gd-sm-cid">Client ID: mp_1d1413966db843b2</div>
+                    <div class="gd-sm-link-btn">${en ? 'Liên kết & Cho phép kết nối' : 'Liên kết & Cho phép kết nối'}</div>
+                </div>`;
+            case 'gem_step_done':
+                return `
+                <div class="gd-sm gd-sm-dlg" aria-hidden="true">
+                    <div class="gd-sm-dh">
+                        <b>${en ? 'Save custom app' : 'Lưu ứng dụng tuỳ chỉnh'}</b>
+                        <span class="gd-sm-btn pri sm">${en ? 'Connect' : 'Kết nối'}</span>
+                    </div>
+                    <div class="gd-sm-tools">
+                        <span><span class="material-symbols-rounded">check</span>get_app_state</span>
+                        <span><span class="material-symbols-rounded">check</span>play_track</span>
+                        <span><span class="material-symbols-rounded">check</span>get_queue</span>
+                    </div>
+                    <div class="gd-sm-toast">
+                        <span>${en ? 'Media Player Android is connected and ready to use' : 'Media Player Android đã được kết nối và sẵn sàng để sử dụng'}</span>
+                        <b>${en ? 'Try now' : 'Thử ngay'}</b>
+                    </div>
+                </div>`;
+            default:
+                return '';
+        }
+    }
+
     function runTryAction(actionId) {
         const closeSettings = () => {
             const btn = document.getElementById('settings-close-btn');
@@ -622,7 +775,9 @@
                     <div class="gd-step-body">
                         <div class="gd-step-t">${esc(st.title)}</div>
                         <div class="gd-step-d">${esc(st.desc)}</div>
+                        ${st.link ? `<a class="gd-step-link" href="${esc(st.link)}" target="_blank" rel="noopener"><span class="material-symbols-rounded">open_in_new</span><span>${esc(st.link)}</span></a>` : ''}
                         ${Array.isArray(st.kbd) && st.kbd.length ? `<div class="gd-kbd-row">${st.kbd.map(k => `<kbd>${esc(k)}</kbd>`).join('')}</div>` : ''}
+                        ${st.mockup ? buildStepMockup(st.mockup, lang) : ''}
                     </div>
                 </li>`).join('')}
             </ol>
