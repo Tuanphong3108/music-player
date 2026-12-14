@@ -105,6 +105,7 @@ final class NativeAudio {
             sleepFiredType = "";
             sleepFiredTotal = 0L;
         }
+        syncExoRepeatMode();
     }
 
     static void triggerSleepEnded() {
@@ -507,6 +508,7 @@ final class NativeAudio {
         p.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true);
         p.setHandleAudioBecomingNoisy(true);
+        syncExoRepeatMode();
         p.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int st) {
                 if (st == Player.STATE_READY) {
@@ -535,6 +537,16 @@ final class NativeAudio {
             @Override public void onPositionDiscontinuity(Player.PositionInfo o, Player.PositionInfo n, int reason) {
                 android.util.Log.d("MPSeek", "discontinuity reason=" + reason + " old=" + o.positionMs + " new=" + n.positionMs);
                 if (reason == Player.DISCONTINUITY_REASON_SEEK) { emit("seeked"); if (CastController.isCasting()) CastController.seek(n.positionMs); }
+            }
+            @Override public void onMediaItemTransition(MediaItem mediaItem, int reason) {
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
+                    endedHandled = false;
+                    if (app == null || isAppInBackground(app) || !webAlive()) {
+                        flushBgHistory(false);
+                        resetBgHistTrack(curId, title, artist, true);
+                    }
+                    emit("seeked");
+                }
             }
             @Override public void onPlayerError(PlaybackException e) {
                 if (skipBadTrack()) return;
@@ -572,6 +584,7 @@ final class NativeAudio {
         vol = (play && isAppInBackground(app)) ? 1f : volume; rate = speed <= 0 ? 1f : speed;
         p.setVolume(CastController.isCasting() ? 0f : vol);
         p.setPlaybackParameters(new PlaybackParameters(rate));
+        syncExoRepeatMode();
         p.setMediaItem(MediaItem.fromUri(u), Math.max(0, startMs));
         p.setPlayWhenReady(play);
         p.prepare();
@@ -677,7 +690,21 @@ final class NativeAudio {
             shuffled = sh;
             order = ord;
             qIds = a1; qTitles = a2; qArtists = a3; qLocs = a4; repeat = o.optInt("repeat", 0);
+            ph.post(NativeAudio::syncExoRepeatMode);
         } catch (Throwable ignored) {}
+    }
+
+    static void setRepeat(int mode) {
+        repeat = Math.max(0, Math.min(2, mode));
+        ph.post(NativeAudio::syncExoRepeatMode);
+    }
+
+    private static void syncExoRepeatMode() {
+        if (p == null) return;
+        int target = (repeat == 2 && sleepTracks <= 0) ? Player.REPEAT_MODE_ONE : Player.REPEAT_MODE_OFF;
+        if (p.getRepeatMode() != target) {
+            p.setRepeatMode(target);
+        }
     }
 
     /** Trả về hàng đợi hiện tại của trình phát native (kèm đường dẫn tệp + trạng thái shuffle/repeat/sleep) để WebView đồng bộ lại khi thoát ra vào lại. */
@@ -748,12 +775,15 @@ final class NativeAudio {
         if (sleepTracks > 0 && checkTrackSleepOnEnd()) {
             return;
         }
-        // Người dùng không ở trong app (nền / tắt màn hình / trang chết): native tự chuyển bài, không chờ WebView (có thể đang bị đóng băng).
         if (!webAlive() || isAppInBackground(app)) {
             flushBgHistory(false);
-            if (repeat == 2 && p != null) {   // lặp 1 bài
+            if (repeat == 2 && p != null) {   // lặp 1 bài (dự phòng khi đang hẹn giờ theo số bài hoặc tệp không tua được)
                 resetBgHistTrack(curId, title, artist, true);
-                p.seekTo(0); endedHandled = false; p.setPlayWhenReady(true);
+                if (p.isCurrentMediaItemSeekable()) {
+                    p.seekTo(0); endedHandled = false; p.setPlayWhenReady(true);
+                } else {
+                    loadImpl(app, curId, title, artist, 0, true, vol, rate);
+                }
                 return;
             }
             if (advance()) return;
