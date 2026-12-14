@@ -1,0 +1,11 @@
+name = "media-player-mcp"
+main = "worker.js"
+compatibility_date = "2025-03-01"
+
+[[durable_objects.bindings]]
+name = "BRIDGE"
+class_name = "MediaPlayerBridgeDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MediaPlayerBridgeDO"]
