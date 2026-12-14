@@ -231,7 +231,7 @@
         regenBtn?.addEventListener('click', async () => {
             const ok = typeof confirmDialog === 'function'
                 ? await confirmDialog(
-                    tr('gemini.regen_confirm_body', 'Mã cũ sẽ ngừng hoạt động ngay lập tức. Bạn sẽ cần cập nhật lại Connector trên Gemini bằng 2 mã mới.'),
+                    tr('gemini.regen_confirm_body', 'Mã cũ sẽ ngừng hoạt động ngay lập tức. Bạn sẽ cần cập nhật lại Connector trên Gemini hoặc ChatGPT bằng 2 mã mới.'),
                     tr('misc.confirm', 'Xác nhận'),
                     tr('gemini.regen_confirm_title', 'Tạo lại Tên máy khách & Khoá OAuth?')
                 )
