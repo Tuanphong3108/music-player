@@ -68,6 +68,9 @@ final class GeminiMcpClient {
     private final List<String[]> pendingHeadlessCmds = new ArrayList<>();
     private WebView headlessWeb;
     private boolean headlessReady = false;
+    private static final long HEADLESS_IDLE_MS = 120000L;    // WebView nền tự huỷ sau 2 phút không có lệnh (máy yếu, tiết kiệm RAM)
+    private static final long HEADLESS_READY_TIMEOUT_MS = 25000L;
+    private final Runnable headlessIdleRunnable = this::destroyHeadlessWebView;
     private Thread wsThread;
     private PowerManager.WakeLock cpuLock;
     private int backoffMs = 2000;
@@ -571,6 +574,7 @@ final class GeminiMcpClient {
 
     void destroyHeadlessWebView() {
         UI.post(() -> {
+            UI.removeCallbacks(headlessIdleRunnable);
             headlessReady = false;
             pendingHeadlessCmds.clear();
             if (headlessWeb != null) {
@@ -642,8 +646,22 @@ final class GeminiMcpClient {
             headlessWeb.onResume();
             headlessWeb.resumeTimers();
         } catch (Throwable ignored) {}
+        UI.removeCallbacks(headlessIdleRunnable);
+        UI.postDelayed(headlessIdleRunnable, HEADLESS_IDLE_MS);
         if (!headlessReady) {
             pendingHeadlessCmds.add(new String[]{cmdId, tool, argsJson});
+            // Không để Gemini chờ vô hạn nếu trang nền không tải được
+            UI.postDelayed(() -> {
+                for (int i = pendingHeadlessCmds.size() - 1; i >= 0; i--) {
+                    String[] it = pendingHeadlessCmds.get(i);
+                    if (it != null && cmdId.equals(it[0])) {
+                        pendingHeadlessCmds.remove(i);
+                        postUiResult(cmdId, "{\"ok\":false,\"error\":\"WebView nền chưa tải xong sau 25 giây (có thể máy đang thiếu RAM hoặc chưa có mạng lần đầu). Hãy thử lại hoặc mở app.\"}");
+                        destroyHeadlessWebView();   // lần sau dựng lại từ đầu
+                        return;
+                    }
+                }
+            }, HEADLESS_READY_TIMEOUT_MS);
             return;
         }
         dispatchHeadlessAttempt(cmdId, tool, argsJson, 0);

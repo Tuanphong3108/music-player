@@ -1,2 +1,2 @@
-- Khi bật "Kết nối với Gemini", app tạo một dịch vụ nền riêng (thông báo nhỏ, im lặng) để giữ kết nối: không phụ thuộc việc đang phát nhạc, không hiện trong đa nhiệm và vẫn sống sau khi đóng app chính. Tắt công tắc là dịch vụ dừng ngay. (Buộc dừng ứng dụng trong Cài đặt hệ thống thì vẫn sẽ tắt.)
-- Giữ CPU thức khi kết nối Gemini bật để tắt màn hình không làm đứt kết nối.
+- Lệnh Gemini cần giao diện web (Cài đặt, thư viện, thao tác UI...) khi app chưa mở: dịch vụ nền tự dựng WebView ngầm để xử lý, không cần mở app.
+- WebView ngầm tự huỷ sau 2 phút không dùng để đỡ tốn RAM, và báo lỗi rõ ràng nếu quá 25 giây chưa tải xong thay vì để Gemini chờ mãi.
