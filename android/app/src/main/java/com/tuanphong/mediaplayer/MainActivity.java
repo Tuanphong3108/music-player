@@ -327,6 +327,7 @@ public class MainActivity extends Activity {
         setupPredictiveBack();
         instance = this;
         try { GeminiMcpClient.get(this).destroyHeadlessWebView(); } catch (Throwable ignored) {}
+        try { GeminiMcpClient.get(this).ensureConnected(true); } catch (Throwable ignored) {}
         root = new FrameLayout(this);
         themeColor = getSharedPreferences("app", MODE_PRIVATE).getInt("theme", 0xFF1C1B1F);
         contentStack = new android.widget.LinearLayout(this);
@@ -3590,6 +3591,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        try { GeminiMcpClient.get(this).ensureConnected(true); } catch (Throwable ignored) {}
         try { if (web != null && !web.hasFocus()) web.requestFocus(); } catch (Throwable ignored) {}
         registerSystemSoundObserver();
         cleanupUnusedManagedSoundsAsync(true);
@@ -3667,7 +3669,11 @@ public class MainActivity extends Activity {
         if (!keepPlaybackOnRecreate) {
             try { NativeAudio.saveBackupSync(this); } catch (Exception ignored) {}
             try { NativeAudio.release(); } catch (Exception ignored) {}
-            try { stopService(new Intent(this, MediaService.class)); } catch (Exception ignored) {}
+            if (!GeminiMcpClient.isEnabled(this)) {
+                try { stopService(new Intent(this, MediaService.class)); } catch (Exception ignored) {}
+            } else {
+                try { GeminiMcpClient.get(this).ensureConnected(true); } catch (Exception ignored) {}
+            }
         }
         super.onDestroy();
     }
