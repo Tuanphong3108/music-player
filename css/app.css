@@ -3561,7 +3561,7 @@ html.reduce-motion .gd-wrap { animation: none; }
 }
 .gd-step-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .gd-step-t { font-size: calc(14.5px * var(--font-scale-factor, 1)); font-weight: 700; line-height: 1.3; }
-.gd-step-d { font-size: calc(13px * var(--font-scale-factor, 1)); line-height: 1.5; color: var(--md-sys-color-on-surface-variant); }
+.gd-step-d { font-size: calc(13px * var(--font-scale-factor, 1)); line-height: 1.5; color: var(--md-sys-color-on-surface-variant); overflow-wrap: anywhere; }
 .gd-kbd-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .gd-kbd-row kbd {
     display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 8px;
