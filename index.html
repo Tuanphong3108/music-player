@@ -301,7 +301,7 @@
                     <button class="st-tab" data-tab="a11y"><span class="material-symbols-rounded">accessibility_new</span><span data-i18n="settings.cat_a11y">Hỗ trợ tiếp cận</span></button>
                     <div class="st-tab-spacer"></div>
                     <button class="st-tab" data-tab="ai"><span class="material-symbols-rounded">auto_awesome</span><span data-i18n="settings.cat_ai">AI Integration (β)</span></button>
-                    <button class="st-tab" id="st-gemini-tab" data-tab="gemini"><span class="material-symbols-rounded">hub</span><span data-i18n="settings.cat_gemini">Kết nối với Gemini</span></button>
+                    <button class="st-tab" id="st-gemini-tab" data-tab="gemini"><span class="material-symbols-rounded">hub</span><span data-i18n="settings.cat_gemini">Kết nối với Gemini &amp; ChatGPT</span></button>
                     <button class="st-tab" data-tab="developer"><span class="material-symbols-rounded">code</span><span data-i18n="settings.cat_developer">Developer Features</span></button>
                     <button class="st-tab" data-tab="experimental"><span class="material-symbols-rounded">science</span><span data-i18n="settings.cat_experimental">Experimental</span></button>
                     <button class="st-tab st-tab-link" id="st-android-apk-btn" data-tab="android"><span class="material-symbols-rounded">android</span><span data-i18n="settings.download_android">Tải bản Android</span></button>
@@ -1025,26 +1025,26 @@
                     </div>
                 </div>
                 <div class="st-pane" data-pane="gemini">
-                    <h3 class="st-pane-title" data-i18n="settings.cat_gemini">Kết nối với Gemini</h3>
+                    <h3 class="st-pane-title" data-i18n="settings.cat_gemini">Kết nối với Gemini &amp; ChatGPT</h3>
 
                     <div class="gem-hero">
                         <div class="gem-hero-ic"><span class="material-symbols-rounded">hub</span></div>
                         <div class="gem-hero-meta">
                             <div class="gem-hero-top">
-                                <span class="gem-hero-title" data-i18n="gemini.hero_title">Điều khiển bằng Gemini (MCP)</span>
+                                <span class="gem-hero-title" data-i18n="gemini.hero_title">Điều khiển bằng AI (MCP)</span>
                                 <span class="gem-status-pill" id="gem-status-pill">
                                     <span class="gem-status-dot"></span>
                                     <span id="gem-status-text" data-i18n="gemini.status_disabled">Đang tắt</span>
                                 </span>
                             </div>
-                            <span class="gem-hero-desc" data-i18n="gemini.hero_desc">Cho phép trợ lý Gemini xem trạng thái phát nhạc, điều khiển trình phát và thao tác trên giao diện ứng dụng Android.</span>
+                            <span class="gem-hero-desc" data-i18n="gemini.hero_desc">Cho phép trợ lý Gemini hoặc ChatGPT xem trạng thái phát nhạc, điều khiển trình phát và thao tác trên giao diện ứng dụng Android.</span>
                         </div>
                     </div>
 
                     <div class="gem-section-card">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:20px;">
                             <div style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:0;">
-                                <span id="gem-enable-label" style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="gemini.enable_label">Bật kết nối với Gemini</span>
+                                <span id="gem-enable-label" style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="gemini.enable_label">Bật kết nối với AI (Gemini / ChatGPT)</span>
                                 <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.7;" data-i18n="gemini.enable_desc">Duy trì kết nối nền ngay cả khi tắt màn hình hoặc thu nhỏ ứng dụng.</span>
                             </div>
                             <md-switch icons id="gem-enable-switch" aria-labelledby="gem-enable-label">
@@ -1068,7 +1068,7 @@
                     <div class="gem-section-card">
                         <div style="display:flex; flex-direction:column; gap:4px;">
                             <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="gemini.creds_title">Thông tin thiết lập Connector</span>
-                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.7;" data-i18n="gemini.creds_desc">Sao chép 2 mã bên dưới để dán vào phần thiết lập Custom Connector trên Gemini.</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.7;" data-i18n="gemini.creds_desc">Sao chép 2 mã bên dưới để dán vào Custom Connector trên Gemini (hoặc nhập khi ChatGPT yêu cầu mã thiết bị / OAuth thủ công).</span>
                         </div>
 
                         <div class="gem-cred-list">
@@ -1107,7 +1107,7 @@
                     <div class="gem-section-card" id="gem-endpoints-card">
                         <div style="display:flex; flex-direction:column; gap:4px;">
                             <span style="font-size: calc(15px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="gemini.endpoints_title">Đường dẫn OAuth &amp; MCP</span>
-                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.7;" data-i18n="gemini.endpoints_desc">Điền các đường dẫn này vào cấu hình Connector nếu cần:</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.7;" data-i18n="gemini.endpoints_desc">Dùng các đường dẫn sau nếu Gemini hoặc ChatGPT yêu cầu nhập thủ công:</span>
                         </div>
                         <div class="gem-ep-row">
                             <div class="gem-ep-info">
