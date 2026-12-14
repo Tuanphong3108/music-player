@@ -409,6 +409,7 @@ export default {
         grant_types_supported: ["authorization_code", "refresh_token"],
         token_endpoint_auth_methods_supported: ["client_secret_post", "client_secret_basic"],
         code_challenge_methods_supported: ["S256", "plain"],
+        scopes_supported: ["media:read", "media:control"],
       });
     }
 
@@ -421,6 +422,7 @@ export default {
         resource_name: CONNECTOR_NAME,
         authorization_servers: [origin],
         bearer_methods_supported: ["header"],
+        scopes_supported: ["media:read", "media:control"],
       });
     }
 
@@ -509,12 +511,17 @@ export class MediaPlayerBridgeDO {
       const codeChallengeMethod = url.searchParams.get("code_challenge_method") || "";
 
       if (request.method === "GET") {
+        const clients = await this.getClients();
+        const isRegistered = !!(clientId && clients[clientId]);
+        const warnHtml = isRegistered
+          ? ""
+          : `<div class="warn">Client ID này chưa được đồng bộ với máy chủ. Hãy mở app <b>Media Player Android → Cài đặt → Kết nối với Gemini</b> (và bật kết nối) trước khi bấm Liên kết.</div>`;
         const html = `<!doctype html>
 <html lang="vi">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>${CONNECTOR_NAME}</title>
+<title>${CONNECTOR_NAME} — Liên kết tài khoản</title>
 <link rel="icon" type="image/png" href="${origin}/music_note.png"/>
 <link rel="apple-touch-icon" href="${origin}/music_note.png"/>
 <style>
@@ -525,6 +532,7 @@ export class MediaPlayerBridgeDO {
   .brand span{font-size:15px;font-weight:600;color:#e2e2e9}
   h1{font-size:20px;margin:0 0 8px}
   p{font-size:14px;color:#c4c6d0;line-height:1.5;margin:0 0 18px}
+  .warn{background:rgba(255,180,171,.12);border:1px solid rgba(255,180,171,.35);color:#ffb4ab;border-radius:16px;padding:12px 14px;font-size:12.5px;line-height:1.45;margin-bottom:14px}
   .meta{background:#111318;border-radius:16px;padding:12px 14px;font-size:12px;color:#9ea2b0;margin-bottom:20px;word-break:break-all}
   button{width:100%;border:0;border-radius:999px;padding:14px 20px;font-size:15px;font-weight:600;cursor:pointer;background:#a8c7fa;color:#062e6f}
 </style>
@@ -535,15 +543,16 @@ export class MediaPlayerBridgeDO {
       <img src="${origin}/music_note.png" alt="${CONNECTOR_NAME}"/>
       <span>${CONNECTOR_NAME}</span>
     </div>
-    <h1>Cho phép Gemini kết nối với ${CONNECTOR_NAME}?</h1>
-    <p>Gemini sẽ có quyền đọc thư viện nhạc, phát nhạc, xem hàng đợi, điều chỉnh chế độ phát/hẹn giờ, xem thống kê nghe nhạc, tạo/sửa playlist và chỉnh một số cài đặt ứng dụng.</p>
+    <h1>Liên kết tài khoản với Gemini?</h1>
+    <p>Gemini sẽ có quyền đọc thư viện nhạc, phát nhạc, xem/sắp xếp hàng đợi, điều chỉnh chế độ phát/hẹn giờ, xem thống kê nghe nhạc, tạo/sửa playlist và chỉnh một số cài đặt ứng dụng.</p>
+    ${warnHtml}
     <div class="meta"><b>Client ID:</b> ${clientId.replace(/[<>&"]/g, "")}</div>
     <input type="hidden" name="client_id" value="${clientId.replace(/"/g, "&quot;")}"/>
     <input type="hidden" name="redirect_uri" value="${redirectUri.replace(/"/g, "&quot;")}"/>
     <input type="hidden" name="state" value="${state.replace(/"/g, "&quot;")}"/>
     <input type="hidden" name="code_challenge" value="${codeChallenge.replace(/"/g, "&quot;")}"/>
     <input type="hidden" name="code_challenge_method" value="${codeChallengeMethod.replace(/"/g, "&quot;")}"/>
-    <button type="submit">Cho phép kết nối</button>
+    <button type="submit">Liên kết & Cho phép kết nối</button>
   </form>
 </body>
 </html>`;
@@ -560,7 +569,7 @@ export class MediaPlayerBridgeDO {
 
         const clients = await this.getClients();
         if (!clients[cid]) {
-          return new Response("Unknown client_id. Hãy mở app Media Player Android và bấm Lưu URL trước.", { status: 400 });
+          return new Response("Unknown client_id. Hãy mở app Media Player Android -> Cài đặt -> Kết nối với Gemini trước rồi thử lại.", { status: 400 });
         }
         const code = randomToken(20);
         const codes = await this.getCodes();
