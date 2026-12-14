@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Gemini chuyển bài xong sẽ kiểm tra và tua về 0:00 nếu bài mới lỡ phát tiếp từ vị trí của bài cũ.",
+      "icon": "skip_next"
+    },
+    {
       "content": "Gemini đọc và chỉnh đúng các mục thật trong Cài đặt (giao diện, lời, Audio Mixer, hiệu năng, tiếp cận, thư viện); khoá không tồn tại sẽ được báo lại thay vì bỏ qua.",
       "icon": "tune"
     },
@@ -311,6 +315,10 @@
     }
   ],
   "en": [
+    {
+      "content": "After Gemini switches tracks, the app now checks and rewinds to 0:00 if the new track wrongly continued from the old track's position.",
+      "icon": "skip_next"
+    },
     {
       "content": "Gemini now reads and changes the real items in Settings (appearance, lyrics, Audio Mixer, performance, accessibility, library); unknown keys are reported instead of silently ignored.",
       "icon": "tune"

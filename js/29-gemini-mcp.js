@@ -450,6 +450,28 @@
         };
     }
 
+    // Chuyển bài bằng lệnh Gemini (nhất là lúc tắt màn hình / Repeat One) thỉnh thoảng làm bài mới phát tiếp từ vị trí của bài cũ.
+    // Kiểm tra lại ngay sau khi chuyển: nếu native đang ở đúng bài mới nhưng đã quá ~2.5s thì tua về 0:00.
+    function guardStartAtZero() {
+        const AB = window.AndroidBridge;
+        if (!AB || typeof AB.nativeAudioState !== 'function') return;
+        const t0 = Date.now();
+        const check = () => {
+            try {
+                if (Date.now() - t0 > 4000) return;
+                const tr = (typeof playlist !== 'undefined' && typeof currentIndex === 'number') ? playlist[currentIndex] : null;
+                const want = tr && tr.nativeId ? String(tr.nativeId) : '';
+                if (!want) return;
+                const st = JSON.parse(AB.nativeAudioState() || 'null');
+                if (st && st.loaded && String(st.id) === want && (st.pos || 0) > 2500) {
+                    if (typeof window.__nativeCmd === 'function') window.__nativeCmd('seek:0');
+                    else if (typeof AB.nativeAudioSeek === 'function') AB.nativeAudioSeek(0);
+                }
+            } catch (e) {}
+        };
+        [600, 1500, 2600].forEach(ms => setTimeout(check, ms));
+    }
+
     async function withTempRepeatOff(fn) {
         const api = window.__mcpPlayerApi;
         const prevMode = api?.getState ? Number(api.getState().repeatMode) || 0 : 0;
@@ -463,6 +485,7 @@
         try {
             const res = await fn();
             ok = res !== false;
+            if (ok) guardStartAtZero();
             return res;
         } finally {
             if (changed) {
