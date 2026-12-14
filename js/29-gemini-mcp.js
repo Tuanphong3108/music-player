@@ -450,6 +450,33 @@
         };
     }
 
+    async function withTempRepeatOff(fn) {
+        const api = window.__mcpPlayerApi;
+        const prevMode = api?.getState ? Number(api.getState().repeatMode) || 0 : 0;
+        const prevStr = prevMode === 2 ? 'one' : (prevMode === 1 ? 'all' : 'off');
+        const changed = prevMode !== 0 && typeof api?.setRepeat === 'function';
+        if (changed) {
+            api.setRepeat('off');
+            try { window.__syncNativeQueue?.(); } catch (e) {}
+        }
+        let ok = false;
+        try {
+            const res = await fn();
+            ok = res !== false;
+            return res;
+        } finally {
+            if (changed) {
+                if (ok) {
+                    await new Promise(r => setTimeout(r, 150));
+                }
+                try {
+                    api.setRepeat(prevStr);
+                    window.__syncNativeQueue?.();
+                } catch (e) {}
+            }
+        }
+    }
+
     async function runUiTool(tool, args) {
         args = args || {};
         switch (tool) {
@@ -556,7 +583,8 @@
                 if (targetIdx < 0 || targetIdx >= curQueue.length) {
                     return { ok: false, error: 'Track not found in current queue' };
                 }
-                if (!window.__mcpPlayerApi?.playIndex?.(targetIdx)) {
+                const played = await withTempRepeatOff(() => !!window.__mcpPlayerApi?.playIndex?.(targetIdx));
+                if (!played) {
                     return { ok: false, error: 'Failed to play queue index ' + targetIdx };
                 }
                 return {
@@ -629,8 +657,11 @@
                         const m = findTracksByQuery(curQueue, args.query);
                         if (m.length) qi = m[0].index;
                     }
-                    if (qi >= 0 && window.__mcpPlayerApi?.playIndex?.(qi)) {
-                        return { ok: true, source: 'queue', index: qi, track: serializeTrack(curQueue[qi], qi), state: getAppStateSnapshot() };
+                    if (qi >= 0) {
+                        const played = await withTempRepeatOff(() => !!window.__mcpPlayerApi?.playIndex?.(qi));
+                        if (played) {
+                            return { ok: true, source: 'queue', index: qi, track: serializeTrack(curQueue[qi], qi), state: getAppStateSnapshot() };
+                        }
                     }
                     return { ok: false, error: 'Track not found in current queue' };
                 }
@@ -638,7 +669,7 @@
                     const likedTracks = pool.filter(t => typeof window.__isLiked === 'function' && window.__isLiked(t));
                     if (!likedTracks.length) return { ok: false, error: 'No liked songs found' };
                     const startIdx = args.shuffle ? Math.floor(Math.random() * likedTracks.length) : 0;
-                    window.__plApi?.replaceAndPlay?.(likedTracks, startIdx);
+                    await withTempRepeatOff(() => { window.__plApi?.replaceAndPlay?.(likedTracks, startIdx); return true; });
                     return { ok: true, source: 'liked', count: likedTracks.length, state: getAppStateSnapshot() };
                 }
                 if (args.playlistId || args.playlistName) {
@@ -651,12 +682,13 @@
                     const tracks = window.__plApi?.resolve?.(pl) || [];
                     if (!tracks.length) return { ok: false, error: 'Playlist is empty' };
                     const startIdx = args.shuffle ? Math.floor(Math.random() * tracks.length) : 0;
-                    window.__plApi?.replaceAndPlay?.(tracks, startIdx);
+                    await withTempRepeatOff(() => { window.__plApi?.replaceAndPlay?.(tracks, startIdx); return true; });
                     return { ok: true, source: 'playlist', playlist: { id: pl.id, name: pl.name }, count: tracks.length, state: getAppStateSnapshot() };
                 }
                 if (!args.query && !args.key && Number.isFinite(Number(args.index))) {
                     const qi = Math.trunc(Number(args.index));
-                    if (window.__mcpPlayerApi?.playIndex?.(qi)) {
+                    const played = await withTempRepeatOff(() => !!window.__mcpPlayerApi?.playIndex?.(qi));
+                    if (played) {
                         return { ok: true, source: 'queue', index: qi, state: getAppStateSnapshot() };
                     }
                 }
@@ -665,11 +697,14 @@
                 const curQueue = (typeof playlist !== 'undefined' && Array.isArray(playlist)) ? playlist : [];
                 const targetKey = trackKeyOf(found.track);
                 const qIdx = curQueue.findIndex(t => trackKeyOf(t) === targetKey);
-                if (qIdx >= 0 && window.__mcpPlayerApi?.playIndex?.(qIdx)) {
-                    return { ok: true, source: 'queue', index: qIdx, track: serializeTrack(found.track, qIdx), state: getAppStateSnapshot() };
+                if (qIdx >= 0) {
+                    const played = await withTempRepeatOff(() => !!window.__mcpPlayerApi?.playIndex?.(qIdx));
+                    if (played) {
+                        return { ok: true, source: 'queue', index: qIdx, track: serializeTrack(found.track, qIdx), state: getAppStateSnapshot() };
+                    }
                 }
                 if (window.__plApi?.replaceAndPlay) {
-                    window.__plApi.replaceAndPlay([found.track], 0);
+                    await withTempRepeatOff(() => { window.__plApi.replaceAndPlay([found.track], 0); return true; });
                     return { ok: true, source: 'library', track: serializeTrack(found.track, 0), state: getAppStateSnapshot() };
                 }
                 return { ok: false, error: 'Playback API unavailable' };
@@ -963,11 +998,17 @@
                         }
                     }
                 } else if (act === 'next') {
-                    if (window.__mcpPlayerApi?.next) window.__mcpPlayerApi.next();
-                    else document.getElementById('next-btn')?.click();
+                    await withTempRepeatOff(() => {
+                        if (window.__mcpPlayerApi?.next) window.__mcpPlayerApi.next();
+                        else document.getElementById('next-btn')?.click();
+                        return true;
+                    });
                 } else if (act === 'prev' || act === 'previous') {
-                    if (window.__mcpPlayerApi?.prev) window.__mcpPlayerApi.prev();
-                    else document.getElementById('prev-btn')?.click();
+                    await withTempRepeatOff(() => {
+                        if (window.__mcpPlayerApi?.prev) window.__mcpPlayerApi.prev();
+                        else document.getElementById('prev-btn')?.click();
+                        return true;
+                    });
                 } else if (act === 'shuffle') {
                     document.getElementById('shuffle-btn')?.click();
                 } else if (act === 'repeat') {
