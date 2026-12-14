@@ -755,6 +755,46 @@
             sleepMenu.open = !sleepMenu.open;
         });
 
+        window.__mcpSleepApi = {
+            getState: () => {
+                if (!sleepState) return { active: false, mode: 'off' };
+                if (sleepState.type === 'time') {
+                    return {
+                        active: true,
+                        mode: 'time',
+                        remainingMinutes: Math.max(0, Math.ceil((sleepState.endAt - Date.now()) / 60000)),
+                        endAt: sleepState.endAt,
+                        totalMinutes: sleepState.total
+                    };
+                }
+                return {
+                    active: true,
+                    mode: 'tracks',
+                    remainingTracks: sleepState.remaining,
+                    totalTracks: sleepState.total
+                };
+            },
+            setTime: (minutes) => {
+                const m = Number(minutes);
+                if (!isFinite(m) || m <= 0) return false;
+                setSleepTime(m, 'custom');
+                return true;
+            },
+            setTracks: (tracks) => {
+                const n = parseInt(tracks, 10);
+                if (!Number.isInteger(n) || n <= 0) return false;
+                setSleepTracks(n);
+                return true;
+            },
+            clear: () => {
+                if (sleepState) {
+                    sleepAnimate('cancel');
+                    clearSleep();
+                }
+                return true;
+            }
+        };
+
 
         // ===== Định vị lại menu/dropdown khi giao diện đang zoom (CSS zoom làm md-menu tính sai toạ độ) =====
         // Đo vị trí thực tế của menu rồi dịch (translate) đến đúng chỗ dưới/trên ô neo, và giới hạn chiều cao
