@@ -44,13 +44,15 @@ const TOOLS = [
   },
   {
     name: "play_track",
-    description: "Phát một bài hát cụ thể, một playlist, hoặc danh sách bài đã thích trên Media Player Android (tự động khởi chạy nền nếu app đang đóng).",
+    description: "Phát một bài hát cụ thể, một playlist, hoặc danh sách bài đã thích trên Media Player Android. Nếu muốn phát bài đang nằm sẵn trong Queue mà không reset Queue, hãy đặt inQueue=true hoặc dùng play_queue_item.",
     inputSchema: {
       type: "object",
       properties: {
         query: { type: "string", description: "Tên bài hát / nghệ sĩ muốn phát." },
         key: { type: "string", description: "Khóa bài hát (key)." },
         index: { type: "number", description: "Chỉ số bài trong hàng đợi hiện tại (hoặc thư viện)." },
+        queueIndex: { type: "number", description: "Chỉ số bài trong hàng đợi (Queue) hiện tại — phát trực tiếp không reset Queue." },
+        inQueue: { type: "boolean", description: "Đặt true để chỉ tìm và phát trong Queue hiện tại, không làm reset Queue." },
         playlistId: { type: "string", description: "ID playlist muốn phát." },
         playlistName: { type: "string", description: "Tên playlist muốn phát." },
         liked: { type: "boolean", description: "Đặt true để phát toàn bộ Bài hát đã thích." },
@@ -66,6 +68,44 @@ const TOOLS = [
       properties: {
         offset: { type: "number", description: "Vị trí bắt đầu (mặc định 0)." },
         limit: { type: "number", description: "Số bài tối đa trả về (mặc định 50, tối đa 150)." },
+      },
+    },
+  },
+  {
+    name: "play_queue_item",
+    description: "Bấm chọn phát một bài đang nằm trong hàng đợi (Queue) hiện tại theo vị trí index hoặc tên bài hát mà KHÔNG làm reset Queue.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        index: { type: "number", description: "Chỉ số bài trong Queue hiện tại (từ get_queue)." },
+        query: { type: "string", description: "Tên bài hát / nghệ sĩ cần chọn trong Queue hiện tại." },
+        key: { type: "string", description: "Khóa bài hát trong Queue." },
+      },
+    },
+  },
+  {
+    name: "reorder_queue",
+    description: "Sắp xếp lại thứ tự bài hát trong hàng đợi (Queue) hiện tại bằng cách di chuyển một bài từ vị trí fromIndex sang toIndex.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        fromIndex: { type: "number", description: "Vị trí hiện tại của bài trong Queue." },
+        moveQuery: { type: "string", description: "Tên bài hát cần di chuyển (dùng nếu không truyền fromIndex)." },
+        toIndex: { type: "number", description: "Vị trí đích mới trong Queue (bắt đầu từ 0)." },
+      },
+      required: ["toIndex"],
+    },
+  },
+  {
+    name: "remove_from_queue",
+    description: "Loại bỏ một hoặc nhiều bài hát khỏi hàng đợi (Queue) hiện tại (chỉ bỏ khỏi Queue, tuyệt đối không xóa tệp trên máy).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        index: { type: "number", description: "Chỉ số bài cần loại khỏi Queue." },
+        indices: { type: "array", items: { type: "number" }, description: "Danh sách chỉ số bài cần loại khỏi Queue." },
+        query: { type: "string", description: "Tên bài hát cần loại khỏi Queue." },
+        key: { type: "string", description: "Khóa bài hát cần loại khỏi Queue." },
       },
     },
   },
@@ -130,7 +170,7 @@ const TOOLS = [
   },
   {
     name: "edit_playlist",
-    description: "Chỉnh sửa playlist (đổi tên, thêm bài, xóa bài hoặc xóa playlist).",
+    description: "Chỉnh sửa playlist (đổi tên, thêm bài, loại bỏ bài khỏi playlist, sắp xếp lại thứ tự bài trong playlist hoặc xóa playlist — không bao giờ xóa tệp nhạc trên thiết bị).",
     inputSchema: {
       type: "object",
       properties: {
@@ -139,9 +179,20 @@ const TOOLS = [
         newName: { type: "string", description: "Tên mới cho playlist." },
         addQueries: { type: "array", items: { type: "string" }, description: "Từ khóa các bài cần thêm." },
         addKeys: { type: "array", items: { type: "string" }, description: "Key các bài cần thêm." },
-        removeQueries: { type: "array", items: { type: "string" }, description: "Từ khóa các bài cần xóa khỏi playlist." },
-        removeKeys: { type: "array", items: { type: "string" }, description: "Key các bài cần xóa khỏi playlist." },
-        delete: { type: "boolean", description: "Đặt true để xóa hẳn playlist này." },
+        removeQueries: { type: "array", items: { type: "string" }, description: "Từ khóa các bài cần loại bỏ khỏi playlist." },
+        removeKeys: { type: "array", items: { type: "string" }, description: "Key các bài cần loại bỏ khỏi playlist." },
+        removeIndices: { type: "array", items: { type: "number" }, description: "Chỉ số các bài cần loại bỏ khỏi playlist." },
+        reorder: {
+          type: "object",
+          properties: {
+            fromIndex: { type: "number", description: "Vị trí cũ trong playlist." },
+            toIndex: { type: "number", description: "Vị trí mới trong playlist." },
+          },
+          required: ["fromIndex", "toIndex"],
+          description: "Di chuyển 1 bài từ fromIndex sang toIndex trong playlist.",
+        },
+        orderedKeys: { type: "array", items: { type: "string" }, description: "Danh sách key theo thứ tự mới cho playlist." },
+        delete: { type: "boolean", description: "Đặt true để xóa hẳn playlist này (chỉ xóa playlist, không xóa tệp nhạc)." },
       },
     },
   },
