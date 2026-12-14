@@ -2097,4 +2097,28 @@
     if (paneHome.classList.contains('active')) {
         setTimeout(() => render(), 60);
     }
+
+    window.__getListeningStatsForMcp = async function (range) {
+        const valid = ['today', 'week', 'month', 'year', 'all'];
+        const r = valid.includes(range) ? range : 'week';
+        try { await syncNativeListeningLog(false); } catch (e) {}
+        const st = computeStats(r);
+        return {
+            range: r,
+            totalSec: st.totalSec,
+            totalMinutes: Math.round((st.totalSec / 60) * 10) / 10,
+            totalPlays: st.totalPlays,
+            totalSessions: st.totalSessions,
+            avgPerDaySec: st.avgPerDaySec,
+            avgSessionSec: st.avgSessionSec,
+            longestSessionSec: st.longestSessionSec,
+            concentrationPct: st.concentrationPct,
+            mostActiveDay: st.mostActiveDay ? { date: st.mostActiveDay.key, sec: st.mostActiveDay.sec, plays: st.mostActiveDay.plays } : null,
+            topSongs: st.topSongs.slice(0, 10).map(x => ({ title: x.name, artist: x.sub, sec: x.sec, plays: x.plays })),
+            topArtists: st.topArtists.slice(0, 10).map(x => ({ name: x.name, sec: x.sec, plays: x.plays })),
+            topAlbums: st.topAlbums.slice(0, 10).map(x => ({ name: x.name, artist: x.sub, sec: x.sec, plays: x.plays })),
+            topGenres: st.topGenres.slice(0, 10).map(x => ({ name: x.name, sec: x.sec, plays: x.plays })),
+            buckets: st.buckets
+        };
+    };
 })();
