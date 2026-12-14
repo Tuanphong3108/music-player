@@ -1244,99 +1244,145 @@
       },
       "vi": {
         "title": "Kết nối với Gemini & ChatGPT",
-        "subtitle": "Cho Gemini hoặc ChatGPT điều khiển nhạc qua Custom Connector (MCP)",
-        "intro": "Làm theo các bước dưới đây để thêm Media Player vào Gemini hoặc ChatGPT dưới dạng Custom Connector (MCP), rồi nhờ trợ lý phát nhạc, chuyển bài hoặc xem hàng đợi.",
+        "subtitle": "Hướng dẫn chi tiết từng bước gắn Custom Connector (MCP)",
+        "intro": "Làm theo 8 bước dưới đây để kết nối Media Player với Gemini (hoặc ChatGPT) qua Custom Connector (MCP), kèm màn hình minh họa từng bước.",
         "steps": [
           {
             "platforms": [
               "android"
             ],
-            "title": "Bật kết nối trong ứng dụng",
-            "desc": "Vào Cài đặt → Kết nối với Gemini & ChatGPT rồi bật công tắc \"Bật kết nối với AI (Gemini / ChatGPT)\". Trạng thái phải hiện \"Đã kết nối\" trước khi sang bước tiếp theo."
+            "title": "Bật kết nối & sao chép 3 thông tin trong app",
+            "desc": "Vào Cài đặt → Kết nối với Gemini & ChatGPT, bật công tắc kết nối rồi sao chép đủ 3 mục: MCP URL (link máy chủ), Tên máy khách (mã máy) và Khoá OAuth máy khách (khóa).",
+            "mockup": "gem_step_copy"
           },
           {
             "platforms": [
               "android"
             ],
-            "title": "Sao chép 2 mã thiết lập",
-            "desc": "Trong mục \"Thông tin thiết lập Connector\", bấm nút sao chép ở Tên máy khách (Client ID) và Khoá OAuth máy khách (Client Secret). Bấm biểu tượng con mắt nếu muốn xem khoá."
+            "title": "Mở trang Trình kết nối Gemini & bấm dấu +",
+            "desc": "Truy cập https://gemini.google.com/customize/connectors trên trình duyệt, sau đó bấm biểu tượng dấu + ở góc trên bên phải để thêm máy chủ MCP mới.",
+            "link": "https://gemini.google.com/customize/connectors",
+            "mockup": "gem_step_plus"
           },
           {
             "platforms": [
               "android"
             ],
-            "title": "Thêm Custom Connector trên Gemini hoặc ChatGPT",
-            "desc": "Mở Gemini (Custom Connector) hoặc ChatGPT (Settings → Apps & Connectors → Developer mode → Create), đặt tên tuỳ ý rồi dán MCP URL ở mục \"Đường dẫn OAuth & MCP\" vào ô URL máy chủ."
+            "title": "Dán link MCP URL vào ô URL của máy chủ MCP",
+            "desc": "Khi hộp thoại \"Kết nối với máy chủ MCP\" hiện ra, dán link MCP URL vừa sao chép vào ô \"URL của máy chủ MCP\".",
+            "mockup": "gem_step_url"
           },
           {
             "platforms": [
               "android"
             ],
-            "title": "Nhập OAuth hoặc để ChatGPT tự đăng ký",
-            "desc": "Trên Gemini (hoặc nếu ChatGPT chọn nhập OAuth thủ công): dán Tên máy khách vào OAuth Client ID và Khoá OAuth máy khách vào OAuth Client Secret. Trên ChatGPT với OAuth tự động (DCR), bạn chỉ cần để OAuth mặc định và bấm Create."
+            "title": "Bấm Hiện thêm, dán 2 mã còn lại & bấm Tiếp theo",
+            "desc": "Bấm \"Hiện thêm\" ở dòng Cài đặt bổ sung, dán Tên máy khách vào ô \"Mã ứng dụng khách\" và Khoá OAuth máy khách vào ô \"Khoá bí mật của ứng dụng khách\", rồi bấm \"Tiếp theo\".",
+            "mockup": "gem_step_creds"
           },
           {
             "platforms": [
               "android"
             ],
-            "title": "Liên kết và cho phép",
-            "desc": "Trợ lý sẽ mở trang \"Liên kết tài khoản với Trợ lý AI?\". Nếu có ô \"Mã thiết bị (Tên máy khách trong app)\" (khi dùng ChatGPT DCR), kiểm tra xem đã khớp Tên máy khách trong app chưa, rồi bấm \"Liên kết & Cho phép kết nối\"."
+            "title": "Kéo xuống, tích ô xác nhận rủi ro & bấm Kết nối",
+            "desc": "Ở màn hình \"Kết nối máy chủ MCP này\", kéo xuống cuối, tích chọn ô \"Tôi hiểu và chấp nhận các rủi ro về bảo mật và quyền riêng tư...\" rồi bấm \"Kết nối\".",
+            "mockup": "gem_step_risk"
           },
           {
             "platforms": [
               "android"
             ],
-            "title": "Thử điều khiển bằng lời",
-            "desc": "Nhờ Gemini hoặc ChatGPT, ví dụ \"Bài nào đang phát?\", \"Phát bài ...\" hoặc \"Chuyển bài tiếp theo\". Nếu mất kết nối, bấm \"Kết nối lại\" trong app. Nếu dùng \"Tạo lại 2 mã\", hãy cập nhật lại Connector."
+            "title": "Kéo xuống & bấm Đồng ý và tiếp tục",
+            "desc": "Khi hiện màn hình \"Liên kết Tài khoản Google của bạn...\", kéo xuống cuối trang và bấm \"Đồng ý và tiếp tục\".",
+            "mockup": "gem_step_google"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "Chuyển trang xong bấm Liên kết & Cho phép kết nối",
+            "desc": "Trình duyệt sẽ chuyển sang trang xác nhận của Media Player Android. Kiểm tra Client ID rồi bấm \"Liên kết & Cho phép kết nối\".",
+            "mockup": "gem_step_link"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "Bấm Kết nối để lưu & hoàn tất",
+            "desc": "Quay lại hộp thoại \"Lưu ứng dụng tuỳ chỉnh\" hiển thị Media Player Android cùng danh sách công cụ, bấm \"Kết nối\". Khi thấy thông báo \"đã được kết nối và sẵn sàng để sử dụng\" là xong!",
+            "mockup": "gem_step_done"
           }
         ]
       },
       "en": {
         "title": "Connect with Gemini & ChatGPT",
-        "subtitle": "Let Gemini or ChatGPT control your music via a Custom Connector (MCP)",
-        "intro": "Follow these steps to add Media Player to Gemini or ChatGPT as a Custom Connector (MCP), then ask the assistant to play music, skip tracks or check your queue.",
+        "subtitle": "Detailed step-by-step Custom Connector (MCP) setup guide",
+        "intro": "Follow these 8 steps to connect Media Player to Gemini (or ChatGPT) as a Custom Connector (MCP), with a rebuilt preview screen for every step.",
         "steps": [
           {
             "platforms": [
               "android"
             ],
-            "title": "Turn on the connection in the app",
-            "desc": "Go to Settings → Connect with Gemini & ChatGPT and turn on \"Enable AI connection (Gemini / ChatGPT)\". The status should read \"Connected\" before you continue."
+            "title": "Enable connection & copy all 3 fields in the app",
+            "desc": "Go to Settings → Connect with Gemini & ChatGPT, turn on the connection switch, and copy all 3 items: MCP URL (server link), Client name (Client ID), and OAuth client secret (key).",
+            "mockup": "gem_step_copy"
           },
           {
             "platforms": [
               "android"
             ],
-            "title": "Copy the 2 setup codes",
-            "desc": "Under \"Connector setup info\", tap the copy button next to Client name (Client ID) and OAuth client secret. Tap the eye icon to reveal the secret."
+            "title": "Open Gemini Connectors & tap the + button",
+            "desc": "Visit https://gemini.google.com/customize/connectors in your browser, then tap the + icon in the top-right corner to add a new MCP server.",
+            "link": "https://gemini.google.com/customize/connectors",
+            "mockup": "gem_step_plus"
           },
           {
             "platforms": [
               "android"
             ],
-            "title": "Add a Custom Connector in Gemini or ChatGPT",
-            "desc": "Open Gemini (Custom Connector) or ChatGPT (Settings → Apps & Connectors → Developer mode → Create), pick any name and paste the MCP URL from the \"OAuth & MCP endpoints\" section into the server URL field."
+            "title": "Paste the MCP URL into the server URL field",
+            "desc": "When the \"Connect to MCP server\" dialog opens, paste the copied MCP URL into the \"MCP server URL\" field.",
+            "mockup": "gem_step_url"
           },
           {
             "platforms": [
               "android"
             ],
-            "title": "Enter OAuth or let ChatGPT auto-register",
-            "desc": "In Gemini (or if you choose manual OAuth in ChatGPT): paste Client name into OAuth Client ID and OAuth client secret into OAuth Client Secret. In ChatGPT with automatic OAuth (DCR), leave OAuth as default and click Create."
+            "title": "Tap Show more, paste the 2 remaining codes & tap Next",
+            "desc": "Tap \"Show more\" (Hiện thêm) under Additional settings, paste Client ID into \"Client ID\" and OAuth client secret into \"Client secret\", then tap \"Next\" (Tiếp theo).",
+            "mockup": "gem_step_creds"
           },
           {
             "platforms": [
               "android"
             ],
-            "title": "Link and allow",
-            "desc": "The assistant opens a \"Link your account with AI Assistant?\" page (shown in Vietnamese). If a \"Mã thiết bị (Tên máy khách trong app)\" field appears (for ChatGPT DCR), make sure it matches your Client name in the app, then tap \"Liên kết & Cho phép kết nối\"."
+            "title": "Scroll down, check the risk box & tap Connect",
+            "desc": "On the \"Connect this MCP server\" screen, scroll to the bottom, tick the security & privacy acknowledgment checkbox, and tap \"Connect\" (Kết nối).",
+            "mockup": "gem_step_risk"
           },
           {
             "platforms": [
               "android"
             ],
-            "title": "Try it by voice or text",
-            "desc": "Ask Gemini or ChatGPT, for example \"What's playing?\", \"Play ...\" or \"Skip to the next song\". If the connection drops, tap \"Reconnect\" in the app. If you use \"Regenerate credentials\", update your Connector."
+            "title": "Scroll down & tap Agree and continue",
+            "desc": "When \"Link your Google Account...\" appears, scroll down to the bottom and tap \"Agree and continue\" (Đồng ý và tiếp tục).",
+            "mockup": "gem_step_google"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "After redirect, tap Link & Allow connection",
+            "desc": "The browser redirects to Media Player Android's consent page. Verify the Client ID and tap \"Liên kết & Cho phép kết nối\".",
+            "mockup": "gem_step_link"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "Tap Connect to save & finish",
+            "desc": "Back on \"Save custom app\" showing Media Player Android and its 24 tools, tap \"Connect\" (Kết nối). Once the \"connected and ready to use\" banner appears, you're all set!",
+            "mockup": "gem_step_done"
           }
         ]
       }
