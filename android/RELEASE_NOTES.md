@@ -1,2 +1,1 @@
-- Lệnh Gemini cần giao diện web (Cài đặt, thư viện, thao tác UI...) khi app chưa mở: dịch vụ nền tự dựng WebView ngầm để xử lý, không cần mở app.
-- WebView ngầm tự huỷ sau 2 phút không dùng để đỡ tốn RAM, và báo lỗi rõ ràng nếu quá 25 giây chưa tải xong thay vì để Gemini chờ mãi.
+- Sửa lỗi mở lại app bị "Trang không phản hồi" khi bật Kết nối với Gemini: khi thoát app, WebView cũ giờ được dọn hẳn thay vì bị bỏ lại chạy ngầm trong tiến trình còn sống (nhờ dịch vụ Gemini), nên lần mở sau không còn tranh tài nguyên hay bị kẹt.

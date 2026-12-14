@@ -203,7 +203,10 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {}
     }
 
-    void destroyWebViewForSelfDestruct() {
+    void destroyWebViewForSelfDestruct() { destroyWebView(true); }
+
+    /** Dọn hẳn WebView của Activity này. pauseAll=false khi chỉ đóng Activity (tiến trình vẫn sống vì dịch vụ Gemini): không pauseTimers vì nó đóng băng JS của TẤT CẢ WebView trong tiến trình. */
+    void destroyWebView(boolean pauseAll) {
         final WebView w = web;
         web = null;
         pageReady = false;
@@ -212,7 +215,7 @@ public class MainActivity extends Activity {
         Runnable tearDown = () -> {
             try { w.stopLoading(); } catch (Throwable ignored) {}
             try { w.onPause(); } catch (Throwable ignored) {}
-            if (!keepPlaybackOnRecreate) {
+            if (pauseAll && !keepPlaybackOnRecreate) {
                 try { w.pauseTimers(); } catch (Throwable ignored) {}
             }
             try { w.loadUrl("about:blank"); } catch (Throwable ignored) {}
@@ -3677,6 +3680,8 @@ public class MainActivity extends Activity {
         pingHandler.removeCallbacks(loadTimeoutRunnable);
         pingHandler.removeCallbacks(pingTimeoutRunnable);
         pingHandler.removeCallbacks(blankCheckRunnable);
+        // Tiến trình có thể sống tiếp (dịch vụ Gemini): không để WebView cũ bị bỏ lại chạy ngầm và làm kẹt trang ở lần mở sau
+        try { destroyWebView(false); } catch (Throwable ignored) {}
         if (!keepPlaybackOnRecreate) {
             try { NativeAudio.saveBackupSync(this); } catch (Exception ignored) {}
             try { NativeAudio.release(); } catch (Exception ignored) {}
