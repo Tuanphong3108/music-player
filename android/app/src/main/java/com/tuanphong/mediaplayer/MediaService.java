@@ -79,7 +79,7 @@ public class MediaService extends Service {
             @Override public void onStop() { NativeAudio.release(); clearSession(); stopSelf(); }
         });
         session.setActive(false);
-        try { GeminiMcpClient.get(this).syncFromPrefs(); } catch (Throwable ignored) {}
+        try { GeminiMcpClient.get(this).ensureConnected(false); } catch (Throwable ignored) {}
     }
 
     /** Bài kế/trước: nếu trang đang mở trên màn hình thì để trang quyết; nếu ở nền/tắt màn hình thì app tự chuyển bài bằng trình phát native để không bị loạn/chồng lệnh. */
@@ -322,20 +322,26 @@ public class MediaService extends Service {
 
     @Override
     public int onStartCommand(Intent i, int flags, int id) {
-        if (!inForeground || (i != null && i.getBooleanExtra(EXTRA_FG_START, false))) {
+        if (!inForeground || (i != null && i.getBooleanExtra(EXTRA_FG_START, false)) || (i == null && GeminiMcpClient.isEnabled(this))) {
             ensureForegroundStarted();
         }
         try {
+            if (GeminiMcpClient.isEnabled(this)) {
+                GeminiMcpClient.get(this).ensureConnected(true);
+            }
+            if (i == null && GeminiMcpClient.isEnabled(this)) {
+                return START_STICKY;
+            }
             return handleCommand(i);
         } catch (Throwable t) {
-            return START_NOT_STICKY;   // lỗi cập nhật phiên phát không được phép làm sập cả app
+            return GeminiMcpClient.isEnabled(this) ? START_STICKY : START_NOT_STICKY;   // lỗi cập nhật phiên phát không được phép làm sập cả app
         }
     }
 
     private int handleCommand(Intent i) {
         String a = i == null ? null : i.getAction();
         if (ACTION_GEMINI_MCP_SYNC.equals(a)) {
-            try { GeminiMcpClient.get(this).syncFromPrefs(); } catch (Throwable ignored) {}
+            try { GeminiMcpClient.get(this).ensureConnected(true); } catch (Throwable ignored) {}
             return START_STICKY;
         }
         if (a != null && a.startsWith("cmd:")) {
