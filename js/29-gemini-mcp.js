@@ -618,6 +618,28 @@
                     state: getAppStateSnapshot()
                 };
             }
+            case 'add_to_queue': {
+                const api = window.__queueApi;
+                if (!api) return { ok: false, error: 'Queue API unavailable' };
+                const pool = await ensureLibraryPool();
+                const next = String(args.position || 'end').toLowerCase() === 'next';
+                const reqs = [];
+                if (Array.isArray(args.queries)) args.queries.slice(0, 20).forEach(q => { if (q) reqs.push({ query: String(q) }); });
+                if (args.query || args.key) reqs.push({ query: args.query, key: args.key });
+                if (!reqs.length) return { ok: false, error: 'Cần query, key hoặc queries' };
+                const results = [];
+                // Thêm "tiếp theo" theo thứ tự ngược để thứ tự nghe đúng như người dùng liệt kê
+                const list = next ? reqs.slice().reverse() : reqs;
+                for (const r of list) {
+                    const found = resolveTrackFromArgs(pool, r);
+                    if (!found) { results.push({ query: r.query || r.key, status: 'not_found' }); continue; }
+                    const status = next ? api.next(found.track) : api.add(found.track);
+                    results.push({ query: r.query || r.key, status, track: serializeTrack(found.track, -1) });
+                }
+                if (next) results.reverse();
+                const okCount = results.filter(x => x.status === 'added' || x.status === 'moved').length;
+                return { ok: okCount > 0 || results.some(x => x.status === 'exists' || x.status === 'current'), position: next ? 'next' : 'end', results, queueLength: (typeof playlist !== 'undefined' ? playlist.length : 0), state: getAppStateSnapshot() };
+            }
             case 'reorder_queue': {
                 const curQueue = (typeof playlist !== 'undefined' && Array.isArray(playlist)) ? playlist : [];
                 if (!curQueue.length) return { ok: false, error: 'Queue is empty' };

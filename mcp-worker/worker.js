@@ -77,6 +77,19 @@ const TOOLS = [
     },
   },
   {
+    name: "add_to_queue",
+    description: "Thêm một hoặc nhiều bài hát từ thư viện vào hàng đợi (Queue) mà KHÔNG làm gián đoạn bài đang phát. position=\"end\" (mặc định) thêm vào cuối Queue, position=\"next\" cho phát ngay sau bài hiện tại. Bài đã có trong Queue sẽ được báo là đã tồn tại (với position=\"next\" thì được chuyển lên ngay sau bài hiện tại).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Tên bài hát / nghệ sĩ cần thêm." },
+        queries: { type: "array", items: { type: "string" }, description: "Nhiều bài cùng lúc (tối đa 20), mỗi phần tử là tên bài / nghệ sĩ." },
+        key: { type: "string", description: "Khóa bài hát (key) từ get_library_tracks." },
+        position: { type: "string", enum: ["end", "next"], description: "end = cuối Queue (mặc định), next = phát tiếp theo." },
+      },
+    },
+  },
+  {
     name: "play_queue_item",
     description: "Bấm chọn phát một bài đang nằm trong hàng đợi (Queue) hiện tại theo vị trí index hoặc tên bài hát mà KHÔNG làm reset Queue.",
     inputSchema: {

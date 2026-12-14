@@ -356,6 +356,40 @@
         close();
     }
 
+    // API cho Gemini (MCP): thêm vào hàng đợi / phát tiếp theo mà không cần mở sheet. Trả về 'added' | 'moved' | 'exists' | 'current'
+    window.__queueApi = {
+        add(t) {
+            if (!t) return 'invalid';
+            if (playlist.some(x => sameTrack(x, t))) return 'exists';
+            playlist.push(t);
+            const idx = playlist.length - 1;
+            if (shuffleInitialized) shuffleOrder.splice(Math.floor(Math.random() * (shuffleOrder.length + 1)), 0, idx);
+            afterQueueChange();
+            return 'added';
+        },
+        next(t) {
+            if (!t) return 'invalid';
+            const cur = playlist[currentIndex];
+            if (!cur) return this.add(t);
+            if (sameTrack(cur, t)) return 'current';
+            const shufTracks = shuffleInitialized ? shuffleOrder.map(i => playlist[i]).filter(Boolean) : null;
+            const existing = playlist.findIndex(x => sameTrack(x, t));
+            const item = existing >= 0 ? playlist[existing] : t;
+            if (existing >= 0) playlist.splice(existing, 1);
+            const ci = playlist.indexOf(cur);
+            playlist.splice(ci + 1, 0, item);
+            currentIndex = playlist.indexOf(cur);
+            if (shufTracks) {
+                const rest = shufTracks.filter(x => x !== item);
+                const sp = rest.indexOf(cur);
+                rest.splice(sp >= 0 ? sp + 1 : 0, 0, item);
+                shuffleOrder = rest.map(x => playlist.indexOf(x)).filter(i => i >= 0);
+            }
+            afterQueueChange();
+            return existing >= 0 ? 'moved' : 'added';
+        }
+    };
+
     function shareTrack() {
         if (!track) return;
         const ab = AB();
