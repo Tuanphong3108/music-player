@@ -157,7 +157,7 @@
         }
     }
 
-    async function syncCredsToWorker(workerUrl, clientId, clientSecret) {
+    async function syncCredsToWorker(workerUrl, clientId, clientSecret, silent) {
         const base = FIXED_WORKER_URL;
         if (!clientId || !clientSecret) return;
         try {
@@ -167,9 +167,9 @@
                 body: JSON.stringify({ clientId, clientSecret })
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
-            if (typeof showToast === 'function') showToast(tr('gemini.sync_ok', 'Đã đồng bộ thông tin kết nối với máy chủ'), 'cloud_done', 2200);
+            if (!silent && typeof showToast === 'function') showToast(tr('gemini.sync_ok', 'Đã đồng bộ thông tin kết nối với máy chủ'), 'cloud_done', 2200);
         } catch (e) {
-            if (typeof showToast === 'function') showToast(tr('gemini.sync_fail', 'Không đồng bộ được thông tin kết nối: {err}', { err: e.message || e }), 'warning', 3200);
+            if (!silent && typeof showToast === 'function') showToast(tr('gemini.sync_fail', 'Không đồng bộ được thông tin kết nối: {err}', { err: e.message || e }), 'warning', 3200);
         }
     }
 
@@ -177,6 +177,9 @@
         if (!window.IS_ANDROID_APP) return;
         loadConfig();
         renderUI();
+        if (currentCfg.clientId && currentCfg.clientSecret) {
+            syncCredsToWorker(FIXED_WORKER_URL, currentCfg.clientId, currentCfg.clientSecret, true);
+        }
 
         const sw = document.getElementById('gem-enable-switch');
         const reconnBtn = document.getElementById('gem-reconnect-btn');
@@ -253,6 +256,9 @@
     window.__onGeminiTabShown = function () {
         loadConfig();
         renderUI();
+        if (currentCfg.clientId && currentCfg.clientSecret) {
+            syncCredsToWorker(FIXED_WORKER_URL, currentCfg.clientId, currentCfg.clientSecret, true);
+        }
     };
     window.__onGeminiMcpStatus = function (status, detail) {
         renderStatus(status, detail);
