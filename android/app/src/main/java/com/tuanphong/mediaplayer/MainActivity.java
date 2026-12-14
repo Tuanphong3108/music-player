@@ -4140,6 +4140,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void nativeAudioViz(boolean on) { NativeAudio.setViz(on); }
         @JavascriptInterface public String nativeAudioFft() { return NativeAudio.fftBase64(); }
         @JavascriptInterface public void nativeAudioSetQueue(String json) { if (NativeAudio.nativeOwnsPlayback()) return; NativeAudio.setQueue(json); }
+        @JavascriptInterface public void nativeAudioSetRepeat(final int mode) { NativeAudio.setRepeat(mode); }
         @JavascriptInterface public void nativeAudioSetShuffle(final boolean enabled) { if (NativeAudio.nativeOwnsPlayback()) return; NativeAudio.post(() -> NativeAudio.setShuffleEnabled(enabled)); }
         @JavascriptInterface public boolean nativeAudioGetShuffle() { return NativeAudio.isShuffleEnabled(); }
 
