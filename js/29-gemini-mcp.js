@@ -907,7 +907,7 @@
             }
             case 'update_settings': {
                 if (!window.__mcpSettingsApi?.update) return { ok: false, error: 'Settings API unavailable' };
-                return window.__mcpSettingsApi.update(args);
+                return { ok: true, settings: window.__mcpSettingsApi.update(args) };
             }
             case 'list_ui_elements':
                 return { ok: true, elements: listVisibleUiElements(args.limit) };

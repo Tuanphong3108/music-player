@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Gemini đọc và chỉnh đúng các mục thật trong Cài đặt (giao diện, lời, Audio Mixer, hiệu năng, tiếp cận, thư viện); khoá không tồn tại sẽ được báo lại thay vì bỏ qua.",
+      "icon": "tune"
+    },
+    {
       "content": "Kết nối Gemini giờ chạy bằng dịch vụ nền riêng: sống sau khi đóng app chính, không hiện trong đa nhiệm, tắt công tắc là dừng.",
       "icon": "hub"
     },
@@ -307,6 +311,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Gemini now reads and changes the real items in Settings (appearance, lyrics, Audio Mixer, performance, accessibility, library); unknown keys are reported instead of silently ignored.",
+      "icon": "tune"
+    },
     {
       "content": "Gemini connection now runs as its own background service: it survives closing the main app, stays out of Recents, and stops when you turn the switch off.",
       "icon": "hub"

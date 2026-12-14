@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'media-player-';
 const LEGACY_PREFIX = 'audio-player-';   // tên cũ trước khi đổi sang Media Player, để dọn cache cũ
-const CACHE_VERSION = 'v2026_12_14_gemini_howto';
+const CACHE_VERSION = 'v2026_12_14_mcp_settings';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 // Cache runtime (font icon, thư viện CDN...) KHÔNG gắn phiên bản: trước đây mỗi lần SW cập nhật là bị xoá sạch,
 // mà font đã nằm trong bộ nhớ trang nên không được tải lại -> offline mất icon.
@@ -42,6 +42,7 @@ const APP_SHELL = [
   './js/27-m3e-transitions.js',
   './js/28-a11y.js',
   './js/29-gemini-mcp.js',
+  './js/30-mcp-settings.js',
   './guide-data.json',
   './index_md1.html',
   './index_indev.html',
