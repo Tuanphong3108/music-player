@@ -46,8 +46,8 @@ public class MainActivity extends Activity {
     private View customView;
     private WebChromeClient.CustomViewCallback customCb;
     private ValueCallback<Uri[]> filePathCb;
-    private static final Map<String, Uri> served = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final Map<String, String> servedLocations = new java.util.concurrent.ConcurrentHashMap<>();
+    static final Map<String, Uri> served = new java.util.concurrent.ConcurrentHashMap<>();
+    static final Map<String, String> servedLocations = new java.util.concurrent.ConcurrentHashMap<>();
     static Uri resolveServed(String id) { return id == null ? null : served.get(id); }
     static String resolveLocation(String id) { return id == null ? null : servedLocations.get(id); }
     static String idForLocation(String loc) {
@@ -58,14 +58,15 @@ public class MainActivity extends Activity {
         return null;
     }
     private final Map<String, Long> servedAlbumIds = new java.util.concurrent.ConcurrentHashMap<>();
-    private final Map<String, File> cachedMediaFiles = new java.util.concurrent.ConcurrentHashMap<>();
+    static final Map<String, File> cachedMediaFiles = new java.util.concurrent.ConcurrentHashMap<>();
     // Thế hệ quét thư viện: tăng lên khi bắt đầu quét mới hoặc huỷ quét -> các lượt quét cũ tự dừng và không đẩy kết quả nữa
-    private final java.util.concurrent.atomic.AtomicInteger scanGen = new java.util.concurrent.atomic.AtomicInteger(0);
-    private final java.util.concurrent.atomic.AtomicInteger nextId = new java.util.concurrent.atomic.AtomicInteger(1);
+    static final java.util.concurrent.atomic.AtomicInteger scanGen = new java.util.concurrent.atomic.AtomicInteger(0);
+    static final java.util.concurrent.atomic.AtomicInteger nextId = new java.util.concurrent.atomic.AtomicInteger(1);
     private boolean pageReady = false;
     private volatile String navBarMode = "gesture";
     private volatile int navBarBottomDp = 0;
     private final List<JSONObject> pending = new ArrayList<>();
+    private final List<String[]> pendingMcpUiCmds = new ArrayList<>();
     private final android.os.Handler pingHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private boolean appLeftHome = false;
     /** Đã rời app (về Home/đa nhiệm/tắt màn hình): lúc này trình phát native là chủ duy nhất, WebView không được điều khiển nó nữa. */
@@ -325,6 +326,7 @@ public class MainActivity extends Activity {
         keepPlaybackOnRecreate = false;
         setupPredictiveBack();
         instance = this;
+        try { GeminiMcpClient.get(this).destroyHeadlessWebView(); } catch (Throwable ignored) {}
         root = new FrameLayout(this);
         themeColor = getSharedPreferences("app", MODE_PRIVATE).getInt("theme", 0xFF1C1B1F);
         contentStack = new android.widget.LinearLayout(this);
@@ -519,6 +521,7 @@ public class MainActivity extends Activity {
                     pageReady = true;
                     pushNavBarModeToJs();
                     flushPending();
+                    flushPendingMcpUiCmds();
                     if (pendingWidgetCmd != null && !pendingWidgetCmd.isEmpty()) {
                         final String wcmd = pendingWidgetCmd;
                         pendingWidgetCmd = null;
@@ -2068,7 +2071,11 @@ public class MainActivity extends Activity {
 
     /** Đọc metadata + (tuỳ chọn) ảnh bìa thu nhỏ 144px dạng base64 từ chính tệp gốc qua MediaMetadataRetriever. */
     private String extractMetadataJsonInternal(String nativeId, boolean includeThumb) {
-        if (nativeId == null || nativeId.isEmpty()) return "";
+        return extractMetadataJsonStatic(this, nativeId, includeThumb);
+    }
+
+    static String extractMetadataJsonStatic(Context ctx, String nativeId, boolean includeThumb) {
+        if (ctx == null || nativeId == null || nativeId.isEmpty()) return "";
         Uri src = served.get(nativeId);
         String directPath = servedLocations.get(nativeId);
         if (src == null && (directPath == null || directPath.isEmpty())) return "";
@@ -2078,7 +2085,7 @@ public class MainActivity extends Activity {
             if (directPath != null && new File(directPath).canRead()) {
                 mmr.setDataSource(directPath);
             } else if (src != null) {
-                mmr.setDataSource(this, src);
+                mmr.setDataSource(ctx, src);
             } else {
                 return "";
             }
@@ -2111,7 +2118,7 @@ public class MainActivity extends Activity {
             if (cp != null && !cp.trim().isEmpty()) o.put("composer", cp.trim());
 
             try {
-                String embeddedLyrics = EmbeddedLyricsReader.read(this, directPath, src);
+                String embeddedLyrics = EmbeddedLyricsReader.read(ctx, directPath, src);
                 if (embeddedLyrics != null && !embeddedLyrics.isEmpty()) {
                     o.put("lyrics", embeddedLyrics);
                 }
@@ -3665,19 +3672,53 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    private void flushPendingMcpUiCmds() {
+        if (pendingMcpUiCmds.isEmpty()) return;
+        List<String[]> copy = new ArrayList<>(pendingMcpUiCmds);
+        pendingMcpUiCmds.clear();
+        for (String[] item : copy) {
+            if (item != null && item.length >= 3) {
+                dispatchGeminiMcpUiAttempt(item[0], item[1], item[2], 0);
+            }
+        }
+    }
+
     void dispatchGeminiMcpUi(final String cmdId, final String tool, final String argsJson) {
-        if (web == null || !pageReady || isFinishing() || isDestroyed()) {
-            GeminiMcpClient.get(this).postUiResult(cmdId, "{\"ok\":false,\"error\":\"WebView is not ready\"}");
+        if (web == null || isFinishing() || isDestroyed()) {
+            GeminiMcpClient.get(this).postUiResult(cmdId, "{\"ok\":false,\"error\":\"WebView is not available\"}");
             return;
         }
-        String js = "if(window.__geminiMcpUi&&window.__geminiMcpUi.exec){window.__geminiMcpUi.exec("
-                + JSONObject.quote(cmdId) + ","
-                + JSONObject.quote(tool) + ","
-                + JSONObject.quote(argsJson == null ? "{}" : argsJson)
-                + ");}else if(window.AndroidBridge&&window.AndroidBridge.geminiMcpPostResult){"
-                + "window.AndroidBridge.geminiMcpPostResult(" + JSONObject.quote(cmdId)
-                + ",JSON.stringify({ok:false,error:'UI bridge unavailable'}));}";
-        callJs(js);
+        try { web.onResume(); web.resumeTimers(); } catch (Throwable ignored) {}
+        if (!pageReady) {
+            pendingMcpUiCmds.add(new String[]{cmdId, tool, argsJson == null ? "{}" : argsJson});
+            return;
+        }
+        dispatchGeminiMcpUiAttempt(cmdId, tool, argsJson == null ? "{}" : argsJson, 0);
+    }
+
+    private void dispatchGeminiMcpUiAttempt(final String cmdId, final String tool, final String argsJson, final int attempt) {
+        if (web == null || isFinishing() || isDestroyed()) {
+            GeminiMcpClient.get(this).postUiResult(cmdId, "{\"ok\":false,\"error\":\"WebView is not available\"}");
+            return;
+        }
+        try {
+            web.evaluateJavascript("!!(window.__geminiMcpUi&&window.__geminiMcpUi.exec)", val -> {
+                if ("true".equals(val)) {
+                    String js = "window.__geminiMcpUi.exec("
+                            + JSONObject.quote(cmdId) + ","
+                            + JSONObject.quote(tool) + ","
+                            + JSONObject.quote(argsJson)
+                            + ");";
+                    callJs(js);
+                } else if (attempt < 15) {
+                    pingHandler.postDelayed(() -> dispatchGeminiMcpUiAttempt(cmdId, tool, argsJson, attempt + 1), 200);
+                } else {
+                    GeminiMcpClient.get(MainActivity.this).postUiResult(cmdId, "{\"ok\":false,\"error\":\"UI bridge unavailable\"}");
+                }
+            });
+        } catch (Throwable e) {
+            GeminiMcpClient.get(this).postUiResult(cmdId, "{\"ok\":false,\"error\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}");
+        }
     }
 
     class Bridge {
