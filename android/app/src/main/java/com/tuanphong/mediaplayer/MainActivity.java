@@ -2582,7 +2582,7 @@ public class MainActivity extends Activity {
                 o.put("size", querySize(u));
                 o.put("modified", queryModified(u));
                 if (fromExternal) o.put("fromExternal", true);
-                if (fromExternal && pendingStartMs > 0) { o.put("startMs", pendingStartMs); o.put("startPlay", pendingStartPlay); }
+                if (fromExternal && pendingStartMs > 0) { o.put("startMs", pendingStartMs); o.put("startPlay", pendingStartPlay); NativeAudio.allowStartPosUntil = android.os.SystemClock.elapsedRealtime() + 10000L; }
                 if (fromExternal && pendingExpandPlayer) o.put("expandPlayer", true);
                 pending.add(o);
             } catch (Exception ignored) {}

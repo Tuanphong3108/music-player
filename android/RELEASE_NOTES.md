@@ -1,1 +1,1 @@
-- Sửa lỗi đọc nhầm metadata (tên bài, nghệ sĩ, ảnh bìa) của tệp khác: id native của bài được đối chiếu với đường dẫn tệp trước khi đọc, nếu lệch thì dùng đúng tệp (hoặc bỏ qua) thay vì đọc nhầm.
+- Native tự ép về 0:00 khi phát sang một bài khác (kể cả khi web lỡ gửi vị trí của bài cũ), trừ khi bài được mở từ Quick Play kèm vị trí. Sửa lỗi bấm bài khác mà vẫn phát tiếp đoạn của bài trước.

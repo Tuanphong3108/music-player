@@ -570,7 +570,16 @@ final class NativeAudio {
     static void load(final Context c, final String id, final String t, final String a, final long startMs, final boolean play, final float volume, final float speed) {
         ph.post(() -> loadImpl(c, id, t, a, startMs, play, volume, speed));
     }
+    /** Quick Play mở bài kèm vị trí bắt đầu: cho phép một lần nạp bài khác mà giữ nguyên vị trí (đến mốc thời gian này). */
+    static volatile long allowStartPosUntil = 0L;
+
     private static void loadImpl(Context c, String id, String t, String a, long startMs, boolean play, float volume, float speed) {
+        // Đổi sang bài KHÁC khi đang có bài nạp sẵn thì luôn bắt đầu từ 0:00 (web đôi khi còn gửi vị trí của bài cũ), trừ khi mở từ Quick Play
+        if (startMs > 0 && loaded && curId != null && !curId.isEmpty() && id != null && !id.equals(curId)
+                && SystemClock.elapsedRealtime() > allowStartPosUntil) {
+            android.util.Log.d("MPLoad", "track changed " + curId + " -> " + id + ": force start 0 (was " + startMs + ")");
+            startMs = 0;
+        }
         ensure(c);
         flushBgHistory(true);
         Uri u = seekableCache.get(id);
