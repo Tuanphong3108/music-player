@@ -411,9 +411,10 @@
 
     function getAppStateSnapshot() {
         const pState = window.__mcpPlayerApi?.getState ? window.__mcpPlayerApi.getState() : null;
-        const cur = pState?.track || ((typeof playlist !== 'undefined' && typeof currentIndex !== 'undefined' && currentIndex >= 0) ? playlist[currentIndex] : null);
+        const curIdx = pState ? pState.currentIndex : (typeof currentIndex !== 'undefined' ? currentIndex : -1);
+        const cur = (typeof playlist !== 'undefined' && curIdx >= 0 && curIdx < playlist.length) ? playlist[curIdx] : null;
         const a = typeof audio !== 'undefined' ? audio : document.getElementById('audio-element');
-        const playing = pState ? !!pState.playing : (document.body.classList.contains('is-playing') || (a && !a.paused));
+        const playing = document.body.classList.contains('is-playing') || (a && !a.paused);
         return {
             playing: !!playing,
             track: cur ? {
@@ -422,13 +423,13 @@
                 album: cur.album || '',
                 duration: Number(cur.duration) || 0,
                 nativeId: cur.nativeId || '',
-                index: pState ? pState.currentIndex : currentIndex,
-                queueLength: pState ? pState.queueLength : (typeof playlist !== 'undefined' ? playlist.length : 0)
+                index: curIdx,
+                queueLength: pState ? pState.playlistLength : (typeof playlist !== 'undefined' ? playlist.length : 0)
             } : null,
-            positionMs: pState ? pState.positionMs : (a && Number.isFinite(a.currentTime) ? Math.round(a.currentTime * 1000) : 0),
-            durationMs: pState ? pState.durationMs : (a && Number.isFinite(a.duration) ? Math.round(a.duration * 1000) : 0),
-            shuffle: pState ? !!pState.shuffle : (typeof isShuffle !== 'undefined' ? !!isShuffle : document.getElementById('shuffle-btn')?.classList.contains('active')),
-            repeat: pState ? pState.repeat : (typeof repeatMode !== 'undefined' ? repeatMode : 0),
+            positionMs: a && Number.isFinite(a.currentTime) ? Math.round(a.currentTime * 1000) : 0,
+            durationMs: a && Number.isFinite(a.duration) ? Math.round(a.duration * 1000) : 0,
+            shuffle: pState ? !!pState.isShuffle : (typeof isShuffle !== 'undefined' ? !!isShuffle : document.getElementById('shuffle-btn')?.classList.contains('active')),
+            repeat: pState ? pState.repeatMode : (typeof repeatMode !== 'undefined' ? repeatMode : 0),
             sleepTimer: window.__mcpSleepApi?.getState ? window.__mcpSleepApi.getState() : null,
             ui: {
                 playerExpanded: document.body.classList.contains('m-player-expanded'),
@@ -515,22 +516,113 @@
             }
             case 'get_queue': {
                 if (!window.__mcpPlayerApi?.getQueue) return { ok: false, error: 'Queue API unavailable' };
-                const q = window.__mcpPlayerApi.getQueue();
                 const offset = Math.max(0, Math.trunc(Number(args.offset) || 0));
                 const limit = Math.max(1, Math.min(150, Math.trunc(Number(args.limit) || 50)));
+                const q = window.__mcpPlayerApi.getQueue(offset, limit);
                 return {
                     ok: true,
                     total: q.total,
                     currentIndex: q.currentIndex,
-                    offset,
-                    limit,
-                    items: (q.items || []).slice(offset, offset + limit)
+                    shuffle: q.shuffle,
+                    repeat: q.repeat,
+                    offset: q.offset,
+                    limit: q.limit,
+                    items: q.items || []
+                };
+            }
+            case 'play_queue_item': {
+                const curQueue = (typeof playlist !== 'undefined' && Array.isArray(playlist)) ? playlist : [];
+                if (!curQueue.length) return { ok: false, error: 'Queue is empty' };
+                let targetIdx = -1;
+                if (Number.isFinite(Number(args.index))) {
+                    targetIdx = Math.trunc(Number(args.index));
+                } else if (args.key) {
+                    const k = String(args.key).toLowerCase();
+                    targetIdx = curQueue.findIndex(t => trackKeyOf(t) === k);
+                } else if (args.query) {
+                    const m = findTracksByQuery(curQueue, args.query);
+                    if (m.length) targetIdx = m[0].index;
+                }
+                if (targetIdx < 0 || targetIdx >= curQueue.length) {
+                    return { ok: false, error: 'Track not found in current queue' };
+                }
+                if (!window.__mcpPlayerApi?.playIndex?.(targetIdx)) {
+                    return { ok: false, error: 'Failed to play queue index ' + targetIdx };
+                }
+                return {
+                    ok: true,
+                    source: 'queue',
+                    index: targetIdx,
+                    track: serializeTrack(curQueue[targetIdx], targetIdx),
+                    state: getAppStateSnapshot()
+                };
+            }
+            case 'reorder_queue': {
+                const curQueue = (typeof playlist !== 'undefined' && Array.isArray(playlist)) ? playlist : [];
+                if (!curQueue.length) return { ok: false, error: 'Queue is empty' };
+                let fromIdx = Number.isFinite(Number(args.fromIndex)) ? Math.trunc(Number(args.fromIndex)) : -1;
+                if (fromIdx < 0 && args.moveQuery) {
+                    const m = findTracksByQuery(curQueue, args.moveQuery);
+                    if (m.length) fromIdx = m[0].index;
+                }
+                const toIdx = Number.isFinite(Number(args.toIndex)) ? Math.trunc(Number(args.toIndex)) : -1;
+                if (!window.__mcpPlayerApi?.reorderQueue?.(fromIdx, toIdx)) {
+                    return { ok: false, error: 'Invalid fromIndex or toIndex for queue reorder' };
+                }
+                return {
+                    ok: true,
+                    fromIndex: fromIdx,
+                    toIndex: toIdx,
+                    queue: window.__mcpPlayerApi.getQueue(0, 50)
+                };
+            }
+            case 'remove_from_queue': {
+                const curQueue = (typeof playlist !== 'undefined' && Array.isArray(playlist)) ? playlist : [];
+                if (!curQueue.length) return { ok: false, error: 'Queue is empty' };
+                const indices = new Set();
+                if (Number.isFinite(Number(args.index))) indices.add(Math.trunc(Number(args.index)));
+                if (Array.isArray(args.indices)) {
+                    for (const x of args.indices) {
+                        if (Number.isFinite(Number(x))) indices.add(Math.trunc(Number(x)));
+                    }
+                }
+                if (args.query) {
+                    for (const m of findTracksByQuery(curQueue, args.query)) indices.add(m.index);
+                }
+                if (args.key) {
+                    const k = String(args.key).toLowerCase();
+                    const idx = curQueue.findIndex(t => trackKeyOf(t) === k);
+                    if (idx >= 0) indices.add(idx);
+                }
+                const sortedDesc = Array.from(indices).filter(i => i >= 0 && i < curQueue.length).sort((a, b) => b - a);
+                if (!sortedDesc.length) return { ok: false, error: 'No matching tracks found in queue' };
+                let removedCount = 0;
+                for (const i of sortedDesc) {
+                    if (window.__mcpPlayerApi?.removeFromQueue?.(i)) removedCount++;
+                }
+                return {
+                    ok: true,
+                    removedCount,
+                    state: getAppStateSnapshot()
                 };
             }
             case 'play_track': {
                 const pool = await ensureLibraryPool();
                 if (typeof args.shuffle === 'boolean') {
                     window.__mcpPlayerApi?.setShuffle?.(args.shuffle);
+                }
+                if (Number.isFinite(Number(args.queueIndex)) || args.inQueue) {
+                    const curQueue = (typeof playlist !== 'undefined' && Array.isArray(playlist)) ? playlist : [];
+                    let qi = Number.isFinite(Number(args.queueIndex)) ? Math.trunc(Number(args.queueIndex))
+                        : (Number.isFinite(Number(args.index)) ? Math.trunc(Number(args.index)) : -1);
+                    if (qi < 0 && args.query) {
+                        const m = findTracksByQuery(curQueue, args.query);
+                        if (m.length) qi = m[0].index;
+                    }
+                    if (qi >= 0 && window.__mcpPlayerApi?.playIndex?.(qi)) {
+                        return { ok: true, source: 'queue', index: qi, track: serializeTrack(curQueue[qi], qi), state: getAppStateSnapshot() };
+                    }
+                    return { ok: false, error: 'Track not found in current queue' };
                 }
                 if (args.liked) {
                     const likedTracks = pool.filter(t => typeof window.__isLiked === 'function' && window.__isLiked(t));
@@ -719,6 +811,34 @@
                     }
                     keys = keys.filter(k => !rem.has(String(k).toLowerCase()));
                 }
+                if (Array.isArray(args.removeIndices) && args.removeIndices.length) {
+                    const remIdx = new Set(args.removeIndices.map(n => Math.trunc(Number(n))));
+                    keys = keys.filter((_, i) => !remIdx.has(i));
+                }
+                if (args.reorder && typeof args.reorder === 'object') {
+                    const f = Math.trunc(Number(args.reorder.fromIndex));
+                    const t = Math.trunc(Number(args.reorder.toIndex));
+                    if (Number.isInteger(f) && Number.isInteger(t) && f >= 0 && f < keys.length && t >= 0 && t < keys.length && f !== t) {
+                        const [moved] = keys.splice(f, 1);
+                        keys.splice(t, 0, moved);
+                    }
+                }
+                if (Array.isArray(args.orderedKeys) && args.orderedKeys.length) {
+                    const valid = new Set(keys.map(k => String(k).toLowerCase()));
+                    const nextOrder = [];
+                    const used = new Set();
+                    for (const okKey of args.orderedKeys) {
+                        const match = keys.find(k => String(k).toLowerCase() === String(okKey).toLowerCase());
+                        if (match && valid.has(String(match).toLowerCase()) && !used.has(String(match).toLowerCase())) {
+                            used.add(String(match).toLowerCase());
+                            nextOrder.push(match);
+                        }
+                    }
+                    for (const k of keys) {
+                        if (!used.has(String(k).toLowerCase())) nextOrder.push(k);
+                    }
+                    keys = nextOrder;
+                }
                 pl.trackKeys = keys;
                 window.__plApi.save(pls);
                 try { window.__plApi.rerender?.(); } catch (e) {}
@@ -823,15 +943,21 @@
             case 'media_control': {
                 const act = String(args.action || '').toLowerCase();
                 if (act === 'play' || act === 'pause' || act === 'toggle') {
-                    const a = typeof audio !== 'undefined' ? audio : document.getElementById('audio-element');
-                    const isPlaying = document.body.classList.contains('is-playing') || (a && !a.paused);
-                    if (act === 'toggle' || (act === 'play' && !isPlaying) || (act === 'pause' && isPlaying)) {
-                        document.getElementById('play-btn')?.click();
+                    if (window.__mcpPlayerApi?.playPause) {
+                        window.__mcpPlayerApi.playPause(act);
+                    } else {
+                        const a = typeof audio !== 'undefined' ? audio : document.getElementById('audio-element');
+                        const isPlaying = document.body.classList.contains('is-playing') || (a && !a.paused);
+                        if (act === 'toggle' || (act === 'play' && !isPlaying) || (act === 'pause' && isPlaying)) {
+                            document.getElementById('play-btn')?.click();
+                        }
                     }
                 } else if (act === 'next') {
-                    document.getElementById('next-btn')?.click();
+                    if (window.__mcpPlayerApi?.next) window.__mcpPlayerApi.next();
+                    else document.getElementById('next-btn')?.click();
                 } else if (act === 'prev' || act === 'previous') {
-                    document.getElementById('prev-btn')?.click();
+                    if (window.__mcpPlayerApi?.prev) window.__mcpPlayerApi.prev();
+                    else document.getElementById('prev-btn')?.click();
                 } else if (act === 'shuffle') {
                     document.getElementById('shuffle-btn')?.click();
                 } else if (act === 'repeat') {
