@@ -301,6 +301,7 @@
                     <button class="st-tab" data-tab="a11y"><span class="material-symbols-rounded">accessibility_new</span><span data-i18n="settings.cat_a11y">Hỗ trợ tiếp cận</span></button>
                     <div class="st-tab-spacer"></div>
                     <button class="st-tab" data-tab="ai"><span class="material-symbols-rounded">auto_awesome</span><span data-i18n="settings.cat_ai">AI Integration (β)</span></button>
+                    <button class="st-tab" id="st-gemini-tab" data-tab="gemini"><span class="material-symbols-rounded">hub</span><span data-i18n="settings.cat_gemini">Kết nối với Gemini</span></button>
                     <button class="st-tab" data-tab="developer"><span class="material-symbols-rounded">code</span><span data-i18n="settings.cat_developer">Developer Features</span></button>
                     <button class="st-tab" data-tab="experimental"><span class="material-symbols-rounded">science</span><span data-i18n="settings.cat_experimental">Experimental</span></button>
                     <button class="st-tab st-tab-link" id="st-android-apk-btn" data-tab="android"><span class="material-symbols-rounded">android</span><span data-i18n="settings.download_android">Tải bản Android</span></button>
@@ -1020,6 +1021,119 @@
                                 <span data-i18n="android.download_btn">Tải xuống</span>
                             </a>
                             <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="android.github_note">Mở trang GitHub Releases chính thức để tải tệp MediaPlayer.apk</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="st-pane" data-pane="gemini">
+                    <h3 class="st-pane-title" data-i18n="settings.cat_gemini">Kết nối với Gemini</h3>
+
+                    <div class="gem-hero">
+                        <div class="gem-hero-ic"><span class="material-symbols-rounded">hub</span></div>
+                        <div class="gem-hero-meta">
+                            <div class="gem-hero-top">
+                                <span class="gem-hero-title" data-i18n="gemini.hero_title">Điều khiển bằng Gemini (MCP)</span>
+                                <span class="gem-status-pill" id="gem-status-pill">
+                                    <span class="gem-status-dot"></span>
+                                    <span id="gem-status-text" data-i18n="gemini.status_disabled">Đang tắt</span>
+                                </span>
+                            </div>
+                            <span class="gem-hero-desc" data-i18n="gemini.hero_desc">Cho phép Gemini đọc trạng thái, điều khiển phát nhạc và nhấn nút trực tiếp trên ứng dụng Android qua Cloudflare Worker.</span>
+                        </div>
+                    </div>
+
+                    <div class="gem-section-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:20px;">
+                            <div style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:0;">
+                                <span id="gem-enable-label" style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="gemini.enable_label">Bật kết nối với Gemini</span>
+                                <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.7;" data-i18n="gemini.enable_desc">Duy trì kết nối WebSocket ở dịch vụ nền ngay cả khi tắt màn hình hoặc thu nhỏ ứng dụng.</span>
+                            </div>
+                            <md-switch icons id="gem-enable-switch" aria-labelledby="gem-enable-label">
+                                <span class="material-symbols-rounded" slot="on-icon">check</span>
+                                <span class="material-symbols-rounded" slot="off-icon">close</span>
+                            </md-switch>
+                        </div>
+
+                        <div style="display:flex; flex-direction:column; gap:8px; padding-top:12px; border-top:1px solid var(--playlist-border);">
+                            <span style="font-size: calc(15px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="gemini.worker_url">URL Cloudflare Worker</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.65;" data-i18n="gemini.worker_url_desc">Địa chỉ Worker mới bạn vừa triển khai (VD: https://media-player-mcp.xxx.workers.dev)</span>
+                            <div class="gem-url-row">
+                                <input id="gem-worker-url" class="gem-input" type="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="https://media-player-mcp.<tên>.workers.dev" data-i18n-placeholder="gemini.worker_url_ph">
+                                <md-filled-button id="gem-save-url-btn" type="button">
+                                    <span class="material-symbols-rounded" slot="icon">save</span>
+                                    <span data-i18n="gemini.save_connect">Lưu &amp; kết nối</span>
+                                </md-filled-button>
+                                <md-filled-tonal-button id="gem-reconnect-btn" type="button">
+                                    <span class="material-symbols-rounded" slot="icon">sync</span>
+                                    <span data-i18n="gemini.reconnect">Kết nối lại</span>
+                                </md-filled-tonal-button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="gem-section-card">
+                        <div style="display:flex; flex-direction:column; gap:4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="gemini.creds_title">Thông tin thiết lập Connector</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.7;" data-i18n="gemini.creds_desc">Dùng 2 mã bên dưới khi tạo Custom Connector trên Gemini.</span>
+                        </div>
+
+                        <div class="gem-cred-list">
+                            <div class="gem-cred-box">
+                                <span class="gem-cred-label" data-i18n="gemini.client_id">Tên máy khách</span>
+                                <div class="gem-cred-row">
+                                    <span class="gem-cred-val" id="gem-client-id">—</span>
+                                    <button type="button" class="gem-icon-btn" id="gem-copy-id" title="Sao chép" data-i18n-title="gemini.copy">
+                                        <span class="material-symbols-rounded">content_copy</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="gem-cred-box">
+                                <span class="gem-cred-label" data-i18n="gemini.client_secret">Khoá OAuth máy khách</span>
+                                <div class="gem-cred-row">
+                                    <span class="gem-cred-val" id="gem-client-secret">••••••••••••••••••••••••</span>
+                                    <button type="button" class="gem-icon-btn" id="gem-toggle-secret" title="Hiện khoá" data-i18n-title="gemini.show_secret">
+                                        <span class="material-symbols-rounded" id="gem-toggle-secret-ico">visibility</span>
+                                    </button>
+                                    <button type="button" class="gem-icon-btn" id="gem-copy-secret" title="Sao chép" data-i18n-title="gemini.copy">
+                                        <span class="material-symbols-rounded">content_copy</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gem-actions-row">
+                            <md-filled-tonal-button id="gem-regen-btn" type="button">
+                                <span class="material-symbols-rounded" slot="icon">refresh</span>
+                                <span data-i18n="gemini.regenerate">Tạo lại 2 mã</span>
+                            </md-filled-tonal-button>
+                        </div>
+                    </div>
+
+                    <div class="gem-section-card" id="gem-endpoints-card">
+                        <div style="display:flex; flex-direction:column; gap:4px;">
+                            <span style="font-size: calc(15px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="gemini.endpoints_title">Đường dẫn OAuth &amp; MCP</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.7;" data-i18n="gemini.endpoints_desc">Điền các đường dẫn này vào cấu hình Connector nếu cần:</span>
+                        </div>
+                        <div class="gem-ep-row">
+                            <div class="gem-ep-info">
+                                <span class="gem-ep-name" data-i18n="gemini.mcp_url">MCP URL</span>
+                                <span class="gem-ep-url" id="gem-ep-mcp">—</span>
+                            </div>
+                            <button type="button" class="gem-icon-btn" data-gem-copy-ep="mcp" title="Sao chép" data-i18n-title="gemini.copy"><span class="material-symbols-rounded">content_copy</span></button>
+                        </div>
+                        <div class="gem-ep-row">
+                            <div class="gem-ep-info">
+                                <span class="gem-ep-name" data-i18n="gemini.auth_url">Authorization URL</span>
+                                <span class="gem-ep-url" id="gem-ep-auth">—</span>
+                            </div>
+                            <button type="button" class="gem-icon-btn" data-gem-copy-ep="auth" title="Sao chép" data-i18n-title="gemini.copy"><span class="material-symbols-rounded">content_copy</span></button>
+                        </div>
+                        <div class="gem-ep-row">
+                            <div class="gem-ep-info">
+                                <span class="gem-ep-name" data-i18n="gemini.token_url">Token URL</span>
+                                <span class="gem-ep-url" id="gem-ep-token">—</span>
+                            </div>
+                            <button type="button" class="gem-icon-btn" data-gem-copy-ep="token" title="Sao chép" data-i18n-title="gemini.copy"><span class="material-symbols-rounded">content_copy</span></button>
                         </div>
                     </div>
                 </div>
@@ -2803,6 +2917,7 @@
     <script src="js/26-m3e-haptics.js"></script>
     <script src="js/27-m3e-transitions.js"></script>
     <script src="js/28-a11y.js"></script>
+    <script src="js/29-gemini-mcp.js"></script>
 
     <!--
       Script ĐỘC LẬP, tách hẳn khỏi script chính phía trên: dù script chính có ném lỗi
