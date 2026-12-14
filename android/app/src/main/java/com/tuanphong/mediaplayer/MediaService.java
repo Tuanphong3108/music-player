@@ -21,6 +21,7 @@ public class MediaService extends Service {
     static final String ACTION_UPDATE = "update";
     static final String ACTION_ART = "art";
     static final String ACTION_NATIVE_SYNC = "native_sync";
+    static final String ACTION_GEMINI_MCP_SYNC = "gemini_mcp_sync";
     static final String EXTRA_FG_START = "_fg_start";
     static final String CH = "keep_in_background";
     static MediaService inst;
@@ -78,6 +79,7 @@ public class MediaService extends Service {
             @Override public void onStop() { NativeAudio.release(); clearSession(); stopSelf(); }
         });
         session.setActive(false);
+        try { GeminiMcpClient.get(this).syncFromPrefs(); } catch (Throwable ignored) {}
     }
 
     /** Bài kế/trước: nếu trang đang mở trên màn hình thì để trang quyết; nếu ở nền/tắt màn hình thì app tự chuyển bài bằng trình phát native để không bị loạn/chồng lệnh. */
@@ -332,6 +334,10 @@ public class MediaService extends Service {
 
     private int handleCommand(Intent i) {
         String a = i == null ? null : i.getAction();
+        if (ACTION_GEMINI_MCP_SYNC.equals(a)) {
+            try { GeminiMcpClient.get(this).syncFromPrefs(); } catch (Throwable ignored) {}
+            return START_STICKY;
+        }
         if (a != null && a.startsWith("cmd:")) {
             String c = a.substring(4);
             if (NativeAudio.active()) {
@@ -569,6 +575,7 @@ public class MediaService extends Service {
     @Override
     public void onDestroy() {
         inst = null;
+        try { GeminiMcpClient.get(this).stop(); } catch (Throwable ignored) {}
         NativeAudio.release();
         clearSession();
         if (session != null) { session.release(); session = null; }
