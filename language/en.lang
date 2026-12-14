@@ -947,6 +947,7 @@ gemini.status_connected=Connected
 gemini.status_connecting=Connecting...
 gemini.status_disconnected=Disconnected
 gemini.status_disabled=Disabled
+gemini.howto=How to connect
 gemini.reconnect=Reconnect
 gemini.enable_label=Enable Gemini connection
 gemini.enable_desc=Keep the background connection active even when the screen is off or the app is minimized.

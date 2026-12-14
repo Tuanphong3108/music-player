@@ -188,6 +188,10 @@
         const togSecBtn = document.getElementById('gem-toggle-secret');
         const regenBtn = document.getElementById('gem-regen-btn');
 
+        document.getElementById('gem-howto-btn')?.addEventListener('click', () => {
+            if (typeof window.__openGuideTopic === 'function') window.__openGuideTopic('gemini_connect');
+        });
+
         sw?.addEventListener('change', async () => {
             currentCfg.enabled = !!sw.selected;
             currentCfg.workerUrl = FIXED_WORKER_URL;

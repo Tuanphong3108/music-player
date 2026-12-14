@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Trang Kết nối với Gemini có thêm nút \"Cách kết nối\", mở thẳng hướng dẫn từng bước trong How to use.",
+      "icon": "menu_book"
+    },
+    {
       "content": "Làm lại biểu tượng đang tải theo từng khung hình bản gốc: 7 hình đổi liên tục bằng spring có độ nảy, xoay đều và xoay nhanh thêm một vòng mỗi lần đổi hình",
       "icon": "progress_activity"
     },
@@ -299,6 +303,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Connect with Gemini now has a \"How to connect\" button that opens the step-by-step guide in How to use.",
+      "icon": "menu_book"
+    },
     {
       "content": "Rebuilt the loading indicator from the original frames: 7 shapes morphing with a bouncy spring, rotating steadily and spinning one extra fast turn on every morph",
       "icon": "progress_activity"

@@ -435,6 +435,9 @@
             case 'open_ai_settings':
                 goTab('ai');
                 break;
+            case 'open_gemini_settings':
+                goTab('gemini');
+                break;
             case 'open_backup':
                 goTab('general');
                 setTimeout(() => {
@@ -638,6 +641,19 @@
             return true;
         }
         return false;
+    };
+
+    // Mở thẳng một chủ đề trong How to use (VD nút "Cách kết nối" ở trang Kết nối với Gemini)
+    window.__openGuideTopic = function (id) {
+        activeTopicId = id;
+        if (typeof window.__openSettingsGuide === 'function') window.__openSettingsGuide();
+        else render();
+        setTimeout(() => {
+            const content = document.querySelector('.st-content');
+            const pane = document.querySelector('.st-pane[data-pane="guide"]');
+            if (content) content.scrollTop = 0;
+            if (pane) pane.scrollTop = 0;
+        }, 80);
     };
 
     window.__onGuideTabShown = function () {

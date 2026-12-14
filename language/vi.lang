@@ -946,6 +946,7 @@ gemini.status_connected=Đã kết nối
 gemini.status_connecting=Đang kết nối...
 gemini.status_disconnected=Chưa kết nối
 gemini.status_disabled=Đang tắt
+gemini.howto=Cách kết nối
 gemini.reconnect=Kết nối lại
 gemini.enable_label=Bật kết nối với Gemini
 gemini.enable_desc=Duy trì kết nối nền ngay cả khi tắt màn hình hoặc thu nhỏ ứng dụng.
