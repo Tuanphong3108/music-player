@@ -611,8 +611,8 @@ final class GeminiMcpClient {
                         if (u != null && MainActivity.ASSET_HOST.equals(u.getHost()) && u.getPath() != null) {
                             String p = u.getPath();
                             if (p.startsWith("/meta/")) {
-                                String fid = p.substring(6);
-                                String json = MainActivity.extractMetadataJsonStatic(appCtx, fid, true);
+                                String fid = MainActivity.reconcileId(p.substring(6), u.getQueryParameter("loc"));
+                                String json = fid == null ? null : MainActivity.extractMetadataJsonStatic(appCtx, fid, true);
                                 if (json != null && !json.isEmpty()) {
                                     byte[] data = json.getBytes(StandardCharsets.UTF_8);
                                     return new WebResourceResponse("application/json", "utf-8", new java.io.ByteArrayInputStream(data));

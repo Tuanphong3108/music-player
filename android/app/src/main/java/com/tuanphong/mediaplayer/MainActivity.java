@@ -57,6 +57,13 @@ public class MainActivity extends Activity {
         }
         return null;
     }
+    /** Id native tăng dần theo từng lần chạy tiến trình nên id lưu cũ của web có thể trỏ nhầm sang tệp khác sau khi quét lại. Nếu web gửi kèm đường dẫn (loc) thì đối chiếu: khớp thì giữ, lệch thì dùng id đúng của đường dẫn đó, không có thì trả null (404) thay vì đọc nhầm tệp. */
+    static String reconcileId(String fid, String loc) {
+        if (fid == null || loc == null || loc.isEmpty()) return fid;
+        String cur = servedLocations.get(fid);
+        if (cur == null || cur.isEmpty() || cur.equalsIgnoreCase(loc)) return fid;
+        return idForLocation(loc);
+    }
     private final Map<String, Long> servedAlbumIds = new java.util.concurrent.ConcurrentHashMap<>();
     static final Map<String, File> cachedMediaFiles = new java.util.concurrent.ConcurrentHashMap<>();
     // Thế hệ quét thư viện: tăng lên khi bắt đầu quét mới hoặc huỷ quét -> các lượt quét cũ tự dừng và không đẩy kết quả nữa
@@ -426,11 +433,13 @@ public class MainActivity extends Activity {
                     return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<>(), null);
                 }
                 if (ASSET_HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/art/")) {
-                    String fid = u.getPath().substring(5);
+                    String fid = reconcileId(u.getPath().substring(5), u.getQueryParameter("loc"));
+                    if (fid == null) return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<>(), null);
                     return serveArtwork(fid);
                 }
                 if (ASSET_HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/meta/")) {
-                    String fid = u.getPath().substring(6);
+                    String fid = reconcileId(u.getPath().substring(6), u.getQueryParameter("loc"));
+                    if (fid == null) return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<>(), null);
                     return serveMetadata(fid);
                 }
                 return null;
@@ -5152,6 +5161,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String readTrackMetadataJson(String nativeId) {
             return extractMetadataJsonInternal(nativeId, true);
+        }
+
+        /** Như readTrackMetadataJson nhưng đối chiếu thêm đường dẫn để không đọc nhầm tệp khi id cũ đã trỏ sang bài khác. */
+        @JavascriptInterface
+        public String readTrackMetadataJsonLoc(String nativeId, String loc) {
+            String fid = reconcileId(nativeId, loc);
+            return fid == null ? "" : extractMetadataJsonInternal(fid, true);
         }
 
         /** Hiện / cập nhật thông báo tiến trình quét metadata ở nền; tự động xóa khi done >= total hoặc total <= 0. */

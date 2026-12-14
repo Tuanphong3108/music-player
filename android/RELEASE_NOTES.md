@@ -1,1 +1,1 @@
-- Sửa lỗi mở lại app bị "Trang không phản hồi" khi bật Kết nối với Gemini: khi thoát app, WebView cũ giờ được dọn hẳn thay vì bị bỏ lại chạy ngầm trong tiến trình còn sống (nhờ dịch vụ Gemini), nên lần mở sau không còn tranh tài nguyên hay bị kẹt.
+- Sửa lỗi đọc nhầm metadata (tên bài, nghệ sĩ, ảnh bìa) của tệp khác: id native của bài được đối chiếu với đường dẫn tệp trước khi đọc, nếu lệch thì dùng đúng tệp (hoặc bỏ qua) thay vì đọc nhầm.

@@ -1780,7 +1780,7 @@
                 let m = null;
                 if (nativeMetaEndpointSupported) {
                     try {
-                        const mr = await fetch('https://appassets.local/meta/' + encodeURIComponent(String(track.nativeId)));
+                        const mr = await fetch('https://appassets.local/meta/' + encodeURIComponent(String(track.nativeId)) + (track.nativeLocation ? '?loc=' + encodeURIComponent(String(track.nativeLocation)) : ''));
                         if (mr && mr.ok) {
                             m = await mr.json();
                         } else if (mr && mr.status === 404 && !track.nativeStreamUrl) {
@@ -1790,7 +1790,9 @@
                 }
                 if (!m && window.AndroidBridge && typeof window.AndroidBridge.readTrackMetadataJson === 'function') {
                     try {
-                        const raw = window.AndroidBridge.readTrackMetadataJson(String(track.nativeId));
+                        const raw = (track.nativeLocation && typeof window.AndroidBridge.readTrackMetadataJsonLoc === 'function')
+                            ? window.AndroidBridge.readTrackMetadataJsonLoc(String(track.nativeId), String(track.nativeLocation))
+                            : window.AndroidBridge.readTrackMetadataJson(String(track.nativeId));
                         if (raw) m = JSON.parse(raw);
                     } catch (e) {}
                 }
