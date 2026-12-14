@@ -32,6 +32,7 @@ import javax.net.ssl.SSLSocketFactory;
  */
 final class GeminiMcpClient {
     private static final String PREFS = "gemini_mcp";
+    private static final String FIXED_WORKER_URL = "https://music-player-mcp.phongvn406.workers.dev";
     private static final SecureRandom RNG = new SecureRandom();
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static final ExecutorService IO_EXEC = Executors.newCachedThreadPool();
