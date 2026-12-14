@@ -4,6 +4,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -53,6 +57,7 @@ final class GeminiMcpClient {
     private static volatile GeminiMcpClient instance;
     private final Context appCtx;
     private final AtomicBoolean running = new AtomicBoolean(false);
+    private final AtomicBoolean netCallbackRegistered = new AtomicBoolean(false);
     private volatile String status = "disabled";
     private volatile String statusDetail = "";
     private volatile Socket activeSocket;
@@ -64,10 +69,49 @@ final class GeminiMcpClient {
     private boolean headlessReady = false;
     private Thread wsThread;
     private int backoffMs = 2000;
+    private final Runnable healthCheckRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!isEnabled(appCtx)) return;
+            ensureConnected(true);
+            UI.postDelayed(this, 45000L);
+        }
+    };
 
     private GeminiMcpClient(Context ctx) {
         this.appCtx = ctx.getApplicationContext();
         ensureCredentials(this.appCtx);
+        registerNetworkCallback();
+    }
+
+    static boolean isEnabled(Context ctx) {
+        if (ctx == null) return false;
+        try {
+            return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("enabled", false);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private void registerNetworkCallback() {
+        if (!netCallbackRegistered.compareAndSet(false, true)) return;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) appCtx.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            NetworkRequest req = new NetworkRequest.Builder()
+                    .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    .build();
+            cm.registerNetworkCallback(req, new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    if (isEnabled(appCtx)) {
+                        IO_EXEC.execute(() -> ensureConnected(true));
+                    }
+                }
+            });
+        } catch (Throwable ignored) {
+            netCallbackRegistered.set(false);
+        }
     }
 
     static GeminiMcpClient get(Context ctx) {
@@ -149,6 +193,11 @@ final class GeminiMcpClient {
     }
 
     synchronized void syncFromPrefs() {
+        ensureConnected(false);
+    }
+
+    synchronized void ensureConnected(boolean forceCheck) {
+        registerNetworkCallback();
         JSONObject cfg = ensureCredentials(appCtx);
         boolean enabled = cfg.optBoolean("enabled", false);
         if (!enabled) {
@@ -156,7 +205,43 @@ final class GeminiMcpClient {
             setStatus("disabled", "");
             return;
         }
-        startLoop();
+        UI.removeCallbacks(healthCheckRunnable);
+        UI.postDelayed(healthCheckRunnable, 45000L);
+        ensureServiceAlive();
+        if (!running.get()) {
+            backoffMs = 2000;
+            startLoop();
+            return;
+        }
+        Socket s = activeSocket;
+        if (s == null || s.isClosed()) {
+            reconnect();
+            return;
+        }
+        if (forceCheck) {
+            final Socket target = s;
+            IO_EXEC.execute(() -> {
+                try {
+                    if (activeSocket == target && !target.isClosed()) {
+                        sendWsFrame(0x1, "{\"type\":\"ping\"}".getBytes(StandardCharsets.UTF_8));
+                    }
+                } catch (Throwable e) {
+                    stopSocketOnly();
+                    reconnect();
+                }
+            });
+        }
+    }
+
+    private void ensureServiceAlive() {
+        if (MediaService.inst != null) return;
+        try {
+            Intent si = new Intent(appCtx, MediaService.class)
+                    .setAction(MediaService.ACTION_GEMINI_MCP_SYNC)
+                    .putExtra(MediaService.EXTRA_FG_START, true);
+            if (Build.VERSION.SDK_INT >= 26) appCtx.startForegroundService(si);
+            else appCtx.startService(si);
+        } catch (Throwable ignored) {}
     }
 
     synchronized void reconnect() {
@@ -168,6 +253,8 @@ final class GeminiMcpClient {
             setStatus("disabled", "");
             return;
         }
+        UI.removeCallbacks(healthCheckRunnable);
+        UI.postDelayed(healthCheckRunnable, 45000L);
         if (!running.get()) startLoop();
     }
 
@@ -178,6 +265,7 @@ final class GeminiMcpClient {
     }
 
     synchronized void stop() {
+        UI.removeCallbacks(healthCheckRunnable);
         running.set(false);
         stopSocketOnly();
         if (wsThread != null) {
