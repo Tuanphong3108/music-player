@@ -1,1 +1,2 @@
-- **Ổn định**: khi đang phát nhạc ở nền mà hệ thống thu hồi tiến trình WebView vì thiếu RAM, app không còn tự huỷ cả ứng dụng và hiện "Ứng dụng vừa bị đóng đột ngột" nữa. Nhạc vẫn tiếp tục phát, giao diện được dựng lại sạch khi bạn quay lại app.
+- Sửa lỗi kết nối Gemini bị đứt khi app chạy nền: khi đang bật "Kết nối với Gemini", dịch vụ nền luôn ở foreground (kể cả lúc dừng nhạc) và không tự tắt khi vuốt app khỏi đa nhiệm.
+- Giữ CPU thức khi kết nối Gemini bật để tắt màn hình không làm đứt kết nối (tắt công tắc là nhả ngay).

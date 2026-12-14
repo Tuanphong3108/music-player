@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -68,6 +69,7 @@ final class GeminiMcpClient {
     private WebView headlessWeb;
     private boolean headlessReady = false;
     private Thread wsThread;
+    private PowerManager.WakeLock cpuLock;
     private int backoffMs = 2000;
     private final Runnable healthCheckRunnable = new Runnable() {
         @Override
@@ -260,13 +262,31 @@ final class GeminiMcpClient {
 
     private synchronized void startLoop() {
         if (running.getAndSet(true)) return;
+        holdCpu(true);
         wsThread = new Thread(this::runLoop, "gemini-mcp-ws");
         wsThread.start();
+    }
+
+    /** Giữ CPU thức khi kết nối Gemini đang bật (người dùng chủ động bật) để tắt màn hình không làm đứt WebSocket. */
+    private synchronized void holdCpu(boolean on) {
+        try {
+            if (on) {
+                if (cpuLock == null) {
+                    PowerManager pm = (PowerManager) appCtx.getSystemService(Context.POWER_SERVICE);
+                    cpuLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "mediaplayer:gemini");
+                    cpuLock.setReferenceCounted(false);
+                }
+                if (!cpuLock.isHeld()) cpuLock.acquire();
+            } else if (cpuLock != null && cpuLock.isHeld()) {
+                cpuLock.release();
+            }
+        } catch (Throwable ignored) {}
     }
 
     synchronized void stop() {
         UI.removeCallbacks(healthCheckRunnable);
         running.set(false);
+        holdCpu(false);
         stopSocketOnly();
         if (wsThread != null) {
             try { wsThread.interrupt(); } catch (Throwable ignored) {}
@@ -310,6 +330,7 @@ final class GeminiMcpClient {
             backoffMs = Math.min(20000, backoffMs * 2);
         }
         running.set(false);
+        holdCpu(false);
     }
 
     private void connectOnce(String workerUrl, String clientId, String clientSecret) throws Exception {

@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Kết nối Gemini bền hơn ở nền: giữ dịch vụ foreground và CPU khi bật, không tắt khi dừng nhạc hoặc vuốt app.",
+      "icon": "hub"
+    },
+    {
       "content": "Trang Kết nối với Gemini có thêm nút \"Cách kết nối\", mở thẳng hướng dẫn từng bước trong How to use.",
       "icon": "menu_book"
     },
@@ -303,6 +307,10 @@
     }
   ],
   "en": [
+    {
+      "content": "More reliable Gemini connection in the background: keeps the foreground service and CPU awake while enabled, even when music stops or the app is swiped away.",
+      "icon": "hub"
+    },
     {
       "content": "Connect with Gemini now has a \"How to connect\" button that opens the step-by-step guide in How to use.",
       "icon": "menu_book"
