@@ -117,6 +117,7 @@ public class MainActivity extends Activity {
         showUnresponsiveDialog();
     }
 
+    private static volatile boolean recreateTriedAfterHang = false;
     private final Runnable blankCheckRunnable = this::checkPageBlank;
 
     /** Trang trắng xóa (WebView mất nội dung sau khi bị đóng băng/thu hồi RAM nhưng app vẫn sống): tự làm mới. */
@@ -126,7 +127,7 @@ public class MainActivity extends Activity {
     }
 
     private void checkPageBlank() {
-        if (web == null || isFinishing() || isDestroyed() || appLeftHome) return;
+        if (web == null || isFinishing() || isDestroyed() || appLeftHome || !pageReady || !pageResponded) return;
         String url = web.getUrl();
         if (url == null || !url.startsWith("https://tuanphong3108.github.io/")) return;
         final WebView w = web;
@@ -532,6 +533,9 @@ public class MainActivity extends Activity {
                     if (!appLeftHome && !pageResponded) sendHandshakePing();
                 } else {
                     pageReady = false;
+                    pingHandler.removeCallbacks(loadTimeoutRunnable);
+                    pingHandler.removeCallbacks(pingTimeoutRunnable);
+                    pingHandler.removeCallbacks(blankCheckRunnable);
                     hideMd3LoadingOverlay();
                 }
             }
@@ -1074,7 +1078,7 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Ngắt WebView treo rồi dựng WebView mới; nhạc do app (ExoPlayer) phát nên vẫn tiếp tục, trang mới tự hỏi lại trạng thái để vào đúng bài/màn hình. */
+    /** Ngắt WebView treo rồi dựng WebView mới; nếu đã thử recreate mà vẫn treo thì khởi động lại hẳn tiến trình app. */
     private void restartWebView() {
         hangAlertShown = false;
         hideUnresponsiveDialog();
@@ -1082,6 +1086,13 @@ public class MainActivity extends Activity {
         pingHandler.removeCallbacks(pingTimeoutRunnable);
         pingHandler.removeCallbacks(blankCheckRunnable);
         autoRecoveries = 0;
+        if (recreateTriedAfterHang) {
+            recreateTriedAfterHang = false;
+            keepPlaybackOnRecreate = false;
+            restartApp();
+            return;
+        }
+        recreateTriedAfterHang = true;
         keepPlaybackOnRecreate = true;
         destroyWebViewForSelfDestruct();
         try { recreate(); } catch (Throwable t) { keepPlaybackOnRecreate = false; restartApp(); }
@@ -3630,7 +3641,7 @@ public class MainActivity extends Activity {
         }
         NativeAudio.post(() -> NativeAudio.setVolume(1f));
         try { if (web != null) { web.onResume(); web.resumeTimers(); } } catch (Throwable ignored) {}
-        scheduleBlankCheck(5000L);
+        if (pageReady) scheduleBlankCheck(5000L);
         if (pageResponded && pageReady && !hangAlertShown) {
             // Trang từng chạy bình thường: kiểm tra lại sau khi quay về từ nền (có thể đã bị đóng băng)
             pageResponded = false;
@@ -4193,6 +4204,7 @@ public class MainActivity extends Activity {
         public void pongReady() {
             pageResponded = true;
             autoRecoveries = 0;
+            recreateTriedAfterHang = false;
             pingHandler.removeCallbacks(loadTimeoutRunnable);
             pingHandler.removeCallbacks(pingTimeoutRunnable);
             hideMd3LoadingOverlay();
