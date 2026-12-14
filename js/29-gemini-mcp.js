@@ -9,11 +9,12 @@
         return s;
     };
     const AB = () => window.AndroidBridge;
+    const FIXED_WORKER_URL = 'https://music-player-mcp.phongvn406.workers.dev';
 
     let secretVisible = false;
     let currentCfg = {
         enabled: false,
-        workerUrl: '',
+        workerUrl: FIXED_WORKER_URL,
         clientId: '',
         clientSecret: ''
     };
@@ -45,7 +46,7 @@
                     const obj = JSON.parse(raw);
                     currentCfg = {
                         enabled: !!obj.enabled,
-                        workerUrl: String(obj.workerUrl || ''),
+                        workerUrl: FIXED_WORKER_URL,
                         clientId: String(obj.clientId || ''),
                         clientSecret: String(obj.clientSecret || '')
                     };
@@ -58,7 +59,7 @@
             if (saved && typeof saved === 'object') {
                 currentCfg = {
                     enabled: !!saved.enabled,
-                    workerUrl: String(saved.workerUrl || ''),
+                    workerUrl: FIXED_WORKER_URL,
                     clientId: String(saved.clientId || ''),
                     clientSecret: String(saved.clientSecret || '')
                 };
@@ -107,25 +108,23 @@
     }
 
     function renderEndpoints() {
-        const base = normalizeWorkerUrl(currentCfg.workerUrl);
+        const base = FIXED_WORKER_URL;
         const mcpEl = document.getElementById('gem-ep-mcp');
         const authEl = document.getElementById('gem-ep-auth');
         const tokenEl = document.getElementById('gem-ep-token');
-        if (mcpEl) mcpEl.textContent = base ? base + '/mcp' : '—';
-        if (authEl) authEl.textContent = base ? base + '/oauth/authorize' : '—';
-        if (tokenEl) tokenEl.textContent = base ? base + '/oauth/token' : '—';
+        if (mcpEl) mcpEl.textContent = base + '/mcp';
+        if (authEl) authEl.textContent = base + '/oauth/authorize';
+        if (tokenEl) tokenEl.textContent = base + '/oauth/token';
     }
 
     function renderUI() {
         const sw = document.getElementById('gem-enable-switch');
-        const urlIn = document.getElementById('gem-worker-url');
         const idEl = document.getElementById('gem-client-id');
         const secEl = document.getElementById('gem-client-secret');
         const togBtn = document.getElementById('gem-toggle-secret');
         const togIco = document.getElementById('gem-toggle-secret-ico');
 
         if (sw) sw.selected = !!currentCfg.enabled;
-        if (urlIn && document.activeElement !== urlIn) urlIn.value = currentCfg.workerUrl || '';
         if (idEl) idEl.textContent = currentCfg.clientId || '—';
         if (secEl) secEl.textContent = maskSecret(currentCfg.clientSecret);
         if (togIco) togIco.textContent = secretVisible ? 'visibility_off' : 'visibility';
@@ -159,8 +158,8 @@
     }
 
     async function syncCredsToWorker(workerUrl, clientId, clientSecret) {
-        const base = normalizeWorkerUrl(workerUrl);
-        if (!base || !clientId || !clientSecret) return;
+        const base = FIXED_WORKER_URL;
+        if (!clientId || !clientSecret) return;
         try {
             const res = await fetch(base + '/api/register', {
                 method: 'POST',
@@ -168,9 +167,9 @@
                 body: JSON.stringify({ clientId, clientSecret })
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
-            if (typeof showToast === 'function') showToast(tr('gemini.sync_ok', 'Đã đồng bộ mã với Worker'), 'cloud_done', 2200);
+            if (typeof showToast === 'function') showToast(tr('gemini.sync_ok', 'Đã đồng bộ thông tin kết nối với máy chủ'), 'cloud_done', 2200);
         } catch (e) {
-            if (typeof showToast === 'function') showToast(tr('gemini.sync_fail', 'Không đồng bộ được mã lên Worker: {err}', { err: e.message || e }), 'warning', 3200);
+            if (typeof showToast === 'function') showToast(tr('gemini.sync_fail', 'Không đồng bộ được thông tin kết nối: {err}', { err: e.message || e }), 'warning', 3200);
         }
     }
 
@@ -180,46 +179,27 @@
         renderUI();
 
         const sw = document.getElementById('gem-enable-switch');
-        const urlIn = document.getElementById('gem-worker-url');
-        const saveBtn = document.getElementById('gem-save-url-btn');
         const reconnBtn = document.getElementById('gem-reconnect-btn');
         const copyIdBtn = document.getElementById('gem-copy-id');
         const copySecBtn = document.getElementById('gem-copy-secret');
         const togSecBtn = document.getElementById('gem-toggle-secret');
         const regenBtn = document.getElementById('gem-regen-btn');
 
-        sw?.addEventListener('change', () => {
+        sw?.addEventListener('change', async () => {
             currentCfg.enabled = !!sw.selected;
-            if (urlIn) {
-                const norm = normalizeWorkerUrl(urlIn.value);
-                if (norm) currentCfg.workerUrl = norm;
-            }
-            saveConfigToNative(currentCfg);
-            if (currentCfg.enabled && currentCfg.workerUrl) {
-                syncCredsToWorker(currentCfg.workerUrl, currentCfg.clientId, currentCfg.clientSecret);
-            }
-            renderUI();
-        });
-
-        saveBtn?.addEventListener('click', async () => {
-            const raw = urlIn ? urlIn.value : '';
-            const norm = normalizeWorkerUrl(raw);
-            if (!norm) {
-                if (typeof showToast === 'function') showToast(tr('gemini.invalid_url', 'URL Worker không hợp lệ (cần bắt đầu bằng https://)'), 'error', 2800);
-                return;
-            }
-            currentCfg.workerUrl = norm;
-            currentCfg.enabled = true;
+            currentCfg.workerUrl = FIXED_WORKER_URL;
             saveConfigToNative(currentCfg);
             renderUI();
-            if (typeof showToast === 'function') showToast(tr('gemini.saved_url', 'Đã lưu URL Worker!'), 'check_circle', 2200);
-            await syncCredsToWorker(currentCfg.workerUrl, currentCfg.clientId, currentCfg.clientSecret);
-            try { AB()?.geminiMcpReconnect?.(); } catch (e) {}
+            if (currentCfg.enabled) {
+                await syncCredsToWorker(FIXED_WORKER_URL, currentCfg.clientId, currentCfg.clientSecret);
+                try { AB()?.geminiMcpReconnect?.(); } catch (e) {}
+            }
         });
 
-        reconnBtn?.addEventListener('click', () => {
-            try { AB()?.geminiMcpReconnect?.(); } catch (e) {}
+        reconnBtn?.addEventListener('click', async () => {
             renderStatus('connecting');
+            await syncCredsToWorker(FIXED_WORKER_URL, currentCfg.clientId, currentCfg.clientSecret);
+            try { AB()?.geminiMcpReconnect?.(); } catch (e) {}
         });
 
         copyIdBtn?.addEventListener('click', () => copyText(currentCfg.clientId, tr('gemini.client_id', 'Tên máy khách')));
@@ -264,11 +244,9 @@
             }
             secretVisible = true;
             renderUI();
-            if (currentCfg.workerUrl) {
-                await syncCredsToWorker(currentCfg.workerUrl, currentCfg.clientId, currentCfg.clientSecret);
-                try { AB()?.geminiMcpReconnect?.(); } catch (e) {}
-            }
-            if (typeof showToast === 'function') showToast(tr('gemini.regen_done', 'Đã tạo bộ mã mới và đồng bộ với Worker!'), 'check_circle', 2800);
+            await syncCredsToWorker(FIXED_WORKER_URL, currentCfg.clientId, currentCfg.clientSecret);
+            try { AB()?.geminiMcpReconnect?.(); } catch (e) {}
+            if (typeof showToast === 'function') showToast(tr('gemini.regen_done', 'Đã tạo bộ mã mới và cập nhật kết nối!'), 'check_circle', 2800);
         });
     }
 
