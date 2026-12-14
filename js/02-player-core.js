@@ -2633,5 +2633,79 @@
             }
         });
 
+        window.__mcpPlayerApi = {
+            getState: () => ({
+                currentIndex,
+                playlistLength: playlist.length,
+                isShuffle: !!isShuffle,
+                repeatMode: Number(repeatMode) || 0,
+                shuffleOrder: Array.isArray(shuffleOrder) ? shuffleOrder.slice() : [],
+                activePlTab
+            }),
+            getQueue: (offset, limit) => {
+                const order = (isShuffle && shuffleInitialized && shuffleOrder.length === playlist.length)
+                    ? shuffleOrder.slice()
+                    : playlist.map((_, i) => i);
+                const off = Math.max(0, parseInt(offset, 10) || 0);
+                const lim = Math.max(1, Math.min(200, parseInt(limit, 10) || 50));
+                const items = order.slice(off, off + lim).map((idx, pos) => {
+                    const t = playlist[idx];
+                    if (!t) return null;
+                    return {
+                        queuePos: off + pos,
+                        index: idx,
+                        isCurrent: idx === currentIndex,
+                        title: t.name || '',
+                        artist: t.artist || '',
+                        album: t.album || '',
+                        genre: t.genre || '',
+                        year: t.year || '',
+                        ext: t.ext || '',
+                        path: t.nativeLocation || t.rawName || t.name || '',
+                        liked: !!(window.__isLiked && window.__isLiked(t))
+                    };
+                }).filter(Boolean);
+                return {
+                    total: order.length,
+                    offset: off,
+                    limit: lim,
+                    currentIndex,
+                    shuffle: !!isShuffle,
+                    repeat: Number(repeatMode) === 2 ? 'one' : (Number(repeatMode) === 1 ? 'all' : 'off'),
+                    items
+                };
+            },
+            playIndex: (idx) => {
+                const i = parseInt(idx, 10);
+                if (!Number.isInteger(i) || i < 0 || i >= playlist.length) return false;
+                playTrack(i);
+                return true;
+            },
+            setShuffle: (enabled) => {
+                const target = !!enabled;
+                if (target !== !!isShuffle) {
+                    const btn = document.getElementById('shuffle-btn');
+                    if (btn) btn.click();
+                }
+                return !!isShuffle;
+            },
+            setRepeat: (mode) => {
+                let m = 0;
+                if (mode === 'all' || mode === 1 || mode === '1') m = 1;
+                else if (mode === 'one' || mode === 2 || mode === '2') m = 2;
+                repeatMode = m;
+                const rb = document.getElementById('repeat-btn');
+                if (rb) {
+                    rb.classList.toggle('active', repeatMode > 0);
+                    rb.classList.toggle('repeat-one', repeatMode === 2);
+                    const ic = rb.querySelector('.material-symbols-rounded');
+                    if (ic) ic.textContent = repeatMode === 2 ? 'repeat_one' : 'repeat';
+                }
+                localStorage.setItem('settings_repeat_mode', repeatMode);
+                if (typeof updatePiPUI === 'function') updatePiPUI();
+                return repeatMode === 2 ? 'one' : (repeatMode === 1 ? 'all' : 'off');
+            }
+        };
+
         let audioCtx, analyser, dataArray;
 
