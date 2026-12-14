@@ -1,22 +1,35 @@
 package com.tuanphong.mediaplayer;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
+import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -46,6 +59,9 @@ final class GeminiMcpClient {
     private volatile OutputStream activeOut;
     private final Object writeLock = new Object();
     private final Map<String, Boolean> pendingUiCmds = new ConcurrentHashMap<>();
+    private final List<String[]> pendingHeadlessCmds = new ArrayList<>();
+    private WebView headlessWeb;
+    private boolean headlessReady = false;
     private Thread wsThread;
     private int backoffMs = 2000;
 
@@ -338,15 +354,15 @@ final class GeminiMcpClient {
                 return;
             }
 
-            // 2. Chuyển tiếp vào WebView qua MainActivity
+            // 2. Chuyển tiếp vào WebView (MainActivity nếu đang mở, hoặc Headless WebView nền nếu app chưa mở UI)
             MainActivity act = MainActivity.instance;
-            if (act == null) {
-                sendCommandResult(cmdId, false, null, "App UI is not currently open in foreground");
-                return;
-            }
             pendingUiCmds.put(cmdId, Boolean.TRUE);
             final String fArgs = args.toString();
-            UI.post(() -> act.dispatchGeminiMcpUi(cmdId, tool, fArgs));
+            if (act != null && !act.isFinishing() && !act.isDestroyed()) {
+                UI.post(() -> act.dispatchGeminiMcpUi(cmdId, tool, fArgs));
+            } else {
+                UI.post(() -> ensureHeadlessAndDispatch(cmdId, tool, fArgs));
+            }
         } catch (Throwable e) {
             // ignore malformed
         }
@@ -443,6 +459,276 @@ final class GeminiMcpClient {
             bo.write(b);
             prev = b;
         }
+    }
+
+    void destroyHeadlessWebView() {
+        UI.post(() -> {
+            headlessReady = false;
+            pendingHeadlessCmds.clear();
+            if (headlessWeb != null) {
+                try { headlessWeb.loadUrl("about:blank"); } catch (Throwable ignored) {}
+                try { headlessWeb.destroy(); } catch (Throwable ignored) {}
+                headlessWeb = null;
+            }
+        });
+    }
+
+    private void ensureHeadlessAndDispatch(final String cmdId, final String tool, final String argsJson) {
+        MainActivity act = MainActivity.instance;
+        if (act != null && !act.isFinishing() && !act.isDestroyed()) {
+            act.dispatchGeminiMcpUi(cmdId, tool, argsJson);
+            return;
+        }
+        if (headlessWeb == null) {
+            try {
+                headlessReady = false;
+                headlessWeb = new WebView(appCtx);
+                WebSettings ws = headlessWeb.getSettings();
+                ws.setJavaScriptEnabled(true);
+                ws.setDomStorageEnabled(true);
+                ws.setDatabaseEnabled(true);
+                ws.setAllowFileAccess(true);
+                ws.setAllowContentAccess(true);
+                ws.setMediaPlaybackRequiresUserGesture(false);
+                ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+                headlessWeb.addJavascriptInterface(new HeadlessBridge(), "AndroidBridge");
+                headlessWeb.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                        Uri u = request != null ? request.getUrl() : null;
+                        if (u != null && MainActivity.ASSET_HOST.equals(u.getHost()) && u.getPath() != null) {
+                            String p = u.getPath();
+                            if (p.startsWith("/meta/")) {
+                                String fid = p.substring(6);
+                                String json = MainActivity.extractMetadataJsonStatic(appCtx, fid, true);
+                                if (json != null && !json.isEmpty()) {
+                                    byte[] data = json.getBytes(StandardCharsets.UTF_8);
+                                    return new WebResourceResponse("application/json", "utf-8", new java.io.ByteArrayInputStream(data));
+                                }
+                            }
+                        }
+                        return super.shouldInterceptRequest(view, request);
+                    }
+
+                    @Override
+                    public void onPageFinished(WebView view, String url) {
+                        if (url != null && url.startsWith("https://tuanphong3108.github.io/")) {
+                            headlessReady = true;
+                            List<String[]> copy = new ArrayList<>(pendingHeadlessCmds);
+                            pendingHeadlessCmds.clear();
+                            for (String[] item : copy) {
+                                if (item != null && item.length >= 3) {
+                                    dispatchHeadlessAttempt(item[0], item[1], item[2], 0);
+                                }
+                            }
+                        }
+                    }
+                });
+                headlessWeb.loadUrl(MainActivity.APP_URL);
+            } catch (Throwable e) {
+                postUiResult(cmdId, "{\"ok\":false,\"error\":" + JSONObject.quote("Headless WebView init failed: " + e.getMessage()) + "}");
+                return;
+            }
+        }
+        try {
+            headlessWeb.onResume();
+            headlessWeb.resumeTimers();
+        } catch (Throwable ignored) {}
+        if (!headlessReady) {
+            pendingHeadlessCmds.add(new String[]{cmdId, tool, argsJson});
+            return;
+        }
+        dispatchHeadlessAttempt(cmdId, tool, argsJson, 0);
+    }
+
+    private void dispatchHeadlessAttempt(final String cmdId, final String tool, final String argsJson, final int attempt) {
+        if (headlessWeb == null) {
+            postUiResult(cmdId, "{\"ok\":false,\"error\":\"Headless WebView destroyed\"}");
+            return;
+        }
+        try {
+            headlessWeb.evaluateJavascript("!!(window.__geminiMcpUi&&window.__geminiMcpUi.exec)", val -> {
+                if ("true".equals(val)) {
+                    String js = "window.__geminiMcpUi.exec("
+                            + JSONObject.quote(cmdId) + ","
+                            + JSONObject.quote(tool) + ","
+                            + JSONObject.quote(argsJson)
+                            + ");";
+                    headlessWeb.evaluateJavascript(js, null);
+                } else if (attempt < 15) {
+                    UI.postDelayed(() -> dispatchHeadlessAttempt(cmdId, tool, argsJson, attempt + 1), 200);
+                } else {
+                    postUiResult(cmdId, "{\"ok\":false,\"error\":\"Headless UI bridge unavailable\"}");
+                }
+            });
+        } catch (Throwable e) {
+            postUiResult(cmdId, "{\"ok\":false,\"error\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}");
+        }
+    }
+
+    private void callHeadlessJs(final String js) {
+        UI.post(() -> {
+            if (headlessWeb != null) {
+                try { headlessWeb.evaluateJavascript(js, null); } catch (Throwable ignored) {}
+            }
+        });
+    }
+
+    private final class HeadlessBridge {
+        @JavascriptInterface public boolean nativeAudioAvailable() { return true; }
+        @JavascriptInterface public String nativeAudioState() { return NativeAudio.stateJson(); }
+        @JavascriptInterface public String nativeAudioQueueState() { return NativeAudio.queueStateJson(); }
+        @JavascriptInterface public String nativeAudioSavedState() { return NativeAudio.persistedSessionJson(appCtx); }
+        @JavascriptInterface public String nativeAudioSavedQueue() { return NativeAudio.persistedQueueJson(appCtx); }
+        @JavascriptInterface public int nativeAudioSessionId() { return NativeAudio.sessionId(); }
+        @JavascriptInterface public void consumeSleepEndedNotice() { NativeAudio.consumeSleepEndedNotice(); }
+        @JavascriptInterface public void nativeAudioLoad(final String id, final String title, final String artist, final long startMs, final boolean play, final float vol, final float rate) {
+            NativeAudio.lastAck = android.os.SystemClock.elapsedRealtime();
+            NativeAudio.post(() -> NativeAudio.load(appCtx, id, title, artist, startMs, play, vol, rate));
+        }
+        @JavascriptInterface public void nativeAudioPlay() { NativeAudio.post(NativeAudio::play); }
+        @JavascriptInterface public void nativeAudioPause() { NativeAudio.post(NativeAudio::pause); }
+        @JavascriptInterface public void nativeAudioSeek(final long ms) { NativeAudio.post(() -> NativeAudio.seek(ms)); }
+        @JavascriptInterface public void nativeAudioVolume(final float v) { NativeAudio.post(() -> NativeAudio.setVolume(v)); }
+        @JavascriptInterface public void nativeAudioRate(final float r) { NativeAudio.post(() -> NativeAudio.setRate(r)); }
+        @JavascriptInterface public void nativeAudioStop() { NativeAudio.post(NativeAudio::stop); }
+        @JavascriptInterface public void nativeAudioSetSleep(final long endAtMs, final int tracks) { NativeAudio.post(() -> NativeAudio.setSleep(endAtMs, tracks)); }
+        @JavascriptInterface public void nativeAudioMixer(String json) { NativeAudio.setMixer(json); }
+        @JavascriptInterface public void nativeAudioViz(boolean on) { NativeAudio.setViz(on); }
+        @JavascriptInterface public String nativeAudioFft() { return NativeAudio.fftBase64(); }
+        @JavascriptInterface public void nativeAudioSetQueue(String json) { NativeAudio.setQueue(json); }
+        @JavascriptInterface public void nativeAudioSetShuffle(final boolean enabled) { NativeAudio.post(() -> NativeAudio.setShuffleEnabled(enabled)); }
+        @JavascriptInterface public boolean nativeAudioGetShuffle() { return NativeAudio.isShuffleEnabled(); }
+
+        @JavascriptInterface
+        public String readTrackMetadataJson(String nativeId) {
+            return MainActivity.extractMetadataJsonStatic(appCtx, nativeId, true);
+        }
+
+        @JavascriptInterface
+        public void scanAllDeviceAudio(boolean clearExisting) {
+            final int gen = MainActivity.scanGen.incrementAndGet();
+            IO_EXEC.execute(() -> {
+                try {
+                    android.net.Uri audioUri = android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+                    String[] proj = new String[]{
+                            android.provider.MediaStore.Audio.Media._ID,
+                            android.provider.MediaStore.Audio.Media.DATA,
+                            android.provider.MediaStore.Audio.Media.DISPLAY_NAME,
+                            android.provider.MediaStore.Audio.Media.TITLE,
+                            android.provider.MediaStore.Audio.Media.ARTIST,
+                            android.provider.MediaStore.Audio.Media.ALBUM,
+                            android.provider.MediaStore.Audio.Media.DURATION,
+                            android.provider.MediaStore.Audio.Media.SIZE,
+                            android.provider.MediaStore.Audio.Media.DATE_MODIFIED,
+                            android.provider.MediaStore.Audio.Media.MIME_TYPE
+                    };
+                    JSONArray batch = new JSONArray();
+                    try (Cursor c = appCtx.getContentResolver().query(audioUri, proj, null, null, null)) {
+                        if (c != null) {
+                            int idCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media._ID);
+                            int dataCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.DATA);
+                            int dispCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.DISPLAY_NAME);
+                            int titleCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.TITLE);
+                            int artCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.ARTIST);
+                            int albCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.ALBUM);
+                            int durCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.DURATION);
+                            int sizeCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.SIZE);
+                            int modCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.DATE_MODIFIED);
+                            int mimeCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.MIME_TYPE);
+                            while (c.moveToNext()) {
+                                if (MainActivity.scanGen.get() != gen) return;
+                                long aid = idCol >= 0 ? c.getLong(idCol) : -1L;
+                                String path = dataCol >= 0 ? c.getString(dataCol) : null;
+                                if (path == null || path.isEmpty()) continue;
+                                Uri u = android.content.ContentUris.withAppendedId(audioUri, aid);
+                                String fid = MainActivity.idForLocation(path);
+                                if (fid == null) {
+                                    fid = String.valueOf(MainActivity.nextId.getAndIncrement());
+                                    MainActivity.served.put(fid, u);
+                                    MainActivity.servedLocations.put(fid, path);
+                                }
+                                String disp = dispCol >= 0 ? c.getString(dispCol) : new File(path).getName();
+                                JSONObject o = new JSONObject();
+                                o.put("id", fid);
+                                o.put("location", path);
+                                o.put("uri", u.toString());
+                                o.put("url", "https://" + MainActivity.ASSET_HOST + "/f/" + fid);
+                                o.put("artUrl", "https://" + MainActivity.ASSET_HOST + "/art/" + fid);
+                                o.put("name", disp != null ? disp : "");
+                                if (titleCol >= 0 && c.getString(titleCol) != null) o.put("title", c.getString(titleCol));
+                                if (artCol >= 0 && c.getString(artCol) != null) o.put("artist", c.getString(artCol));
+                                if (albCol >= 0 && c.getString(albCol) != null) o.put("album", c.getString(albCol));
+                                if (durCol >= 0) o.put("duration", c.getLong(durCol) / 1000.0);
+                                if (sizeCol >= 0) o.put("size", c.getLong(sizeCol));
+                                if (modCol >= 0) o.put("modified", c.getLong(modCol) * 1000L);
+                                if (mimeCol >= 0 && c.getString(mimeCol) != null) o.put("type", c.getString(mimeCol));
+                                o.put("fromLibrary", true);
+                                batch.put(o);
+                            }
+                        }
+                    }
+                    if (batch.length() > 0) {
+                        callHeadlessJs("window.__onAndroidLibraryBatch&&window.__onAndroidLibraryBatch(" + JSONObject.quote(batch.toString()) + "," + clearExisting + ")");
+                    }
+                    callHeadlessJs("window.__onAndroidLibraryScanDone&&window.__onAndroidLibraryScanDone(" + batch.length() + ",false)");
+                } catch (Throwable t) {
+                    callHeadlessJs("window.__onAndroidLibraryScanDone&&window.__onAndroidLibraryScanDone(0,false)");
+                }
+            });
+        }
+
+        @JavascriptInterface public String peekNativeListeningLog(int maxCount) { return ListeningLogStore.peekJson(appCtx, maxCount); }
+        @JavascriptInterface public void ackNativeListeningLog(int count) { ListeningLogStore.acknowledge(appCtx, count); }
+        @JavascriptInterface public String readNativeListeningHistory() { return ListeningLogStore.readHistoryMepl(appCtx); }
+        @JavascriptInterface public boolean writeNativeListeningHistory(String content, boolean sync) { return ListeningLogStore.writeHistoryMepl(appCtx, content, sync); }
+        @JavascriptInterface public void setMediaState(String state, String title, String artist, long posMs, long durMs, float speed, long bufMs) {
+            Intent i = new Intent(appCtx, MediaService.class);
+            i.setAction(MediaService.ACTION_UPDATE);
+            i.putExtra("state", state == null ? "none" : state);
+            i.putExtra("title", title);
+            i.putExtra("artist", artist);
+            i.putExtra("pos", posMs);
+            i.putExtra("dur", durMs);
+            i.putExtra("speed", speed);
+            i.putExtra("buf", bufMs);
+            i.putExtra("stamp", android.os.SystemClock.elapsedRealtime());
+            try { appCtx.startService(i); } catch (Throwable ignored) {}
+        }
+        @JavascriptInterface public void setState(boolean playing, String title, String artist, long posMs, long durMs) {
+            setMediaState(playing ? "playing" : "paused", title, artist, posMs, durMs, playing ? 1f : 0f, 0L);
+        }
+        @JavascriptInterface public void setAppLanguage(String lang) {
+            if (lang != null) appCtx.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putString("lang", lang.trim().toLowerCase()).apply();
+        }
+        @JavascriptInterface public void setLanguage(String lang) {
+            if (lang != null) {
+                String norm = lang.trim().toLowerCase().startsWith("en") ? "en" : "vi";
+                appCtx.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putString("lang", norm).apply();
+            }
+        }
+        @JavascriptInterface public String getSystemLanguage() {
+            String l = java.util.Locale.getDefault().getLanguage();
+            return (l != null && l.startsWith("en")) ? "en" : "vi";
+        }
+        @JavascriptInterface public boolean isSystemDarkMode() {
+            int mode = appCtx.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+            return mode == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        }
+        @JavascriptInterface public boolean isSystemReduceMotion() { return false; }
+        @JavascriptInterface public String getNavBarMode() { return "gesture"; }
+        @JavascriptInterface public boolean isGestureNavigation() { return true; }
+        @JavascriptInterface public int getNavBarBottomDp() { return 0; }
+        @JavascriptInterface public void setUiFlags(boolean oldInfo) {
+            appCtx.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putBoolean("old_info", oldInfo).apply();
+        }
+        @JavascriptInterface public void setArtCacheLimit(int mb) {
+            appCtx.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putInt("art_cache_mb", Math.max(50, Math.min(1000, mb))).apply();
+        }
+        @JavascriptInterface public void pongReady() {}
+        @JavascriptInterface public String geminiMcpGetConfig() { return ensureCredentials(appCtx).toString(); }
+        @JavascriptInterface public String geminiMcpGetStatus() { return getStatus(); }
+        @JavascriptInterface public void geminiMcpPostResult(String cmdId, String resultJson) { postUiResult(cmdId, resultJson); }
     }
 
     private static void readFully(InputStream in, byte[] buf) throws Exception {
