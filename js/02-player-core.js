@@ -2764,6 +2764,8 @@
                 }
                 localStorage.setItem('settings_repeat_mode', repeatMode);
                 if (typeof updatePiPUI === 'function') updatePiPUI();
+                if (typeof window.__syncNativeRepeat === 'function') window.__syncNativeRepeat(repeatMode);
+                else if (typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
                 return repeatMode === 2 ? 'one' : (repeatMode === 1 ? 'all' : 'off');
             }
         };
