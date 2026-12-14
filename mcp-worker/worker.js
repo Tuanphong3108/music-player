@@ -12,12 +12,191 @@ const CORS_HEADERS = {
 const TOOLS = [
   {
     name: "get_app_state",
-    description: "Lấy trạng thái hiện tại của Media Player Android (bài đang phát, vị trí, thời lượng, shuffle, repeat, trạng thái UI).",
+    description: "Lấy trạng thái hiện tại của Media Player Android (bài đang phát, vị trí, thời lượng, shuffle, repeat, hẹn giờ tắt nhạc, trạng thái UI).",
     inputSchema: { type: "object", properties: {} },
   },
   {
+    name: "get_library_tracks",
+    description: "Tìm kiếm hoặc duyệt danh sách bài hát trong thư viện nhạc trên thiết bị (có thể lọc theo từ khóa, nghệ sĩ, album, phân trang).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Từ khóa tìm theo tên bài hát, nghệ sĩ hoặc album (hỗ trợ tiếng Việt không dấu)." },
+        artist: { type: "string", description: "Lọc theo tên nghệ sĩ." },
+        album: { type: "string", description: "Lọc theo tên album." },
+        offset: { type: "number", description: "Vị trí bắt đầu (mặc định 0)." },
+        limit: { type: "number", description: "Số bài tối đa trả về (mặc định 50, tối đa 150)." },
+      },
+    },
+  },
+  {
+    name: "get_track_metadata",
+    description: "Đọc metadata chi tiết của một tệp nhạc (tiêu đề, nghệ sĩ, album, albumArtist, năm, thể loại, nhạc sĩ, ảnh bìa, và tuỳ chọn lời bài hát).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Tên bài hát / nghệ sĩ cần đọc metadata (bỏ trống để đọc bài đang phát)." },
+        key: { type: "string", description: "Khóa nhận diện bài hát (key từ get_library_tracks)." },
+        index: { type: "number", description: "Chỉ số bài trong thư viện." },
+        includeLyrics: { type: "boolean", description: "Có trả về lời bài hát nhúng trong tệp hay không." },
+      },
+    },
+  },
+  {
+    name: "play_track",
+    description: "Phát một bài hát cụ thể, một playlist, hoặc danh sách bài đã thích trên Media Player Android (tự động khởi chạy nền nếu app đang đóng).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Tên bài hát / nghệ sĩ muốn phát." },
+        key: { type: "string", description: "Khóa bài hát (key)." },
+        index: { type: "number", description: "Chỉ số bài trong hàng đợi hiện tại (hoặc thư viện)." },
+        playlistId: { type: "string", description: "ID playlist muốn phát." },
+        playlistName: { type: "string", description: "Tên playlist muốn phát." },
+        liked: { type: "boolean", description: "Đặt true để phát toàn bộ Bài hát đã thích." },
+        shuffle: { type: "boolean", description: "Bật/tắt phát ngẫu nhiên trước khi phát." },
+      },
+    },
+  },
+  {
+    name: "get_queue",
+    description: "Xem danh sách hàng đợi (Queue) các bài hát đang chuẩn bị phát và vị trí bài hiện tại.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        offset: { type: "number", description: "Vị trí bắt đầu (mặc định 0)." },
+        limit: { type: "number", description: "Số bài tối đa trả về (mặc định 50, tối đa 150)." },
+      },
+    },
+  },
+  {
+    name: "set_playback_modes",
+    description: "Điều chỉnh chế độ phát ngẫu nhiên (shuffle), lặp lại (repeat), hoặc hẹn giờ tắt nhạc (sleep timer).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        shuffle: { type: "boolean", description: "Bật (true) hoặc tắt (false) phát ngẫu nhiên." },
+        repeat: {
+          type: "string",
+          enum: ["off", "all", "one"],
+          description: "Chế độ lặp lại: off (tắt), all (lặp toàn bộ), one (lặp 1 bài).",
+        },
+        sleepMinutes: { type: "number", description: "Hẹn giờ tắt nhạc sau N phút." },
+        sleepTracks: { type: "number", description: "Hẹn giờ tắt nhạc sau khi hết N bài." },
+        cancelSleep: { type: "boolean", description: "Đặt true để hủy hẹn giờ tắt nhạc hiện tại." },
+      },
+    },
+  },
+  {
+    name: "get_listening_stats",
+    description: "Xem thống kê nghe nhạc (Listening Stats): tổng thời gian nghe, số lượt phát, bài hát và nghệ sĩ nghe nhiều nhất.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        range: {
+          type: "string",
+          enum: ["7d", "30d", "all"],
+          description: "Khoảng thời gian thống kê: 7d (7 ngày), 30d (30 ngày), all (toàn bộ).",
+        },
+      },
+    },
+  },
+  {
+    name: "list_playlists",
+    description: "Liệt kê tất cả playlist hiện có trên Media Player Android (bao gồm cả playlist do AI tạo).",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "create_playlist",
+    description: "Tạo một playlist mới trên Media Player Android (tự động gắn nhãn do AI tạo giống AI PLAYLIST LAB).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "Tên playlist mới." },
+        queries: {
+          type: "array",
+          items: { type: "string" },
+          description: "Danh sách tên bài hát hoặc từ khóa tìm kiếm để thêm vào playlist.",
+        },
+        keys: {
+          type: "array",
+          items: { type: "string" },
+          description: "Danh sách key bài hát cụ thể (nếu đã biết từ get_library_tracks).",
+        },
+        autoPlay: { type: "boolean", description: "Phát ngay playlist sau khi tạo." },
+      },
+      required: ["name"],
+    },
+  },
+  {
+    name: "edit_playlist",
+    description: "Chỉnh sửa playlist (đổi tên, thêm bài, xóa bài hoặc xóa playlist).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "ID playlist cần sửa." },
+        name: { type: "string", description: "Tên playlist hiện tại (dùng nếu không truyền id)." },
+        newName: { type: "string", description: "Tên mới cho playlist." },
+        addQueries: { type: "array", items: { type: "string" }, description: "Từ khóa các bài cần thêm." },
+        addKeys: { type: "array", items: { type: "string" }, description: "Key các bài cần thêm." },
+        removeQueries: { type: "array", items: { type: "string" }, description: "Từ khóa các bài cần xóa khỏi playlist." },
+        removeKeys: { type: "array", items: { type: "string" }, description: "Key các bài cần xóa khỏi playlist." },
+        delete: { type: "boolean", description: "Đặt true để xóa hẳn playlist này." },
+      },
+    },
+  },
+  {
+    name: "get_liked_songs",
+    description: "Xem danh sách các bài hát đã thích (Liked Songs).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        offset: { type: "number", description: "Vị trí bắt đầu (mặc định 0)." },
+        limit: { type: "number", description: "Số bài tối đa trả về (mặc định 50, tối đa 150)." },
+      },
+    },
+  },
+  {
+    name: "toggle_like",
+    description: "Thích hoặc bỏ thích một bài hát (mặc định là bài đang phát nếu không chỉ định).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Tên bài hát cần thích/bỏ thích." },
+        key: { type: "string", description: "Key bài hát." },
+        index: { type: "number", description: "Chỉ số bài trong thư viện." },
+        liked: { type: "boolean", description: "Đặt true để thích, false để bỏ thích (bỏ trống để đảo trạng thái)." },
+      },
+    },
+  },
+  {
+    name: "get_settings",
+    description: "Đọc các cài đặt hiện tại của Media Player Android (giao diện, ngôn ngữ, gapless, crossfade, tốc độ, âm lượng, màu động, hiệu ứng, lời bài hát...).",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "update_settings",
+    description: "Cập nhật một số cài đặt của Media Player Android.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        theme: { type: "string", enum: ["dark", "light", "system"], description: "Chế độ giao diện." },
+        language: { type: "string", enum: ["vi", "en"], description: "Ngôn ngữ hiển thị." },
+        gapless: { type: "boolean", description: "Phát liên tục không khoảng nghỉ (Gapless playback)." },
+        crossfade: { type: "number", description: "Thời gian chuyển tiếp mượt giữa các bài (giây, 0-12)." },
+        speed: { type: "number", description: "Tốc độ phát (0.25 - 4.0)." },
+        volume: { type: "number", description: "Âm lượng (0.0 - 1.0)." },
+        dynamicColor: { type: "boolean", description: "Đổi màu giao diện theo ảnh bìa bài hát." },
+        reduceMotion: { type: "boolean", description: "Giảm chuyển động / hiệu ứng." },
+        visualizer: { type: "boolean", description: "Bật/tắt sóng nhạc Visualizer." },
+        autoLyrics: { type: "boolean", description: "Tự động mở lời bài hát." },
+        normalizeVolume: { type: "boolean", description: "Cân bằng âm lượng giữa các bài." },
+      },
+    },
+  },
+  {
     name: "media_control",
-    description: "Điều khiển phát nhạc trên Media Player Android (hoạt động cả khi tắt màn hình hoặc chạy nền).",
+    description: "Điều khiển phát nhạc nhanh trên Media Player Android (play, pause, toggle, next, prev, seek, shuffle, repeat).",
     inputSchema: {
       type: "object",
       properties: {
@@ -134,6 +313,9 @@ function parseBasicAuth(header) {
   }
 }
 
+const APP_ICON_URL = "https://tuanphong3108.github.io/music-player/music_note.png";
+const CONNECTOR_NAME = "Media Player Android";
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -145,12 +327,31 @@ export default {
     const path = url.pathname;
 
     if (path === "/" || path === "/health") {
-      return jsonRes({ ok: true, service: "media-player-mcp" });
+      return jsonRes({ ok: true, service: "media-player-mcp", name: CONNECTOR_NAME, icon: `${origin}/music_note.png` });
+    }
+
+    if (path === "/music_note.png" || path === "/favicon.ico" || path === "/apple-touch-icon.png") {
+      try {
+        const iconRes = await fetch(APP_ICON_URL);
+        if (iconRes.ok) {
+          return new Response(iconRes.body, {
+            status: 200,
+            headers: {
+              "Content-Type": "image/png",
+              "Cache-Control": "public, max-age=86400",
+              ...CORS_HEADERS,
+            },
+          });
+        }
+      } catch {}
+      return Response.redirect(APP_ICON_URL, 302);
     }
 
     if (path === "/.well-known/oauth-authorization-server") {
       return jsonRes({
         issuer: origin,
+        client_name: CONNECTOR_NAME,
+        service_name: CONNECTOR_NAME,
         authorization_endpoint: `${origin}/oauth/authorize`,
         token_endpoint: `${origin}/oauth/token`,
         response_types_supported: ["code"],
@@ -166,6 +367,7 @@ export default {
     ) {
       return jsonRes({
         resource: `${origin}/mcp`,
+        resource_name: CONNECTOR_NAME,
         authorization_servers: [origin],
         bearer_methods_supported: ["header"],
       });
@@ -261,10 +463,15 @@ export class MediaPlayerBridgeDO {
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Kết nối Media Player với Gemini</title>
+<title>${CONNECTOR_NAME}</title>
+<link rel="icon" type="image/png" href="${origin}/music_note.png"/>
+<link rel="apple-touch-icon" href="${origin}/music_note.png"/>
 <style>
   body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#111318;color:#e2e2e9;display:grid;place-items:center;min-height:100vh;padding:16px}
   .card{max-width:420px;width:100%;background:#1d2026;border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:28px;box-sizing:border-box}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .brand img{width:40px;height:40px;border-radius:12px;object-fit:cover}
+  .brand span{font-size:15px;font-weight:600;color:#e2e2e9}
   h1{font-size:20px;margin:0 0 8px}
   p{font-size:14px;color:#c4c6d0;line-height:1.5;margin:0 0 18px}
   .meta{background:#111318;border-radius:16px;padding:12px 14px;font-size:12px;color:#9ea2b0;margin-bottom:20px;word-break:break-all}
@@ -273,8 +480,12 @@ export class MediaPlayerBridgeDO {
 </head>
 <body>
   <form class="card" method="POST" action="/oauth/authorize">
-    <h1>Cho phép Gemini điều khiển Media Player?</h1>
-    <p>Gemini sẽ có quyền xem trạng thái phát nhạc, điều khiển phát/tạm dừng/chuyển bài và thao tác trên giao diện ứng dụng Android của bạn.</p>
+    <div class="brand">
+      <img src="${origin}/music_note.png" alt="${CONNECTOR_NAME}"/>
+      <span>${CONNECTOR_NAME}</span>
+    </div>
+    <h1>Cho phép Gemini kết nối với ${CONNECTOR_NAME}?</h1>
+    <p>Gemini sẽ có quyền đọc thư viện nhạc, phát nhạc, xem hàng đợi, điều chỉnh chế độ phát/hẹn giờ, xem thống kê nghe nhạc, tạo/sửa playlist và chỉnh một số cài đặt ứng dụng.</p>
     <div class="meta"><b>Client ID:</b> ${clientId.replace(/[<>&"]/g, "")}</div>
     <input type="hidden" name="client_id" value="${clientId.replace(/"/g, "&quot;")}"/>
     <input type="hidden" name="redirect_uri" value="${redirectUri.replace(/"/g, "&quot;")}"/>
@@ -408,7 +619,7 @@ export class MediaPlayerBridgeDO {
       }
 
       if (request.method !== "POST") {
-        return jsonRes({ ok: true, server: "media-player-mcp" });
+        return jsonRes({ ok: true, server: CONNECTOR_NAME, name: CONNECTOR_NAME, icon: `${origin}/music_note.png` });
       }
 
       const rpc = await request.json().catch(() => null);
@@ -425,7 +636,17 @@ export class MediaPlayerBridgeDO {
           result: {
             protocolVersion: "2024-11-05",
             capabilities: { tools: {} },
-            serverInfo: { name: "media-player-mcp", version: "1.0.0" },
+            serverInfo: {
+              name: CONNECTOR_NAME,
+              title: CONNECTOR_NAME,
+              version: "1.1.0",
+              icons: [
+                {
+                  src: `${origin}/music_note.png`,
+                  mimeType: "image/png",
+                },
+              ],
+            },
           },
         });
       }
@@ -483,8 +704,8 @@ export class MediaPlayerBridgeDO {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(cmdId);
-        reject(new Error("Hết thời gian chờ phản hồi từ ứng dụng Android (12s)."));
-      }, 12000);
+        reject(new Error("Hết thời gian chờ phản hồi từ ứng dụng Android (28s)."));
+      }, 28000);
 
       this.pending.set(cmdId, {
         resolve: (val) => { clearTimeout(timer); resolve(val); },
