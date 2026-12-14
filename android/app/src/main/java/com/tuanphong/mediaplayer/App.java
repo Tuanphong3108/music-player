@@ -7,6 +7,11 @@ public class App extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        try {
+            if (GeminiMcpClient.isEnabled(this)) {
+                GeminiMcpClient.get(this).ensureConnected(false);
+            }
+        } catch (Throwable ignored) {}
         final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
             try {
