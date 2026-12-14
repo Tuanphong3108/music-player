@@ -1,0 +1,456 @@
+package com.tuanphong.mediaplayer;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Base64;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.EOFException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.Socket;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
+
+/**
+ * Kết nối WebSocket nền tới Cloudflare Worker MCP để Gemini có thể điều khiển
+ * cả trình phát native (khi tắt màn hình / ở nền) lẫn giao diện WebView (Phương án B).
+ */
+final class GeminiMcpClient {
+    private static final String PREFS = "gemini_mcp";
+    private static final SecureRandom RNG = new SecureRandom();
+    private static final Handler UI = new Handler(Looper.getMainLooper());
+    private static final ExecutorService IO_EXEC = Executors.newCachedThreadPool();
+
+    private static volatile GeminiMcpClient instance;
+    private final Context appCtx;
+    private final AtomicBoolean running = new AtomicBoolean(false);
+    private volatile String status = "disabled";
+    private volatile String statusDetail = "";
+    private volatile Socket activeSocket;
+    private volatile OutputStream activeOut;
+    private final Object writeLock = new Object();
+    private final Map<String, Boolean> pendingUiCmds = new ConcurrentHashMap<>();
+    private Thread wsThread;
+    private int backoffMs = 2000;
+
+    private GeminiMcpClient(Context ctx) {
+        this.appCtx = ctx.getApplicationContext();
+        ensureCredentials(this.appCtx);
+    }
+
+    static GeminiMcpClient get(Context ctx) {
+        if (instance == null) {
+            synchronized (GeminiMcpClient.class) {
+                if (instance == null) instance = new GeminiMcpClient(ctx);
+            }
+        }
+        return instance;
+    }
+
+    private static String randomHex(int bytes) {
+        byte[] b = new byte[bytes];
+        RNG.nextBytes(b);
+        StringBuilder sb = new StringBuilder(bytes * 2);
+        for (byte v : b) sb.append(String.format(java.util.Locale.ROOT, "%02x", v & 0xff));
+        return sb.toString();
+    }
+
+    static synchronized JSONObject ensureCredentials(Context ctx) {
+        SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String id = sp.getString("clientId", "");
+        String sec = sp.getString("clientSecret", "");
+        if (id == null || id.isEmpty() || sec == null || sec.isEmpty()) {
+            id = "mp_" + randomHex(8);
+            sec = "mps_" + randomHex(24);
+            sp.edit().putString("clientId", id).putString("clientSecret", sec).apply();
+        }
+        JSONObject o = new JSONObject();
+        try {
+            o.put("enabled", sp.getBoolean("enabled", false));
+            o.put("workerUrl", sp.getString("workerUrl", ""));
+            o.put("clientId", id);
+            o.put("clientSecret", sec);
+        } catch (Throwable ignored) {}
+        return o;
+    }
+
+    static synchronized JSONObject regenerateCredentials(Context ctx) {
+        SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String id = "mp_" + randomHex(8);
+        String sec = "mps_" + randomHex(24);
+        sp.edit().putString("clientId", id).putString("clientSecret", sec).apply();
+        return ensureCredentials(ctx);
+    }
+
+    static void saveConfig(Context ctx, String json) {
+        try {
+            JSONObject o = new JSONObject(json == null ? "{}" : json);
+            SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            SharedPreferences.Editor ed = sp.edit();
+            if (o.has("enabled")) ed.putBoolean("enabled", o.optBoolean("enabled", false));
+            if (o.has("workerUrl")) ed.putString("workerUrl", normalizeUrl(o.optString("workerUrl", "")));
+            if (o.has("clientId") && !o.optString("clientId", "").isEmpty()) ed.putString("clientId", o.optString("clientId"));
+            if (o.has("clientSecret") && !o.optString("clientSecret", "").isEmpty()) ed.putString("clientSecret", o.optString("clientSecret"));
+            ed.apply();
+        } catch (Throwable ignored) {}
+    }
+
+    private static String normalizeUrl(String raw) {
+        if (raw == null) return "";
+        String s = raw.trim().replaceAll("/+$", "");
+        if (!s.startsWith("https://") && !s.startsWith("http://")) return "";
+        return s;
+    }
+
+    String getStatus() {
+        return status;
+    }
+
+    private void setStatus(String st, String detail) {
+        status = st;
+        statusDetail = detail == null ? "" : detail;
+        final MainActivity act = MainActivity.instance;
+        if (act != null) {
+            act.callJs("window.__onGeminiMcpStatus&&window.__onGeminiMcpStatus("
+                    + JSONObject.quote(status) + "," + JSONObject.quote(statusDetail) + ")");
+        }
+    }
+
+    synchronized void syncFromPrefs() {
+        JSONObject cfg = ensureCredentials(appCtx);
+        boolean enabled = cfg.optBoolean("enabled", false);
+        String url = cfg.optString("workerUrl", "");
+        if (!enabled || url.isEmpty()) {
+            stop();
+            setStatus("disabled", "");
+            return;
+        }
+        startLoop();
+    }
+
+    synchronized void reconnect() {
+        stopSocketOnly();
+        backoffMs = 2000;
+        JSONObject cfg = ensureCredentials(appCtx);
+        if (!cfg.optBoolean("enabled", false) || cfg.optString("workerUrl", "").isEmpty()) {
+            stop();
+            setStatus("disabled", "");
+            return;
+        }
+        if (!running.get()) startLoop();
+    }
+
+    private synchronized void startLoop() {
+        if (running.getAndSet(true)) return;
+        wsThread = new Thread(this::runLoop, "gemini-mcp-ws");
+        wsThread.start();
+    }
+
+    synchronized void stop() {
+        running.set(false);
+        stopSocketOnly();
+        if (wsThread != null) {
+            try { wsThread.interrupt(); } catch (Throwable ignored) {}
+            wsThread = null;
+        }
+    }
+
+    private void stopSocketOnly() {
+        Socket s = activeSocket;
+        activeSocket = null;
+        activeOut = null;
+        if (s != null) {
+            try { s.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    private void runLoop() {
+        while (running.get()) {
+            JSONObject cfg = ensureCredentials(appCtx);
+            boolean enabled = cfg.optBoolean("enabled", false);
+            String workerUrl = normalizeUrl(cfg.optString("workerUrl", ""));
+            String clientId = cfg.optString("clientId", "");
+            String clientSecret = cfg.optString("clientSecret", "");
+            if (!enabled || workerUrl.isEmpty() || clientId.isEmpty() || clientSecret.isEmpty()) {
+                setStatus("disabled", "");
+                break;
+            }
+            try {
+                setStatus("connecting", "");
+                connectOnce(workerUrl, clientId, clientSecret);
+            } catch (Throwable e) {
+                if (!running.get()) break;
+                setStatus("error", e.getMessage());
+            }
+            if (!running.get()) break;
+            try {
+                Thread.sleep(backoffMs);
+            } catch (InterruptedException ie) {
+                break;
+            }
+            backoffMs = Math.min(20000, backoffMs * 2);
+        }
+        running.set(false);
+    }
+
+    private void connectOnce(String workerUrl, String clientId, String clientSecret) throws Exception {
+        Uri uri = Uri.parse(workerUrl);
+        String scheme = uri.getScheme() == null ? "https" : uri.getScheme().toLowerCase();
+        String host = uri.getHost();
+        if (host == null || host.isEmpty()) throw new IllegalArgumentException("Invalid host");
+        int port = uri.getPort();
+        if (port <= 0) port = "http".equals(scheme) ? 80 : 443;
+
+        String path = "/ws?clientId=" + URLEncoder.encode(clientId, "UTF-8")
+                + "&secret=" + URLEncoder.encode(clientSecret, "UTF-8");
+
+        Socket sock;
+        if ("http".equals(scheme)) {
+            sock = new Socket(host, port);
+        } else {
+            SSLSocketFactory factory = (SSLSocketFactory) SSLSocketFactory.getDefault();
+            SSLSocket ssl = (SSLSocket) factory.createSocket(host, port);
+            ssl.startHandshake();
+            sock = ssl;
+        }
+        sock.setSoTimeout(45000);
+        activeSocket = sock;
+
+        OutputStream out = sock.getOutputStream();
+        InputStream in = sock.getInputStream();
+        activeOut = out;
+
+        byte[] keyBytes = new byte[16];
+        RNG.nextBytes(keyBytes);
+        String wsKey = Base64.encodeToString(keyBytes, Base64.NO_WRAP);
+
+        String req = "GET " + path + " HTTP/1.1\r\n"
+                + "Host: " + host + "\r\n"
+                + "Upgrade: websocket\r\n"
+                + "Connection: Upgrade\r\n"
+                + "Sec-WebSocket-Key: " + wsKey + "\r\n"
+                + "Sec-WebSocket-Version: 13\r\n\r\n";
+        out.write(req.getBytes(StandardCharsets.US_ASCII));
+        out.flush();
+
+        String statusLine = readHttpLine(in);
+        if (statusLine == null || !statusLine.contains("101")) {
+            throw new IllegalStateException("Handshake failed: " + statusLine);
+        }
+        while (true) {
+            String line = readHttpLine(in);
+            if (line == null || line.isEmpty()) break;
+        }
+
+        backoffMs = 2000;
+        setStatus("connected", "");
+
+        final Socket pingTarget = sock;
+        Thread pingThread = new Thread(() -> {
+            while (running.get() && activeSocket == pingTarget && !pingTarget.isClosed()) {
+                try {
+                    Thread.sleep(25000);
+                    if (activeSocket == pingTarget && !pingTarget.isClosed()) {
+                        sendWsFrame(0x1, "{\"type\":\"ping\"}".getBytes(StandardCharsets.UTF_8));
+                    }
+                } catch (Throwable ignored) {
+                    break;
+                }
+            }
+        }, "gemini-mcp-ping");
+        pingThread.start();
+
+        try {
+            while (running.get() && !sock.isClosed()) {
+                int b0 = in.read();
+                if (b0 < 0) break;
+                int b1 = in.read();
+                if (b1 < 0) break;
+                int opcode = b0 & 0x0F;
+                boolean masked = (b1 & 0x80) != 0;
+                long len = b1 & 0x7F;
+                if (len == 126) {
+                    len = ((in.read() & 0xFF) << 8) | (in.read() & 0xFF);
+                } else if (len == 127) {
+                    len = 0;
+                    for (int i = 0; i < 8; i++) len = (len << 8) | (in.read() & 0xFF);
+                }
+                byte[] mask = new byte[4];
+                if (masked) readFully(in, mask);
+                byte[] payload = new byte[(int) len];
+                if (len > 0) readFully(in, payload);
+                if (masked) {
+                    for (int i = 0; i < payload.length; i++) payload[i] ^= mask[i % 4];
+                }
+
+                if (opcode == 0x8) { // Close
+                    break;
+                } else if (opcode == 0x9) { // Ping
+                    sendWsFrame(0xA, payload);
+                } else if (opcode == 0x1) { // Text
+                    final String msg = new String(payload, StandardCharsets.UTF_8);
+                    IO_EXEC.execute(() -> handleIncomingMessage(msg));
+                }
+            }
+        } finally {
+            stopSocketOnly();
+        }
+    }
+
+    private void handleIncomingMessage(String raw) {
+        try {
+            JSONObject msg = new JSONObject(raw);
+            String type = msg.optString("type", "");
+            if ("pong".equals(type)) return;
+            if (!"cmd".equals(type)) return;
+
+            String cmdId = msg.optString("id", "");
+            String tool = msg.optString("tool", "");
+            JSONObject args = msg.optJSONObject("args");
+            if (args == null) args = new JSONObject();
+
+            // 1. Điều khiển phát nhạc qua NativeAudio nếu đang active (chạy được cả khi tắt màn hình)
+            if ("media_control".equals(tool) && NativeAudio.active()) {
+                JSONObject res = handleNativeMediaControl(args);
+                sendCommandResult(cmdId, true, res, null);
+                return;
+            }
+            if ("get_app_state".equals(tool) && MainActivity.instance == null && NativeAudio.active()) {
+                JSONObject state = new JSONObject();
+                state.put("native", NativeAudio.snapshot("mcp"));
+                try { state.put("queue", new JSONObject(NativeAudio.queueStateJson())); } catch (Throwable ignored) {}
+                sendCommandResult(cmdId, true, new JSONObject().put("ok", true).put("state", state), null);
+                return;
+            }
+
+            // 2. Chuyển tiếp vào WebView qua MainActivity
+            MainActivity act = MainActivity.instance;
+            if (act == null) {
+                sendCommandResult(cmdId, false, null, "App UI is not currently open in foreground");
+                return;
+            }
+            pendingUiCmds.put(cmdId, Boolean.TRUE);
+            final String fArgs = args.toString();
+            UI.post(() -> act.dispatchGeminiMcpUi(cmdId, tool, fArgs));
+        } catch (Throwable e) {
+            // ignore malformed
+        }
+    }
+
+    private JSONObject handleNativeMediaControl(JSONObject args) throws Exception {
+        String action = args.optString("action", "").toLowerCase(java.util.Locale.ROOT);
+        switch (action) {
+            case "play": NativeAudio.play(); break;
+            case "pause": NativeAudio.pause(); break;
+            case "toggle": NativeAudio.toggle(); break;
+            case "next": if (!NativeAudio.advanceManual()) NativeAudio.seek(0); break;
+            case "prev":
+            case "previous": NativeAudio.previous(); break;
+            case "seek": NativeAudio.seek(Math.max(0L, args.optLong("position_ms", 0L))); break;
+            case "shuffle": NativeAudio.post(() -> NativeAudio.setShuffleEnabled(!NativeAudio.isShuffleEnabled())); break;
+            default:
+                MainActivity act = MainActivity.instance;
+                if (act != null) {
+                    throw new IllegalStateException("Fallback to UI");
+                }
+        }
+        JSONObject out = new JSONObject();
+        out.put("ok", true);
+        out.put("action", action);
+        out.put("native", NativeAudio.snapshot("mcp"));
+        return out;
+    }
+
+    void postUiResult(String cmdId, String resultJson) {
+        if (cmdId == null || cmdId.isEmpty()) return;
+        pendingUiCmds.remove(cmdId);
+        try {
+            JSONObject data = new JSONObject(resultJson == null ? "{}" : resultJson);
+            boolean ok = data.optBoolean("ok", true);
+            sendCommandResult(cmdId, ok, data, ok ? null : data.optString("error", "UI command failed"));
+        } catch (Throwable e) {
+            sendCommandResult(cmdId, false, null, String.valueOf(e.getMessage()));
+        }
+    }
+
+    private void sendCommandResult(String cmdId, boolean ok, JSONObject data, String error) {
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("type", "res");
+            payload.put("id", cmdId);
+            payload.put("ok", ok);
+            if (data != null) payload.put("data", data);
+            if (error != null) payload.put("error", error);
+            sendWsFrame(0x1, payload.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (Throwable ignored) {}
+    }
+
+    private void sendWsFrame(int opcode, byte[] payload) throws Exception {
+        OutputStream out = activeOut;
+        if (out == null) return;
+        byte[] mask = new byte[4];
+        RNG.nextBytes(mask);
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        bo.write(0x80 | (opcode & 0x0F));
+        int len = payload == null ? 0 : payload.length;
+        if (len <= 125) {
+            bo.write(0x80 | len);
+        } else if (len <= 65535) {
+            bo.write(0x80 | 126);
+            bo.write((len >> 8) & 0xFF);
+            bo.write(len & 0xFF);
+        } else {
+            bo.write(0x80 | 127);
+            for (int i = 7; i >= 0; i--) bo.write((int) ((len >> (8 * i)) & 0xFF));
+        }
+        bo.write(mask);
+        if (payload != null) {
+            for (int i = 0; i < len; i++) bo.write(payload[i] ^ mask[i % 4]);
+        }
+        synchronized (writeLock) {
+            if (activeOut != null) {
+                activeOut.write(bo.toByteArray());
+                activeOut.flush();
+            }
+        }
+    }
+
+    private static String readHttpLine(InputStream in) throws Exception {
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        int prev = -1;
+        while (true) {
+            int b = in.read();
+            if (b < 0) return bo.size() == 0 ? null : bo.toString("UTF-8");
+            if (b == '\n' && prev == '\r') {
+                byte[] arr = bo.toByteArray();
+                return new String(arr, 0, Math.max(0, arr.length - 1), StandardCharsets.UTF_8);
+            }
+            bo.write(b);
+            prev = b;
+        }
+    }
+
+    private static void readFully(InputStream in, byte[] buf) throws Exception {
+        int off = 0;
+        while (off < buf.length) {
+            int r = in.read(buf, off, buf.length - off);
+            if (r < 0) throw new EOFException();
+            off += r;
+        }
+    }
+}
