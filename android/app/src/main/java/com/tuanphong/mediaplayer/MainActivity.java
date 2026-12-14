@@ -3710,6 +3710,7 @@ public class MainActivity extends Activity {
         try {
             web.evaluateJavascript("!!(window.__geminiMcpUi&&window.__geminiMcpUi.exec)", val -> {
                 if ("true".equals(val)) {
+                    NativeAudio.grantMcpOverride(8000L);
                     String js = "window.__geminiMcpUi.exec("
                             + JSONObject.quote(cmdId) + ","
                             + JSONObject.quote(tool) + ","
