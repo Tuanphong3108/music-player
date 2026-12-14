@@ -323,24 +323,113 @@
         return null;
     }
 
+    function getLibraryPool() {
+        if (window.__mobileLibrary && window.__mobileLibrary.length) return window.__mobileLibrary;
+        if (typeof playlist !== 'undefined' && Array.isArray(playlist) && playlist.length) return playlist;
+        return [];
+    }
+
+    async function ensureLibraryPool() {
+        let pool = getLibraryPool();
+        if (pool.length) return pool;
+        const ab = AB();
+        if (ab && typeof ab.scanAllDeviceAudio === 'function') {
+            try { ab.scanAllDeviceAudio(false); } catch (e) {}
+            for (let i = 0; i < 20; i++) {
+                await new Promise(r => setTimeout(r, 250));
+                pool = getLibraryPool();
+                if (pool.length) return pool;
+            }
+        }
+        return pool;
+    }
+
+    function normSearch(s) {
+        let str = String(s || '').toLowerCase().trim();
+        if (typeof removeVietnameseTones === 'function') {
+            try { str = removeVietnameseTones(str).toLowerCase(); } catch (e) {}
+        }
+        return str;
+    }
+
+    function trackKeyOf(t) {
+        if (!t) return '';
+        if (typeof window.__trackKey === 'function') {
+            try { return window.__trackKey(t); } catch (e) {}
+        }
+        return String(t.location || t.nativeLocation || t.name || t.title || '').toLowerCase();
+    }
+
+    function serializeTrack(t, idx) {
+        if (!t) return null;
+        return {
+            index: idx,
+            key: trackKeyOf(t),
+            title: t.title || t.name || '',
+            artist: t.artist || '',
+            album: t.album || '',
+            duration: Number(t.duration) || 0,
+            year: t.year || '',
+            genre: t.genre || '',
+            nativeId: t.nativeId || t.id || ''
+        };
+    }
+
+    function findTracksByQuery(pool, query) {
+        const q = normSearch(query);
+        if (!q) return [];
+        const exact = [];
+        const partial = [];
+        for (let i = 0; i < pool.length; i++) {
+            const t = pool[i];
+            const title = normSearch(t.title || t.name || '');
+            const artist = normSearch(t.artist || '');
+            const album = normSearch(t.album || '');
+            const full = (title + ' ' + artist + ' ' + album).trim();
+            if (title === q || full === q) exact.push({ track: t, index: i });
+            else if (title.includes(q) || artist.includes(q) || album.includes(q) || full.includes(q)) partial.push({ track: t, index: i });
+        }
+        return exact.concat(partial);
+    }
+
+    function resolveTrackFromArgs(pool, args) {
+        if (args && args.key) {
+            const k = String(args.key).toLowerCase();
+            const idx = pool.findIndex(t => trackKeyOf(t) === k);
+            if (idx >= 0) return { track: pool[idx], index: idx };
+        }
+        if (args && args.query) {
+            const m = findTracksByQuery(pool, args.query);
+            if (m.length) return m[0];
+        }
+        if (args && Number.isFinite(Number(args.index))) {
+            const i = Math.trunc(Number(args.index));
+            if (i >= 0 && i < pool.length) return { track: pool[i], index: i };
+        }
+        return null;
+    }
+
     function getAppStateSnapshot() {
-        const cur = (typeof playlist !== 'undefined' && typeof currentIndex !== 'undefined' && currentIndex >= 0)
-            ? playlist[currentIndex] : null;
+        const pState = window.__mcpPlayerApi?.getState ? window.__mcpPlayerApi.getState() : null;
+        const cur = pState?.track || ((typeof playlist !== 'undefined' && typeof currentIndex !== 'undefined' && currentIndex >= 0) ? playlist[currentIndex] : null);
         const a = typeof audio !== 'undefined' ? audio : document.getElementById('audio-element');
-        const playing = document.body.classList.contains('is-playing') || (a && !a.paused);
+        const playing = pState ? !!pState.playing : (document.body.classList.contains('is-playing') || (a && !a.paused));
         return {
             playing: !!playing,
             track: cur ? {
                 title: cur.title || cur.name || '',
                 artist: cur.artist || '',
                 album: cur.album || '',
-                index: currentIndex,
-                queueLength: typeof playlist !== 'undefined' ? playlist.length : 0
+                duration: Number(cur.duration) || 0,
+                nativeId: cur.nativeId || '',
+                index: pState ? pState.currentIndex : currentIndex,
+                queueLength: pState ? pState.queueLength : (typeof playlist !== 'undefined' ? playlist.length : 0)
             } : null,
-            positionMs: a && Number.isFinite(a.currentTime) ? Math.round(a.currentTime * 1000) : 0,
-            durationMs: a && Number.isFinite(a.duration) ? Math.round(a.duration * 1000) : 0,
-            shuffle: typeof isShuffle !== 'undefined' ? !!isShuffle : document.getElementById('shuffle-btn')?.classList.contains('active'),
-            repeat: typeof repeatMode !== 'undefined' ? repeatMode : 0,
+            positionMs: pState ? pState.positionMs : (a && Number.isFinite(a.currentTime) ? Math.round(a.currentTime * 1000) : 0),
+            durationMs: pState ? pState.durationMs : (a && Number.isFinite(a.duration) ? Math.round(a.duration * 1000) : 0),
+            shuffle: pState ? !!pState.shuffle : (typeof isShuffle !== 'undefined' ? !!isShuffle : document.getElementById('shuffle-btn')?.classList.contains('active')),
+            repeat: pState ? pState.repeat : (typeof repeatMode !== 'undefined' ? repeatMode : 0),
+            sleepTimer: window.__mcpSleepApi?.getState ? window.__mcpSleepApi.getState() : null,
             ui: {
                 playerExpanded: document.body.classList.contains('m-player-expanded'),
                 playlistOpen: document.body.classList.contains('m-playlist-open'),
@@ -350,11 +439,346 @@
         };
     }
 
-    function runUiTool(tool, args) {
+    async function runUiTool(tool, args) {
         args = args || {};
         switch (tool) {
             case 'get_app_state':
                 return { ok: true, state: getAppStateSnapshot() };
+            case 'get_library_tracks': {
+                const pool = await ensureLibraryPool();
+                const q = normSearch(args.query || '');
+                const qArtist = normSearch(args.artist || '');
+                const qAlbum = normSearch(args.album || '');
+                let matched = [];
+                for (let i = 0; i < pool.length; i++) {
+                    const t = pool[i];
+                    const title = normSearch(t.title || t.name || '');
+                    const artist = normSearch(t.artist || '');
+                    const album = normSearch(t.album || '');
+                    if (q && !title.includes(q) && !artist.includes(q) && !album.includes(q)) continue;
+                    if (qArtist && !artist.includes(qArtist)) continue;
+                    if (qAlbum && !album.includes(qAlbum)) continue;
+                    matched.push(serializeTrack(t, i));
+                }
+                const offset = Math.max(0, Math.trunc(Number(args.offset) || 0));
+                const limit = Math.max(1, Math.min(150, Math.trunc(Number(args.limit) || 50)));
+                return {
+                    ok: true,
+                    total: matched.length,
+                    offset,
+                    limit,
+                    tracks: matched.slice(offset, offset + limit)
+                };
+            }
+            case 'get_track_metadata': {
+                const pool = await ensureLibraryPool();
+                let found = resolveTrackFromArgs(pool, args);
+                if (!found) {
+                    const pState = window.__mcpPlayerApi?.getState?.();
+                    if (pState?.track) found = { track: pState.track, index: pState.currentIndex };
+                }
+                if (!found || !found.track) return { ok: false, error: 'Track not found' };
+                const t = found.track;
+                const meta = {
+                    index: found.index,
+                    key: trackKeyOf(t),
+                    title: t.title || t.name || '',
+                    artist: t.artist || '',
+                    album: t.album || '',
+                    albumArtist: t.albumArtist || '',
+                    year: t.year || '',
+                    genre: t.genre || '',
+                    composer: t.composer || '',
+                    duration: Number(t.duration) || 0,
+                    location: t.location || t.nativeLocation || '',
+                    nativeId: t.nativeId || ''
+                };
+                const nid = t.nativeId || t.id;
+                if (nid && AB()?.readTrackMetadataJson) {
+                    try {
+                        const raw = AB().readTrackMetadataJson(String(nid));
+                        if (raw) {
+                            const j = JSON.parse(raw);
+                            if (j.title) meta.title = j.title;
+                            if (j.artist) meta.artist = j.artist;
+                            if (j.album) meta.album = j.album;
+                            if (j.albumArtist) meta.albumArtist = j.albumArtist;
+                            if (j.year) meta.year = j.year;
+                            if (j.genre) meta.genre = j.genre;
+                            if (j.composer) meta.composer = j.composer;
+                            if (j.hasPicture !== undefined) meta.hasPicture = !!j.hasPicture;
+                            if (args.includeLyrics && j.lyrics) meta.lyrics = j.lyrics;
+                        }
+                    } catch (e) {}
+                }
+                return { ok: true, metadata: meta };
+            }
+            case 'get_queue': {
+                if (!window.__mcpPlayerApi?.getQueue) return { ok: false, error: 'Queue API unavailable' };
+                const q = window.__mcpPlayerApi.getQueue();
+                const offset = Math.max(0, Math.trunc(Number(args.offset) || 0));
+                const limit = Math.max(1, Math.min(150, Math.trunc(Number(args.limit) || 50)));
+                return {
+                    ok: true,
+                    total: q.total,
+                    currentIndex: q.currentIndex,
+                    offset,
+                    limit,
+                    items: (q.items || []).slice(offset, offset + limit)
+                };
+            }
+            case 'play_track': {
+                const pool = await ensureLibraryPool();
+                if (typeof args.shuffle === 'boolean') {
+                    window.__mcpPlayerApi?.setShuffle?.(args.shuffle);
+                }
+                if (args.liked) {
+                    const likedTracks = pool.filter(t => typeof window.__isLiked === 'function' && window.__isLiked(t));
+                    if (!likedTracks.length) return { ok: false, error: 'No liked songs found' };
+                    const startIdx = args.shuffle ? Math.floor(Math.random() * likedTracks.length) : 0;
+                    window.__plApi?.replaceAndPlay?.(likedTracks, startIdx);
+                    return { ok: true, source: 'liked', count: likedTracks.length, state: getAppStateSnapshot() };
+                }
+                if (args.playlistId || args.playlistName) {
+                    const pls = window.__plApi?.load?.() || [];
+                    const pid = String(args.playlistId || '').trim();
+                    const pname = normSearch(args.playlistName || '');
+                    const pl = pls.find(p => (pid && p.id === pid) || (pname && normSearch(p.name) === pname))
+                        || pls.find(p => pname && normSearch(p.name).includes(pname));
+                    if (!pl) return { ok: false, error: 'Playlist not found' };
+                    const tracks = window.__plApi?.resolve?.(pl) || [];
+                    if (!tracks.length) return { ok: false, error: 'Playlist is empty' };
+                    const startIdx = args.shuffle ? Math.floor(Math.random() * tracks.length) : 0;
+                    window.__plApi?.replaceAndPlay?.(tracks, startIdx);
+                    return { ok: true, source: 'playlist', playlist: { id: pl.id, name: pl.name }, count: tracks.length, state: getAppStateSnapshot() };
+                }
+                if (!args.query && !args.key && Number.isFinite(Number(args.index))) {
+                    const qi = Math.trunc(Number(args.index));
+                    if (window.__mcpPlayerApi?.playIndex?.(qi)) {
+                        return { ok: true, source: 'queue', index: qi, state: getAppStateSnapshot() };
+                    }
+                }
+                const found = resolveTrackFromArgs(pool, args);
+                if (!found) return { ok: false, error: 'Track not found in library' };
+                const curQueue = (typeof playlist !== 'undefined' && Array.isArray(playlist)) ? playlist : [];
+                const targetKey = trackKeyOf(found.track);
+                const qIdx = curQueue.findIndex(t => trackKeyOf(t) === targetKey);
+                if (qIdx >= 0 && window.__mcpPlayerApi?.playIndex?.(qIdx)) {
+                    return { ok: true, source: 'queue', index: qIdx, track: serializeTrack(found.track, qIdx), state: getAppStateSnapshot() };
+                }
+                if (window.__plApi?.replaceAndPlay) {
+                    window.__plApi.replaceAndPlay([found.track], 0);
+                    return { ok: true, source: 'library', track: serializeTrack(found.track, 0), state: getAppStateSnapshot() };
+                }
+                return { ok: false, error: 'Playback API unavailable' };
+            }
+            case 'set_playback_modes': {
+                if (typeof args.shuffle === 'boolean') {
+                    window.__mcpPlayerApi?.setShuffle?.(args.shuffle);
+                }
+                if (args.repeat !== undefined && args.repeat !== null) {
+                    window.__mcpPlayerApi?.setRepeat?.(args.repeat);
+                }
+                if (args.cancelSleep) {
+                    window.__mcpSleepApi?.clear?.();
+                } else if (Number(args.sleepMinutes) > 0) {
+                    window.__mcpSleepApi?.setTime?.(Number(args.sleepMinutes));
+                } else if (Number(args.sleepTracks) > 0) {
+                    window.__mcpSleepApi?.setTracks?.(Number(args.sleepTracks));
+                }
+                return {
+                    ok: true,
+                    state: getAppStateSnapshot()
+                };
+            }
+            case 'get_listening_stats': {
+                if (typeof window.__getListeningStatsForMcp !== 'function') {
+                    return { ok: false, error: 'Listening stats API unavailable' };
+                }
+                const range = String(args.range || '7d').toLowerCase();
+                const stats = await window.__getListeningStatsForMcp(range);
+                return { ok: true, stats };
+            }
+            case 'list_playlists': {
+                const pls = window.__plApi?.load?.() || [];
+                return {
+                    ok: true,
+                    playlists: pls.map(p => ({
+                        id: p.id,
+                        name: p.name,
+                        ai: !!(p.ai || String(p.id || '').startsWith('pl_ai_')),
+                        mode: p.mode || 'manual',
+                        trackCount: window.__plApi?.resolve ? window.__plApi.resolve(p).length : (p.trackKeys?.length || 0),
+                        createdAt: p.createdAt || 0
+                    }))
+                };
+            }
+            case 'create_playlist': {
+                if (!window.__plApi?.load || !window.__plApi?.save) {
+                    return { ok: false, error: 'Playlist API unavailable' };
+                }
+                const pool = await ensureLibraryPool();
+                const name = String(args.name || '').trim() || 'AI Playlist';
+                const keys = [];
+                const seen = new Set();
+                const addTrack = (t) => {
+                    const k = trackKeyOf(t);
+                    if (k && !seen.has(k)) { seen.add(k); keys.push(k); }
+                };
+                if (Array.isArray(args.keys)) {
+                    for (const k of args.keys) {
+                        const m = resolveTrackFromArgs(pool, { key: k });
+                        if (m) addTrack(m.track);
+                    }
+                }
+                if (Array.isArray(args.queries)) {
+                    for (const q of args.queries) {
+                        const m = findTracksByQuery(pool, q);
+                        if (m.length) addTrack(m[0].track);
+                    }
+                }
+                const pl = {
+                    id: 'pl_ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    name,
+                    ai: true,
+                    mode: 'manual',
+                    trackKeys: keys,
+                    coverType: 'default',
+                    createdAt: Date.now()
+                };
+                const pls = window.__plApi.load();
+                pls.unshift(pl);
+                window.__plApi.save(pls);
+                try { window.__plApi.rerender?.(); } catch (e) {}
+                try { window.__refreshMobileLibraryViews?.(); } catch (e) {}
+                if (args.autoPlay && keys.length) {
+                    const resolved = window.__plApi.resolve(pl);
+                    if (resolved.length) window.__plApi.replaceAndPlay?.(resolved, 0);
+                }
+                return {
+                    ok: true,
+                    playlist: {
+                        id: pl.id,
+                        name: pl.name,
+                        ai: true,
+                        trackCount: keys.length
+                    }
+                };
+            }
+            case 'edit_playlist': {
+                if (!window.__plApi?.load || !window.__plApi?.save) {
+                    return { ok: false, error: 'Playlist API unavailable' };
+                }
+                const pls = window.__plApi.load();
+                const pid = String(args.id || '').trim();
+                const pname = normSearch(args.name || '');
+                const idx = pls.findIndex(p => (pid && p.id === pid) || (pname && normSearch(p.name) === pname));
+                if (idx < 0) return { ok: false, error: 'Playlist not found' };
+                if (args.delete) {
+                    const removed = pls.splice(idx, 1)[0];
+                    window.__plApi.save(pls);
+                    try { window.__plApi.rerender?.(); } catch (e) {}
+                    try { window.__refreshMobileLibraryViews?.(); } catch (e) {}
+                    return { ok: true, deleted: { id: removed.id, name: removed.name } };
+                }
+                const pl = pls[idx];
+                if (args.newName && String(args.newName).trim()) pl.name = String(args.newName).trim();
+                const pool = await ensureLibraryPool();
+                let keys = Array.isArray(pl.trackKeys) ? pl.trackKeys.slice() : [];
+                if (pl.mode === 'smart' && !keys.length && window.__plApi.resolve) {
+                    keys = window.__plApi.resolve(pl).map(trackKeyOf).filter(Boolean);
+                    pl.mode = 'manual';
+                }
+                const seen = new Set(keys.map(k => String(k).toLowerCase()));
+                if (Array.isArray(args.addKeys)) {
+                    for (const k of args.addKeys) {
+                        const m = resolveTrackFromArgs(pool, { key: k });
+                        if (m) {
+                            const tk = trackKeyOf(m.track);
+                            if (tk && !seen.has(tk.toLowerCase())) { seen.add(tk.toLowerCase()); keys.push(tk); }
+                        }
+                    }
+                }
+                if (Array.isArray(args.addQueries)) {
+                    for (const q of args.addQueries) {
+                        const m = findTracksByQuery(pool, q);
+                        if (m.length) {
+                            const tk = trackKeyOf(m[0].track);
+                            if (tk && !seen.has(tk.toLowerCase())) { seen.add(tk.toLowerCase()); keys.push(tk); }
+                        }
+                    }
+                }
+                if (Array.isArray(args.removeKeys) && args.removeKeys.length) {
+                    const rem = new Set(args.removeKeys.map(k => String(k).toLowerCase()));
+                    keys = keys.filter(k => !rem.has(String(k).toLowerCase()));
+                }
+                if (Array.isArray(args.removeQueries) && args.removeQueries.length) {
+                    const rem = new Set();
+                    for (const q of args.removeQueries) {
+                        for (const m of findTracksByQuery(pool, q)) rem.add(trackKeyOf(m.track).toLowerCase());
+                    }
+                    keys = keys.filter(k => !rem.has(String(k).toLowerCase()));
+                }
+                pl.trackKeys = keys;
+                window.__plApi.save(pls);
+                try { window.__plApi.rerender?.(); } catch (e) {}
+                try { window.__refreshMobileLibraryViews?.(); } catch (e) {}
+                return {
+                    ok: true,
+                    playlist: {
+                        id: pl.id,
+                        name: pl.name,
+                        ai: !!(pl.ai || String(pl.id || '').startsWith('pl_ai_')),
+                        trackCount: keys.length
+                    }
+                };
+            }
+            case 'get_liked_songs': {
+                const pool = await ensureLibraryPool();
+                const likedTracks = [];
+                for (let i = 0; i < pool.length; i++) {
+                    if (typeof window.__isLiked === 'function' && window.__isLiked(pool[i])) {
+                        likedTracks.push(serializeTrack(pool[i], i));
+                    }
+                }
+                const offset = Math.max(0, Math.trunc(Number(args.offset) || 0));
+                const limit = Math.max(1, Math.min(150, Math.trunc(Number(args.limit) || 50)));
+                return {
+                    ok: true,
+                    total: likedTracks.length,
+                    offset,
+                    limit,
+                    tracks: likedTracks.slice(offset, offset + limit)
+                };
+            }
+            case 'toggle_like': {
+                if (typeof window.__toggleLiked !== 'function' || typeof window.__isLiked !== 'function') {
+                    return { ok: false, error: 'Liked API unavailable' };
+                }
+                const pool = await ensureLibraryPool();
+                let target = resolveTrackFromArgs(pool, args)?.track;
+                if (!target) {
+                    const pState = window.__mcpPlayerApi?.getState?.();
+                    target = pState?.track || null;
+                }
+                if (!target) return { ok: false, error: 'Track not found' };
+                const cur = !!window.__isLiked(target);
+                const want = typeof args.liked === 'boolean' ? args.liked : !cur;
+                if (cur !== want) window.__toggleLiked(target);
+                return {
+                    ok: true,
+                    liked: !!window.__isLiked(target),
+                    track: serializeTrack(target, -1)
+                };
+            }
+            case 'get_settings': {
+                if (!window.__mcpSettingsApi?.get) return { ok: false, error: 'Settings API unavailable' };
+                return { ok: true, settings: window.__mcpSettingsApi.get() };
+            }
+            case 'update_settings': {
+                if (!window.__mcpSettingsApi?.update) return { ok: false, error: 'Settings API unavailable' };
+                return window.__mcpSettingsApi.update(args);
+            }
             case 'list_ui_elements':
                 return { ok: true, elements: listVisibleUiElements(args.limit) };
             case 'tap_element': {
@@ -426,17 +850,19 @@
 
     window.__geminiMcpUi = {
         exec: function (cmdId, tool, argsJson) {
-            let res;
-            try {
+            Promise.resolve().then(async () => {
                 const args = typeof argsJson === 'string' ? JSON.parse(argsJson || '{}') : (argsJson || {});
-                res = runUiTool(tool, args);
-            } catch (e) {
-                res = { ok: false, error: String(e && e.message ? e.message : e) };
-            }
-            try {
-                AB()?.geminiMcpPostResult?.(String(cmdId), JSON.stringify(res));
-            } catch (e) {}
-            return res;
+                return await runUiTool(tool, args);
+            }).then(res => {
+                try {
+                    AB()?.geminiMcpPostResult?.(String(cmdId), JSON.stringify(res || { ok: true }));
+                } catch (e) {}
+            }).catch(e => {
+                const errRes = { ok: false, error: String(e && e.message ? e.message : e) };
+                try {
+                    AB()?.geminiMcpPostResult?.(String(cmdId), JSON.stringify(errRes));
+                } catch (ex) {}
+            });
         }
     };
 
