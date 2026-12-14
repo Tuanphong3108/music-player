@@ -180,12 +180,16 @@ async function staleWhileRevalidateNavigation(request) {
     return cachedPage;
   }
 
-  const networkResponse = await networkPromise;
-  if (networkResponse) return networkResponse;
-
   const indexUrl = new URL('./index.html', self.registration.scope);
   const cachedIndex = await caches.match(indexUrl.href, { ignoreSearch: true });
-  if (cachedIndex) return cachedIndex;
+  const networkResponse = cachedIndex
+    ? await Promise.race([networkPromise, new Promise(r => setTimeout(() => r(null), 4000))])
+    : await networkPromise;
+  if (networkResponse) return networkResponse;
+  if (cachedIndex) {
+    eventOrBackground(networkPromise);
+    return cachedIndex;
+  }
 
   return new Response('Bạn đang offline và trang này chưa được lưu trên thiết bị.', {
     status: 503,
