@@ -644,6 +644,105 @@
             applyAccentColor();
         });
 
+        window.__mcpSettingsApi = {
+            get: () => {
+                const uiPct = parseInt(localStorage.getItem('settings_ui_scale'), 10);
+                const fontPct = parseInt(localStorage.getItem('settings_font_scale'), 10);
+                return {
+                    language: localStorage.getItem('settings_language') || 'vi',
+                    theme: settings.theme,
+                    accent: settings.accent,
+                    dynamicAccent: !!settings.dynamicAccent,
+                    showMainLyric: !!settings.showMainLyric,
+                    wakeLockEnabled: !!settings.wakeLockEnabled,
+                    perfPreset: perfPresetOf(settings.perf),
+                    perf: Object.assign({}, settings.perf),
+                    uiScale: (uiPct >= 50 && uiPct <= 200) ? uiPct : 100,
+                    fontScale: (fontPct >= 50 && fontPct <= 200) ? fontPct : 100
+                };
+            },
+            update: (patch) => {
+                if (!patch || typeof patch !== 'object') return window.__mcpSettingsApi.get();
+                if (patch.language === 'vi' || patch.language === 'en') {
+                    settingLanguage.value = patch.language;
+                    loadLanguage(patch.language);
+                }
+                if (['system', 'light', 'dark'].includes(patch.theme)) {
+                    settings.theme = patch.theme;
+                    localStorage.setItem('settings_theme', settings.theme);
+                    settingTheme.value = settings.theme;
+                    applyTheme(settings.theme);
+                    if (typeof sendThemeToChangelog === 'function') sendThemeToChangelog();
+                }
+                if (typeof patch.accent === 'string' && (accents[patch.accent] || (patch.accent === 'system' && window.IS_ANDROID_APP))) {
+                    settings.accent = patch.accent;
+                    localStorage.setItem('settings_accent', settings.accent);
+                    settingAccent.value = settings.accent;
+                    applyAccentColor();
+                }
+                if (typeof patch.dynamicAccent === 'boolean') {
+                    settings.dynamicAccent = patch.dynamicAccent;
+                    localStorage.setItem('settings_dynamic_accent', settings.dynamicAccent);
+                    if (settingDynamicAccent) settingDynamicAccent.selected = settings.dynamicAccent;
+                    if (!settings.dynamicAccent) { dynamicAccentHex = null; applyAccentColor(); }
+                    else {
+                        const t = playlist[currentIndex];
+                        if (t && t.cover && !audio.paused && !audio.ended) refreshDynamicAccent(t);
+                    }
+                }
+                if (typeof patch.showMainLyric === 'boolean') {
+                    settings.showMainLyric = patch.showMainLyric;
+                    localStorage.setItem('settings_show_main_lyric', settings.showMainLyric);
+                    if (settingMainLyric) settingMainLyric.selected = settings.showMainLyric;
+                    applyLyricVisibility();
+                }
+                if (typeof patch.wakeLockEnabled === 'boolean') {
+                    settings.wakeLockEnabled = patch.wakeLockEnabled;
+                    localStorage.setItem('settings_wake_lock', settings.wakeLockEnabled);
+                    if (settingWakeLock) settingWakeLock.selected = settings.wakeLockEnabled;
+                    if (document.body.classList.contains('fullscreen-active')) {
+                        if (settings.wakeLockEnabled) requestWakeLock();
+                        else releaseWakeLock();
+                    }
+                }
+                if (typeof patch.perfPreset === 'string' && PERF_PRESETS[patch.perfPreset]) {
+                    settings.perf = Object.assign({}, PERF_PRESETS[patch.perfPreset], { motionSystem: true });
+                    localStorage.setItem('settings_perf', JSON.stringify(settings.perf));
+                    syncPerfUI();
+                    applyMotionEffectSettings();
+                } else if (patch.perf && typeof patch.perf === 'object') {
+                    ['motion', 'glass', 'albumBlur', 'visualizer', 'motionSystem'].forEach(k => {
+                        if (typeof patch.perf[k] === 'boolean') settings.perf[k] = patch.perf[k];
+                    });
+                    localStorage.setItem('settings_perf', JSON.stringify(settings.perf));
+                    syncPerfUI();
+                    applyMotionEffectSettings();
+                }
+                const uiSc = parseInt(patch.uiScale, 10);
+                if (uiSc >= 50 && uiSc <= 200) {
+                    localStorage.setItem('settings_ui_scale', String(uiSc));
+                    const sl = document.getElementById('setting-ui-scale');
+                    const lb = document.getElementById('ui-scale-value');
+                    if (sl) sl.value = uiSc;
+                    if (lb) lb.textContent = uiSc + '%';
+                    applyUiScale(uiSc);
+                }
+                const fontSc = parseInt(patch.fontScale, 10);
+                if (fontSc >= 50 && fontSc <= 200) {
+                    localStorage.setItem('settings_font_scale_sync', 'false');
+                    localStorage.setItem('settings_font_scale', String(fontSc));
+                    const scb = document.getElementById('setting-font-scale-sync');
+                    const fsl = document.getElementById('setting-font-scale');
+                    const flb = document.getElementById('font-scale-value');
+                    if (scb) scb.checked = false;
+                    if (fsl) { fsl.disabled = false; fsl.value = fontSc; }
+                    if (flb) flb.textContent = fontSc + '%';
+                    applyFontScale(fontSc);
+                }
+                return window.__mcpSettingsApi.get();
+            }
+        };
+
 
         // --- Kích thước giao diện & Cỡ chữ (áp dụng khi thả thanh trượt để tránh giật) + Phông chữ ---
         {
