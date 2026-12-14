@@ -1,4 +1,4 @@
-name = "media-player-mcp"
+name = "music-player-mcp"
 main = "worker.js"
 compatibility_date = "2025-03-01"
 
