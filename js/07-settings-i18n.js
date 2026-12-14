@@ -1419,6 +1419,7 @@
             if (content) content.scrollTop = 0;
             if (key === 'about') onAboutTabShown();
             if (key === 'guide' && typeof window.__onGuideTabShown === 'function') window.__onGuideTabShown();
+            if (key === 'gemini' && typeof window.__onGeminiTabShown === 'function') window.__onGeminiTabShown();
         }
         document.querySelectorAll('.st-tab').forEach(t => t.addEventListener('click', () => switchSettingsTab(t.dataset.tab)));
 
@@ -1447,6 +1448,10 @@
             let total = 0;
             document.querySelectorAll('.st-pane:not(.st-pane-about)').forEach(pane => {
                 if (pane.dataset.pane === 'library' && !document.documentElement.classList.contains('m-ui')) {
+                    pane.classList.add('no-match');
+                    return;
+                }
+                if (pane.dataset.pane === 'gemini' && !window.IS_ANDROID_APP) {
                     pane.classList.add('no-match');
                     return;
                 }
@@ -1529,6 +1534,7 @@
                 performance: ['#9b72e0', 'settings.desc_performance', 'Hiệu ứng và hiệu năng'],
                 a11y: ['#14b8a6', 'settings.desc_a11y', 'Giảm chuyển động, tương phản, vùng chạm và trình đọc màn hình'],
                 ai: ['#8b5cf6', 'settings.desc_ai', 'Nhà cung cấp AI, API Key, model và prompt tạo playlist'],
+                gemini: ['#4285f4', 'settings.desc_gemini', 'Kết nối MCP để Gemini điều khiển ứng dụng Android'],
                 experimental: ['#ff7043', 'settings.desc_experimental', 'Tùy chọn giao diện thử nghiệm'],
                 developer: ['#00b894', 'settings.desc_developer', 'Bảng điều khiển (Console) và công cụ gỡ lỗi'],
                 android: ['#3ddc84', 'settings.desc_android', 'Tải ứng dụng Android'],
@@ -1546,11 +1552,14 @@
                 card.querySelector('.st-m-t').textContent = lbl ? lbl.textContent : fallbackTitle;
                 card.querySelector('.st-m-d').textContent = tr(m[1], m[2]);
                 if (key === 'android') card.classList.add('st-m-android');
+                if (key === 'gemini') card.classList.add('st-m-gemini');
                 card.addEventListener('click', () => openDetail(key));
                 list.appendChild(card);
             });
             // Bản Android đã là app rồi nên không cần thẻ tải APK
             if (window.IS_ANDROID_APP) list.querySelector('.st-m-android')?.remove();
+            // Tab Kết nối với Gemini chỉ dành riêng cho ứng dụng Android
+            if (!window.IS_ANDROID_APP) list.querySelector('.st-m-gemini')?.remove();
 
             function paneTitle(key) {
                 const p = document.querySelector('.st-pane[data-pane="' + key + '"] .st-pane-title');
