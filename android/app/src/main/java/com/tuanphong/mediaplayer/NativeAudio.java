@@ -263,8 +263,17 @@ final class NativeAudio {
     static boolean active() { return loaded && p != null; }
     static Context appContext() { return app; }
     static boolean webAlive() { return MainActivity.instance != null && SystemClock.elapsedRealtime() - lastAck < 4000; }
+    /** Cho phép lệnh MCP từ WebView (khi MainActivity ở nền) tạm thời điều khiển ExoPlayer mà không bị nativeOwnsPlayback() chặn. */
+    private static volatile long mcpOverrideUntil = 0L;
+    static void grantMcpOverride(long ms) {
+        if (ms <= 0L) return;
+        long until = SystemClock.elapsedRealtime() + ms;
+        if (until > mcpOverrideUntil) mcpOverrideUntil = until;
+    }
+
     /** Native đang phát và người dùng đã rời app: mọi lệnh điều khiển từ WebView bị bỏ qua; trang chỉ hỏi lại trạng thái (nativeAudioState) khi quay lại. */
     static boolean nativeOwnsPlayback() {
+        if (SystemClock.elapsedRealtime() < mcpOverrideUntil) return false;
         MainActivity a = MainActivity.instance;
         return active() && a != null && a.hasLeftApp();
     }
