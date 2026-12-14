@@ -5,19 +5,22 @@
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version",
+  "Access-Control-Expose-Headers": "Mcp-Session-Id",
 };
 
 const TOOLS = [
   {
     name: "get_app_state",
     description: "Lấy trạng thái hiện tại của Media Player Android (bài đang phát, vị trí, thời lượng, shuffle, repeat, hẹn giờ tắt nhạc, trạng thái UI).",
+    annotations: { readOnlyHint: true },
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "get_library_tracks",
     description: "Tìm kiếm hoặc duyệt danh sách bài hát trong thư viện nhạc trên thiết bị (có thể lọc theo từ khóa, nghệ sĩ, album, phân trang).",
+    annotations: { readOnlyHint: true },
     inputSchema: {
       type: "object",
       properties: {
@@ -32,6 +35,7 @@ const TOOLS = [
   {
     name: "get_track_metadata",
     description: "Đọc metadata chi tiết của một tệp nhạc (tiêu đề, nghệ sĩ, album, albumArtist, năm, thể loại, nhạc sĩ, ảnh bìa, và tuỳ chọn lời bài hát).",
+    annotations: { readOnlyHint: true },
     inputSchema: {
       type: "object",
       properties: {
@@ -63,6 +67,7 @@ const TOOLS = [
   {
     name: "get_queue",
     description: "Xem danh sách hàng đợi (Queue) các bài hát đang chuẩn bị phát và vị trí bài hiện tại.",
+    annotations: { readOnlyHint: true },
     inputSchema: {
       type: "object",
       properties: {
@@ -130,6 +135,7 @@ const TOOLS = [
   {
     name: "get_listening_stats",
     description: "Xem thống kê nghe nhạc (Listening Stats): tổng thời gian nghe, số lượt phát, bài hát và nghệ sĩ nghe nhiều nhất.",
+    annotations: { readOnlyHint: true },
     inputSchema: {
       type: "object",
       properties: {
@@ -144,6 +150,7 @@ const TOOLS = [
   {
     name: "list_playlists",
     description: "Liệt kê tất cả playlist hiện có trên Media Player Android (bao gồm cả playlist do AI tạo).",
+    annotations: { readOnlyHint: true },
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -199,6 +206,7 @@ const TOOLS = [
   {
     name: "get_liked_songs",
     description: "Xem danh sách các bài hát đã thích (Liked Songs).",
+    annotations: { readOnlyHint: true },
     inputSchema: {
       type: "object",
       properties: {
@@ -223,6 +231,7 @@ const TOOLS = [
   {
     name: "get_settings",
     description: "Đọc toàn bộ cài đặt hiện có trong màn hình Cài đặt của Media Player Android: ngôn ngữ, giao diện (theme, màu nhấn, màu động, sự kiện/mùa theo dịp, hình nền, cỡ giao diện/chữ, phông chữ), lời bài hát, Audio Mixer (EQ), hiệu năng, hỗ trợ tiếp cận, thư viện (lọc bài ngắn, ảnh bìa, tệp lời, tách tên). Kết quả còn có `options` (các giá trị hợp lệ của mục dạng chọn). Lưu ý: app KHÔNG có crossfade, gapless, tốc độ phát hay âm lượng trong Cài đặt.",
+    annotations: { readOnlyHint: true },
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -321,6 +330,7 @@ const TOOLS = [
   {
     name: "list_ui_elements",
     description: "Liệt kê các nút, tab, ô nhập và phần tử UI đang hiển thị trên màn hình ứng dụng Android.",
+    annotations: { readOnlyHint: true },
     inputSchema: {
       type: "object",
       properties: {
@@ -452,18 +462,23 @@ export default {
       return Response.redirect(APP_ICON_URL, 302);
     }
 
-    if (path === "/.well-known/oauth-authorization-server") {
+    if (
+      path === "/.well-known/oauth-authorization-server" ||
+      path === "/.well-known/openid-configuration"
+    ) {
       return jsonRes({
         issuer: origin,
         client_name: CONNECTOR_NAME,
         service_name: CONNECTOR_NAME,
         authorization_endpoint: `${origin}/oauth/authorize`,
         token_endpoint: `${origin}/oauth/token`,
+        registration_endpoint: `${origin}/oauth/register`,
         response_types_supported: ["code"],
         grant_types_supported: ["authorization_code", "refresh_token"],
-        token_endpoint_auth_methods_supported: ["client_secret_post", "client_secret_basic"],
+        token_endpoint_auth_methods_supported: ["client_secret_post", "client_secret_basic", "none"],
         code_challenge_methods_supported: ["S256", "plain"],
         scopes_supported: ["media:read", "media:control"],
+        client_id_metadata_document_supported: true,
       });
     }
 
@@ -525,6 +540,47 @@ export class MediaPlayerBridgeDO {
       return jsonRes({ ok: true, clientId });
     }
 
+    // 1b. Dynamic Client Registration (RFC 7591) cho ChatGPT / MCP OAuth 2.1
+    if (path === "/oauth/register" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const redirectUris = Array.isArray(body.redirect_uris)
+        ? body.redirect_uris.map((u) => String(u || "").trim()).filter(Boolean)
+        : [];
+      const reqAuth = String(body.token_endpoint_auth_method || "none").trim();
+      const authMethod = ["none", "client_secret_post", "client_secret_basic"].includes(reqAuth)
+        ? reqAuth
+        : "none";
+      const clientName = String(body.client_name || CONNECTOR_NAME).trim().slice(0, 120);
+      const clientId = "dcr_" + randomToken(12);
+      const clientSecret = authMethod === "none" ? "" : "dcrs_" + randomToken(24);
+
+      const clients = await this.getClients();
+      clients[clientId] = {
+        isDcr: true,
+        authMethod,
+        clientSecret,
+        redirectUris,
+        clientName,
+        updatedAt: Date.now(),
+      };
+      await this.state.storage.put("clients", clients);
+
+      const resp = {
+        client_id: clientId,
+        client_id_issued_at: Math.floor(Date.now() / 1000),
+        client_name: clientName,
+        redirect_uris: redirectUris,
+        grant_types: ["authorization_code", "refresh_token"],
+        response_types: ["code"],
+        token_endpoint_auth_method: authMethod,
+      };
+      if (clientSecret) {
+        resp.client_secret = clientSecret;
+        resp.client_secret_expires_at = 0;
+      }
+      return jsonRes(resp, 201);
+    }
+
     // 2. Kết nối WebSocket nền từ Android app (MediaService -> GeminiMcpClient)
     if (path === "/ws") {
       if (request.headers.get("Upgrade") !== "websocket") {
@@ -537,10 +593,10 @@ export class MediaPlayerBridgeDO {
       }
 
       const clients = await this.getClients();
-      if (clients[clientId] && clients[clientId].clientSecret !== secret) {
+      if (clients[clientId] && !clients[clientId].isDcr && clients[clientId].clientSecret !== secret) {
         return new Response("Invalid clientSecret", { status: 403 });
       }
-      if (!clients[clientId]) {
+      if (!clients[clientId] || clients[clientId].isDcr) {
         clients[clientId] = { clientSecret: secret, updatedAt: Date.now() };
         await this.state.storage.put("clients", clients);
       }
@@ -564,12 +620,47 @@ export class MediaPlayerBridgeDO {
       const codeChallenge = url.searchParams.get("code_challenge") || "";
       const codeChallengeMethod = url.searchParams.get("code_challenge_method") || "";
 
+      const isCimd = (cid) => /^https:\/\/.+/i.test(cid);
+
       if (request.method === "GET") {
         const clients = await this.getClients();
-        const isRegistered = !!(clientId && clients[clientId]);
-        const warnHtml = isRegistered
+        const rec = clientId ? clients[clientId] : null;
+        const isDevice = !!(rec && !rec.isDcr);
+        const isDynamicOAuth = !!(rec?.isDcr || isCimd(clientId));
+
+        let prefillDeviceId = "";
+        if (isDynamicOAuth) {
+          const onlineIds = [];
+          for (const ws of this.state.getWebSockets()) {
+            try {
+              const tags = this.state.getTags(ws) || [];
+              for (const t of tags) {
+                if (t && !clients[t]?.isDcr) onlineIds.push(t);
+              }
+            } catch {}
+          }
+          if (onlineIds.length > 0) {
+            prefillDeviceId = onlineIds[onlineIds.length - 1];
+          } else {
+            const deviceEntries = Object.entries(clients)
+              .filter(([, v]) => v && !v.isDcr)
+              .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+            if (deviceEntries.length > 0) prefillDeviceId = deviceEntries[0][0];
+          }
+        }
+
+        const warnHtml = isDevice || isDynamicOAuth
           ? ""
-          : `<div class="warn">Client ID này chưa được đồng bộ với máy chủ. Hãy mở app <b>Media Player Android → Cài đặt → Kết nối với Gemini</b> (và bật kết nối) trước khi bấm Liên kết.</div>`;
+          : `<div class="warn">Client ID này chưa được đồng bộ với máy chủ. Hãy mở app <b>Media Player Android → Cài đặt → Kết nối với AI (Gemini / ChatGPT)</b> (và bật kết nối) trước khi bấm Liên kết.</div>`;
+
+        const targetFieldHtml = isDynamicOAuth
+          ? `<div class="field">
+               <label for="target_client_id">Mã thiết bị (Tên máy khách trong app)</label>
+               <input id="target_client_id" type="text" name="target_client_id" value="${prefillDeviceId.replace(/"/g, "&quot;")}" placeholder="mp_..." required/>
+               <div class="hint">${prefillDeviceId ? "Đã tự điền thiết bị gần nhất. Bạn có thể sửa lại nếu muốn liên kết máy khác." : "Lấy mã trong app: Cài đặt → Kết nối với AI (Gemini / ChatGPT) → Tên máy khách."}</div>
+             </div>`
+          : `<div class="meta"><b>Client ID:</b> ${clientId.replace(/[<>&"]/g, "")}</div>`;
+
         const html = `<!doctype html>
 <html lang="vi">
 <head>
@@ -588,6 +679,10 @@ export class MediaPlayerBridgeDO {
   p{font-size:14px;color:#c4c6d0;line-height:1.5;margin:0 0 18px}
   .warn{background:rgba(255,180,171,.12);border:1px solid rgba(255,180,171,.35);color:#ffb4ab;border-radius:16px;padding:12px 14px;font-size:12.5px;line-height:1.45;margin-bottom:14px}
   .meta{background:#111318;border-radius:16px;padding:12px 14px;font-size:12px;color:#9ea2b0;margin-bottom:20px;word-break:break-all}
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:#c4c6d0;margin-bottom:6px}
+  .field input{width:100%;box-sizing:border-box;background:#111318;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:11px 13px;color:#e2e2e9;font-size:13.5px;font-family:monospace}
+  .field .hint{font-size:11.5px;color:#9ea2b0;margin-top:6px;line-height:1.4}
   button{width:100%;border:0;border-radius:999px;padding:14px 20px;font-size:15px;font-weight:600;cursor:pointer;background:#a8c7fa;color:#062e6f}
 </style>
 </head>
@@ -597,10 +692,10 @@ export class MediaPlayerBridgeDO {
       <img src="${origin}/music_note.png" alt="${CONNECTOR_NAME}"/>
       <span>${CONNECTOR_NAME}</span>
     </div>
-    <h1>Liên kết tài khoản với Gemini?</h1>
-    <p>Gemini sẽ có quyền đọc thư viện nhạc, phát nhạc, xem/sắp xếp hàng đợi, điều chỉnh chế độ phát/hẹn giờ, xem thống kê nghe nhạc, tạo/sửa playlist và chỉnh một số cài đặt ứng dụng.</p>
+    <h1>Liên kết tài khoản với Trợ lý AI?</h1>
+    <p>Trợ lý AI (Gemini, ChatGPT) sẽ có quyền đọc thư viện nhạc, phát nhạc, xem/sắp xếp hàng đợi, điều chỉnh chế độ phát/hẹn giờ, xem thống kê nghe nhạc, tạo/sửa playlist và chỉnh một số cài đặt ứng dụng.</p>
     ${warnHtml}
-    <div class="meta"><b>Client ID:</b> ${clientId.replace(/[<>&"]/g, "")}</div>
+    ${targetFieldHtml}
     <input type="hidden" name="client_id" value="${clientId.replace(/"/g, "&quot;")}"/>
     <input type="hidden" name="redirect_uri" value="${redirectUri.replace(/"/g, "&quot;")}"/>
     <input type="hidden" name="state" value="${state.replace(/"/g, "&quot;")}"/>
@@ -616,19 +711,27 @@ export class MediaPlayerBridgeDO {
       if (request.method === "POST") {
         const form = await request.formData();
         const cid = String(form.get("client_id") || "").trim();
+        const explicitTarget = String(form.get("target_client_id") || "").trim();
         const rUri = String(form.get("redirect_uri") || "").trim();
         const st = String(form.get("state") || "");
         const cc = String(form.get("code_challenge") || "");
         const ccm = String(form.get("code_challenge_method") || "");
 
         const clients = await this.getClients();
-        if (!clients[cid]) {
-          return new Response("Unknown client_id. Hãy mở app Media Player Android -> Cài đặt -> Kết nối với Gemini trước rồi thử lại.", { status: 400 });
+        const isDynamicOAuth = !!(clients[cid]?.isDcr || isCimd(cid));
+        const targetClientId = isDynamicOAuth ? explicitTarget : cid;
+
+        if (!isDynamicOAuth && (!clients[cid] || clients[cid].isDcr)) {
+          return new Response("Unknown client_id. Hãy mở app Media Player Android -> Cài đặt -> Kết nối với AI trước rồi thử lại.", { status: 400 });
+        }
+        if (isDynamicOAuth && (!targetClientId || !clients[targetClientId] || clients[targetClientId].isDcr)) {
+          return new Response("Mã thiết bị (Tên máy khách trong app) không hợp lệ hoặc chưa đồng bộ. Hãy mở app Media Player Android -> Cài đặt -> Kết nối với AI và bật kết nối rồi thử lại.", { status: 400 });
         }
         const code = randomToken(20);
         const codes = await this.getCodes();
         codes[code] = {
           clientId: cid,
+          targetClientId,
           redirectUri: rUri,
           codeChallenge: cc,
           codeChallengeMethod: ccm,
@@ -660,7 +763,18 @@ export class MediaPlayerBridgeDO {
       const grantType = String(params.get("grant_type") || "");
 
       const clients = await this.getClients();
-      if (!clientId || !clients[clientId] || clients[clientId].clientSecret !== clientSecret) {
+      const recClient = clientId ? clients[clientId] : null;
+      const isCimdClient = /^https:\/\/.+/i.test(clientId);
+      const isPublicClient = !!(isCimdClient || (recClient && recClient.isDcr && recClient.authMethod === "none"));
+
+      if (!clientId) {
+        return jsonRes({ error: "invalid_client" }, 401);
+      }
+      if (recClient && !isPublicClient) {
+        if (recClient.clientSecret !== clientSecret) {
+          return jsonRes({ error: "invalid_client" }, 401);
+        }
+      } else if (!recClient && !isCimdClient) {
         return jsonRes({ error: "invalid_client" }, 401);
       }
 
@@ -674,6 +788,9 @@ export class MediaPlayerBridgeDO {
         if (!rec || rec.clientId !== clientId || rec.expiresAt < Date.now()) {
           return jsonRes({ error: "invalid_grant" }, 400);
         }
+        if (isPublicClient && !rec.codeChallenge) {
+          return jsonRes({ error: "invalid_grant", error_description: "PKCE required for public client" }, 400);
+        }
         if (rec.codeChallenge) {
           const expected = rec.codeChallengeMethod === "S256"
             ? await sha256Base64Url(codeVerifier)
@@ -685,9 +802,15 @@ export class MediaPlayerBridgeDO {
         delete codes[code];
         await this.state.storage.put("codes", codes);
 
+        const targetClientId = rec.targetClientId || clientId;
         const accessToken = "mpa_" + randomToken(24);
         const refreshToken = "mpr_" + randomToken(24);
-        tokens[accessToken] = { clientId, refreshToken, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 };
+        tokens[accessToken] = {
+          clientId,
+          targetClientId,
+          refreshToken,
+          expiresAt: Date.now() + 30 * 24 * 3600 * 1000,
+        };
         await this.state.storage.put("tokens", tokens);
 
         return jsonRes({
@@ -695,6 +818,7 @@ export class MediaPlayerBridgeDO {
           refresh_token: refreshToken,
           token_type: "Bearer",
           expires_in: 30 * 24 * 3600,
+          scope: "media:read media:control",
         });
       }
 
@@ -702,16 +826,23 @@ export class MediaPlayerBridgeDO {
         const rt = String(params.get("refresh_token") || "");
         const found = Object.entries(tokens).find(([, v]) => v.refreshToken === rt && v.clientId === clientId);
         if (!found) return jsonRes({ error: "invalid_grant" }, 400);
+        const prevTarget = found[1].targetClientId || clientId;
         delete tokens[found[0]];
         const accessToken = "mpa_" + randomToken(24);
         const refreshToken = "mpr_" + randomToken(24);
-        tokens[accessToken] = { clientId, refreshToken, expiresAt: Date.now() + 30 * 24 * 3600 * 1000 };
+        tokens[accessToken] = {
+          clientId,
+          targetClientId: prevTarget,
+          refreshToken,
+          expiresAt: Date.now() + 30 * 24 * 3600 * 1000,
+        };
         await this.state.storage.put("tokens", tokens);
         return jsonRes({
           access_token: accessToken,
           refresh_token: refreshToken,
           token_type: "Bearer",
           expires_in: 30 * 24 * 3600,
+          scope: "media:read media:control",
         });
       }
 
@@ -732,6 +863,10 @@ export class MediaPlayerBridgeDO {
         );
       }
 
+      if (request.method === "DELETE") {
+        return new Response(null, { status: 204, headers: CORS_HEADERS });
+      }
+
       if (request.method !== "POST") {
         return jsonRes({ ok: true, server: CONNECTOR_NAME, name: CONNECTOR_NAME, icon: `${origin}/music_note.png` });
       }
@@ -744,25 +879,33 @@ export class MediaPlayerBridgeDO {
       const { id, method, params } = rpc;
 
       if (method === "initialize") {
-        return jsonRes({
-          jsonrpc: "2.0",
-          id,
-          result: {
-            protocolVersion: "2024-11-05",
-            capabilities: { tools: {} },
-            serverInfo: {
-              name: CONNECTOR_NAME,
-              title: CONNECTOR_NAME,
-              version: "1.1.0",
-              icons: [
-                {
-                  src: `${origin}/music_note.png`,
-                  mimeType: "image/png",
-                },
-              ],
+        const reqVer = String(params?.protocolVersion || "");
+        const supportedVers = ["2025-06-18", "2025-03-26", "2024-11-05"];
+        const protocolVersion = supportedVers.includes(reqVer) ? reqVer : "2025-03-26";
+        const sessionId = request.headers.get("Mcp-Session-Id") || randomToken(16);
+        return jsonRes(
+          {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              protocolVersion,
+              capabilities: { tools: {} },
+              serverInfo: {
+                name: CONNECTOR_NAME,
+                title: CONNECTOR_NAME,
+                version: "1.2.0",
+                icons: [
+                  {
+                    src: `${origin}/music_note.png`,
+                    mimeType: "image/png",
+                  },
+                ],
+              },
             },
           },
-        });
+          200,
+          { "Mcp-Session-Id": sessionId }
+        );
       }
 
       if (method === "notifications/initialized") {
@@ -781,7 +924,7 @@ export class MediaPlayerBridgeDO {
         const toolName = params?.name;
         const toolArgs = params?.arguments || {};
         try {
-          const data = await this.dispatchToAndroid(tok.clientId, toolName, toolArgs);
+          const data = await this.dispatchToAndroid(tok.targetClientId || tok.clientId, toolName, toolArgs);
           return jsonRes({
             jsonrpc: "2.0",
             id,
@@ -810,7 +953,7 @@ export class MediaPlayerBridgeDO {
   async dispatchToAndroid(clientId, tool, args) {
     const sockets = this.state.getWebSockets(clientId);
     if (!sockets || sockets.length === 0) {
-      throw new Error("Ứng dụng Media Player Android hiện đang ngoại tuyến. Hãy mở app và bật 'Kết nối với Gemini'.");
+      throw new Error("Ứng dụng Media Player Android hiện đang ngoại tuyến. Hãy mở app và bật 'Kết nối với AI (Gemini / ChatGPT)'.");
     }
     const ws = sockets[sockets.length - 1];
     const cmdId = randomToken(12);
