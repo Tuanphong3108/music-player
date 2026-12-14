@@ -1633,7 +1633,7 @@
                 performance: ['#9b72e0', 'settings.desc_performance', 'Hiệu ứng và hiệu năng'],
                 a11y: ['#14b8a6', 'settings.desc_a11y', 'Giảm chuyển động, tương phản, vùng chạm và trình đọc màn hình'],
                 ai: ['#8b5cf6', 'settings.desc_ai', 'Nhà cung cấp AI, API Key, model và prompt tạo playlist'],
-                gemini: ['#4285f4', 'settings.desc_gemini', 'Kết nối MCP để Gemini điều khiển ứng dụng Android'],
+                gemini: ['#4285f4', 'settings.desc_gemini', 'Kết nối MCP để Gemini hoặc ChatGPT điều khiển ứng dụng Android'],
                 experimental: ['#ff7043', 'settings.desc_experimental', 'Tùy chọn giao diện thử nghiệm'],
                 developer: ['#00b894', 'settings.desc_developer', 'Bảng điều khiển (Console) và công cụ gỡ lỗi'],
                 android: ['#3ddc84', 'settings.desc_android', 'Tải ứng dụng Android'],
