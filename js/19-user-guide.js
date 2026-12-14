@@ -290,6 +290,19 @@
                         <div class="gd-ai-tr">${en ? 'Every beat lights up the night' : 'Từng nhịp trống sáng bừng màn đêm'}</div>
                     </div>
                 </div>`;
+            case 'gemini':
+                return `
+                <div class="gd-mock gd-mock-gem" aria-hidden="true">
+                    <div class="gd-gem-bubble me">${en ? 'Play some chill songs' : 'Bật vài bài nhạc chill đi'}</div>
+                    <div class="gd-gem-bubble ai">
+                        <span class="gd-gem-tool"><span class="material-symbols-rounded">hub</span>Media Player</span>
+                        <div class="gd-gem-np">
+                            <span class="gd-gem-art"><span class="material-symbols-rounded">music_note</span></span>
+                            <span class="gd-gem-meta"><b>${en ? 'Now playing' : 'Đang phát'}</b><i>${en ? 'Chill mix' : 'Nhạc chill'}</i></span>
+                            <span class="gd-gem-eq"><u></u><u></u><u></u><u></u></span>
+                        </div>
+                    </div>
+                </div>`;
             case 'backup':
                 return `
                 <div class="gd-mock gd-mock-bk" aria-hidden="true">

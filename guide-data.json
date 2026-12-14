@@ -1235,7 +1235,7 @@
       "platforms": [
         "android"
       ],
-      "mockup": "ai",
+      "mockup": "gemini",
       "tryAction": {
         "id": "open_gemini_settings",
         "icon": "hub",

@@ -5306,3 +5306,26 @@ html.reduce-motion .m-lib-tab.mp-pressed, html.reduce-motion .mh-pill-chip.mp-pr
     html:not([class*="reduce-motion"]) .m-lib-tab, html:not([class*="reduce-motion"]) .mh-pill-chip { --mp-press-grow: 0px; }
     html:not([class*="reduce-motion"]) .m-lib-tab.mp-pressed, html:not([class*="reduce-motion"]) .mh-pill-chip.mp-pressed { --mp-pad-grow: 0px; }
 }
+
+
+/* Hướng dẫn: Kết nối với Gemini (khung chat) */
+.gd-mock-gem { flex-direction: column; align-items: stretch; gap: 8px; }
+.gd-gem-bubble { max-width: 88%; padding: 9px 12px; border-radius: 18px; font-size: 12.5px; font-weight: 600; opacity: 0; animation: gdGemIn 6s ease-in-out infinite; }
+.gd-gem-bubble.me { align-self: flex-end; border-bottom-right-radius: 6px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.gd-gem-bubble.ai { align-self: flex-start; border-bottom-left-radius: 6px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); display: flex; flex-direction: column; gap: 8px; animation-delay: .9s; }
+@keyframes gdGemIn { 0% { opacity: 0; transform: translateY(8px) scale(.96); } 10%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.gd-gem-tool { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 14%, transparent); }
+.gd-gem-tool .material-symbols-rounded { font-size: 14px; }
+.gd-gem-np { display: flex; align-items: center; gap: 10px; }
+.gd-gem-art { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.gd-gem-art .material-symbols-rounded { font-size: 19px; }
+.gd-gem-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
+.gd-gem-meta b { font-size: 12.5px; font-weight: 800; }
+.gd-gem-meta i { font-size: 11px; font-style: normal; opacity: .75; }
+.gd-gem-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; }
+.gd-gem-eq u { width: 3px; border-radius: 2px; background: currentColor; height: 30%; animation: gdGemEq 1s ease-in-out infinite; }
+.gd-gem-eq u:nth-child(2) { animation-delay: -.3s; } .gd-gem-eq u:nth-child(3) { animation-delay: -.6s; } .gd-gem-eq u:nth-child(4) { animation-delay: -.15s; }
+@keyframes gdGemEq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) { .gd-gem-bubble { animation: none; opacity: 1; } .gd-gem-eq u { animation: none; height: 60%; } }
+html.reduce-motion .gd-gem-bubble { animation: none; opacity: 1; }
+html.reduce-motion .gd-gem-eq u { animation: none; height: 60%; }
