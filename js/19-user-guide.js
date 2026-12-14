@@ -78,7 +78,7 @@
     async function ensureData() {
         if (guideData) return guideData;
         if (loadingPromise) return loadingPromise;
-        const CACHE_KEY = 'mp_guide_data_cache_v5';
+        const CACHE_KEY = 'mp_guide_data_cache_v6';
         loadingPromise = (async () => {
             try {
                 const res = await fetch('./guide-data.json', { cache: 'no-cache' });
