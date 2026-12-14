@@ -83,7 +83,7 @@ final class GeminiMcpClient {
         JSONObject o = new JSONObject();
         try {
             o.put("enabled", sp.getBoolean("enabled", false));
-            o.put("workerUrl", sp.getString("workerUrl", ""));
+            o.put("workerUrl", FIXED_WORKER_URL);
             o.put("clientId", id);
             o.put("clientSecret", sec);
         } catch (Throwable ignored) {}
@@ -104,7 +104,7 @@ final class GeminiMcpClient {
             SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             SharedPreferences.Editor ed = sp.edit();
             if (o.has("enabled")) ed.putBoolean("enabled", o.optBoolean("enabled", false));
-            if (o.has("workerUrl")) ed.putString("workerUrl", normalizeUrl(o.optString("workerUrl", "")));
+            ed.putString("workerUrl", FIXED_WORKER_URL);
             if (o.has("clientId") && !o.optString("clientId", "").isEmpty()) ed.putString("clientId", o.optString("clientId"));
             if (o.has("clientSecret") && !o.optString("clientSecret", "").isEmpty()) ed.putString("clientSecret", o.optString("clientSecret"));
             ed.apply();
@@ -135,8 +135,7 @@ final class GeminiMcpClient {
     synchronized void syncFromPrefs() {
         JSONObject cfg = ensureCredentials(appCtx);
         boolean enabled = cfg.optBoolean("enabled", false);
-        String url = cfg.optString("workerUrl", "");
-        if (!enabled || url.isEmpty()) {
+        if (!enabled) {
             stop();
             setStatus("disabled", "");
             return;
@@ -148,7 +147,7 @@ final class GeminiMcpClient {
         stopSocketOnly();
         backoffMs = 2000;
         JSONObject cfg = ensureCredentials(appCtx);
-        if (!cfg.optBoolean("enabled", false) || cfg.optString("workerUrl", "").isEmpty()) {
+        if (!cfg.optBoolean("enabled", false)) {
             stop();
             setStatus("disabled", "");
             return;
@@ -184,10 +183,10 @@ final class GeminiMcpClient {
         while (running.get()) {
             JSONObject cfg = ensureCredentials(appCtx);
             boolean enabled = cfg.optBoolean("enabled", false);
-            String workerUrl = normalizeUrl(cfg.optString("workerUrl", ""));
+            String workerUrl = FIXED_WORKER_URL;
             String clientId = cfg.optString("clientId", "");
             String clientSecret = cfg.optString("clientSecret", "");
-            if (!enabled || workerUrl.isEmpty() || clientId.isEmpty() || clientSecret.isEmpty()) {
+            if (!enabled || clientId.isEmpty() || clientSecret.isEmpty()) {
                 setStatus("disabled", "");
                 break;
             }
