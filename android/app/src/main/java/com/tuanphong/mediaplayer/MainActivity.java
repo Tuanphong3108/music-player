@@ -3665,6 +3665,21 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    void dispatchGeminiMcpUi(final String cmdId, final String tool, final String argsJson) {
+        if (web == null || !pageReady || isFinishing() || isDestroyed()) {
+            GeminiMcpClient.get(this).postUiResult(cmdId, "{\"ok\":false,\"error\":\"WebView is not ready\"}");
+            return;
+        }
+        String js = "if(window.__geminiMcpUi&&window.__geminiMcpUi.exec){window.__geminiMcpUi.exec("
+                + JSONObject.quote(cmdId) + ","
+                + JSONObject.quote(tool) + ","
+                + JSONObject.quote(argsJson == null ? "{}" : argsJson)
+                + ");}else if(window.AndroidBridge&&window.AndroidBridge.geminiMcpPostResult){"
+                + "window.AndroidBridge.geminiMcpPostResult(" + JSONObject.quote(cmdId)
+                + ",JSON.stringify({ok:false,error:'UI bridge unavailable'}));}";
+        callJs(js);
+    }
+
     class Bridge {
         private FileOutputStream shareOut; private File shareFile; private String shareId;
 
@@ -5286,6 +5301,48 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String readNativeListeningHistory() {
             return ListeningLogStore.readHistoryMepl(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public String geminiMcpGetConfig() {
+            return GeminiMcpClient.ensureCredentials(MainActivity.this).toString();
+        }
+
+        @JavascriptInterface
+        public void geminiMcpSaveConfig(String json) {
+            GeminiMcpClient.saveConfig(MainActivity.this, json);
+            GeminiMcpClient.get(MainActivity.this).syncFromPrefs();
+            try {
+                JSONObject cfg = GeminiMcpClient.ensureCredentials(MainActivity.this);
+                if (cfg.optBoolean("enabled", false) && !cfg.optString("workerUrl", "").isEmpty()) {
+                    Intent si = new Intent(MainActivity.this, MediaService.class)
+                            .setAction(MediaService.ACTION_GEMINI_MCP_SYNC)
+                            .putExtra(MediaService.EXTRA_FG_START, true);
+                    startSvc(si);
+                }
+            } catch (Throwable ignored) {}
+        }
+
+        @JavascriptInterface
+        public String geminiMcpRegenerateCredentials() {
+            JSONObject cfg = GeminiMcpClient.regenerateCredentials(MainActivity.this);
+            GeminiMcpClient.get(MainActivity.this).reconnect();
+            return cfg.toString();
+        }
+
+        @JavascriptInterface
+        public void geminiMcpReconnect() {
+            GeminiMcpClient.get(MainActivity.this).reconnect();
+        }
+
+        @JavascriptInterface
+        public String geminiMcpGetStatus() {
+            return GeminiMcpClient.get(MainActivity.this).getStatus();
+        }
+
+        @JavascriptInterface
+        public void geminiMcpPostResult(String cmdId, String resultJson) {
+            GeminiMcpClient.get(MainActivity.this).postUiResult(cmdId, resultJson);
         }
 
         @JavascriptInterface
