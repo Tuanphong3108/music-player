@@ -2681,6 +2681,67 @@
                 playTrack(i);
                 return true;
             },
+            playPause: (action) => {
+                const act = String(action || 'toggle').toLowerCase();
+                const isPlaying = document.body.classList.contains('is-playing') || (audio && !audio.paused);
+                if (act === 'toggle' || (act === 'play' && !isPlaying) || (act === 'pause' && isPlaying)) {
+                    document.getElementById('play-btn')?.click();
+                }
+                return true;
+            },
+            next: () => {
+                document.getElementById('next-btn')?.click();
+                return true;
+            },
+            prev: () => {
+                document.getElementById('prev-btn')?.click();
+                return true;
+            },
+            reorderQueue: (fromIdx, toIdx) => {
+                const f = parseInt(fromIdx, 10), t = parseInt(toIdx, 10);
+                if (!Number.isInteger(f) || !Number.isInteger(t) || f < 0 || f >= playlist.length || t < 0 || t >= playlist.length || f === t) return false;
+                const [moved] = playlist.splice(f, 1);
+                playlist.splice(t, 0, moved);
+                if (currentIndex === f) currentIndex = t;
+                else if (f < currentIndex && t >= currentIndex) currentIndex--;
+                else if (f > currentIndex && t <= currentIndex) currentIndex++;
+                if (isShuffle && Array.isArray(shuffleOrder) && shuffleOrder.length === playlist.length) {
+                    shuffleOrder = shuffleOrder.map(idx => {
+                        if (idx === f) return t;
+                        if (f < idx && t >= idx) return idx - 1;
+                        if (f > idx && t <= idx) return idx + 1;
+                        return idx;
+                    });
+                }
+                updatePlaylistUI();
+                if (typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
+                if (typeof savePlaybackState === 'function') savePlaybackState();
+                return true;
+            },
+            removeFromQueue: (idx) => {
+                const i = parseInt(idx, 10);
+                if (!Number.isInteger(i) || i < 0 || i >= playlist.length) return false;
+                const wasCurrent = (i === currentIndex);
+                const wasPlaying = document.body.classList.contains('is-playing') || (audio && !audio.paused);
+                playlist.splice(i, 1);
+                if (Array.isArray(shuffleOrder)) {
+                    shuffleOrder = shuffleOrder.filter(x => x !== i).map(x => (x > i ? x - 1 : x));
+                }
+                if (playlist.length === 0) {
+                    currentIndex = -1;
+                    try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {}
+                } else if (wasCurrent) {
+                    const nextIdx = Math.min(i, playlist.length - 1);
+                    if (wasPlaying) playTrack(nextIdx);
+                    else { currentIndex = nextIdx; if (typeof loadTrack === 'function') loadTrack(nextIdx, false); }
+                } else if (i < currentIndex) {
+                    currentIndex--;
+                }
+                updatePlaylistUI();
+                if (typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
+                if (typeof savePlaybackState === 'function') savePlaybackState();
+                return true;
+            },
             setShuffle: (enabled) => {
                 const target = !!enabled;
                 if (target !== !!isShuffle) {
