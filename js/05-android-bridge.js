@@ -759,6 +759,7 @@
                     } else {
                         window.__pendingUpdCheck = true;   // hàm kiểm tra chưa nạp xong: sẽ chạy ngay khi sẵn sàng
                     }
+                    if (typeof window.__reverifyLibraryMetadata === 'function') window.__reverifyLibraryMetadata('resume');
                 } catch (e) {}
             };
             try {
