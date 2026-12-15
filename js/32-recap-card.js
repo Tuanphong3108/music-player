@@ -39,7 +39,51 @@
         return { bg1: pri, bg2: ter, fg: onPri, sub: onPri + 'CC', chip: 'rgba(255,255,255,.18)', accent: onPri };
     }
 
+    function drawTrack(canvas) {
+        var ctx = canvas.getContext('2d'), P = palette(style), d = data, F = appFont();
+        canvas.width = W; canvas.height = H;
+        var g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, P.bg1); g.addColorStop(1, P.bg2);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.save(); ctx.globalAlpha = .12; ctx.fillStyle = P.fg;
+        ctx.beginPath(); ctx.arc(W - 90, 150, 300, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(60, H - 120, 220, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = P.sub; ctx.font = '700 38px ' + F; ctx.fillText(T('THỐNG KÊ BÀI HÁT', 'TRACK STATS'), 80, 120);
+        var cs = 440, cx = (W - cs) / 2, cy = 170;
+        ctx.save(); rr(ctx, cx, cy, cs, cs, 72); ctx.clip();
+        if (coverImg) ctx.drawImage(coverImg, cx, cy, cs, cs);
+        else { ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(cx, cy, cs, cs); ctx.fillStyle = P.fg; ctx.font = '400 220px "Material Symbols Rounded"'; ctx.textAlign = 'center'; ctx.fillText('music_note', cx + cs / 2, cy + cs / 2 + 70); ctx.textAlign = 'left'; }
+        ctx.restore();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = P.fg; ctx.fillText(fit(ctx, d.trackName || '—', W - 160, 64, 800), W / 2, 690);
+        ctx.fillStyle = P.sub; ctx.fillText(fit(ctx, d.trackArtist || '', W - 160, 38, 600), W / 2, 746);
+        ctx.textAlign = 'left';
+        var bw = (W - 160 - 24) / 2;
+        var boxes = [[T('LƯỢT PHÁT', 'PLAYS'), String(d.totalPlays)], [T('THỜI GIAN NGHE', 'LISTENING TIME'), fmtDur(d.totalSec)]];
+        boxes.forEach(function (it, i) {
+            var x = 80 + i * (bw + 24);
+            rr(ctx, x, 800, bw, 220, 56); ctx.fillStyle = P.chip; ctx.fill();
+            ctx.fillStyle = P.sub; ctx.font = '700 28px ' + F; ctx.fillText(it[0], x + 40, 862);
+            ctx.fillStyle = P.fg; ctx.font = '800 84px ' + F; ctx.fillText(it[1], x + 40, 968);
+        });
+        var rows = [];
+        if (d.rank) rows.push([T('Xếp hạng', 'Rank'), '#' + d.rank + (d.ranked ? ' / ' + d.ranked : '')]);
+        if (d.firstTs) rows.push([T('Nghe lần đầu', 'First played'), d.firstTs]);
+        if (d.lastTs) rows.push([T('Nghe gần nhất', 'Last played'), d.lastTs]);
+        rr(ctx, 80, 1050, W - 160, 200, 56); ctx.fillStyle = P.chip; ctx.fill();
+        var cw = (W - 160) / Math.max(1, rows.length);
+        rows.forEach(function (r, i) {
+            var x = 80 + i * cw + cw / 2;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = P.sub; ctx.font = '700 26px ' + F; ctx.fillText(r[0].toUpperCase(), x, 1130);
+            ctx.fillStyle = P.fg; ctx.font = '800 46px ' + F; ctx.fillText(r[1], x, 1196);
+        });
+        ctx.fillStyle = P.sub; ctx.font = '600 30px ' + F; ctx.textAlign = 'center';
+        ctx.fillText('Media Player', W / 2, H - 50); ctx.textAlign = 'left';
+    }
+
     function draw(canvas) {
+        if (data && data.mode === 'track') return drawTrack(canvas);
         var ctx = canvas.getContext('2d'), P = palette(style), d = data, F = appFont();
         canvas.width = W; canvas.height = H;
         var g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, P.bg1); g.addColorStop(1, P.bg2);
@@ -129,7 +173,7 @@
         });
     }
     function toBlob(c) { return new Promise(function (r) { c.toBlob(r, 'image/png'); }); }
-    function fname() { return 'recap_' + String(data.periodLabel).replace(/[^\w\-]+/g, '_') + '.png'; }
+    function fname() { return (data.mode === 'track' ? 'track_stats_' + String(data.trackName || '') : 'recap_' + String(data.periodLabel)).replace(/[^\w\-]+/g, '_') + '.png'; }
     async function save() { var b = await toBlob(document.getElementById('rc-canvas')); if (b) await window.__exportImage.save(b, fname()); }
     async function share() { var b = await toBlob(document.getElementById('rc-canvas')); if (b) await window.__exportImage.share(b, fname(), 'Recap'); }
 
@@ -142,7 +186,7 @@
         close();
         var o = document.createElement('div'); o.id = 'rc-overlay';
         o.innerHTML = '<div class="rc-sheet" role="dialog" aria-modal="true" aria-label="Recap">' +
-            '<div class="rc-head"><button type="button" class="rc-x" id="rc-close" aria-label="Close"><span class="material-symbols-rounded">close</span></button><h2>' + T('Thẻ Recap', 'Recap card') + '</h2></div>' +
+            '<div class="rc-head"><button type="button" class="rc-x" id="rc-close" aria-label="Close"><span class="material-symbols-rounded">close</span></button><h2>' + (payload.mode === 'track' ? T('Thống kê bài hát', 'Track stats') : T('Thẻ Recap', 'Recap card')) + '</h2></div>' +
             '<div class="rc-stage"><canvas id="rc-canvas"></canvas></div>' +
             '<div class="rc-styles">' + STYLES.map(function (s) { return '<button type="button" class="rc-chip" data-rc-style="' + s.id + '">' + T(s.vi, s.en) + '</button>'; }).join('') + '</div>' +
             '<div class="rc-actions"><button type="button" class="rc-btn sec" id="rc-save"><span class="material-symbols-rounded">download</span>' + T('Tải PNG', 'Save PNG') + '</button>' +

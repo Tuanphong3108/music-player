@@ -15,7 +15,7 @@
         var pc = !document.documentElement.classList.contains('m-ui');
         var items = [
             { id: 'file', icon: 'audio_file', t: T('Chia sẻ tệp này', 'Share this file'), d: T('Gửi tệp nhạc đang phát', 'Send the current audio file'), ok: true },
-            pc ? null : { id: 'stats', icon: 'insights', t: T('Chia sẻ thống kê nghe nhạc', 'Share listening stats'), d: T('Thẻ Recap của tháng này', 'Recap card for this month'), ok: true },
+            pc ? null : { id: 'stats', icon: 'insights', t: T('Chia sẻ thống kê nghe nhạc', 'Share listening stats'), d: T('Thẻ thống kê của bài đang phát', 'Stats card for the current track'), ok: true },
             { id: 'lyric', icon: 'style', t: T('Chia sẻ Lyric Card', 'Share Lyric Card'), d: hasLyrics() ? T('Chọn câu hát để tạo thẻ', 'Pick lines to make a card') : T('Bài này chưa có lời', 'This track has no lyrics'), ok: hasLyrics() }
         ].filter(Boolean);
         var o = document.createElement('div'); o.id = 'sm-overlay';
@@ -32,7 +32,7 @@
             var id = b.dataset.sm; closeMenu();
             setTimeout(function () {
                 if (id === 'file') { window.__shareCurrentFile && window.__shareCurrentFile(); }
-                else if (id === 'stats') { window.__openListeningRecap && window.__openListeningRecap('month'); }
+                else if (id === 'stats') { window.__openTrackRecap && window.__openTrackRecap(); }
                 else if (id === 'lyric') { window.__openLyricCard && window.__openLyricCard(); }
             }, 120);
         });

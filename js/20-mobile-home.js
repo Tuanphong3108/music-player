@@ -1674,6 +1674,32 @@
         });
     }
 
+    // Thống kê nghe nhạc của bài đang phát -> thẻ chia sẻ
+    window.__openTrackRecap = function () {
+        let tr = null;
+        try { const st0 = window.__mcpPlayerApi && window.__mcpPlayerApi.getState && window.__mcpPlayerApi.getState(); tr = st0 && st0.track; } catch (e) {}
+        const meta = tr && extractTrackMeta(tr);
+        if (!meta) { try { window.showToast && showToast(T('Chưa có bài đang phát', 'Nothing is playing'), 'info', 2200); } catch (e) {} return false; }
+        const key = String(meta.k || '').toLowerCase();
+        const evs = getAllEvents().filter(e => String(e.k || '').toLowerCase() === key);
+        if (!evs.length) { try { window.showToast && showToast(T('Bài này chưa có dữ liệu nghe', 'No listening data for this track yet'), 'info', 2500); } catch (e) {} return false; }
+        const totalSec = evs.reduce((a, e) => a + (Number(e.sec) || 0), 0);
+        const times = evs.map(e => e.ts || 0).filter(Boolean);
+        const all = computeStats('all');
+        const rankIdx = all.topSongs.findIndex(x => String(x.id || '').toLowerCase() === key);
+        const fmtD = ts => { const d = new Date(ts); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
+        window.__openRecapCard && window.__openRecapCard({
+            mode: 'track',
+            periodLabel: T('Bài hát', 'Track'),
+            trackName: meta.title || (tr.title || tr.name || ''), trackArtist: meta.artist || tr.artist || '',
+            cover: (tr && tr.cover) || '',
+            totalSec, totalPlays: evs.length,
+            rank: rankIdx >= 0 ? rankIdx + 1 : 0, ranked: all.topSongs.length,
+            firstTs: times.length ? fmtD(Math.min.apply(null, times)) : '', lastTs: times.length ? fmtD(Math.max.apply(null, times)) : ''
+        });
+        return true;
+    };
+
     // Mở thẻ Recap cho khoảng 'month' | 'year' (dùng từ trang Thống kê và từ menu Chia sẻ)
     window.__openListeningRecap = function (range) {
         range = range === 'year' ? 'year' : 'month';
