@@ -1163,6 +1163,12 @@ final class GeminiMcpClient {
         }
 
         @JavascriptInterface
+        public String readTrackMetadataJsonLoc(String nativeId, String loc) {
+            String fid = MainActivity.reconcileId(nativeId, loc);
+            return fid == null ? "" : MainActivity.extractMetadataJsonStatic(appCtx, fid, true);
+        }
+
+        @JavascriptInterface
         public void scanAllDeviceAudio(boolean clearExisting) {
             final int gen = MainActivity.scanGen.incrementAndGet();
             IO_EXEC.execute(() -> {
