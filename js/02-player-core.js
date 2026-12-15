@@ -528,7 +528,8 @@
                 if (e && e.name !== 'AbortError') showToast(tr2('share.failed', 'Không chia sẻ được tệp này') + (window.AndroidBridge ? ' (' + e + ')' : ''), 'error');
             }
         }
-        document.getElementById('share-btn').addEventListener('click', shareCurrentFile);
+        window.__shareCurrentFile = shareCurrentFile;
+        document.getElementById('share-btn').addEventListener('click', () => { if (window.__openShareMenu) window.__openShareMenu(); else shareCurrentFile(); });
         window.showToast = window.showToast || ((m) => showToast(m));
         function tr2(k, f) { try { return (window.__tr && window.__tr(k)) || f; } catch (e) { return f; } }
 

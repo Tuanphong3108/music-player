@@ -597,17 +597,6 @@
             transition: var(--m3-transition), background .2s, border-color .2s;
         }
         body.lyrics-open.has-synced-lyrics:not(.lyric-static) .lyric-offset-bar { display: inline-flex; }
-        .lyric-card-btn {
-            display: none; align-items: center; gap: 6px; height: 38px; padding: 0 14px;
-            border-radius: 999px; background: color-mix(in srgb, var(--md-sys-color-surface-container-high, var(--md-sys-color-surface-variant)) 82%, transparent); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
-            color: var(--md-sys-color-on-surface-variant); border: 1px solid var(--playlist-border);
-            font-family: var(--app-font); font-size: calc(12.5px * var(--font-scale-factor, 1)); font-weight: 700;
-            cursor: pointer; pointer-events: auto; transition: transform .18s var(--mp-spring-spatial), background .18s, color .18s;
-        }
-        body.lyrics-open:has(.lyric-line) .lyric-card-btn { display: inline-flex; }
-        .lyric-card-btn .material-symbols-rounded { font-size: 18px; }
-        .lyric-card-btn:hover { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-        .lyric-card-btn:active { transform: scale(.94); }
         .lyric-offset-bar .lo-btn, .lyric-offset-bar .lo-val {
             border: none; background: transparent; color: var(--md-sys-color-on-surface-variant);
             font-family: var(--app-font); font-size: calc(12.5px * var(--font-scale-factor, 1)); font-weight: 700;
@@ -5616,3 +5605,22 @@ md-dialog [slot="content"] { overscroll-behavior: contain; }
 #rc-overlay .rc-btn.pri { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
 #rc-overlay .rc-btn.sec { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 .mh-recap-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 52px; margin: 4px 0 12px; border: none; border-radius: 26px; background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); font: 700 15px var(--app-font); cursor: pointer; }
+
+/* ===== Menu Chia sẻ (bottom sheet) ===== */
+#sm-overlay { position: fixed; inset: 0; z-index: 99990; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,0); transition: background .22s; }
+#sm-overlay.show { background: rgba(0,0,0,.5); }
+#sm-overlay .sm-sheet { width: min(560px, 100%); padding: 8px 16px calc(20px + var(--sab, env(safe-area-inset-bottom, 0px))); border-radius: 28px 28px 0 0; background: var(--md-sys-color-surface-container-low, var(--md-sys-color-surface)); color: var(--md-sys-color-on-surface); font-family: var(--app-font); transform: translateY(100%); transition: transform .3s var(--mp-spring-spatial, cubic-bezier(.2,0,0,1)); display: flex; flex-direction: column; gap: 4px; }
+#sm-overlay.show .sm-sheet { transform: translateY(0); }
+@media (min-width: 600px) { #sm-overlay { align-items: center; } #sm-overlay .sm-sheet { border-radius: 28px; } }
+#sm-overlay .sm-grab { width: 32px; height: 4px; border-radius: 2px; background: var(--md-sys-color-outline-variant); margin: 4px auto 8px; }
+#sm-overlay h2 { margin: 0 8px 8px; font-size: 22px; font-weight: 700; }
+#sm-overlay .sm-item { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 10px 16px; border: none; border-radius: 20px; background: var(--md-sys-color-surface-container); color: inherit; text-align: left; cursor: pointer; font-family: inherit; transition: transform .16s, background .16s; }
+#sm-overlay .sm-item:first-of-type { border-radius: 24px 24px 8px 8px; }
+#sm-overlay .sm-item:last-of-type { border-radius: 8px 8px 24px 24px; }
+#sm-overlay .sm-item:not(:first-of-type):not(:last-of-type) { border-radius: 8px; }
+#sm-overlay .sm-item:active:not(:disabled) { transform: scale(.98); }
+#sm-overlay .sm-item:disabled { opacity: .5; cursor: default; }
+#sm-overlay .sm-ic { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 16px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-size: 26px; }
+#sm-overlay .sm-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#sm-overlay .sm-tx b { font-size: 16px; font-weight: 700; }
+#sm-overlay .sm-tx small { font-size: 13px; opacity: .72; }

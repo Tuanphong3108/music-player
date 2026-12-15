@@ -458,11 +458,6 @@
         await window.__exportImage.share(blob, safeFileName(currentTrackRef), (currentTrackRef && (currentTrackRef.name || currentTrackRef.title)) || 'Lyric Card');
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        ['lyric-card-btn', 'm-lyric-card'].forEach(id => {
-            const btn = document.getElementById(id);
-            if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); openModal(); });
-        });
-    });
     window.__openLyricCard = openModal;
+    window.__closeLyricCard = function () { const m = document.getElementById('lyric-card-modal'); if (m && m.classList.contains('show')) { closeModal(); return true; } return false; };
 })();

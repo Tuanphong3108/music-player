@@ -1674,6 +1674,29 @@
         });
     }
 
+    // Mở thẻ Recap cho khoảng 'month' | 'year' (dùng từ trang Thống kê và từ menu Chia sẻ)
+    window.__openListeningRecap = function (range) {
+        range = range === 'year' ? 'year' : 'month';
+        const st = computeStats(range);
+        if (!st.totalPlays) { try { window.showToast && showToast(T('Chưa có dữ liệu nghe nhạc để tạo thẻ', 'No listening data yet'), 'info', 2500); } catch (e) {} return false; }
+        const top = st.topSongs[0];
+        let cover = '';
+        try {
+            if (top) {
+                const tr = getPool().find(x => { const m = extractTrackMeta(x); return m && m.k === top.id; });
+                cover = (tr && tr.cover) || '';
+            }
+        } catch (e) {}
+        const now = new Date();
+        const periodLabel = range === 'year' ? String(now.getFullYear()) : T('Tháng ', 'Month ') + (now.getMonth() + 1) + '/' + now.getFullYear();
+        const pick = (arr) => arr[0] ? { name: arr[0].name, sub: arr[0].sub || '', sec: arr[0].sec, plays: arr[0].plays } : null;
+        window.__openRecapCard && window.__openRecapCard({
+            periodLabel, totalSec: st.totalSec, totalPlays: st.totalPlays, cover,
+            topSong: pick(st.topSongs), topArtist: pick(st.topArtists), topGenre: pick(st.topGenres)
+        });
+        return true;
+    };
+
     function renderListeningStats(host) {
         const st = computeStats(statsRange);
         const ranges = [
@@ -1929,25 +1952,7 @@
             </div>
         </div>`;
 
-        host.querySelector('#mh-st-recap')?.addEventListener('click', () => {
-            const top = st.topSongs[0];
-            let cover = '';
-            try {
-                if (top) {
-                    const tr = getPool().find(x => { const m = extractTrackMeta(x); return m && m.k === top.id; });
-                    cover = (tr && tr.cover) || '';
-                }
-            } catch (e) {}
-            const now = new Date();
-            const periodLabel = statsRange === 'year'
-                ? String(now.getFullYear())
-                : T('Tháng ', 'Month ') + (now.getMonth() + 1) + '/' + now.getFullYear();
-            const pick = (arr) => arr[0] ? { name: arr[0].name, sub: arr[0].sub || '', sec: arr[0].sec, plays: arr[0].plays } : null;
-            window.__openRecapCard && window.__openRecapCard({
-                periodLabel, totalSec: st.totalSec, totalPlays: st.totalPlays, cover,
-                topSong: pick(st.topSongs), topArtist: pick(st.topArtists), topGenre: pick(st.topGenres)
-            });
-        });
+        host.querySelector('#mh-st-recap')?.addEventListener('click', () => window.__openListeningRecap && window.__openListeningRecap(statsRange));
         host.querySelector('#mh-st-back')?.addEventListener('click', () => closeSubpage());
         host.querySelector('#mh-st-refresh')?.addEventListener('click', () => {
             try { syncNativeListeningLog(true); } catch (e) {}

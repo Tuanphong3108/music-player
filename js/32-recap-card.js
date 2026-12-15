@@ -156,4 +156,6 @@
         render();
     }
     window.__openRecapCard = open;
+    window.__closeRecapCard = function () { if (document.getElementById('rc-overlay')) { close(); return true; } return false; };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && window.__closeRecapCard()) e.stopPropagation(); }, true);
 })();

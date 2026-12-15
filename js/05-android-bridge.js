@@ -292,6 +292,7 @@
                         const r = el.getBoundingClientRect();
                         return r.width > 0 && r.height > 0;
                     };
+                    if (window.__closeShareLayers && window.__closeShareLayers()) return true;
                     const shareSheet = document.getElementById('share-sheet');
                     if (shareSheet && (shareSheet.classList.contains('open') || shareSheet.classList.contains('show'))) {
                         // Sheet lỗi của picker (có nút "I understand"): Back = bấm nút đó

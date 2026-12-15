@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Nút Chia sẻ giờ mở bảng chọn: Chia sẻ tệp này, Chia sẻ thống kê nghe nhạc (Recap), Chia sẻ Lyric Card. Bỏ nút Lyric Card riêng; nút Back của Android đóng được Recap, Lyric Card và bảng chia sẻ.",
+      "icon": "share"
+    },
+    {
       "content": "Sửa nút Tải PNG và Chia sẻ của Lyric Card / Recap trên Android; icon nốt nhạc trong Recap dùng Material Symbols Rounded.",
       "icon": "download"
     },
@@ -343,6 +347,10 @@
     }
   ],
   "en": [
+    {
+      "content": "The Share button now opens a sheet: Share this file, Share listening stats (Recap), Share Lyric Card. Removed the standalone Lyric Card button; Android Back now closes Recap, Lyric Card and the share sheet.",
+      "icon": "share"
+    },
     {
       "content": "Fixed Save PNG and Share on Lyric Card / Recap on Android; Recap's music note now uses Material Symbols Rounded.",
       "icon": "download"
