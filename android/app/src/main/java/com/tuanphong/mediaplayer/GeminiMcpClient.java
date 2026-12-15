@@ -451,32 +451,45 @@ final class GeminiMcpClient {
             JSONObject args = msg.optJSONObject("args");
             if (args == null) args = new JSONObject();
 
-            // 1. Điều khiển phát nhạc qua NativeAudio nếu đang active (chạy được cả khi tắt màn hình)
-            if ("media_control".equals(tool) && NativeAudio.active()) {
+            // 1. Điều khiển phát nhạc & thư viện trực tiếp qua NativeAudio / MediaStore (chạy được cả khi app ở nền / tắt màn hình, không cần chờ WebView)
+            MainActivity act = MainActivity.instance;
+            boolean actForeground = act != null && !act.isFinishing() && !act.isDestroyed() && !act.isInBackgroundForMedia();
+
+            if ("media_control".equals(tool) && (NativeAudio.active() || !actForeground)) {
                 JSONObject res = handleNativeMediaControl(args);
-                sendCommandResult(cmdId, true, res, null);
-                return;
+                if (res != null) {
+                    sendCommandResult(cmdId, true, res, null);
+                    return;
+                }
             }
-            if ("get_app_state".equals(tool) && MainActivity.instance == null && NativeAudio.active()) {
+            if ("get_app_state".equals(tool) && !actForeground && NativeAudio.active()) {
                 JSONObject state = new JSONObject();
                 state.put("native", NativeAudio.snapshot("mcp"));
                 try { state.put("queue", new JSONObject(NativeAudio.queueStateJson())); } catch (Throwable ignored) {}
                 sendCommandResult(cmdId, true, new JSONObject().put("ok", true).put("state", state), null);
                 return;
             }
+            if (!actForeground) {
+                JSONObject nativeRes = tryHandleBackgroundToolNatively(tool, args);
+                if (nativeRes != null) {
+                    boolean ok = nativeRes.optBoolean("ok", true);
+                    sendCommandResult(cmdId, ok, nativeRes, ok ? null : nativeRes.optString("error", "Command failed"));
+                    return;
+                }
+            }
 
-            // 2. Chuyển tiếp vào WebView (MainActivity nếu đang mở, hoặc Headless WebView nền nếu app chưa mở UI)
-            MainActivity act = MainActivity.instance;
+            // 2. Chuyển tiếp vào WebView (MainActivity nếu đang mở trên màn hình, hoặc Headless WebView nền)
             pendingUiCmds.put(cmdId, Boolean.TRUE);
             final String fArgs = args.toString();
-            if (act != null && !act.isFinishing() && !act.isDestroyed()) {
+            if (actForeground) {
                 UI.post(() -> act.dispatchGeminiMcpUi(cmdId, tool, fArgs));
-                // Watchdog: trang của MainActivity có thể bị kẹt/đơ -> sau 9s chưa có kết quả thì chuyển sang WebView nền
+                // Watchdog: trang của MainActivity có thể bị kẹt/đơ -> sau 4s chưa có kết quả thì chuyển sang WebView nền
                 UI.postDelayed(() -> {
                     if (pendingUiCmds.containsKey(cmdId)) ensureHeadlessAndDispatch(cmdId, tool, fArgs, true);
-                }, 9000L);
+                }, 4000L);
             } else {
-                UI.post(() -> ensureHeadlessAndDispatch(cmdId, tool, fArgs));
+                // MainActivity đang ở nền hoặc đã đóng -> đi thẳng sang Headless WebView, không chờ watchdog vô ích
+                UI.post(() -> ensureHeadlessAndDispatch(cmdId, tool, fArgs, true));
             }
         } catch (Throwable e) {
             // ignore malformed
@@ -485,6 +498,19 @@ final class GeminiMcpClient {
 
     private JSONObject handleNativeMediaControl(JSONObject args) throws Exception {
         String action = args.optString("action", "").toLowerCase(java.util.Locale.ROOT);
+        if (!NativeAudio.active()) {
+            if ("play".equals(action) || "toggle".equals(action)) {
+                if (NativeAudio.resumeFromSaved(appCtx)) {
+                    JSONObject out = new JSONObject();
+                    out.put("ok", true);
+                    out.put("action", action);
+                    out.put("resumed", true);
+                    out.put("native", NativeAudio.snapshot("mcp"));
+                    return out;
+                }
+            }
+            return null;
+        }
         switch (action) {
             case "play": NativeAudio.play(); break;
             case "pause": NativeAudio.pause(); break;
@@ -494,17 +520,410 @@ final class GeminiMcpClient {
             case "previous": NativeAudio.previous(); break;
             case "seek": NativeAudio.seek(Math.max(0L, args.optLong("position_ms", 0L))); break;
             case "shuffle": NativeAudio.post(() -> NativeAudio.setShuffleEnabled(!NativeAudio.isShuffleEnabled())); break;
+            case "repeat": NativeAudio.setRepeat((NativeAudio.getRepeat() + 1) % 3); break;
             default:
-                MainActivity act = MainActivity.instance;
-                if (act != null) {
-                    throw new IllegalStateException("Fallback to UI");
-                }
+                return null;
         }
         JSONObject out = new JSONObject();
         out.put("ok", true);
         out.put("action", action);
         out.put("native", NativeAudio.snapshot("mcp"));
         return out;
+    }
+
+    private static String normSearch(String s) {
+        if (s == null) return "";
+        String t = s.trim().toLowerCase(java.util.Locale.ROOT).replace('đ', 'd');
+        String nfd = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD);
+        return nfd.replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
+    }
+
+    private static boolean isExcludedPath(String parentDir, java.util.Set<String> excluded) {
+        if (excluded == null || excluded.isEmpty() || parentDir == null || parentDir.isEmpty()) return false;
+        String norm = parentDir;
+        while (norm.length() > 1 && norm.endsWith("/")) norm = norm.substring(0, norm.length() - 1);
+        for (String ex : excluded) {
+            if (ex != null && !ex.isEmpty() && (norm.equalsIgnoreCase(ex) || norm.toLowerCase(java.util.Locale.ROOT).startsWith(ex.toLowerCase(java.util.Locale.ROOT) + "/"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isSystemSoundPath(String path) {
+        if (path == null || path.isEmpty()) return false;
+        String norm = path.replace('\\', '/').toLowerCase(java.util.Locale.ROOT);
+        return norm.contains("/notifications/")
+                || norm.contains("/ringtones/")
+                || norm.contains("/alarms/")
+                || norm.contains("/media/audio/notifications/")
+                || norm.contains("/media/audio/ringtones/")
+                || norm.contains("/media/audio/alarms/")
+                || norm.contains("/media/audio/ui/")
+                || norm.startsWith("/system/media/audio/")
+                || norm.startsWith("/product/media/audio/")
+                || norm.startsWith("/system_ext/media/audio/");
+    }
+
+    private List<JSONObject> queryDeviceTracks() {
+        List<JSONObject> list = new ArrayList<>();
+        SharedPreferences appSp = appCtx.getSharedPreferences("app", Context.MODE_PRIVATE);
+        int minDurSec = Math.max(0, appSp.getInt("min_duration_sec", 0));
+        long minDurMs = minDurSec * 1000L;
+        java.util.Set<String> excluded = appSp.getStringSet("excluded_dirs", null);
+
+        Uri audioUri = android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+        String[] proj = new String[]{
+                android.provider.MediaStore.Audio.Media._ID,
+                android.provider.MediaStore.Audio.Media.DATA,
+                android.provider.MediaStore.Audio.Media.DISPLAY_NAME,
+                android.provider.MediaStore.Audio.Media.TITLE,
+                android.provider.MediaStore.Audio.Media.ARTIST,
+                android.provider.MediaStore.Audio.Media.ALBUM,
+                android.provider.MediaStore.Audio.Media.DURATION,
+                android.provider.MediaStore.Audio.Media.IS_MUSIC,
+                android.provider.MediaStore.Audio.Media.IS_NOTIFICATION,
+                android.provider.MediaStore.Audio.Media.IS_RINGTONE,
+                android.provider.MediaStore.Audio.Media.IS_ALARM
+        };
+        try (Cursor c = appCtx.getContentResolver().query(
+                audioUri, proj, android.provider.MediaStore.Audio.Media.DATA + " IS NOT NULL",
+                null, android.provider.MediaStore.Audio.Media.DATE_ADDED + " DESC")) {
+            if (c == null) return list;
+            int idCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media._ID);
+            int dataCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.DATA);
+            int dispCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.DISPLAY_NAME);
+            int titleCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.TITLE);
+            int artCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.ARTIST);
+            int albCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.ALBUM);
+            int durCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.DURATION);
+            int isMusicCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.IS_MUSIC);
+            int isNotifCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.IS_NOTIFICATION);
+            int isRingCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.IS_RINGTONE);
+            int isAlarmCol = c.getColumnIndex(android.provider.MediaStore.Audio.Media.IS_ALARM);
+            while (c.moveToNext()) {
+                long aid = idCol >= 0 ? c.getLong(idCol) : -1L;
+                String path = dataCol >= 0 ? c.getString(dataCol) : null;
+                if (path == null || path.isEmpty()) continue;
+                File f = new File(path);
+                if (!f.exists() || f.length() <= 0) continue;
+                String parent = f.getParent();
+                if (parent != null && parent.contains("/.")) continue;
+                if (isExcludedPath(parent, excluded)) continue;
+                if (isSystemSoundPath(path)) continue;
+
+                String disp = dispCol >= 0 ? c.getString(dispCol) : f.getName();
+                if (disp == null || disp.isEmpty()) disp = f.getName();
+                String ln = disp.toLowerCase(java.util.Locale.ROOT);
+                if (ln.endsWith(".mp4") || ln.endsWith(".m4v") || ln.endsWith(".webm")
+                        || ln.endsWith(".mkv") || ln.endsWith(".mov") || ln.endsWith(".ogv")
+                        || ln.endsWith(".3gp") || ln.endsWith(".avi")) continue;
+
+                boolean isMusic = isMusicCol < 0 || c.getInt(isMusicCol) != 0;
+                boolean isSys = (isNotifCol >= 0 && c.getInt(isNotifCol) != 0)
+                        || (isRingCol >= 0 && c.getInt(isRingCol) != 0)
+                        || (isAlarmCol >= 0 && c.getInt(isAlarmCol) != 0);
+                if (isSys && !isMusic) continue;
+
+                long durMs = durCol >= 0 ? c.getLong(durCol) : 0L;
+                if (minDurMs > 0 && durMs > 0 && durMs < minDurMs) continue;
+
+                String mTitle = titleCol >= 0 ? c.getString(titleCol) : "";
+                String mArtist = artCol >= 0 ? c.getString(artCol) : "";
+                String mAlbum = albCol >= 0 ? c.getString(albCol) : "";
+                if (mArtist == null || "<unknown>".equalsIgnoreCase(mArtist.trim())) mArtist = "";
+                if (mAlbum == null || "<unknown>".equalsIgnoreCase(mAlbum.trim())) mAlbum = "";
+                String displayTitle = (mTitle != null && !mTitle.trim().isEmpty()) ? mTitle.trim() : disp.replaceFirst("\\.[^.]+$", "");
+
+                JSONObject o = new JSONObject();
+                o.put("aid", aid);
+                o.put("path", path);
+                o.put("key", path.toLowerCase(java.util.Locale.ROOT));
+                o.put("name", disp);
+                o.put("title", displayTitle);
+                o.put("artist", mArtist.trim());
+                o.put("album", mAlbum.trim());
+                o.put("duration", durMs / 1000.0);
+                list.add(o);
+            }
+        } catch (Throwable ignored) {}
+        return list;
+    }
+
+    private String ensureServedTrack(JSONObject track) {
+        String path = track.optString("path", "");
+        long aid = track.optLong("aid", -1L);
+        String fid = MainActivity.idForLocation(path);
+        if (fid != null && MainActivity.resolveServed(fid) != null) return fid;
+        Uri u = aid >= 0
+                ? android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, aid)
+                : Uri.fromFile(new File(path));
+        fid = String.valueOf(MainActivity.nextId.getAndIncrement());
+        MainActivity.served.put(fid, u);
+        MainActivity.servedLocations.put(fid, path);
+        return fid;
+    }
+
+    private JSONObject findTrackInLibrary(List<JSONObject> pool, JSONObject args) {
+        String key = args.optString("key", "").trim().toLowerCase(java.util.Locale.ROOT);
+        if (!key.isEmpty()) {
+            for (int i = 0; i < pool.size(); i++) {
+                JSONObject t = pool.get(i);
+                if (key.equals(t.optString("key", ""))) {
+                    try { t.put("index", i); } catch (Throwable ignored) {}
+                    return t;
+                }
+            }
+        }
+        String query = args.optString("query", "").trim();
+        if (!query.isEmpty()) {
+            String q = normSearch(query);
+            JSONObject partial = null;
+            for (int i = 0; i < pool.size(); i++) {
+                JSONObject t = pool.get(i);
+                String title = normSearch(t.optString("title", ""));
+                String name = normSearch(t.optString("name", ""));
+                String artist = normSearch(t.optString("artist", ""));
+                String album = normSearch(t.optString("album", ""));
+                String full = (title + " " + artist + " " + album).trim();
+                if (title.equals(q) || name.equals(q) || full.equals(q)) {
+                    try { t.put("index", i); } catch (Throwable ignored) {}
+                    return t;
+                }
+                if (partial == null && (title.contains(q) || name.contains(q) || artist.contains(q) || album.contains(q) || full.contains(q))) {
+                    try { t.put("index", i); } catch (Throwable ignored) {}
+                    partial = t;
+                }
+            }
+            if (partial != null) return partial;
+        }
+        if (args.has("index") && !args.isNull("index")) {
+            int idx = args.optInt("index", -1);
+            if (idx >= 0 && idx < pool.size()) {
+                JSONObject t = pool.get(idx);
+                try { t.put("index", idx); } catch (Throwable ignored) {}
+                return t;
+            }
+        }
+        return null;
+    }
+
+    private JSONObject tryHandleBackgroundToolNatively(String tool, JSONObject args) {
+        try {
+            switch (tool) {
+                case "get_library_tracks": {
+                    List<JSONObject> pool = queryDeviceTracks();
+                    String q = normSearch(args.optString("query", ""));
+                    String qArtist = normSearch(args.optString("artist", ""));
+                    String qAlbum = normSearch(args.optString("album", ""));
+                    List<JSONObject> matched = new ArrayList<>();
+                    for (int i = 0; i < pool.size(); i++) {
+                        JSONObject t = pool.get(i);
+                        String title = normSearch(t.optString("title", ""));
+                        String name = normSearch(t.optString("name", ""));
+                        String artist = normSearch(t.optString("artist", ""));
+                        String album = normSearch(t.optString("album", ""));
+                        if (!q.isEmpty() && !title.contains(q) && !name.contains(q) && !artist.contains(q) && !album.contains(q)) continue;
+                        if (!qArtist.isEmpty() && !artist.contains(qArtist)) continue;
+                        if (!qAlbum.isEmpty() && !album.contains(qAlbum)) continue;
+                        JSONObject item = new JSONObject();
+                        item.put("index", i);
+                        item.put("key", t.optString("key", ""));
+                        item.put("title", t.optString("title", ""));
+                        item.put("artist", t.optString("artist", ""));
+                        item.put("album", t.optString("album", ""));
+                        item.put("duration", t.optDouble("duration", 0));
+                        matched.add(item);
+                    }
+                    int offset = Math.max(0, args.optInt("offset", 0));
+                    int limit = Math.max(1, Math.min(150, args.optInt("limit", 50)));
+                    JSONArray arr = new JSONArray();
+                    for (int i = offset; i < Math.min(matched.size(), offset + limit); i++) {
+                        arr.put(matched.get(i));
+                    }
+                    JSONObject out = new JSONObject();
+                    out.put("ok", true);
+                    out.put("total", matched.size());
+                    out.put("offset", offset);
+                    out.put("limit", limit);
+                    out.put("tracks", arr);
+                    return out;
+                }
+                case "set_playback_modes": {
+                    if (args.has("shuffle") && !args.isNull("shuffle")) {
+                        final boolean sh = args.optBoolean("shuffle", false);
+                        NativeAudio.post(() -> NativeAudio.setShuffleEnabled(sh));
+                    }
+                    if (args.has("repeat") && !args.isNull("repeat")) {
+                        Object repObj = args.opt("repeat");
+                        int mode = 0;
+                        if (repObj instanceof Number) {
+                            mode = ((Number) repObj).intValue();
+                        } else {
+                            String rs = String.valueOf(repObj).trim().toLowerCase(java.util.Locale.ROOT);
+                            if ("one".equals(rs) || "2".equals(rs)) mode = 2;
+                            else if ("all".equals(rs) || "1".equals(rs)) mode = 1;
+                        }
+                        NativeAudio.setRepeat(mode);
+                    }
+                    if (args.optBoolean("cancelSleep", false)) {
+                        NativeAudio.post(() -> NativeAudio.setSleep(0L, 0));
+                    } else if (args.optInt("sleepMinutes", 0) > 0) {
+                        final long endAt = System.currentTimeMillis() + args.optInt("sleepMinutes", 0) * 60000L;
+                        NativeAudio.post(() -> NativeAudio.setSleep(endAt, 0));
+                    } else if (args.optInt("sleepTracks", 0) > 0) {
+                        final int tr = args.optInt("sleepTracks", 0);
+                        NativeAudio.post(() -> NativeAudio.setSleep(0L, tr));
+                    }
+                    JSONObject state = new JSONObject();
+                    state.put("native", NativeAudio.snapshot("mcp"));
+                    return new JSONObject().put("ok", true).put("state", state);
+                }
+                case "get_queue": {
+                    String qRaw = NativeAudio.active() ? NativeAudio.queueStateJson() : NativeAudio.persistedQueueJson(appCtx);
+                    JSONObject q = new JSONObject(qRaw == null || qRaw.isEmpty() ? "{}" : qRaw);
+                    JSONArray ids = q.optJSONArray("ids");
+                    JSONArray locs = q.optJSONArray("locations");
+                    int total = ids == null ? 0 : ids.length();
+                    int offset = Math.max(0, args.optInt("offset", 0));
+                    int limit = Math.max(1, Math.min(150, args.optInt("limit", 50)));
+                    String curId = q.optString("curId", "");
+                    int curIdx = -1;
+                    JSONArray items = new JSONArray();
+                    if (ids != null) {
+                        for (int i = 0; i < total; i++) {
+                            if (!curId.isEmpty() && curId.equals(ids.optString(i, ""))) curIdx = i;
+                        }
+                        for (int i = offset; i < Math.min(total, offset + limit); i++) {
+                            String loc = locs == null ? "" : locs.optString(i, "");
+                            String nm = loc.isEmpty() ? "" : new File(loc).getName().replaceFirst("\\.[^.]+$", "");
+                            JSONObject it = new JSONObject();
+                            it.put("index", i);
+                            it.put("nativeId", ids.optString(i, ""));
+                            it.put("key", loc.toLowerCase(java.util.Locale.ROOT));
+                            it.put("title", nm);
+                            items.put(it);
+                        }
+                    }
+                    JSONObject out = new JSONObject();
+                    out.put("ok", true);
+                    out.put("total", total);
+                    out.put("currentIndex", curIdx);
+                    out.put("shuffle", q.optBoolean("shuffle", false));
+                    out.put("repeat", q.optInt("repeat", 0));
+                    out.put("offset", offset);
+                    out.put("limit", limit);
+                    out.put("items", items);
+                    return out;
+                }
+                case "play_queue_item": {
+                    if (!NativeAudio.active()) return null;
+                    JSONObject q = new JSONObject(NativeAudio.queueStateJson());
+                    JSONArray ids = q.optJSONArray("ids");
+                    JSONArray locs = q.optJSONArray("locations");
+                    int total = ids == null ? 0 : ids.length();
+                    if (total == 0) return new JSONObject().put("ok", false).put("error", "Queue is empty");
+                    int targetIdx = -1;
+                    if (args.has("index") && !args.isNull("index")) {
+                        targetIdx = args.optInt("index", -1);
+                    } else if (!args.optString("key", "").isEmpty() && locs != null) {
+                        String k = args.optString("key", "").toLowerCase(java.util.Locale.ROOT);
+                        for (int i = 0; i < total; i++) {
+                            if (k.equals(locs.optString(i, "").toLowerCase(java.util.Locale.ROOT))) { targetIdx = i; break; }
+                        }
+                    } else if (!args.optString("query", "").isEmpty() && locs != null) {
+                        String nq = normSearch(args.optString("query", ""));
+                        for (int i = 0; i < total; i++) {
+                            String nm = normSearch(new File(locs.optString(i, "")).getName());
+                            if (nm.contains(nq)) { targetIdx = i; break; }
+                        }
+                    }
+                    if (targetIdx < 0 || targetIdx >= total || !NativeAudio.playQueueIndex(appCtx, targetIdx)) {
+                        return new JSONObject().put("ok", false).put("error", "Track not found in current queue");
+                    }
+                    JSONObject state = new JSONObject();
+                    state.put("native", NativeAudio.snapshot("mcp"));
+                    return new JSONObject().put("ok", true).put("source", "queue").put("index", targetIdx).put("state", state);
+                }
+                case "play_track": {
+                    if (args.optBoolean("liked", false)
+                            || !args.optString("playlistId", "").isEmpty()
+                            || !args.optString("playlistName", "").isEmpty()) {
+                        return null;
+                    }
+                    if (args.has("shuffle") && !args.isNull("shuffle")) {
+                        final boolean sh = args.optBoolean("shuffle", false);
+                        NativeAudio.post(() -> NativeAudio.setShuffleEnabled(sh));
+                    }
+                    if ((args.has("queueIndex") || args.optBoolean("inQueue", false)) && NativeAudio.active()) {
+                        int qi = args.has("queueIndex") ? args.optInt("queueIndex", -1) : args.optInt("index", -1);
+                        if (qi >= 0 && NativeAudio.playQueueIndex(appCtx, qi)) {
+                            JSONObject state = new JSONObject();
+                            state.put("native", NativeAudio.snapshot("mcp"));
+                            return new JSONObject().put("ok", true).put("source", "queue").put("index", qi).put("state", state);
+                        }
+                        return null;
+                    }
+                    List<JSONObject> pool = queryDeviceTracks();
+                    JSONObject found = findTrackInLibrary(pool, args);
+                    if (found == null) {
+                        return new JSONObject().put("ok", false).put("error", "Track not found in library");
+                    }
+                    String fid = ensureServedTrack(found);
+                    String title = found.optString("title", found.optString("name", ""));
+                    String artist = found.optString("artist", "");
+                    String path = found.optString("path", "");
+
+                    boolean reusedQueue = false;
+                    if (NativeAudio.active()) {
+                        try {
+                            JSONObject q = new JSONObject(NativeAudio.queueStateJson());
+                            JSONArray locs = q.optJSONArray("locations");
+                            if (locs != null) {
+                                for (int i = 0; i < locs.length(); i++) {
+                                    if (path.equalsIgnoreCase(locs.optString(i, ""))) {
+                                        reusedQueue = true;
+                                        break;
+                                    }
+                                }
+                            }
+                        } catch (Throwable ignored) {}
+                    }
+                    if (!reusedQueue) {
+                        JSONObject qObj = new JSONObject();
+                        qObj.put("ids", new JSONArray().put(fid));
+                        qObj.put("titles", new JSONArray().put(title));
+                        qObj.put("artists", new JSONArray().put(artist));
+                        qObj.put("locations", new JSONArray().put(path));
+                        qObj.put("shuffle", false);
+                        qObj.put("repeat", NativeAudio.getRepeat());
+                        NativeAudio.setQueue(qObj.toString());
+                    }
+                    NativeAudio.load(appCtx, fid, title, artist, 0L, true, 1f, 1f);
+
+                    JSONObject trackOut = new JSONObject();
+                    trackOut.put("index", found.optInt("index", 0));
+                    trackOut.put("key", found.optString("key", ""));
+                    trackOut.put("title", title);
+                    trackOut.put("artist", artist);
+                    trackOut.put("album", found.optString("album", ""));
+                    trackOut.put("duration", found.optDouble("duration", 0));
+                    trackOut.put("nativeId", fid);
+
+                    JSONObject state = new JSONObject();
+                    state.put("native", NativeAudio.snapshot("mcp"));
+                    return new JSONObject()
+                            .put("ok", true)
+                            .put("source", reusedQueue ? "queue" : "library")
+                            .put("track", trackOut)
+                            .put("state", state);
+                }
+                default:
+                    return null;
+            }
+        } catch (Throwable e) {
+            return null;
+        }
     }
 
     void postUiResult(String cmdId, String resultJson) {
@@ -610,7 +1029,10 @@ final class GeminiMcpClient {
                 ws.setAllowFileAccess(true);
                 ws.setAllowContentAccess(true);
                 ws.setMediaPlaybackRequiresUserGesture(false);
+                ws.setCacheMode(WebSettings.LOAD_DEFAULT);
                 ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+                ws.setUserAgentString(ws.getUserAgentString() + " MediaPlayerApp/1.0");
+                try { headlessWeb.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false); } catch (Throwable ignored) {}
                 headlessWeb.addJavascriptInterface(new HeadlessBridge(), "AndroidBridge");
                 headlessWeb.setWebViewClient(new WebViewClient() {
                     @Override
@@ -731,6 +1153,7 @@ final class GeminiMcpClient {
         @JavascriptInterface public void nativeAudioViz(boolean on) { NativeAudio.setViz(on); }
         @JavascriptInterface public String nativeAudioFft() { return NativeAudio.fftBase64(); }
         @JavascriptInterface public void nativeAudioSetQueue(String json) { NativeAudio.setQueue(json); }
+        @JavascriptInterface public void nativeAudioSetRepeat(final int mode) { NativeAudio.setRepeat(mode); }
         @JavascriptInterface public void nativeAudioSetShuffle(final boolean enabled) { NativeAudio.post(() -> NativeAudio.setShuffleEnabled(enabled)); }
         @JavascriptInterface public boolean nativeAudioGetShuffle() { return NativeAudio.isShuffleEnabled(); }
 
