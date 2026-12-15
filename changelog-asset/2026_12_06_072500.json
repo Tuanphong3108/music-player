@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Thẻ Recap: trong Thống kê nghe nhạc (lọc Tháng/Năm) có nút tạo ảnh tổng kết với 3 kiểu nền, lưu PNG hoặc chia sẻ. Thêm công cụ AI get_library_summary.",
+      "icon": "auto_awesome"
+    },
+    {
       "content": "Hộp thoại (md-dialog) thích ứng điện thoại và máy tính bảng: rộng 280–560dp, lề an toàn, nút bấm 48dp và tự xuống dòng khi chật.",
       "icon": "web_asset"
     },
@@ -335,6 +339,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Recap card: in Listening Stats (Month/Year) you can create a summary image in 3 styles, save as PNG or share. Added the get_library_summary AI tool.",
+      "icon": "auto_awesome"
+    },
     {
       "content": "Dialogs (md-dialog) now adapt to phones and tablets: 280–560dp wide, safe margins, 48dp buttons that wrap when tight.",
       "icon": "web_asset"

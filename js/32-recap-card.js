@@ -1,0 +1,136 @@
+/* Recap Card: thẻ tổng kết nghe nhạc (tháng / năm) dựng bằng <canvas>, lưu PNG hoặc chia sẻ. */
+(function () {
+    'use strict';
+    var W = 1080, H = 1350;
+    var STYLES = [
+        { id: 'accent', vi: 'Màu nhấn', en: 'Accent' },
+        { id: 'dark', vi: 'Tối', en: 'Dark' },
+        { id: 'soft', vi: 'Dịu', en: 'Soft' }
+    ];
+    var data = null, style = 'accent', coverImg = null;
+
+    function isVi() { return (document.documentElement.lang || 'vi').toLowerCase().indexOf('vi') === 0; }
+    function T(vi, en) { return isVi() ? vi : en; }
+    function cssVar(n, fb) { var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || fb; }
+    function appFont() { return cssVar('--app-font', 'sans-serif'); }
+    function fmtDur(sec) {
+        sec = Math.max(0, Math.round(sec || 0));
+        var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+        return h > 0 ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + 'm';
+    }
+    function rr(ctx, x, y, w, h, r) {
+        ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+    function fit(ctx, text, maxW, size, weight) {
+        var s = size;
+        ctx.font = weight + ' ' + s + 'px ' + appFont();
+        while (ctx.measureText(text).width > maxW && s > 22) { s -= 2; ctx.font = weight + ' ' + s + 'px ' + appFont(); }
+        var t = String(text);
+        while (ctx.measureText(t).width > maxW && t.length > 1) t = t.slice(0, -1);
+        return t === String(text) ? t : t.replace(/\s+$/, '') + '…';
+    }
+    function palette(id) {
+        var pri = cssVar('--md-sys-color-primary', '#6750A4'), onPri = cssVar('--md-sys-color-on-primary', '#fff');
+        var ter = cssVar('--md-sys-color-tertiary', '#7D5260');
+        var pc = cssVar('--md-sys-color-primary-container', '#EADDFF'), onPc = cssVar('--md-sys-color-on-primary-container', '#21005D');
+        if (id === 'dark') return { bg1: '#141218', bg2: '#1d1b22', fg: '#F5EFF7', sub: 'rgba(245,239,247,.66)', chip: 'rgba(255,255,255,.09)', accent: pri };
+        if (id === 'soft') return { bg1: pc, bg2: pc, fg: onPc, sub: onPc + 'B3', chip: 'rgba(255,255,255,.45)', accent: pri };
+        return { bg1: pri, bg2: ter, fg: onPri, sub: onPri + 'CC', chip: 'rgba(255,255,255,.18)', accent: onPri };
+    }
+
+    function draw(canvas) {
+        var ctx = canvas.getContext('2d'), P = palette(style), d = data, F = appFont();
+        canvas.width = W; canvas.height = H;
+        var g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, P.bg1); g.addColorStop(1, P.bg2);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        // hình trang trí mờ
+        ctx.save(); ctx.globalAlpha = .12; ctx.fillStyle = P.fg;
+        ctx.beginPath(); ctx.arc(W - 90, 150, 300, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(60, H - 120, 220, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+
+        ctx.fillStyle = P.sub; ctx.font = '700 38px ' + F; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(T('NGHE NHẠC', 'LISTENING') + ' · ' + d.periodLabel.toUpperCase(), 80, 120);
+        ctx.fillStyle = P.fg; ctx.font = '800 92px ' + F; ctx.fillText('Recap', 80, 220);
+
+        // thời gian nghe
+        rr(ctx, 80, 270, W - 160, 230, 56); ctx.fillStyle = P.chip; ctx.fill();
+        ctx.fillStyle = P.sub; ctx.font = '600 34px ' + F; ctx.fillText(T('Tổng thời gian nghe', 'Total listening time'), 124, 336);
+        ctx.fillStyle = P.fg; ctx.font = '800 120px ' + F; ctx.fillText(fmtDur(d.totalSec), 124, 458);
+        ctx.fillStyle = P.sub; ctx.font = '600 34px ' + F; ctx.textAlign = 'right';
+        ctx.fillText(d.totalPlays + ' ' + T('lượt phát', 'plays'), W - 124, 458); ctx.textAlign = 'left';
+
+        // top bài hát
+        rr(ctx, 80, 530, W - 160, 380, 56); ctx.fillStyle = P.chip; ctx.fill();
+        var cs = 260, cx = 124, cy = 590;
+        ctx.save(); rr(ctx, cx, cy, cs, cs, 40); ctx.clip();
+        if (coverImg) ctx.drawImage(coverImg, cx, cy, cs, cs);
+        else { ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(cx, cy, cs, cs); ctx.fillStyle = P.fg; ctx.font = '700 120px ' + F; ctx.textAlign = 'center'; ctx.fillText('♪', cx + cs / 2, cy + cs / 2 + 40); ctx.textAlign = 'left'; }
+        ctx.restore();
+        var tx = cx + cs + 44, tw = W - 124 - tx;
+        ctx.fillStyle = P.sub; ctx.font = '700 32px ' + F; ctx.fillText(T('BÀI HÁT SỐ 1', 'TOP SONG'), tx, 650);
+        ctx.fillStyle = P.fg; ctx.fillText(fit(ctx, d.topSong ? d.topSong.name : '—', tw, 52, 800), tx, 724);
+        ctx.fillStyle = P.sub; ctx.fillText(fit(ctx, d.topSong ? d.topSong.sub : '', tw, 36, 600), tx, 780);
+        ctx.font = '700 32px ' + F; ctx.fillStyle = P.fg;
+        ctx.fillText(d.topSong ? d.topSong.plays + ' ' + T('lượt', 'plays') + ' · ' + fmtDur(d.topSong.sec) : '', tx, 850);
+
+        // nghệ sĩ + thể loại
+        var bw = (W - 160 - 24) / 2;
+        [[T('NGHỆ SĨ SỐ 1', 'TOP ARTIST'), d.topArtist], [T('THỂ LOẠI NHIỀU NHẤT', 'TOP GENRE'), d.topGenre]].forEach(function (it, i) {
+            var x = 80 + i * (bw + 24);
+            rr(ctx, x, 940, bw, 250, 56); ctx.fillStyle = P.chip; ctx.fill();
+            ctx.fillStyle = P.sub; ctx.font = '700 28px ' + F; ctx.fillText(it[0], x + 40, 1004);
+            ctx.fillStyle = P.fg; ctx.fillText(fit(ctx, it[1] ? it[1].name : '—', bw - 80, 48, 800), x + 40, 1084);
+            ctx.fillStyle = P.sub; ctx.font = '600 32px ' + F; ctx.fillText(it[1] ? fmtDur(it[1].sec) : '', x + 40, 1146);
+        });
+        ctx.fillStyle = P.sub; ctx.font = '600 30px ' + F; ctx.textAlign = 'center';
+        ctx.fillText('Media Player', W / 2, H - 70); ctx.textAlign = 'left';
+    }
+
+    function loadCover(url) {
+        return new Promise(function (res) {
+            if (!url) return res(null);
+            var im = new Image(); im.crossOrigin = 'anonymous';
+            im.onload = function () { res(im); }; im.onerror = function () { res(null); };
+            im.src = url;
+        });
+    }
+    function toBlob(c) { return new Promise(function (r) { c.toBlob(r, 'image/png'); }); }
+    function fname() { return 'recap_' + String(data.periodLabel).replace(/[^\w\-]+/g, '_') + '.png'; }
+    async function save() {
+        var b = await toBlob(document.getElementById('rc-canvas')); if (!b) return;
+        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname();
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        if (typeof showToast === 'function') showToast(T('Đã lưu thẻ Recap!', 'Recap card saved!'), 'download_done', 2200);
+    }
+    async function share() {
+        var b = await toBlob(document.getElementById('rc-canvas')); if (!b) return;
+        var f = new File([b], fname(), { type: 'image/png' });
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [f] }))) {
+            try { await navigator.share({ files: [f], title: 'Recap' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        await save();
+    }
+
+    function close() { var o = document.getElementById('rc-overlay'); if (o) o.remove(); }
+    function render() { var c = document.getElementById('rc-canvas'); if (c) draw(c); document.querySelectorAll('#rc-overlay [data-rc-style]').forEach(function (b) { b.classList.toggle('on', b.dataset.rcStyle === style); }); }
+
+    async function open(payload) {
+        data = payload; coverImg = await loadCover(payload.cover); close();
+        var o = document.createElement('div'); o.id = 'rc-overlay';
+        o.innerHTML = '<div class="rc-sheet" role="dialog" aria-modal="true" aria-label="Recap">' +
+            '<div class="rc-head"><button type="button" class="rc-x" id="rc-close" aria-label="Close"><span class="material-symbols-rounded">close</span></button><h2>' + T('Thẻ Recap', 'Recap card') + '</h2></div>' +
+            '<div class="rc-stage"><canvas id="rc-canvas"></canvas></div>' +
+            '<div class="rc-styles">' + STYLES.map(function (s) { return '<button type="button" class="rc-chip" data-rc-style="' + s.id + '">' + T(s.vi, s.en) + '</button>'; }).join('') + '</div>' +
+            '<div class="rc-actions"><button type="button" class="rc-btn sec" id="rc-save"><span class="material-symbols-rounded">download</span>' + T('Tải PNG', 'Save PNG') + '</button>' +
+            '<button type="button" class="rc-btn pri" id="rc-share"><span class="material-symbols-rounded">share</span>' + T('Chia sẻ', 'Share') + '</button></div></div>';
+        document.body.appendChild(o);
+        o.addEventListener('click', function (e) { if (e.target === o) close(); });
+        o.querySelector('#rc-close').addEventListener('click', close);
+        o.querySelector('#rc-save').addEventListener('click', save);
+        o.querySelector('#rc-share').addEventListener('click', share);
+        o.querySelectorAll('[data-rc-style]').forEach(function (b) { b.addEventListener('click', function () { style = b.dataset.rcStyle; render(); }); });
+        render();
+    }
+    window.__openRecapCard = open;
+})();

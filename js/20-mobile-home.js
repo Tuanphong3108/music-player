@@ -1762,6 +1762,8 @@
                 </div>
             </div>
 
+            ${(statsRange === 'month' || statsRange === 'year') && st.totalPlays > 0 ? `<button type="button" class="mh-recap-btn" id="mh-st-recap"><span class="material-symbols-rounded">auto_awesome</span>${esc(T('Tạo thẻ Recap', 'Create Recap card'))}</button>` : ''}
+
             <div class="mh-sec-head">
                 <h2>${esc(T('Dòng thời gian nghe', 'Listening timeline'))}</h2>
                 <p>${esc(T('Tổng thời lượng nghe trong khoảng thời gian đã chọn. Các cột giúp bạn dễ so sánh thói quen nghe nhạc.', 'Total listening captured in the selected range. Daily bars make week-to-week habits easy to compare.'))}</p>
@@ -1927,6 +1929,25 @@
             </div>
         </div>`;
 
+        host.querySelector('#mh-st-recap')?.addEventListener('click', () => {
+            const top = st.topSongs[0];
+            let cover = '';
+            try {
+                if (top) {
+                    const tr = getPool().find(x => { const m = extractTrackMeta(x); return m && m.k === top.id; });
+                    cover = (tr && tr.cover) || '';
+                }
+            } catch (e) {}
+            const now = new Date();
+            const periodLabel = statsRange === 'year'
+                ? String(now.getFullYear())
+                : T('Tháng ', 'Month ') + (now.getMonth() + 1) + '/' + now.getFullYear();
+            const pick = (arr) => arr[0] ? { name: arr[0].name, sub: arr[0].sub || '', sec: arr[0].sec, plays: arr[0].plays } : null;
+            window.__openRecapCard && window.__openRecapCard({
+                periodLabel, totalSec: st.totalSec, totalPlays: st.totalPlays, cover,
+                topSong: pick(st.topSongs), topArtist: pick(st.topArtists), topGenre: pick(st.topGenres)
+            });
+        });
         host.querySelector('#mh-st-back')?.addEventListener('click', () => closeSubpage());
         host.querySelector('#mh-st-refresh')?.addEventListener('click', () => {
             try { syncNativeListeningLog(true); } catch (e) {}

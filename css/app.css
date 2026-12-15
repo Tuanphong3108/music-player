@@ -5599,3 +5599,20 @@ md-dialog [slot="content"] { overscroll-behavior: contain; }
 @media (min-width: 840px) {
     md-dialog { --md-dialog-headline-size: calc(26px * var(--font-scale-factor, 1)); }
 }
+
+/* ===== Recap Card ===== */
+#rc-overlay { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#rc-overlay .rc-sheet { width: min(480px, 100vw - 24px); max-height: calc(100dvh - 24px); overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 32px; background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface)); color: var(--md-sys-color-on-surface); font-family: var(--app-font); }
+#rc-overlay .rc-head { display: flex; align-items: center; gap: 8px; }
+#rc-overlay .rc-head h2 { margin: 0; font-size: 22px; font-weight: 700; }
+#rc-overlay .rc-x { width: 48px; height: 48px; border: none; border-radius: 50%; background: transparent; color: inherit; display: grid; place-items: center; cursor: pointer; }
+#rc-overlay .rc-stage { border-radius: 24px; overflow: hidden; line-height: 0; }
+#rc-overlay canvas { width: 100%; height: auto; display: block; }
+#rc-overlay .rc-styles { display: flex; gap: 8px; flex-wrap: wrap; }
+#rc-overlay .rc-chip { height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--md-sys-color-outline-variant); background: transparent; color: inherit; font: 600 14px var(--app-font); cursor: pointer; }
+#rc-overlay .rc-chip.on { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-color: transparent; }
+#rc-overlay .rc-actions { display: flex; gap: 8px; }
+#rc-overlay .rc-btn { flex: 1; height: 52px; border: none; border-radius: 26px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 15px var(--app-font); cursor: pointer; }
+#rc-overlay .rc-btn.pri { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+#rc-overlay .rc-btn.sec { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.mh-recap-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 52px; margin: 4px 0 12px; border: none; border-radius: 26px; background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); font: 700 15px var(--app-font); cursor: pointer; }
