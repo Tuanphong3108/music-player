@@ -1085,7 +1085,7 @@
                     div.innerHTML = formatLyricLine(l.text);
                 }
                 if (!isStatic) {
-                    div.onclick = () => { audio.currentTime = Math.max(0, l.time - getTrackLyricOffset(track)); audio.play(); };
+                    div.onclick = () => { audio.currentTime = Math.max(0, l.time + getTrackLyricOffset(track)); audio.play(); };
                 }
                 lyricOverlay.appendChild(div);
             });
@@ -1119,7 +1119,7 @@
             const offsetSec = getTrackLyricOffset(track);
             let activeIdx = -1;
             for (let i = 0; i < track.lyrics.length; i++) {
-                if (time >= track.lyrics[i].time - offsetSec - 0.2) activeIdx = i;
+                if (time >= track.lyrics[i].time + offsetSec - 0.2) activeIdx = i;
                 else break;
             }
             
