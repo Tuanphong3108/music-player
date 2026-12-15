@@ -589,6 +589,28 @@
                 }
                 return { ok: true, metadata: meta };
             }
+            case 'get_library_summary': {
+                const pool = await ensureLibraryPool();
+                const type = ['artists', 'albums', 'genres', 'all'].includes(args.type) ? args.type : 'all';
+                const limit = Math.max(1, Math.min(100, Math.trunc(Number(args.limit) || 20)));
+                const tally = (field) => {
+                    const m = new Map();
+                    pool.forEach(t => {
+                        const raw = String(t[field] || '').trim();
+                        if (!raw) return;
+                        const k = raw.toLowerCase();
+                        const e = m.get(k) || { name: raw, trackCount: 0 };
+                        e.trackCount++;
+                        m.set(k, e);
+                    });
+                    return Array.from(m.values()).sort((a, b) => b.trackCount - a.trackCount || a.name.localeCompare(b.name)).slice(0, limit);
+                };
+                const out = { ok: true, totalTracks: pool.length, totalDurationSeconds: Math.round(pool.reduce((a, t) => a + (Number(t.duration) || 0), 0)) };
+                if (type === 'artists' || type === 'all') out.artists = tally('artist');
+                if (type === 'albums' || type === 'all') out.albums = tally('album');
+                if (type === 'genres' || type === 'all') out.genres = tally('genre');
+                return out;
+            }
             case 'get_lyrics': {
                 const pool = await ensureLibraryPool();
                 let found = resolveTrackFromArgs(pool, args);

@@ -2111,6 +2111,26 @@
                 }
             }
         }
+        // Đọc lời của một bài (không áp lên trình phát) cho MCP: theo ưu tiên Cài đặt, rơi về nguồn còn lại
+        window.__readTrackLyricsText = async function (track) {
+            if (!track) return { source: '', text: '' };
+            const { priority } = getLyricsPref();
+            const readLocal = async () => { try { return track.nativeLrcUrl ? (await fetchLocalLrcText(track)) || '' : ''; } catch (e) { return ''; } };
+            const readEmbedded = async () => {
+                if (track._embeddedLyricsRaw) return track._embeddedLyricsRaw;
+                try {
+                    const br = window.AndroidBridge, nid = track.nativeId || track.id, loc = track.nativeLocation || track.location || '';
+                    if (br && nid) {
+                        const raw = (loc && br.readTrackMetadataJsonLoc) ? br.readTrackMetadataJsonLoc(String(nid), String(loc)) : (br.readTrackMetadataJson ? br.readTrackMetadataJson(String(nid)) : '');
+                        if (raw) { const j = JSON.parse(raw); if (j && j.lyrics) return String(j.lyrics); }
+                    }
+                } catch (e) {}
+                return '';
+            };
+            const order = priority === 'local' ? [['lrc', readLocal], ['embedded', readEmbedded]] : [['embedded', readEmbedded], ['lrc', readLocal]];
+            for (const [src, fn] of order) { const t = await fn(); if (t && t.trim()) return { source: src, text: t }; }
+            return { source: '', text: '' };
+        };
         window.__reloadTrackLyricsByPriority = function () {
             const cur = (typeof playlist !== 'undefined' && currentIndex >= 0) ? playlist[currentIndex] : null;
             if (!cur || cur._manualLyrics) return;

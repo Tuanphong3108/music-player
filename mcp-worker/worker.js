@@ -61,6 +61,18 @@ const TOOLS = [
     },
   },
   {
+    name: "get_library_summary",
+    description: "Tóm tắt thư viện nhạc: tổng số bài, tổng thời lượng, và các nghệ sĩ / album / thể loại có nhiều bài nhất (kèm số bài).",
+    annotations: { readOnlyHint: true },
+    inputSchema: {
+      type: "object",
+      properties: {
+        type: { type: "string", enum: ["artists", "albums", "genres", "all"], description: "Nhóm cần tóm tắt (mặc định all)." },
+        limit: { type: "number", description: "Số mục tối đa mỗi nhóm (1-100, mặc định 20)." },
+      },
+    },
+  },
+  {
     name: "play_track",
     description: "Phát một bài hát cụ thể, một playlist, hoặc danh sách bài đã thích trên Media Player Android. Nếu muốn phát bài đang nằm sẵn trong Queue mà không reset Queue, hãy đặt inQueue=true hoặc dùng play_queue_item.",
     inputSchema: {
