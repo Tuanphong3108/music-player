@@ -646,23 +646,26 @@
 
         window.__mcpSettingsApi = {
             get: () => {
+                const isMobile = !!(window.IS_ANDROID_APP || document.documentElement.classList.contains('m-ui'));
                 const uiPct = parseInt(localStorage.getItem('settings_ui_scale'), 10);
                 const fontPct = parseInt(localStorage.getItem('settings_font_scale'), 10);
-                return {
+                const res = {
                     language: localStorage.getItem('settings_language') || 'vi',
                     theme: settings.theme,
                     accent: settings.accent,
                     dynamicAccent: !!settings.dynamicAccent,
                     showMainLyric: !!settings.showMainLyric,
-                    wakeLockEnabled: !!settings.wakeLockEnabled,
                     perfPreset: perfPresetOf(settings.perf),
                     perf: Object.assign({}, settings.perf),
                     uiScale: (uiPct >= 50 && uiPct <= 200) ? uiPct : 100,
                     fontScale: (fontPct >= 50 && fontPct <= 200) ? fontPct : 100
                 };
+                if (!isMobile) res.wakeLockEnabled = !!settings.wakeLockEnabled;
+                return res;
             },
             update: (patch) => {
                 if (!patch || typeof patch !== 'object') return window.__mcpSettingsApi.get();
+                const isMobile = !!(window.IS_ANDROID_APP || document.documentElement.classList.contains('m-ui'));
                 if (patch.language === 'vi' || patch.language === 'en') {
                     settingLanguage.value = patch.language;
                     loadLanguage(patch.language);
