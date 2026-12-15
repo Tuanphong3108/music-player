@@ -98,6 +98,65 @@ public class MediaWidgetProvider extends AppWidgetProvider {
         return context.getSharedPreferences("app", Context.MODE_PRIVATE).contains("widget_accent");
     }
 
+
+    /** Bảng màu M3: lấy theo màu động của hệ thống (Material You, API 31+) khi app chưa đồng bộ màu riêng. */
+    static final class Palette { int bg, primary, secondary, accent, onAccent; }
+
+    static Palette palette(Context context, int fallbackBg) {
+        Palette p = new Palette();
+        if (!hasWidgetColors(context) && Build.VERSION.SDK_INT >= 31) {
+            try {
+                boolean night = (context.getResources().getConfiguration().uiMode
+                        & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+                p.bg = context.getColor(night ? android.R.color.system_neutral1_900 : android.R.color.system_neutral1_50);
+                p.primary = context.getColor(night ? android.R.color.system_neutral1_100 : android.R.color.system_neutral1_900);
+                p.secondary = context.getColor(night ? android.R.color.system_neutral2_200 : android.R.color.system_neutral2_700);
+                p.accent = context.getColor(night ? android.R.color.system_accent1_200 : android.R.color.system_accent1_600);
+                p.onAccent = context.getColor(night ? android.R.color.system_accent1_800 : android.R.color.system_accent1_0);
+                return p;
+            } catch (Throwable ignored) {}
+        }
+        int bg = 0xFF000000 | (fallbackBg & 0x00FFFFFF);
+        double lum = (0.299 * ((bg >> 16) & 255) + 0.587 * ((bg >> 8) & 255) + 0.114 * (bg & 255)) / 255.0;
+        boolean light = lum > 0.62;
+        p.bg = bg;
+        p.primary = light ? 0xFF1C1B1F : 0xFFF5EFF7;
+        p.secondary = light ? 0xFF49454F : 0xFFCAC4D0;
+        p.accent = widgetAccent(context, light ? 0xFF6750A4 : 0xFFD0BCFF);
+        double al = (0.299 * ((p.accent >> 16) & 255) + 0.587 * ((p.accent >> 8) & 255) + 0.114 * (p.accent & 255)) / 255.0;
+        p.onAccent = al > 0.55 ? 0xFF1C1B1F : 0xFFFFFFFF;
+        return p;
+    }
+
+    /** Nền container: tint để giữ góc bo (API 31+), thấp hơn thì màu phẳng. */
+    static void paintContainer(RemoteViews views, int viewId, int color) {
+        if (Build.VERSION.SDK_INT >= 31) {
+            try { views.setColorStateList(viewId, "setBackgroundTintList", android.content.res.ColorStateList.valueOf(color)); return; }
+            catch (Throwable ignored) {}
+        }
+        views.setInt(viewId, "setBackgroundColor", color);
+    }
+
+    /** Nút tonal (nền = màu chữ ở độ mờ ~12%): tint lên drawable trong suốt, API 31+. */
+    static void tonal(RemoteViews views, int viewId, int tint, int icon) {
+        if (Build.VERSION.SDK_INT >= 31) {
+            try { views.setColorStateList(viewId, "setBackgroundTintList", android.content.res.ColorStateList.valueOf(tint)); } catch (Throwable ignored) {}
+        }
+        views.setInt(viewId, "setColorFilter", icon);
+    }
+
+    /** Nút phát kiểu M3 Expressive: đổi hình dạng theo trạng thái (đang phát: vuông bo, tạm dừng: viên thuốc/tròn). */
+    static void stylePlay(Context context, RemoteViews views, int viewId, boolean playing, boolean pill, Palette p) {
+        views.setImageViewResource(viewId, playing ? R.drawable.ic_widget_pause : R.drawable.ic_widget_play);
+        views.setInt(viewId, "setBackgroundResource", pill
+                ? (playing ? R.drawable.widget_pill_play_playing_bg : R.drawable.widget_pill_play_bg)
+                : (playing ? R.drawable.widget_play_btn_playing_bg : R.drawable.widget_play_btn_bg));
+        views.setInt(viewId, "setColorFilter", p.onAccent);
+        if (Build.VERSION.SDK_INT >= 31) {
+            try { views.setColorStateList(viewId, "setBackgroundTintList", android.content.res.ColorStateList.valueOf(p.accent)); } catch (Throwable ignored) {}
+        }
+    }
+
     /** Tô màu nút phát theo accent (API 31+) và chọn màu icon dễ đọc trên nền accent. */
     static void tintPlayButton(Context context, RemoteViews views, int viewId) {
         if (!hasWidgetColors(context)) return;
@@ -322,30 +381,16 @@ public class MediaWidgetProvider extends AppWidgetProvider {
                     : artist);
         }
 
-        views.setImageViewResource(R.id.widget_play,
-                playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
-        tintPlayButton(context, views, R.id.widget_play);
-
-        int bgColor = 0xFF000000 | (theme & 0x00FFFFFF);
-        double lum = (0.299 * ((bgColor >> 16) & 255) + 0.587 * ((bgColor >> 8) & 255) + 0.114 * (bgColor & 255)) / 255.0;
-        boolean lightBg = lum > 0.62;
-        int primaryText = lightBg ? 0xFF1C1B1F : 0xFFF5EFF7;
-        int secondaryText = lightBg ? 0xFF49454F : 0xFFCAC4D0;
-        int accentText = widgetAccent(context, lightBg ? 0xFF6750A4 : 0xFFD0BCFF);
-
-        // API 31+: nhuộm nền bằng tint để giữ góc bo của drawable; thấp hơn thì đổi màu phẳng như trước
-        if (Build.VERSION.SDK_INT >= 31 && variant != V_RESPONSIVE || (Build.VERSION.SDK_INT >= 31 && large)) {
-            try { views.setColorStateList(R.id.widget_root, "setBackgroundTintList", android.content.res.ColorStateList.valueOf(bgColor)); }
-            catch (Throwable t) { views.setInt(R.id.widget_root, "setBackgroundColor", bgColor); }
-        } else {
-            views.setInt(R.id.widget_root, "setBackgroundColor", bgColor);
-        }
+        Palette pal = palette(context, theme);
+        int primaryText = pal.primary, secondaryText = pal.secondary, accentText = pal.accent;
+        stylePlay(context, views, R.id.widget_play, playing, square || full, pal);
+        paintContainer(views, R.id.widget_root, pal.bg);
         if (hasText) {
             views.setTextColor(R.id.widget_title, primaryText);
             views.setTextColor(R.id.widget_artist, secondaryText);
         }
-        views.setInt(R.id.widget_prev, "setColorFilter", primaryText);
-        views.setInt(R.id.widget_next, "setColorFilter", primaryText);
+        tonal(views, R.id.widget_prev, primaryText, primaryText);
+        tonal(views, R.id.widget_next, primaryText, primaryText);
 
         if (hasProgress) {
             views.setTextViewText(R.id.widget_pos_time, formatTime(posMs));
@@ -354,24 +399,20 @@ public class MediaWidgetProvider extends AppWidgetProvider {
             views.setTextColor(R.id.widget_dur_time, secondaryText);
             int progress = (durMs > 0) ? (int) Math.min(1000L, Math.max(0L, (posMs * 1000L) / durMs)) : 0;
             views.setProgressBar(R.id.widget_progress, 1000, progress, false);
+            if (Build.VERSION.SDK_INT >= 31) {
+                try { views.setColorStateList(R.id.widget_progress, "setProgressTintList", android.content.res.ColorStateList.valueOf(accentText)); } catch (Throwable ignored) {}
+            }
         }
 
         if (full) {
             views.setInt(R.id.widget_shuffle, "setBackgroundResource",
                     shuffle ? R.drawable.widget_pill_active_bg : R.drawable.widget_pill_bg);
-            views.setInt(R.id.widget_shuffle, "setColorFilter", shuffle ? accentText : primaryText);
-            if (hasWidgetColors(context) && Build.VERSION.SDK_INT >= 31) {
-                try {
-                    views.setColorStateList(R.id.widget_shuffle, "setBackgroundTintList", shuffle ? android.content.res.ColorStateList.valueOf(accentText) : null);
-                    views.setColorStateList(R.id.widget_repeat, "setBackgroundTintList", repeatMode > 0 ? android.content.res.ColorStateList.valueOf(accentText) : null);
-                } catch (Throwable ignored) {}
-            }
-
-            views.setImageViewResource(R.id.widget_repeat,
-                    repeatMode == 2 ? R.drawable.ic_widget_repeat_one : R.drawable.ic_widget_repeat);
             views.setInt(R.id.widget_repeat, "setBackgroundResource",
                     repeatMode > 0 ? R.drawable.widget_pill_active_bg : R.drawable.widget_pill_bg);
-            views.setInt(R.id.widget_repeat, "setColorFilter", repeatMode > 0 ? accentText : primaryText);
+            views.setImageViewResource(R.id.widget_repeat,
+                    repeatMode == 2 ? R.drawable.ic_widget_repeat_one : R.drawable.ic_widget_repeat);
+            tonal(views, R.id.widget_shuffle, shuffle ? accentText : primaryText, shuffle ? accentText : primaryText);
+            tonal(views, R.id.widget_repeat, repeatMode > 0 ? accentText : primaryText, repeatMode > 0 ? accentText : primaryText);
         }
 
         Bitmap artBmp = currentArt(context);

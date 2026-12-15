@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Làm lại widget theo Material 3 Expressive: góc bo lớn, nút phát đổi hình theo trạng thái, icon bo tròn, vùng chạm 48dp và màu động Material You.",
+      "icon": "widgets"
+    },
+    {
       "content": "Sửa lỗi đọc nhầm metadata của tệp khác: id bài được đối chiếu với đường dẫn tệp trước khi đọc tên, nghệ sĩ và ảnh bìa.",
       "icon": "label"
     },
@@ -323,6 +327,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Rebuilt widgets in Material 3 Expressive: larger corners, a play button that morphs with state, rounded icons, 48dp touch targets and Material You dynamic color.",
+      "icon": "widgets"
+    },
     {
       "content": "Fixed metadata being read from a different file: track IDs are now checked against the file path before reading title, artist and cover.",
       "icon": "label"

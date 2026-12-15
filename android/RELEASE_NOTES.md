@@ -1,1 +1,2 @@
-- Sửa lỗi Gemini/ChatGPT báo "app chưa phản hồi trong 28 giây": nếu trang chính bị kẹt quá 9 giây, lệnh tự chuyển sang WebView nền để chạy.
+- Làm lại toàn bộ widget (Trình phát 4x2, vuông 2x2, đầy đủ, Hàng đợi) theo Material 3 Expressive: góc bo lớn, nút phát đổi hình dạng khi phát/tạm dừng, icon bo tròn, vùng chạm 48dp, màu động Material You khi chưa đồng bộ màu từ app.
+- Sửa nền widget Hàng đợi bị mất góc bo.

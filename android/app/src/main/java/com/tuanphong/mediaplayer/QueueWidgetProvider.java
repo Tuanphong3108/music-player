@@ -93,18 +93,11 @@ public class QueueWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(R.id.queue_widget_empty,
                 isEn ? "No upcoming tracks in queue" : "Chưa có bài hát nào trong hàng đợi");
 
-        views.setImageViewResource(R.id.queue_widget_play,
-                playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
-        MediaWidgetProvider.tintPlayButton(context, views, R.id.queue_widget_play);
+        MediaWidgetProvider.Palette pal = MediaWidgetProvider.palette(context, theme);
+        int primaryText = pal.primary, secondaryText = pal.secondary, accentText = pal.accent;
+        MediaWidgetProvider.stylePlay(context, views, R.id.queue_widget_play, playing, false, pal);
 
-        int bgColor = 0xFF000000 | (theme & 0x00FFFFFF);
-        double lum = (0.299 * ((bgColor >> 16) & 255) + 0.587 * ((bgColor >> 8) & 255) + 0.114 * (bgColor & 255)) / 255.0;
-        boolean lightBg = lum > 0.62;
-        int primaryText = lightBg ? 0xFF1C1B1F : 0xFFF5EFF7;
-        int secondaryText = lightBg ? 0xFF49454F : 0xFFCAC4D0;
-        int accentText = MediaWidgetProvider.widgetAccent(context, lightBg ? 0xFF6750A4 : 0xFFD0BCFF);
-
-        views.setInt(R.id.queue_widget_root, "setBackgroundColor", bgColor);
+        MediaWidgetProvider.paintContainer(views, R.id.queue_widget_root, pal.bg);
         views.setTextColor(R.id.queue_widget_now_title, primaryText);
         views.setTextColor(R.id.queue_widget_subtitle, accentText);
         views.setTextColor(R.id.queue_widget_empty, secondaryText);

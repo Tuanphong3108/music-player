@@ -16,8 +16,8 @@
 
         <ImageView
             android:id="@+id/queue_widget_art"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/widget_art_bg"
             android:contentDescription="Album Art"
             android:scaleType="centerCrop"
@@ -56,13 +56,13 @@
 
         <ImageButton
             android:id="@+id/queue_widget_play"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/widget_play_btn_bg"
             android:contentDescription="Play or Pause"
             android:padding="8dp"
             android:scaleType="centerInside"
-            android:src="@android:drawable/ic_media_play"
+            android:src="@drawable/ic_widget_play"
             android:tint="#1C1B1F" />
     </LinearLayout>
 

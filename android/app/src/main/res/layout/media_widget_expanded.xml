@@ -91,7 +91,7 @@
             android:contentDescription="Previous"
             android:padding="10dp"
             android:scaleType="centerInside"
-            android:src="@android:drawable/ic_media_previous"
+            android:src="@drawable/ic_widget_prev"
             android:tint="#F5EFF7" />
         <ImageButton
             android:id="@+id/widget_play"
@@ -104,7 +104,7 @@
             android:contentDescription="Play or Pause"
             android:padding="10dp"
             android:scaleType="centerInside"
-            android:src="@android:drawable/ic_media_play"
+            android:src="@drawable/ic_widget_play"
             android:tint="#1C1B1F" />
         <ImageButton
             android:id="@+id/widget_next"
@@ -117,7 +117,7 @@
             android:contentDescription="Next"
             android:padding="10dp"
             android:scaleType="centerInside"
-            android:src="@android:drawable/ic_media_next"
+            android:src="@drawable/ic_widget_next"
             android:tint="#F5EFF7" />
         <ImageButton
             android:id="@+id/widget_repeat"
