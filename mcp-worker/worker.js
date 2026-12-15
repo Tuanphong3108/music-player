@@ -268,9 +268,6 @@ const TOOLS = [
         fontScaleSync: { type: "boolean", description: "Đồng bộ cỡ chữ với kích thước giao diện." },
         font: { type: "string", description: "Phông chữ (giá trị lấy từ options.font của get_settings)." },
         showMainLyric: { type: "boolean", description: "Hiện lời bài hát ở màn hình chính." },
-        showPipLyric: { type: "boolean", description: "Hiện lời bài hát trong cửa sổ PiP." },
-        showFullscreenLyric: { type: "boolean", description: "Hiện lời bài hát ở chế độ toàn màn hình." },
-        wakeLockEnabled: { type: "boolean", description: "Giữ màn hình sáng khi ở chế độ toàn màn hình." },
         mixer: {
           type: "object",
           description: "Audio Mixer.",
