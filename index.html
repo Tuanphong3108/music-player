@@ -1875,10 +1875,16 @@
                     <span class="material-symbols-rounded">translate</span>
                     <span id="lyric-translate-label" data-i18n="ai.translate_btn">Dịch</span>
                 </button>
-                <div class="lyric-offset-bar" id="lyric-offset-bar" role="group" aria-label="Chỉnh lệch nhịp lời bài hát">
-                    <button type="button" class="lo-btn" id="lyric-offset-minus" title="Lời sớm hơn 0.5s">-0.5s</button>
-                    <button type="button" class="lo-val" id="lyric-offset-reset" title="Đặt lại độ lệch về 0s">0s</button>
-                    <button type="button" class="lo-btn" id="lyric-offset-plus" title="Lời trễ hơn 0.5s">+0.5s</button>
+                <div class="lyric-bottom-left" id="lyric-bottom-left">
+                    <div class="lyric-offset-bar" id="lyric-offset-bar" role="group" aria-label="Chỉnh lệch nhịp lời bài hát">
+                        <button type="button" class="lo-btn" id="lyric-offset-minus" title="Lời sớm hơn 0.5s">-0.5s</button>
+                        <button type="button" class="lo-val" id="lyric-offset-reset" title="Đặt lại độ lệch về 0s">0s</button>
+                        <button type="button" class="lo-btn" id="lyric-offset-plus" title="Lời trễ hơn 0.5s">+0.5s</button>
+                    </div>
+                    <button type="button" class="lyric-card-btn" id="lyric-card-btn" title="Tạo thẻ lời bài hát (Lyric Card)">
+                        <span class="material-symbols-rounded">style</span>
+                        <span>Lyric Card</span>
+                    </button>
                 </div>
                 <div class="lyric-credit" id="lyric-credit">Lyric powered by LRCLIB</div>
                 <button class="m-only" id="m-lyric-close" title="Đóng lời bài hát" data-i18n-title="mui.lyric_close"><span class="material-symbols-rounded">keyboard_arrow_up</span></button>
@@ -1897,6 +1903,7 @@
                         <button id="m-lyric-back" class="mlp-round"><span class="material-symbols-rounded">arrow_back</span></button>
                         <button id="m-lyric-synced" class="mlp-chip on" data-i18n="lyric.mode_synced">Synced</button>
                         <button id="m-lyric-static" class="mlp-chip" data-i18n="lyric.mode_static">Static</button>
+                        <button id="m-lyric-card" class="mlp-round" title="Tạo thẻ lời bài hát (Lyric Card)"><span class="material-symbols-rounded">style</span></button>
                         <button id="m-lyric-translate" class="mlp-round" title="Dịch lời bài hát bằng AI" data-i18n-title="ai.translate_btn_title"><span class="material-symbols-rounded">translate</span></button>
                         <button id="m-lyric-more" class="mlp-round" title="Tìm lời" data-i18n-title="lyric.search"><span class="material-symbols-rounded">search</span></button>
                     </div>
@@ -2925,6 +2932,7 @@
     <script src="js/28-a11y.js"></script>
     <script src="js/29-gemini-mcp.js"></script>
     <script src="js/30-mcp-settings.js"></script>
+    <script src="js/31-lyric-card.js"></script>
 
     <!--
       Script ĐỘC LẬP, tách hẳn khỏi script chính phía trên: dù script chính có ném lỗi
