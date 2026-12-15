@@ -589,6 +589,69 @@
                 }
                 return { ok: true, metadata: meta };
             }
+            case 'get_lyrics': {
+                const pool = await ensureLibraryPool();
+                let found = resolveTrackFromArgs(pool, args);
+                if (!found) {
+                    const pState = window.__mcpPlayerApi?.getState?.();
+                    if (pState?.track) found = { track: pState.track, index: pState.currentIndex };
+                }
+                if (!found || !found.track) return { ok: false, error: 'Track not found' };
+                const t = found.track;
+                const includeTimestamps = args.includeTimestamps !== false;
+                let lines = Array.isArray(t.lyrics) && t.lyrics.length ? t.lyrics.map(l => ({ time: Number(l.time), text: String(l.text || '') })) : [];
+                if (!lines.length) {
+                    const nid = t.nativeId || t.id;
+                    const loc = t.location || t.nativeLocation || '';
+                    if (nid && (AB()?.readTrackMetadataJsonLoc || AB()?.readTrackMetadataJson)) {
+                        try {
+                            const raw = (loc && AB()?.readTrackMetadataJsonLoc)
+                                ? AB().readTrackMetadataJsonLoc(String(nid), String(loc))
+                                : AB().readTrackMetadataJson(String(nid));
+                            const j = raw ? JSON.parse(raw) : null;
+                            if (j && j.lyrics) {
+                                const rawLines = String(j.lyrics).split(/\r?\n/);
+                                const lrcRe = /^\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\](.*)$/;
+                                const parsed = [];
+                                let hasTs = false;
+                                for (const rl of rawLines) {
+                                    const m = rl.match(lrcRe);
+                                    if (m) {
+                                        hasTs = true;
+                                        parsed.push({ time: parseInt(m[1], 10) * 60 + parseFloat(m[2]), text: m[3].trim() });
+                                    } else if (rl.trim()) {
+                                        parsed.push({ time: -1, text: rl.trim() });
+                                    }
+                                }
+                                lines = hasTs ? parsed.filter(x => x.time >= 0) : parsed;
+                            }
+                        } catch (e) {}
+                    }
+                }
+                const synced = lines.length > 0 && lines[0].time >= 0;
+                const fmtTs = (sec) => {
+                    const s = Math.max(0, Number(sec) || 0);
+                    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+                    const ss = (s % 60).toFixed(2).padStart(5, '0');
+                    return `[${mm}:${ss}]`;
+                };
+                const lyricsText = lines.map(l => (synced && includeTimestamps && l.time >= 0) ? `${fmtTs(l.time)} ${l.text}` : l.text).join('\n');
+                return {
+                    ok: true,
+                    track: {
+                        index: found.index,
+                        key: trackKeyOf(t),
+                        title: t.title || t.name || '',
+                        artist: t.artist || '',
+                        album: t.album || ''
+                    },
+                    hasLyrics: lines.length > 0,
+                    synced,
+                    lineCount: lines.length,
+                    lyrics: lyricsText,
+                    lines: lines.slice(0, 300).map(l => (synced && includeTimestamps) ? l : { text: l.text })
+                };
+            }
             case 'get_queue': {
                 if (!window.__mcpPlayerApi?.getQueue) return { ok: false, error: 'Queue API unavailable' };
                 const offset = Math.max(0, Math.trunc(Number(args.offset) || 0));
