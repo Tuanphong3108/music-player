@@ -269,19 +269,24 @@
 
     function matchTrackIdxForNativeEv(e) {
         if (typeof playlist === 'undefined' || !Array.isArray(playlist) || !playlist.length) return -1;
-        const eid = String((e && e.id) || '');
-        if (eid) {
-            const byId = playlist.findIndex(t => t && String(t.nativeId || '') === eid);
-            if (byId >= 0) return byId;
-        }
         const eLoc = String((e && e.curLoc) || '').toLowerCase();
         if (eLoc) {
             const byLoc = playlist.findIndex(t => t && String(t.nativeLocation || '').toLowerCase() === eLoc);
             if (byLoc >= 0) return byLoc;
         }
+        const eid = String((e && e.id) || '');
+        if (eid) {
+            const byId = playlist.findIndex(t => {
+                if (!t || String(t.nativeId || '') !== eid) return false;
+                const tLoc = String(t.nativeLocation || '').toLowerCase();
+                return !eLoc || !tLoc || tLoc === eLoc;
+            });
+            if (byId >= 0) return byId;
+        }
         const cur = (typeof currentIndex !== 'undefined' && currentIndex >= 0) ? playlist[currentIndex] : null;
         if (cur && e && e.title && String(cur.name || '').trim() === String(e.title).trim()) {
-            return currentIndex;
+            const curLoc = String(cur.nativeLocation || '').toLowerCase();
+            if (!eLoc || !curLoc || curLoc === eLoc) return currentIndex;
         }
         return -1;
     }
