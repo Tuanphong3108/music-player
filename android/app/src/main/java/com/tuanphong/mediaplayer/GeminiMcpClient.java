@@ -762,6 +762,117 @@ final class GeminiMcpClient {
     private JSONObject tryHandleBackgroundToolNatively(String tool, JSONObject args) {
         try {
             switch (tool) {
+                case "get_lyrics": {
+                    List<JSONObject> pool = queryDeviceTracks();
+                    JSONObject found = findTrackInLibrary(pool, args);
+                    if (found == null) {
+                        JSONObject snap = mcpNativeSnapshot(null, null);
+                        String curLoc = snap.optString("curLoc", "").toLowerCase(java.util.Locale.ROOT);
+                        if (!curLoc.isEmpty()) {
+                            for (int i = 0; i < pool.size(); i++) {
+                                if (curLoc.equals(pool.get(i).optString("key", ""))) {
+                                    found = pool.get(i);
+                                    found.put("index", i);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (found == null) {
+                        return new JSONObject().put("ok", false).put("error", "Track not found");
+                    }
+                    String path = found.optString("path", "");
+                    String fid = ensureServedTrack(found);
+                    String rawLyrics = "";
+                    if (!path.isEmpty()) {
+                        String lrcPath = path.replaceFirst("\\.[^.]+$", ".lrc");
+                        File lrcFile = new File(lrcPath);
+                        if (lrcFile.exists() && lrcFile.isFile() && lrcFile.length() > 0 && lrcFile.length() <= 512 * 1024) {
+                            try (java.io.InputStream is = new java.io.FileInputStream(lrcFile)) {
+                                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                                byte[] buf = new byte[4096];
+                                int n;
+                                while ((n = is.read(buf)) >= 0) bo.write(buf, 0, n);
+                                rawLyrics = new String(bo.toByteArray(), StandardCharsets.UTF_8);
+                            } catch (Throwable ignored) {}
+                        }
+                    }
+                    JSONObject realMeta = readRealMeta(fid);
+                    if (rawLyrics.trim().isEmpty() && realMeta != null) {
+                        rawLyrics = realMeta.optString("lyrics", "");
+                    }
+                    String title = found.optString("title", found.optString("name", ""));
+                    String artist = found.optString("artist", "");
+                    String album = found.optString("album", "");
+                    if (realMeta != null) {
+                        if (!realMeta.optString("title", "").trim().isEmpty()) title = realMeta.optString("title").trim();
+                        if (!realMeta.optString("artist", "").trim().isEmpty()) artist = realMeta.optString("artist").trim();
+                        if (!realMeta.optString("album", "").trim().isEmpty()) album = realMeta.optString("album").trim();
+                    }
+                    boolean includeTs = args.optBoolean("includeTimestamps", true);
+                    java.util.regex.Pattern lrcPat = java.util.regex.Pattern.compile("^\\[(\\d{1,2}):(\\d{2}(?:\\.\\d{1,3})?)\\](.*)$");
+                    List<JSONObject> parsed = new ArrayList<>();
+                    boolean hasTs = false;
+                    if (rawLyrics != null && !rawLyrics.trim().isEmpty()) {
+                        String[] rawArr = rawLyrics.split("\\r?\\n");
+                        for (String rl : rawArr) {
+                            java.util.regex.Matcher m = lrcPat.matcher(rl);
+                            if (m.matches()) {
+                                hasTs = true;
+                                double tSec = Integer.parseInt(m.group(1)) * 60.0 + Double.parseDouble(m.group(2));
+                                JSONObject lo = new JSONObject();
+                                lo.put("time", Math.round(tSec * 100.0) / 100.0);
+                                lo.put("text", m.group(3).trim());
+                                parsed.add(lo);
+                            } else if (!rl.trim().isEmpty()) {
+                                JSONObject lo = new JSONObject();
+                                lo.put("time", -1);
+                                lo.put("text", rl.trim());
+                                parsed.add(lo);
+                            }
+                        }
+                    }
+                    List<JSONObject> finalLines = new ArrayList<>();
+                    for (JSONObject lo : parsed) {
+                        if (hasTs && lo.optDouble("time", -1) < 0) continue;
+                        finalLines.add(lo);
+                    }
+                    StringBuilder sb = new StringBuilder();
+                    JSONArray linesArr = new JSONArray();
+                    for (int i = 0; i < finalLines.size(); i++) {
+                        JSONObject lo = finalLines.get(i);
+                        double ts = lo.optDouble("time", -1);
+                        String txt = lo.optString("text", "");
+                        if (sb.length() > 0) sb.append('\n');
+                        if (hasTs && includeTs && ts >= 0) {
+                            int mm = (int) (ts / 60.0);
+                            double ss = ts - mm * 60.0;
+                            sb.append(String.format(java.util.Locale.ROOT, "[%02d:%05.2f] %s", mm, ss, txt));
+                        } else {
+                            sb.append(txt);
+                        }
+                        if (i < 300) {
+                            JSONObject outLine = new JSONObject();
+                            if (hasTs && includeTs) outLine.put("time", ts);
+                            outLine.put("text", txt);
+                            linesArr.put(outLine);
+                        }
+                    }
+                    JSONObject trk = new JSONObject();
+                    trk.put("index", found.optInt("index", 0));
+                    trk.put("key", found.optString("key", ""));
+                    trk.put("title", title);
+                    trk.put("artist", artist);
+                    trk.put("album", album);
+                    return new JSONObject()
+                            .put("ok", true)
+                            .put("track", trk)
+                            .put("hasLyrics", !finalLines.isEmpty())
+                            .put("synced", hasTs && !finalLines.isEmpty())
+                            .put("lineCount", finalLines.size())
+                            .put("lyrics", sb.toString())
+                            .put("lines", linesArr);
+                }
                 case "get_library_tracks": {
                     List<JSONObject> pool = queryDeviceTracks();
                     String q = normSearch(args.optString("query", ""));
