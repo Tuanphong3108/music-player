@@ -236,6 +236,7 @@
                 const resetTrackMeta = (tr) => {
                     if (!tr) return;
                     tr._metaFromCache = false;
+                    tr._realMetaVerified = false;
                     tr._bgCoverChecked = false;
                     tr._metaLoaded = false;
                     tr._metaLoading = false;
@@ -420,17 +421,16 @@
                                 tr._hasRealCover = false;
                             }
                             tr._metaFromCache = true;
+                            tr._realMetaVerified = false;
                             tr._metaLoading = false;
                             tr._metaLoaded = true;
                             const fSize = (tr.file && tr.file.size) || 0;
                             const fMod = (tr.file && tr.file.lastModified) || 0;
-                            if ((!fSize || !cached.size || cached.size === fSize) && (!fMod || !cached.modified || cached.modified === fMod)) {
-                                // File chưa thay đổi so với cache -> bỏ qua quét lại 2MB ở nền để giao diện siêu mượt
-                                tr._bgCoverChecked = true;
-                            }
+                            const fileChanged = !((!fSize || !cached.size || cached.size === fSize) && (!fMod || !cached.modified || cached.modified === fMod));
+                            if (fileChanged) tr._cacheStale = true;
                             appliedAnyCache = true;
                             syncCoverToCurrentTrackIfMatch(tr);
-                        } else if (tr.nativeStreamUrl && !tr._bgCoverChecked) {
+                        } else if (tr.nativeStreamUrl && !tr._realMetaVerified) {
                             // Chưa có cache trong app -> bật trạng thái xoay Album Art cho tới khi quét xong
                             tr._metaLoading = true;
                         }
@@ -439,16 +439,29 @@
                     if (appliedAnyCache && typeof window.__refreshMobileLibraryViews === 'function') window.__refreshMobileLibraryViews();
                     if (appliedAnyCache && typeof window.__syncMobileMiniPlayer === 'function') window.__syncMobileMiniPlayer();
 
-                    // Bước 2: Thả xong toàn bộ danh sách thần tốc -> đọc bổ sung toàn bộ bài chưa có cache song song 3 tệp cùng lúc (chạy cả ở nền + thông báo tiến trình)
+                    // Bước 2: Luôn quét ngầm metadata thật từ tệp gốc; cache chỉ dùng tạm trong lúc chờ hàng đợi hoặc đang quét
                     await new Promise(r0 => setTimeout(r0, 600));
                     if (mySeq !== coverHydrateSeq) return;
-                    const targets = [];
+                    const uncachedTargets = [];
+                    const cachedTargets = [];
                     const curTrack = (typeof playlist !== 'undefined' && currentIndex >= 0) ? playlist[currentIndex] : null;
                     for (let i = 0; i < pool.length; i++) {
                         const tr = pool[i];
-                        if (!tr || !tr.nativeStreamUrl || tr._bgCoverChecked || tr._metaFromCache) continue;
-                        if (tr === curTrack) targets.unshift(tr);
-                        else targets.push(tr);
+                        if (!tr || !tr.nativeStreamUrl || tr._realMetaVerified) continue;
+                        if (!tr._metaFromCache || tr._cacheStale) {
+                            tr._needsInitialScan = true;
+                            if (tr === curTrack) uncachedTargets.unshift(tr);
+                            else uncachedTargets.push(tr);
+                        } else {
+                            tr._needsInitialScan = false;
+                            if (tr === curTrack) cachedTargets.unshift(tr);
+                            else cachedTargets.push(tr);
+                        }
+                    }
+                    const targets = uncachedTargets.concat(cachedTargets);
+                    const uncachedTotal = uncachedTargets.length;
+                    if (!uncachedTotal && typeof window.__setMobileLibRefreshing === 'function') {
+                        window.__setMobileLibRefreshing(false, 'hydrate');
                     }
                     let lastScanNotifAt = 0;
                     const pushScanNotif = (done, total, title, force) => {
@@ -462,15 +475,16 @@
                     };
                     if (targets.length) {
                         const CONCURRENCY = 3;
-                        const totalCount = targets.length;
                         let cursor = 0;
-                        let doneCount = 0;
+                        let doneUncached = 0;
                         let anyMetaTextChanged = false;
-                        pushScanNotif(0, totalCount, targets[0] ? (targets[0].name || '') : '', true);
+                        if (uncachedTotal > 0) {
+                            pushScanNotif(0, uncachedTotal, targets[0] ? (targets[0].name || '') : '', true);
+                        }
                         const hydrateOne = async (tr) => {
                             if (mySeq !== coverHydrateSeq) return;
                             if (typeof window.__waitPriorityMeta === 'function') await window.__waitPriorityMeta();
-                            if (mySeq !== coverHydrateSeq || tr._bgCoverChecked) return;
+                            if (mySeq !== coverHydrateSeq || tr._realMetaVerified) return;
                             tr._bgCoverChecked = true;
                             try {
                                 const meta = (typeof window.__readCompleteTrackTags === 'function')
@@ -480,25 +494,32 @@
                                 if (meta) {
                                     let changed = false;
                                     let textChanged = false;
-                                    if (meta.title && meta.title !== tr.name && (!tr._metaFromCache || meta.title !== tr.rawName)) {
-                                        tr.name = meta.title; changed = true; textChanged = true;
-                                    }
-                                    if (meta.artist && meta.artist !== tr.artist) {
-                                        tr.artist = meta.artist; changed = true; textChanged = true;
-                                    }
-                                    if (meta.album && meta.album !== tr.album) {
-                                        tr.album = meta.album; changed = true; textChanged = true;
-                                    }
-                                    if (meta.albumArtist && meta.albumArtist !== tr.albumArtist) { tr.albumArtist = meta.albumArtist; changed = true; textChanged = true; }
-                                    if (meta.year && meta.year !== tr.year) { tr.year = meta.year; changed = true; }
-                                    if (meta.genre && meta.genre !== tr.genre) { tr.genre = meta.genre; changed = true; textChanged = true; }
-                                    if (meta.composer && meta.composer !== tr.composer) { tr.composer = meta.composer; changed = true; textChanged = true; }
-                                    if (meta.lyrics) {
-                                        tr._embeddedLyricsRaw = meta.lyrics;
-                                        const pref = typeof window.__getLyricsPref === 'function' ? window.__getLyricsPref() : { priority: 'embedded' };
-                                        if (!tr.lyricsRaw && !tr._manualLyrics && (pref.priority !== 'local' || !tr.nativeLrcUrl)) {
-                                            tr.lyricsRaw = meta.lyrics;
-                                            tr.lyrics = parseLRC(meta.lyrics);
+                                    const nextName = meta.title || tr.rawName || tr.name || '';
+                                    const nextArtist = meta.artist || 'UNKNOWN ARTIST';
+                                    const nextAlbum = meta.album || 'Unknown Album';
+                                    const nextAlbumArtist = meta.albumArtist || '';
+                                    const nextYear = meta.year || '';
+                                    const nextGenre = meta.genre || '';
+                                    const nextComposer = meta.composer || '';
+                                    if (nextName && nextName !== tr.name) { tr.name = nextName; changed = true; textChanged = true; }
+                                    if (nextArtist !== (tr.artist || 'UNKNOWN ARTIST')) { tr.artist = nextArtist; changed = true; textChanged = true; }
+                                    if (nextAlbum !== (tr.album || 'Unknown Album')) { tr.album = nextAlbum; changed = true; textChanged = true; }
+                                    if (nextAlbumArtist !== (tr.albumArtist || '')) { tr.albumArtist = nextAlbumArtist; changed = true; textChanged = true; }
+                                    if (nextYear !== (tr.year || '')) { tr.year = nextYear; changed = true; }
+                                    if (nextGenre !== (tr.genre || '')) { tr.genre = nextGenre; changed = true; textChanged = true; }
+                                    if (nextComposer !== (tr.composer || '')) { tr.composer = nextComposer; changed = true; textChanged = true; }
+                                    const nextEmb = meta.lyrics || '';
+                                    const hadCachedEmb = !!tr._embeddedLyricsRaw;
+                                    if ((tr._embeddedLyricsRaw || '') !== nextEmb) tr._embeddedLyricsRaw = nextEmb;
+                                    const pref = typeof window.__getLyricsPref === 'function' ? window.__getLyricsPref() : { priority: 'embedded' };
+                                    if (!tr._manualLyrics && (pref.priority !== 'local' || !tr.nativeLrcUrl)) {
+                                        if (nextEmb && tr.lyricsRaw !== nextEmb) {
+                                            tr.lyricsRaw = nextEmb;
+                                            tr.lyrics = parseLRC(nextEmb);
+                                            changed = true;
+                                        } else if (!nextEmb && tr._metaFromCache && hadCachedEmb && tr.lyricsRaw) {
+                                            tr.lyricsRaw = '';
+                                            tr.lyrics = null;
                                             changed = true;
                                         }
                                     }
@@ -517,6 +538,9 @@
                                         tr._hasRealCover = false;
                                         changed = true;
                                     }
+                                    tr._realMetaVerified = true;
+                                    tr._metaFromCache = false;
+                                    tr._cacheStale = false;
                                     tr._metaLoading = false;
                                     tr._metaLoaded = true;
                                     saveTrackMetaToCache(tr);
@@ -536,6 +560,9 @@
                                         if (typeof window.__syncMobileMiniPlayer === 'function') window.__syncMobileMiniPlayer();
                                     }
                                 } else {
+                                    tr._realMetaVerified = true;
+                                    tr._metaFromCache = false;
+                                    tr._cacheStale = false;
                                     tr._metaLoading = false;
                                     tr._metaLoaded = true;
                                     saveTrackMetaToCache(tr);
@@ -546,8 +573,13 @@
                                 tr._metaLoaded = true;
                                 patchMobileLibRowDom(tr);
                             } finally {
-                                doneCount++;
-                                pushScanNotif(doneCount, totalCount, tr.name || '', doneCount >= totalCount);
+                                if (tr._needsInitialScan && uncachedTotal > 0) {
+                                    doneUncached++;
+                                    pushScanNotif(doneUncached, uncachedTotal, tr.name || '', doneUncached >= uncachedTotal);
+                                    if (doneUncached >= uncachedTotal && typeof window.__setMobileLibRefreshing === 'function') {
+                                        window.__setMobileLibRefreshing(false, 'hydrate');
+                                    }
+                                }
                             }
                         };
                         const runWorker = async () => {
@@ -558,7 +590,7 @@
                                 const tr = targets[cursor++];
                                 if (!tr) continue;
                                 await hydrateOne(tr);
-                                await new Promise(r2 => setTimeout(r2, 25));
+                                await new Promise(r2 => setTimeout(r2, tr._needsInitialScan ? 25 : 40));
                             }
                         };
                         const workers = [];
@@ -566,7 +598,7 @@
                             workers.push(runWorker());
                         }
                         await Promise.all(workers);
-                        pushScanNotif(totalCount, totalCount, '', true);
+                        if (uncachedTotal > 0) pushScanNotif(uncachedTotal, uncachedTotal, '', true);
                         if (anyMetaTextChanged && mySeq === coverHydrateSeq) {
                             window.__renderMobileLibrary();
                             if (typeof window.__refreshMobileLibraryViews === 'function') window.__refreshMobileLibraryViews();
