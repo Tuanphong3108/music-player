@@ -708,6 +708,15 @@ final class GeminiMcpClient {
         return null;
     }
 
+    private JSONObject readRealMeta(String fid) {
+        try {
+            if (fid == null || fid.isEmpty()) return null;
+            String raw = MainActivity.extractMetadataJsonStatic(appCtx, fid, false);
+            if (raw != null && !raw.isEmpty()) return new JSONObject(raw);
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
     private JSONObject tryHandleBackgroundToolNatively(String tool, JSONObject args) {
         try {
             switch (tool) {
@@ -841,8 +850,24 @@ final class GeminiMcpClient {
                     if (targetIdx < 0 || targetIdx >= total || !NativeAudio.playQueueIndex(appCtx, targetIdx)) {
                         return new JSONObject().put("ok", false).put("error", "Track not found in current queue");
                     }
+                    String qFid = ids != null ? ids.optString(targetIdx, "") : "";
+                    String qLoc = locs != null ? locs.optString(targetIdx, "") : "";
+                    String resolvedFid = MainActivity.reconcileId(qFid, qLoc);
+                    if (resolvedFid != null && !resolvedFid.isEmpty()) qFid = resolvedFid;
+                    JSONObject realMeta = readRealMeta(qFid);
+                    JSONObject nativeSnap = NativeAudio.snapshot("mcp");
+                    if (!qFid.isEmpty() && !qFid.equals(nativeSnap.optString("id", ""))) {
+                        nativeSnap.put("id", qFid);
+                        if (!qLoc.isEmpty()) nativeSnap.put("curLoc", qLoc);
+                        nativeSnap.put("loaded", true);
+                        nativeSnap.put("pwr", true);
+                    }
+                    if (realMeta != null) {
+                        if (!realMeta.optString("title", "").isEmpty()) nativeSnap.put("title", realMeta.optString("title"));
+                        if (!realMeta.optString("artist", "").isEmpty()) nativeSnap.put("artist", realMeta.optString("artist"));
+                    }
                     JSONObject state = new JSONObject();
-                    state.put("native", NativeAudio.snapshot("mcp"));
+                    state.put("native", nativeSnap);
                     return new JSONObject().put("ok", true).put("source", "queue").put("index", targetIdx).put("state", state);
                 }
                 case "play_track": {
@@ -872,7 +897,17 @@ final class GeminiMcpClient {
                     String fid = ensureServedTrack(found);
                     String title = found.optString("title", found.optString("name", ""));
                     String artist = found.optString("artist", "");
+                    String album = found.optString("album", "");
                     String path = found.optString("path", "");
+                    JSONObject realMeta = readRealMeta(fid);
+                    if (realMeta != null) {
+                        String rt = realMeta.optString("title", "").trim();
+                        String ra = realMeta.optString("artist", "").trim();
+                        String ral = realMeta.optString("album", "").trim();
+                        if (!rt.isEmpty()) title = rt;
+                        if (!ra.isEmpty()) artist = ra;
+                        if (!ral.isEmpty()) album = ral;
+                    }
 
                     boolean reusedQueue = false;
                     if (NativeAudio.active()) {
@@ -906,12 +941,21 @@ final class GeminiMcpClient {
                     trackOut.put("key", found.optString("key", ""));
                     trackOut.put("title", title);
                     trackOut.put("artist", artist);
-                    trackOut.put("album", found.optString("album", ""));
+                    trackOut.put("album", album);
                     trackOut.put("duration", found.optDouble("duration", 0));
                     trackOut.put("nativeId", fid);
 
+                    JSONObject nativeSnap = NativeAudio.snapshot("mcp");
+                    if (!fid.equals(nativeSnap.optString("id", ""))) {
+                        nativeSnap.put("id", fid);
+                        nativeSnap.put("curLoc", path);
+                        nativeSnap.put("title", title);
+                        nativeSnap.put("artist", artist);
+                        nativeSnap.put("loaded", true);
+                        nativeSnap.put("pwr", true);
+                    }
                     JSONObject state = new JSONObject();
-                    state.put("native", NativeAudio.snapshot("mcp"));
+                    state.put("native", nativeSnap);
                     return new JSONObject()
                             .put("ok", true)
                             .put("source", reusedQueue ? "queue" : "library")
