@@ -464,8 +464,12 @@ final class GeminiMcpClient {
             }
             if ("get_app_state".equals(tool) && !actForeground && NativeAudio.active()) {
                 JSONObject state = new JSONObject();
-                state.put("native", NativeAudio.snapshot("mcp"));
-                try { state.put("queue", new JSONObject(NativeAudio.queueStateJson())); } catch (Throwable ignored) {}
+                state.put("native", mcpNativeSnapshot(null, null));
+                try {
+                    JSONObject qObj = new JSONObject(NativeAudio.queueStateJson());
+                    qObj.put("repeat", repeatModeStr(qObj.optInt("repeat", 0)));
+                    state.put("queue", qObj);
+                } catch (Throwable ignored) {}
                 sendCommandResult(cmdId, true, new JSONObject().put("ok", true).put("state", state), null);
                 return;
             }
@@ -496,6 +500,22 @@ final class GeminiMcpClient {
         }
     }
 
+    private static String repeatModeStr(int mode) {
+        if (mode == 2) return "one";
+        if (mode == 1) return "all";
+        return "off";
+    }
+
+    private static JSONObject mcpNativeSnapshot(Boolean shuffleOverride, Integer repeatOverride) {
+        JSONObject snap = NativeAudio.snapshot("mcp");
+        try {
+            if (shuffleOverride != null) snap.put("shuffle", shuffleOverride.booleanValue());
+            int rep = repeatOverride != null ? repeatOverride.intValue() : snap.optInt("repeat", 0);
+            snap.put("repeat", repeatModeStr(rep));
+        } catch (Throwable ignored) {}
+        return snap;
+    }
+
     private JSONObject handleNativeMediaControl(JSONObject args) throws Exception {
         String action = args.optString("action", "").toLowerCase(java.util.Locale.ROOT);
         if (!NativeAudio.active()) {
@@ -505,7 +525,7 @@ final class GeminiMcpClient {
                     out.put("ok", true);
                     out.put("action", action);
                     out.put("resumed", true);
-                    out.put("native", NativeAudio.snapshot("mcp"));
+                    out.put("native", mcpNativeSnapshot(null, null));
                     return out;
                 }
             }
@@ -536,9 +556,7 @@ final class GeminiMcpClient {
             default:
                 return null;
         }
-        JSONObject nativeSnap = NativeAudio.snapshot("mcp");
-        if (nextShuffle != null) nativeSnap.put("shuffle", nextShuffle.booleanValue());
-        if (nextRepeat != null) nativeSnap.put("repeat", nextRepeat.intValue());
+        JSONObject nativeSnap = mcpNativeSnapshot(nextShuffle, nextRepeat);
         if (nextShuffle != null || nextRepeat != null) {
             MainActivity act = MainActivity.instance;
             if (act != null && !act.isFinishing() && !act.isDestroyed()) {
@@ -824,9 +842,7 @@ final class GeminiMcpClient {
                     if (act != null && !act.isFinishing() && !act.isDestroyed() && webSync.length() > 0) {
                         act.evalAck("window.__onNativeMcpModesSync&&window.__onNativeMcpModesSync(" + webSync.toString() + ")");
                     }
-                    JSONObject nativeSnap = NativeAudio.snapshot("mcp");
-                    if (nextShuffle != null) nativeSnap.put("shuffle", nextShuffle.booleanValue());
-                    if (nextRepeat != null) nativeSnap.put("repeat", nextRepeat.intValue());
+                    JSONObject nativeSnap = mcpNativeSnapshot(nextShuffle, nextRepeat);
                     JSONObject state = new JSONObject();
                     state.put("native", nativeSnap);
                     return new JSONObject().put("ok", true).put("state", state);
@@ -862,7 +878,7 @@ final class GeminiMcpClient {
                     out.put("total", total);
                     out.put("currentIndex", curIdx);
                     out.put("shuffle", q.optBoolean("shuffle", false));
-                    out.put("repeat", q.optInt("repeat", 0));
+                    out.put("repeat", repeatModeStr(q.optInt("repeat", 0)));
                     out.put("offset", offset);
                     out.put("limit", limit);
                     out.put("items", items);
@@ -898,7 +914,7 @@ final class GeminiMcpClient {
                     String resolvedFid = MainActivity.reconcileId(qFid, qLoc);
                     if (resolvedFid != null && !resolvedFid.isEmpty()) qFid = resolvedFid;
                     JSONObject realMeta = readRealMeta(qFid);
-                    JSONObject nativeSnap = NativeAudio.snapshot("mcp");
+                    JSONObject nativeSnap = mcpNativeSnapshot(null, null);
                     if (!qFid.isEmpty() && !qFid.equals(nativeSnap.optString("id", ""))) {
                         nativeSnap.put("id", qFid);
                         if (!qLoc.isEmpty()) nativeSnap.put("curLoc", qLoc);
@@ -927,7 +943,7 @@ final class GeminiMcpClient {
                         int qi = args.has("queueIndex") ? args.optInt("queueIndex", -1) : args.optInt("index", -1);
                         if (qi >= 0 && NativeAudio.playQueueIndex(appCtx, qi)) {
                             JSONObject state = new JSONObject();
-                            state.put("native", NativeAudio.snapshot("mcp"));
+                            state.put("native", mcpNativeSnapshot(null, null));
                             return new JSONObject().put("ok", true).put("source", "queue").put("index", qi).put("state", state);
                         }
                         return null;
@@ -988,7 +1004,7 @@ final class GeminiMcpClient {
                     trackOut.put("duration", found.optDouble("duration", 0));
                     trackOut.put("nativeId", fid);
 
-                    JSONObject nativeSnap = NativeAudio.snapshot("mcp");
+                    JSONObject nativeSnap = mcpNativeSnapshot(null, null);
                     if (!fid.equals(nativeSnap.optString("id", ""))) {
                         nativeSnap.put("id", fid);
                         nativeSnap.put("curLoc", path);
