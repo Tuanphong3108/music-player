@@ -511,6 +511,8 @@ final class GeminiMcpClient {
             }
             return null;
         }
+        Boolean nextShuffle = null;
+        Integer nextRepeat = null;
         switch (action) {
             case "play": NativeAudio.play(); break;
             case "pause": NativeAudio.pause(); break;
@@ -519,15 +521,37 @@ final class GeminiMcpClient {
             case "prev":
             case "previous": NativeAudio.previous(); break;
             case "seek": NativeAudio.seek(Math.max(0L, args.optLong("position_ms", 0L))); break;
-            case "shuffle": NativeAudio.post(() -> NativeAudio.setShuffleEnabled(!NativeAudio.isShuffleEnabled())); break;
-            case "repeat": NativeAudio.setRepeat((NativeAudio.getRepeat() + 1) % 3); break;
+            case "shuffle": {
+                final boolean sh = !NativeAudio.isShuffleEnabled();
+                nextShuffle = sh;
+                NativeAudio.post(() -> NativeAudio.setShuffleEnabled(sh));
+                break;
+            }
+            case "repeat": {
+                final int rm = (NativeAudio.getRepeat() + 1) % 3;
+                nextRepeat = rm;
+                NativeAudio.setRepeat(rm);
+                break;
+            }
             default:
                 return null;
+        }
+        JSONObject nativeSnap = NativeAudio.snapshot("mcp");
+        if (nextShuffle != null) nativeSnap.put("shuffle", nextShuffle.booleanValue());
+        if (nextRepeat != null) nativeSnap.put("repeat", nextRepeat.intValue());
+        if (nextShuffle != null || nextRepeat != null) {
+            MainActivity act = MainActivity.instance;
+            if (act != null && !act.isFinishing() && !act.isDestroyed()) {
+                JSONObject syncObj = new JSONObject();
+                if (nextShuffle != null) syncObj.put("shuffle", nextShuffle.booleanValue());
+                if (nextRepeat != null) syncObj.put("repeat", nextRepeat.intValue());
+                act.evalAck("window.__onNativeMcpModesSync&&window.__onNativeMcpModesSync(" + syncObj.toString() + ")");
+            }
         }
         JSONObject out = new JSONObject();
         out.put("ok", true);
         out.put("action", action);
-        out.put("native", NativeAudio.snapshot("mcp"));
+        out.put("native", nativeSnap);
         return out;
     }
 
@@ -759,8 +783,13 @@ final class GeminiMcpClient {
                     return out;
                 }
                 case "set_playback_modes": {
+                    Boolean nextShuffle = null;
+                    Integer nextRepeat = null;
+                    JSONObject webSync = new JSONObject();
                     if (args.has("shuffle") && !args.isNull("shuffle")) {
                         final boolean sh = args.optBoolean("shuffle", false);
+                        nextShuffle = sh;
+                        webSync.put("shuffle", sh);
                         NativeAudio.post(() -> NativeAudio.setShuffleEnabled(sh));
                     }
                     if (args.has("repeat") && !args.isNull("repeat")) {
@@ -773,19 +802,33 @@ final class GeminiMcpClient {
                             if ("one".equals(rs) || "2".equals(rs)) mode = 2;
                             else if ("all".equals(rs) || "1".equals(rs)) mode = 1;
                         }
+                        mode = Math.max(0, Math.min(2, mode));
+                        nextRepeat = mode;
+                        webSync.put("repeat", mode);
                         NativeAudio.setRepeat(mode);
                     }
                     if (args.optBoolean("cancelSleep", false)) {
+                        webSync.put("cancelSleep", true);
                         NativeAudio.post(() -> NativeAudio.setSleep(0L, 0));
                     } else if (args.optInt("sleepMinutes", 0) > 0) {
-                        final long endAt = System.currentTimeMillis() + args.optInt("sleepMinutes", 0) * 60000L;
+                        final int mins = args.optInt("sleepMinutes", 0);
+                        final long endAt = System.currentTimeMillis() + mins * 60000L;
+                        webSync.put("sleepMinutes", mins);
                         NativeAudio.post(() -> NativeAudio.setSleep(endAt, 0));
                     } else if (args.optInt("sleepTracks", 0) > 0) {
                         final int tr = args.optInt("sleepTracks", 0);
+                        webSync.put("sleepTracks", tr);
                         NativeAudio.post(() -> NativeAudio.setSleep(0L, tr));
                     }
+                    MainActivity act = MainActivity.instance;
+                    if (act != null && !act.isFinishing() && !act.isDestroyed() && webSync.length() > 0) {
+                        act.evalAck("window.__onNativeMcpModesSync&&window.__onNativeMcpModesSync(" + webSync.toString() + ")");
+                    }
+                    JSONObject nativeSnap = NativeAudio.snapshot("mcp");
+                    if (nextShuffle != null) nativeSnap.put("shuffle", nextShuffle.booleanValue());
+                    if (nextRepeat != null) nativeSnap.put("repeat", nextRepeat.intValue());
                     JSONObject state = new JSONObject();
-                    state.put("native", NativeAudio.snapshot("mcp"));
+                    state.put("native", nativeSnap);
                     return new JSONObject().put("ok", true).put("state", state);
                 }
                 case "get_queue": {
