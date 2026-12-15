@@ -65,7 +65,7 @@
         var cs = 260, cx = 124, cy = 590;
         ctx.save(); rr(ctx, cx, cy, cs, cs, 40); ctx.clip();
         if (coverImg) ctx.drawImage(coverImg, cx, cy, cs, cs);
-        else { ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(cx, cy, cs, cs); ctx.fillStyle = P.fg; ctx.font = '700 120px ' + F; ctx.textAlign = 'center'; ctx.fillText('♪', cx + cs / 2, cy + cs / 2 + 40); ctx.textAlign = 'left'; }
+        else { ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(cx, cy, cs, cs); ctx.fillStyle = P.fg; ctx.font = '400 150px "Material Symbols Rounded"'; ctx.textAlign = 'center'; ctx.fillText('music_note', cx + cs / 2, cy + cs / 2 + 40); ctx.textAlign = 'left'; }
         ctx.restore();
         var tx = cx + cs + 44, tw = W - 124 - tx;
         ctx.fillStyle = P.sub; ctx.font = '700 32px ' + F; ctx.fillText(T('BÀI HÁT SỐ 1', 'TOP SONG'), tx, 650);
@@ -87,6 +87,39 @@
         ctx.fillText('Media Player', W / 2, H - 70); ctx.textAlign = 'left';
     }
 
+    // Xuất ảnh dùng chung (Lyric Card + Recap): trong app Android dùng cầu nối gốc vì WebView không hỗ trợ <a download> / navigator.share(files)
+    function blobToB64(blob) {
+        return new Promise(function (res, rej) {
+            var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.onerror = rej; r.readAsDataURL(blob);
+        });
+    }
+    window.__exportImage = {
+        async save(blob, name) {
+            var AB = window.AndroidBridge;
+            if (AB && typeof AB.saveBackupBytes === 'function') {
+                var path = AB.saveBackupBytes(name, await blobToB64(blob));
+                if (path) { if (typeof showToast === 'function') showToast((isVi() ? 'Đã lưu vào ' : 'Saved to ') + path, 'download_done', 3500); return true; }
+            }
+            var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+            document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+            if (typeof showToast === 'function') showToast(isVi() ? 'Đã lưu ảnh!' : 'Image saved!', 'download_done', 2200);
+            return true;
+        },
+        async share(blob, name, title) {
+            var AB = window.AndroidBridge;
+            if (AB && typeof AB.shareChunk === 'function') {
+                var b64 = await blobToB64(blob);
+                var err = AB.shareChunk(String(Date.now()), b64, true, name, 'image/png');
+                if (!err) return true;
+            }
+            var f = new File([blob], name, { type: 'image/png' });
+            if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [f] }))) {
+                try { await navigator.share({ files: [f], title: title || name }); return true; } catch (e) { if (e && e.name === 'AbortError') return true; }
+            }
+            return this.save(blob, name);
+        }
+    };
+
     function loadCover(url) {
         return new Promise(function (res) {
             if (!url) return res(null);
@@ -97,26 +130,16 @@
     }
     function toBlob(c) { return new Promise(function (r) { c.toBlob(r, 'image/png'); }); }
     function fname() { return 'recap_' + String(data.periodLabel).replace(/[^\w\-]+/g, '_') + '.png'; }
-    async function save() {
-        var b = await toBlob(document.getElementById('rc-canvas')); if (!b) return;
-        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname();
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        if (typeof showToast === 'function') showToast(T('Đã lưu thẻ Recap!', 'Recap card saved!'), 'download_done', 2200);
-    }
-    async function share() {
-        var b = await toBlob(document.getElementById('rc-canvas')); if (!b) return;
-        var f = new File([b], fname(), { type: 'image/png' });
-        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [f] }))) {
-            try { await navigator.share({ files: [f], title: 'Recap' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-        }
-        await save();
-    }
+    async function save() { var b = await toBlob(document.getElementById('rc-canvas')); if (b) await window.__exportImage.save(b, fname()); }
+    async function share() { var b = await toBlob(document.getElementById('rc-canvas')); if (b) await window.__exportImage.share(b, fname(), 'Recap'); }
 
     function close() { var o = document.getElementById('rc-overlay'); if (o) o.remove(); }
     function render() { var c = document.getElementById('rc-canvas'); if (c) draw(c); document.querySelectorAll('#rc-overlay [data-rc-style]').forEach(function (b) { b.classList.toggle('on', b.dataset.rcStyle === style); }); }
 
     async function open(payload) {
-        data = payload; coverImg = await loadCover(payload.cover); close();
+        data = payload; coverImg = await loadCover(payload.cover);
+        try { await document.fonts.load('150px "Material Symbols Rounded"', 'music_note'); } catch (e) {}
+        close();
         var o = document.createElement('div'); o.id = 'rc-overlay';
         o.innerHTML = '<div class="rc-sheet" role="dialog" aria-modal="true" aria-label="Recap">' +
             '<div class="rc-head"><button type="button" class="rc-x" id="rc-close" aria-label="Close"><span class="material-symbols-rounded">close</span></button><h2>' + T('Thẻ Recap', 'Recap card') + '</h2></div>' +

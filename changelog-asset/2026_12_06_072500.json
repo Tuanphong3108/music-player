@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Sửa nút Tải PNG và Chia sẻ của Lyric Card / Recap trên Android; icon nốt nhạc trong Recap dùng Material Symbols Rounded.",
+      "icon": "download"
+    },
+    {
       "content": "Thẻ Recap: trong Thống kê nghe nhạc (lọc Tháng/Năm) có nút tạo ảnh tổng kết với 3 kiểu nền, lưu PNG hoặc chia sẻ. Thêm công cụ AI get_library_summary.",
       "icon": "auto_awesome"
     },
@@ -339,6 +343,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed Save PNG and Share on Lyric Card / Recap on Android; Recap's music note now uses Material Symbols Rounded.",
+      "icon": "download"
+    },
     {
       "content": "Recap card: in Listening Stats (Month/Year) you can create a summary image in 3 styles, save as PNG or share. Added the get_library_summary AI tool.",
       "icon": "auto_awesome"

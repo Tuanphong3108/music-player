@@ -4346,12 +4346,12 @@ public class MainActivity extends Activity {
                     ? ("mediaplayer-backup-" + System.currentTimeMillis() + ".mepl")
                     : fileName.replaceAll("[^a-zA-Z0-9._-]", "_");
             String lower = safeName.toLowerCase(java.util.Locale.ROOT);
-            if (!lower.endsWith(".mepl") && !lower.endsWith(".json")) safeName += ".mepl";
+            if (!lower.endsWith(".mepl") && !lower.endsWith(".json") && !lower.endsWith(".png")) safeName += ".mepl";
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     android.content.ContentValues cv = new android.content.ContentValues();
                     cv.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, safeName);
-                    cv.put(android.provider.MediaStore.Downloads.MIME_TYPE, safeName.toLowerCase(java.util.Locale.ROOT).endsWith(".json") ? "application/json" : "application/octet-stream");
+                    cv.put(android.provider.MediaStore.Downloads.MIME_TYPE, safeName.toLowerCase(java.util.Locale.ROOT).endsWith(".json") ? "application/json" : (safeName.toLowerCase(java.util.Locale.ROOT).endsWith(".png") ? "image/png" : "application/octet-stream"));
                     cv.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/MediaPlayer");
                     cv.put(android.provider.MediaStore.Downloads.IS_PENDING, 1);
                     Uri uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);

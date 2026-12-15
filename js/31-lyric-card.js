@@ -447,15 +447,7 @@
         if (!canvas) return;
         const blob = await canvasToBlob(canvas);
         if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = safeFileName(currentTrackRef);
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-        if (typeof showToast === 'function') showToast('Đã lưu ảnh Lyric Card!', 'download_done', 2200);
+        await window.__exportImage.save(blob, safeFileName(currentTrackRef));
     }
 
     async function shareCard() {
@@ -463,17 +455,7 @@
         if (!canvas) return;
         const blob = await canvasToBlob(canvas);
         if (!blob) return;
-        const file = new File([blob], safeFileName(currentTrackRef), { type: 'image/png' });
-        const title = (currentTrackRef && (currentTrackRef.name || currentTrackRef.title)) || 'Lyric Card';
-        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-            try {
-                await navigator.share({ files: [file], title });
-                return;
-            } catch (e) {
-                if (e && e.name === 'AbortError') return;
-            }
-        }
-        await downloadCard();
+        await window.__exportImage.share(blob, safeFileName(currentTrackRef), (currentTrackRef && (currentTrackRef.name || currentTrackRef.title)) || 'Lyric Card');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
