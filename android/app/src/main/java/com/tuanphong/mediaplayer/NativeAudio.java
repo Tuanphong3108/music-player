@@ -708,6 +708,40 @@ final class NativeAudio {
         ph.post(NativeAudio::syncExoRepeatMode);
     }
 
+    static int getRepeat() {
+        return repeat;
+    }
+
+    static boolean playQueueIndex(Context c, int idx) {
+        String[] ids = qIds, ts = qTitles, as = qArtists, locs = qLocs;
+        if (idx < 0 || idx >= ids.length) return false;
+        String id = ids[idx] == null ? "" : ids[idx];
+        String loc = (locs != null && idx < locs.length && locs[idx] != null) ? locs[idx] : "";
+        if (id.isEmpty() || MainActivity.resolveServed(id) == null) {
+            if (!loc.isEmpty()) {
+                String byLoc = MainActivity.idForLocation(loc);
+                if (byLoc != null && MainActivity.resolveServed(byLoc) != null) {
+                    id = byLoc;
+                } else {
+                    try {
+                        Uri u = loc.startsWith("content://") ? Uri.parse(loc) : Uri.fromFile(new File(loc));
+                        if (loc.startsWith("content://") || new File(loc).isFile()) {
+                            id = String.valueOf(MainActivity.nextId.getAndIncrement());
+                            MainActivity.served.put(id, u);
+                            MainActivity.servedLocations.put(id, loc);
+                        }
+                    } catch (Throwable ignored) {}
+                }
+            }
+        }
+        if (id.isEmpty() || MainActivity.resolveServed(id) == null) return false;
+        String t = (ts != null && idx < ts.length && ts[idx] != null) ? ts[idx] : "";
+        String a = (as != null && idx < as.length && as[idx] != null) ? as[idx] : "";
+        if (vol < 0.01f) vol = 1f;
+        load(c, id, t, a, 0L, true, vol <= 0f ? 1f : vol, rate <= 0f ? 1f : rate);
+        return true;
+    }
+
     private static void syncExoRepeatMode() {
         if (p == null) return;
         int target = (repeat == 2 && sleepTracks <= 0) ? Player.REPEAT_MODE_ONE : Player.REPEAT_MODE_OFF;
