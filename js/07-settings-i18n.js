@@ -699,7 +699,7 @@
                     if (settingMainLyric) settingMainLyric.selected = settings.showMainLyric;
                     applyLyricVisibility();
                 }
-                if (typeof patch.wakeLockEnabled === 'boolean') {
+                if (!isMobile && typeof patch.wakeLockEnabled === 'boolean') {
                     settings.wakeLockEnabled = patch.wakeLockEnabled;
                     localStorage.setItem('settings_wake_lock', settings.wakeLockEnabled);
                     if (settingWakeLock) settingWakeLock.selected = settings.wakeLockEnabled;
