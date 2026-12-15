@@ -59,9 +59,9 @@ public class MainActivity extends Activity {
     }
     /** Id native tăng dần theo từng lần chạy tiến trình nên id lưu cũ của web có thể trỏ nhầm sang tệp khác sau khi quét lại. Nếu web gửi kèm đường dẫn (loc) thì đối chiếu: khớp thì giữ, lệch thì dùng id đúng của đường dẫn đó, không có thì trả null (404) thay vì đọc nhầm tệp. */
     static String reconcileId(String fid, String loc) {
-        if (fid == null || loc == null || loc.isEmpty()) return fid;
-        String cur = servedLocations.get(fid);
-        if (cur == null || cur.isEmpty() || cur.equalsIgnoreCase(loc)) return fid;
+        if (loc == null || loc.isEmpty()) return fid;
+        String cur = fid == null ? null : servedLocations.get(fid);
+        if (cur != null && cur.equalsIgnoreCase(loc)) return fid;
         return idForLocation(loc);
     }
     private final Map<String, Long> servedAlbumIds = new java.util.concurrent.ConcurrentHashMap<>();
@@ -3193,7 +3193,10 @@ public class MainActivity extends Activity {
                             if (isSystemSoundFilePath(path)) continue;
 
                             seenPaths.add(path.toLowerCase());
-                            String id = String.valueOf(nextId.getAndIncrement());
+                            String id = idForLocation(path);
+                            if (id == null || served.get(id) == null) {
+                                id = String.valueOf(nextId.getAndIncrement());
+                            }
                             served.put(id, itemUri);
                             servedLocations.put(id, path);
                             long albumId = albumIdCol >= 0 ? c.getLong(albumIdCol) : -1L;
