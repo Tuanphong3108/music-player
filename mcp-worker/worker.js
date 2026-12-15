@@ -13,7 +13,7 @@ const CORS_HEADERS = {
 const TOOLS = [
   {
     name: "get_app_state",
-    description: "Lấy trạng thái hiện tại của Media Player Android (bài đang phát, vị trí, thời lượng, shuffle, repeat, hẹn giờ tắt nhạc, trạng thái UI).",
+    description: "Lấy trạng thái hiện tại của Media Player Android (bài đang phát, vị trí, thời lượng, shuffle, repeat dạng off/all/one, hẹn giờ tắt nhạc, trạng thái UI).",
     annotations: { readOnlyHint: true },
     inputSchema: { type: "object", properties: {} },
   },
