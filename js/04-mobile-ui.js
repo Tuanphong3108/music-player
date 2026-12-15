@@ -343,9 +343,9 @@
                 if (cur !== tr && (!trId || trId !== curId)) return;
                 if (cur !== tr) {
                     if (tr.name) cur.name = tr.name;
-                    if (tr.artist) cur.artist = tr.artist;
-                    if (tr.album) cur.album = tr.album;
-                    if (tr.year) cur.year = tr.year;
+                    if (tr.artist !== undefined) cur.artist = tr.artist;
+                    if (tr.album !== undefined) cur.album = tr.album;
+                    if (tr.year !== undefined) cur.year = tr.year;
                     if (tr.genre !== undefined) cur.genre = tr.genre;
                     if (tr.composer !== undefined) cur.composer = tr.composer;
                     if (tr._embeddedLyricsRaw && !cur._embeddedLyricsRaw) cur._embeddedLyricsRaw = tr._embeddedLyricsRaw;
@@ -373,6 +373,7 @@
                     if (typeof refreshDynamicAccent === 'function') refreshDynamicAccent(cur);
                     if (typeof updateFsUI === 'function') updateFsUI();
                     if (typeof updateMediaSession === 'function') updateMediaSession();
+                    syncMobileMiniPlayer();
                 } catch (e) {}
             }
 
@@ -619,6 +620,41 @@
                     }
                 }
             };
+
+            let lastReverifyAt = 0;
+            function resetTracksVerifyFlag() {
+                const reset = (tr) => { if (tr) { tr._realMetaVerified = false; tr._bgCoverChecked = false; } };
+                if (Array.isArray(window.__mobileLibrary)) window.__mobileLibrary.forEach(reset);
+                if (typeof playlist !== 'undefined' && Array.isArray(playlist)) playlist.forEach(reset);
+            }
+            window.__reverifyLibraryMetadata = function (reason) {
+                try {
+                    if (!document.documentElement.classList.contains('m-ui')) return;
+                    if (coverHydrateRunning) return;
+                    const nowTs = Date.now();
+                    if (reason !== 'refresh' && (nowTs - lastReverifyAt) < 3000) return;
+                    lastReverifyAt = nowTs;
+                    resetTracksVerifyFlag();
+                    if (typeof window.__hydrateMobileLibraryCovers === 'function') {
+                        window.__hydrateMobileLibraryCovers();
+                    }
+                } catch (e) {}
+            };
+            setInterval(() => {
+                if (!document.hidden && typeof window.__reverifyLibraryMetadata === 'function') {
+                    window.__reverifyLibraryMetadata('interval');
+                }
+            }, 60000);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && typeof window.__reverifyLibraryMetadata === 'function') {
+                    window.__reverifyLibraryMetadata('resume');
+                }
+            });
+            window.addEventListener('pageshow', () => {
+                if (typeof window.__reverifyLibraryMetadata === 'function') {
+                    window.__reverifyLibraryMetadata('resume');
+                }
+            });
 
 
             // --- CHẾ ĐỘ CHỌN NHIỀU (nhấn giữ bài ở màn hình chính) ---
@@ -1062,11 +1098,11 @@
                 if (tr) {
                     const nextTitle = tr.name || 'Media Player';
                     const nextArtist = tr.artist || 'UNKNOWN ARTIST';
-                    if (mMiniTitle && mMiniCache.title !== nextTitle) {
+                    if (mMiniTitle && (mMiniCache.title !== nextTitle || mMiniTitle.textContent !== nextTitle)) {
                         mMiniCache.title = nextTitle;
                         mMiniTitle.textContent = nextTitle;
                     }
-                    if (mMiniArtist && mMiniCache.artist !== nextArtist) {
+                    if (mMiniArtist && (mMiniCache.artist !== nextArtist || mMiniArtist.textContent !== nextArtist)) {
                         mMiniCache.artist = nextArtist;
                         mMiniArtist.textContent = nextArtist;
                     }
@@ -1174,12 +1210,14 @@
             if (mLibRescan) {
                 mLibRescan.addEventListener('click', () => {
                     setMobileLibRefreshing(true, 'manual');
+                    resetTracksVerifyFlag();
                     if (typeof window.__checkAppUpdates === 'function') window.__checkAppUpdates(true);
                     if (window.AndroidBridge && typeof window.AndroidBridge.scanAllDeviceAudio === 'function') {
                         window.AndroidBridge.scanAllDeviceAudio(true);
                     } else {
                         renderMobileLibrary();
                         if (typeof window.__refreshMobileLibraryViews === 'function') window.__refreshMobileLibraryViews();
+                        if (typeof window.__reverifyLibraryMetadata === 'function') window.__reverifyLibraryMetadata('refresh');
                         setMobileLibRefreshing(false, 'manual');
                     }
                 });
@@ -1296,6 +1334,7 @@
                         refreshing = true;
                         refreshStartedAt = Date.now();
                         setMobileLibRefreshing(true, 'ptr');
+                        resetTracksVerifyFlag();
                         if (typeof window.__checkAppUpdates === 'function') window.__checkAppUpdates(true);
                         ind.classList.add('ready', 'refreshing');
                         if (ico) ico.style.transform = '';
@@ -1308,6 +1347,7 @@
                             } else {
                                 renderMobileLibrary();
                                 if (typeof window.__refreshMobileLibraryViews === 'function') window.__refreshMobileLibraryViews();
+                                if (typeof window.__reverifyLibraryMetadata === 'function') window.__reverifyLibraryMetadata('refresh');
                                 finishRefresh();
                             }
                         } catch (er) { finishRefresh(); }
