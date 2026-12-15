@@ -2728,6 +2728,7 @@
         window.__mcpPlayerApi = {
             getState: () => ({
                 currentIndex,
+                track: playlist[currentIndex] || null,
                 playlistLength: playlist.length,
                 isShuffle: !!isShuffle,
                 repeatMode: Number(repeatMode) || 0,
