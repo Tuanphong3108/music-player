@@ -1922,17 +1922,19 @@
                     return;
                 }
                 let changed = false;
-                if (meta.title && (!track.name || track.name === track.rawName)) { track.name = meta.title; changed = true; }
-                if (meta.artist && (!track.artist || track.artist === 'UNKNOWN ARTIST')) { track.artist = meta.artist; changed = true; }
-                if (meta.album && (!track.album || track.album === 'Unknown Album')) { track.album = meta.album; changed = true; }
-                if (meta.albumArtist && !track.albumArtist) { track.albumArtist = meta.albumArtist; changed = true; }
-                if (meta.year && !track.year) { track.year = meta.year; changed = true; }
-                if (meta.genre && !track.genre) { track.genre = meta.genre; changed = true; }
-                if (meta.composer && !track.composer) { track.composer = meta.composer; changed = true; }
+                const fromCache = !!(track._metaFromCache && !track._realMetaVerified);
+                const nextName = meta.title || (fromCache ? (track.rawName || track.name || '') : '');
+                if (nextName && nextName !== track.name && (fromCache || !track.name || track.name === track.rawName || meta.title)) { track.name = nextName; changed = true; }
+                if (meta.artist ? (meta.artist !== track.artist && (fromCache || !track.artist || track.artist === 'UNKNOWN ARTIST')) : (fromCache && track.artist && track.artist !== 'UNKNOWN ARTIST')) { track.artist = meta.artist || 'UNKNOWN ARTIST'; changed = true; }
+                if (meta.album ? (meta.album !== track.album && (fromCache || !track.album || track.album === 'Unknown Album')) : (fromCache && track.album && track.album !== 'Unknown Album')) { track.album = meta.album || 'Unknown Album'; changed = true; }
+                if (meta.albumArtist ? (meta.albumArtist !== track.albumArtist && (fromCache || !track.albumArtist)) : (fromCache && track.albumArtist)) { track.albumArtist = meta.albumArtist || ''; changed = true; }
+                if (meta.year ? (meta.year !== track.year && (fromCache || !track.year)) : (fromCache && track.year)) { track.year = meta.year || ''; changed = true; }
+                if (meta.genre ? (meta.genre !== track.genre && (fromCache || !track.genre)) : (fromCache && track.genre)) { track.genre = meta.genre || ''; changed = true; }
+                if (meta.composer ? (meta.composer !== track.composer && (fromCache || !track.composer)) : (fromCache && track.composer)) { track.composer = meta.composer || ''; changed = true; }
                 if (meta.lyrics) {
                     track._embeddedLyricsRaw = meta.lyrics;
                 }
-                if (!skipApplyLyrics && !track._manualLyrics && meta.lyrics && !track.lyricsRaw) {
+                if (!skipApplyLyrics && !track._manualLyrics && meta.lyrics && (!track.lyricsRaw || fromCache)) {
                     const pref = getLyricsPref();
                     if (pref.priority !== 'local' || !track.nativeLrcUrl) {
                         track.lyricsRaw = meta.lyrics;
@@ -1946,11 +1948,14 @@
                         track._hasRealCover = true;
                         changed = true;
                     }
-                } else if (!meta.hasPicture && !track._hasRealCover && track.cover) {
+                } else if (!meta.hasPicture && (track.cover || track._hasRealCover) && (fromCache || !track._hasRealCover)) {
                     track.cover = null;
+                    track._hasRealCover = false;
                     changed = true;
                 }
                 track._fullTagsHydrated = true;
+                track._realMetaVerified = true;
+                track._metaFromCache = false;
                 if (typeof window.__saveTrackMetaToCache === 'function') {
                     window.__saveTrackMetaToCache(track);
                 }
