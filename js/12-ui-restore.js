@@ -116,10 +116,10 @@
         for (let i = 0; i < len; i++) {
             const loc = String(locs[i] || '').toLowerCase();
             const id = String(ids[i] || '');
-            // Bản lưu sau khi sập/đóng app (fromBackup): ID cũ của tiến trình trước không còn hợp lệ -> chỉ khớp theo đường dẫn tệp (location)
-            const tr = isBackup
-                ? ((loc && byKey.get(loc)) || null)
-                : ((id && byId.get(id)) || (loc && byKey.get(loc)) || null);
+            // Ưu tiên khớp theo đường dẫn tệp (location) trước vì nativeId có thể đổi giữa các tiến trình/lần quét
+            const trById = (!isBackup && id) ? byId.get(id) : null;
+            const tr = (loc && byKey.get(loc))
+                || (trById && (!loc || !trById.nativeLocation || String(trById.nativeLocation).toLowerCase() === loc) ? trById : null);
             if (tr) { nq.push(tr); oldIdx[i] = nq.length - 1; }
             else oldIdx[i] = -1;
         }
