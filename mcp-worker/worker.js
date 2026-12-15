@@ -47,6 +47,20 @@ const TOOLS = [
     },
   },
   {
+    name: "get_lyrics",
+    description: "Đọc lời bài hát (.lrc đồng bộ hoặc lời tĩnh) của bài đang phát hoặc một bài hát cụ thể trong thư viện.",
+    annotations: { readOnlyHint: true },
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Tên bài hát / nghệ sĩ cần đọc lời (bỏ trống để đọc lời bài đang phát)." },
+        key: { type: "string", description: "Khóa nhận diện bài hát (key từ get_library_tracks)." },
+        index: { type: "number", description: "Chỉ số bài trong thư viện." },
+        includeTimestamps: { type: "boolean", description: "Có kèm mốc thời gian [mm:ss.xx] nếu là lời đồng bộ .lrc hay không (mặc định true)." },
+      },
+    },
+  },
+  {
     name: "play_track",
     description: "Phát một bài hát cụ thể, một playlist, hoặc danh sách bài đã thích trên Media Player Android. Nếu muốn phát bài đang nằm sẵn trong Queue mà không reset Queue, hãy đặt inQueue=true hoặc dùng play_queue_item.",
     inputSchema: {
