@@ -985,9 +985,76 @@
             return text;
         }
 
+        const LYRIC_OFFSET_KEY = 'mp_lyric_offset_v1';
+        function lyricOffsetTrackKey(track) {
+            if (!track) return '';
+            const loc = String(track.nativeLocation || '').trim();
+            if (loc) return 'loc:' + loc.toLowerCase();
+            const name = String(track.rawName || track.name || '').trim().toLowerCase();
+            const artist = String(track.artist || '').trim().toLowerCase();
+            return name ? `trk:${name}|${artist}` : '';
+        }
+        function readLyricOffsetMap() {
+            try {
+                const raw = localStorage.getItem(LYRIC_OFFSET_KEY);
+                const obj = raw ? JSON.parse(raw) : {};
+                return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+            } catch (e) { return {}; }
+        }
+        function getTrackLyricOffset(track) {
+            const key = lyricOffsetTrackKey(track);
+            if (!key) return 0;
+            const val = Number(readLyricOffsetMap()[key]);
+            return Number.isFinite(val) ? Math.max(-30, Math.min(30, Math.round(val * 10) / 10)) : 0;
+        }
+        function formatLyricOffset(sec) {
+            const v = Math.round((Number(sec) || 0) * 10) / 10;
+            if (!v) return '0s';
+            return (v > 0 ? '+' : '') + (Number.isInteger(v) ? v.toString() : v.toFixed(1)) + 's';
+        }
+        function updateLyricOffsetUI() {
+            const track = playlist[currentIndex];
+            const hasSynced = !!(track && Array.isArray(track.lyrics) && track.lyrics.length > 0 && track.lyrics[0]?.time !== -1);
+            document.body.classList.toggle('has-synced-lyrics', hasSynced);
+            const offset = hasSynced ? getTrackLyricOffset(track) : 0;
+            const label = formatLyricOffset(offset);
+            const modified = offset !== 0;
+            const pcBar = document.getElementById('lyric-offset-bar');
+            const pcVal = document.getElementById('lyric-offset-reset');
+            if (pcBar) pcBar.classList.toggle('modified', modified);
+            if (pcVal) pcVal.textContent = label;
+            const mBar = document.getElementById('m-lyric-offset-bar');
+            const mVal = document.getElementById('m-lyric-offset-reset');
+            if (mBar) mBar.classList.toggle('modified', modified);
+            if (mVal) mVal.textContent = label;
+        }
+        function setTrackLyricOffset(track, sec) {
+            const key = lyricOffsetTrackKey(track);
+            if (!key) return 0;
+            const clamped = Math.max(-30, Math.min(30, Math.round((Number(sec) || 0) * 10) / 10));
+            const map = readLyricOffsetMap();
+            if (clamped === 0) delete map[key];
+            else map[key] = clamped;
+            try { localStorage.setItem(LYRIC_OFFSET_KEY, JSON.stringify(map)); } catch (e) {}
+            updateLyricOffsetUI();
+            try { syncLyrics(); } catch (e) {}
+            return clamped;
+        }
+        function adjustTrackLyricOffset(delta) {
+            const track = playlist[currentIndex];
+            if (!track || !track.lyrics || track.lyrics.length === 0 || track.lyrics[0]?.time === -1) return;
+            setTrackLyricOffset(track, getTrackLyricOffset(track) + delta);
+        }
+        function resetTrackLyricOffset() {
+            const track = playlist[currentIndex];
+            if (!track || !track.lyrics || track.lyrics.length === 0 || track.lyrics[0]?.time === -1) return;
+            setTrackLyricOffset(track, 0);
+        }
+
         function renderLyrics() {
             lyricOverlay.innerHTML = '';
             updateLyricCredit();
+            updateLyricOffsetUI();
             if (typeof window.__syncAiTranslateBtn === 'function') window.__syncAiTranslateBtn();
             const track = playlist[currentIndex];
             if (!track || !track.lyrics || track.lyrics.length === 0) {
@@ -1018,7 +1085,7 @@
                     div.innerHTML = formatLyricLine(l.text);
                 }
                 if (!isStatic) {
-                    div.onclick = () => { audio.currentTime = l.time; audio.play(); };
+                    div.onclick = () => { audio.currentTime = Math.max(0, l.time + getTrackLyricOffset(track)); audio.play(); };
                 }
                 lyricOverlay.appendChild(div);
             });
@@ -1049,9 +1116,10 @@
             }
             
             const time = audio.currentTime;
+            const offsetSec = getTrackLyricOffset(track);
             let activeIdx = -1;
             for (let i = 0; i < track.lyrics.length; i++) {
-                if (time >= track.lyrics[i].time - 0.2) activeIdx = i;
+                if (time >= track.lyrics[i].time + offsetSec - 0.2) activeIdx = i;
                 else break;
             }
             
@@ -1114,6 +1182,9 @@
                         lyricOverlay.scrollTo({ top: offset, behavior: 'smooth' });
                     }
                 }
+            } else {
+                const currentActive = lyricOverlay.querySelector('.lyric-line.active');
+                if (currentActive) currentActive.classList.remove('active');
             }
         }
 
@@ -1127,6 +1198,19 @@
                  syncLyrics();
             }
         });
+
+        [
+            ['lyric-offset-minus', () => adjustTrackLyricOffset(-0.5)],
+            ['lyric-offset-reset', () => resetTrackLyricOffset()],
+            ['lyric-offset-plus', () => adjustTrackLyricOffset(0.5)],
+            ['m-lyric-offset-minus', () => adjustTrackLyricOffset(-0.5)],
+            ['m-lyric-offset-reset', () => resetTrackLyricOffset()],
+            ['m-lyric-offset-plus', () => adjustTrackLyricOffset(0.5)]
+        ].forEach(([id, fn]) => {
+            const btn = document.getElementById(id);
+            if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
+        });
+        updateLyricOffsetUI();
 
         // --- Bảng điều khiển lyric (điện thoại): luôn hiển thị khi mở Lyric View ---
         (function () {
