@@ -267,6 +267,16 @@
     window.__onGeminiMcpStatus = function (status, detail) {
         renderStatus(status, detail);
     };
+    window.__onNativeMcpModesSync = function (modes) {
+        try {
+            if (!modes || typeof modes !== 'object') return;
+            if (typeof modes.shuffle === 'boolean') window.__mcpPlayerApi?.setShuffle?.(modes.shuffle);
+            if (modes.repeat !== undefined && modes.repeat !== null) window.__mcpPlayerApi?.setRepeat?.(modes.repeat);
+            if (modes.cancelSleep) window.__mcpSleepApi?.clear?.();
+            else if (Number(modes.sleepMinutes) > 0) window.__mcpSleepApi?.setTime?.(Number(modes.sleepMinutes));
+            else if (Number(modes.sleepTracks) > 0) window.__mcpSleepApi?.setTracks?.(Number(modes.sleepTracks));
+        } catch (e) {}
+    };
 
     // --- DOM BRIDGE CHO PHƯƠNG ÁN B (NATIVE ANDROID -> WEBVIEW) ---
     function isVisibleEl(el) {
@@ -640,6 +650,7 @@
                     results.push({ query: r.query || r.key, status, track: serializeTrack(found.track, -1) });
                 }
                 if (next) results.reverse();
+                try { window.__syncNativeQueue?.(); } catch (e) {}
                 const okCount = results.filter(x => x.status === 'added' || x.status === 'moved').length;
                 return { ok: okCount > 0 || results.some(x => x.status === 'exists' || x.status === 'current'), position: next ? 'next' : 'end', results, queueLength: (typeof playlist !== 'undefined' ? playlist.length : 0), state: getAppStateSnapshot() };
             }
@@ -771,6 +782,8 @@
                 } else if (Number(args.sleepTracks) > 0) {
                     window.__mcpSleepApi?.setTracks?.(Number(args.sleepTracks));
                 }
+                try { window.__syncNativeQueue?.(); } catch (e) {}
+                try { window.__syncNativeSleep?.(true); } catch (e) {}
                 return {
                     ok: true,
                     state: getAppStateSnapshot()
