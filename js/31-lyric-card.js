@@ -62,9 +62,10 @@
           .lc-btn-sec:active,.lc-btn-pri:active{transform:scale(.96);}
           html.m-ui #lyric-card-modal{padding:0;}
           html.m-ui .lc-dialog{width:100%;height:100%;max-height:100%;border-radius:0;border:none;}
+          html.m-ui .lc-head{padding-top:calc(12px + var(--sat,env(safe-area-inset-top,0px)));}
           html.m-ui .lc-body{grid-template-columns:1fr;padding:16px;gap:16px;}
           html.m-ui .lc-canvas-wrap{max-width:250px;}
-          html.m-ui .lc-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));justify-content:space-between;}
+          html.m-ui .lc-foot{padding:12px 16px calc(14px + var(--sab,env(safe-area-inset-bottom,0px)));justify-content:space-between;}
           html.m-ui .lc-foot .lc-btn-sec,html.m-ui .lc-foot .lc-btn-pri{flex:1;justify-content:center;}
           html.reduce-motion #lyric-card-modal,html.reduce-motion .lc-dialog{transition:none !important;transform:none !important;}
         `;
