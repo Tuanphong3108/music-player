@@ -555,9 +555,12 @@
                     nativeId: t.nativeId || ''
                 };
                 const nid = t.nativeId || t.id;
-                if (nid && AB()?.readTrackMetadataJson) {
+                const loc = t.location || t.nativeLocation || '';
+                if (nid && (AB()?.readTrackMetadataJsonLoc || AB()?.readTrackMetadataJson)) {
                     try {
-                        const raw = AB().readTrackMetadataJson(String(nid));
+                        const raw = (loc && AB()?.readTrackMetadataJsonLoc)
+                            ? AB().readTrackMetadataJsonLoc(String(nid), String(loc))
+                            : AB().readTrackMetadataJson(String(nid));
                         if (raw) {
                             const j = JSON.parse(raw);
                             if (j.title) meta.title = j.title;
