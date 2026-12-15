@@ -1875,12 +1875,23 @@
                     <span class="material-symbols-rounded">translate</span>
                     <span id="lyric-translate-label" data-i18n="ai.translate_btn">Dịch</span>
                 </button>
+                <div class="lyric-offset-bar" id="lyric-offset-bar" role="group" aria-label="Chỉnh lệch nhịp lời bài hát">
+                    <button type="button" class="lo-btn" id="lyric-offset-minus" title="Lời sớm hơn 0.5s">-0.5s</button>
+                    <button type="button" class="lo-val" id="lyric-offset-reset" title="Đặt lại độ lệch về 0s">0s</button>
+                    <button type="button" class="lo-btn" id="lyric-offset-plus" title="Lời trễ hơn 0.5s">+0.5s</button>
+                </div>
                 <div class="lyric-credit" id="lyric-credit">Lyric powered by LRCLIB</div>
                 <button class="m-only" id="m-lyric-close" title="Đóng lời bài hát" data-i18n-title="mui.lyric_close"><span class="material-symbols-rounded">keyboard_arrow_up</span></button>
                 <div class="m-only" id="m-lyric-panel">
                     <div class="mlp-row">
                         <button id="m-lyric-play" class="mlp-play"><span class="material-symbols-rounded">play_arrow</span></button>
                         <div class="mlp-seek"><input type="range" id="m-lyric-seek" min="0" max="100" step="any" value="0"></div>
+                    </div>
+                    <div class="mlp-row mlp-offset-row" id="m-lyric-offset-bar" role="group" aria-label="Chỉnh lệch nhịp lời bài hát">
+                        <span class="material-symbols-rounded mlp-offset-ico" aria-hidden="true">timer</span>
+                        <button type="button" class="mlp-off-btn" id="m-lyric-offset-minus" title="Lời sớm hơn 0.5s">-0.5s</button>
+                        <button type="button" class="mlp-off-val" id="m-lyric-offset-reset" title="Đặt lại độ lệch về 0s">0s</button>
+                        <button type="button" class="mlp-off-btn" id="m-lyric-offset-plus" title="Lời trễ hơn 0.5s">+0.5s</button>
                     </div>
                     <div class="mlp-row mlp-bottom">
                         <button id="m-lyric-back" class="mlp-round"><span class="material-symbols-rounded">arrow_back</span></button>
