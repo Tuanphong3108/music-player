@@ -1479,7 +1479,7 @@
         /* Quản lý phông chữ: Custom Dialog (cùng kiểu với Cài đặt / Changelog) */
         #font-manage-overlay { z-index: 3500; }
         #font-manage-dialog { width: min(94%, 820px); max-width: 820px; height: min(88%, 760px); max-height: 760px; font-family: var(--app-font); }
-        #font-manage-dialog .cl-header h2 { font-family: 'Minecraft', sans-serif; }
+        #font-manage-dialog .cl-header h2 { font-family: var(--app-font); font-weight: 700; }
         #font-manage-dialog .fnt-body { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 20px 24px 24px; gap: 16px; color: var(--md-sys-color-on-surface); }
         #font-manage-dialog .fnt-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
         #font-manage-dialog .fnt-toolbar .fnt-count { margin-left: auto; font-size: calc(13px * var(--font-scale-factor, 1)); font-weight: 700; opacity: .65; }
@@ -5490,4 +5490,31 @@ html.reduce-motion .gd-gem-eq u { animation: none; height: 60%; }
 .gd-sm-toast b {
     flex-shrink: 0; padding: 3px 9px; border-radius: 999px; font-size: 10.5px;
     background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);
+}
+
+
+/* ===== Quản lý phông chữ (điện thoại): danh sách nhóm kiểu M3 Expressive ===== */
+@media (max-width: 699px), (orientation: portrait) {
+    html.m-ui #font-manage-dialog .cl-header { border-bottom: none !important; }
+    html.m-ui #font-manage-dialog .cl-header h2 { font-size: calc(24px * var(--font-scale-factor, 1)); }
+    html.m-ui #font-manage-dialog .fnt-body { padding: 4px 16px 16px; gap: 12px; }
+    html.m-ui #font-manage-dialog .fnt-toolbar { gap: 8px; }
+    html.m-ui #font-manage-dialog .fnt-toolbar md-filled-button,
+    html.m-ui #font-manage-dialog .fnt-toolbar md-filled-tonal-button { --md-filled-button-container-height: 48px; --md-filled-tonal-button-container-height: 48px; }
+    html.m-ui #font-manage-dialog #font-manage-add { flex: 1 1 100%; --md-filled-button-container-height: 56px; }
+    html.m-ui #font-manage-dialog #font-manage-sort,
+    html.m-ui #font-manage-dialog #font-manage-reset { flex: 1 1 0; min-width: 0; }
+    html.m-ui #font-manage-dialog .fnt-toolbar .fnt-count { flex: 1 1 100%; margin: 4px 4px 0; }
+    html.m-ui #font-manage-dialog .fnt-list { gap: 2px; padding-right: 0; }
+    html.m-ui #font-manage-dialog .fnt-row {
+        border: none; min-height: 68px; padding: 10px 4px 10px 18px; border-radius: 6px;
+        background: var(--md-sys-color-surface-container, var(--md-sys-color-surface));
+    }
+    html.m-ui #font-manage-dialog .fnt-row:first-child { border-radius: 24px 24px 6px 6px; }
+    html.m-ui #font-manage-dialog .fnt-row:last-child { border-radius: 6px 6px 24px 24px; }
+    html.m-ui #font-manage-dialog .fnt-row:hover { border-radius: 6px; background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface)); }
+    html.m-ui #font-manage-dialog .fnt-row.current { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+    html.m-ui #font-manage-dialog .fnt-row.current .fnt-row-tag { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+    html.m-ui #font-manage-dialog .fnt-row-sample { font-size: calc(18px * var(--font-scale-factor, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+    html.m-ui #font-manage-dialog .fnt-row-actions md-icon-button { --md-icon-button-icon-size: 22px; width: 40px; height: 40px; }
 }

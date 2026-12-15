@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Làm lại màn Quản lý phông chữ trên điện thoại: danh sách nhóm kiểu M3 Expressive, mẫu chữ một dòng, ẩn phông hệ thống không có trên máy, tiêu đề và nút đồng bộ kiểu.",
+      "icon": "font_download"
+    },
+    {
       "content": "Làm lại widget theo Material 3 Expressive: góc bo lớn, nút phát đổi hình theo trạng thái, icon bo tròn, vùng chạm 48dp và màu động Material You.",
       "icon": "widgets"
     },
@@ -327,6 +331,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Reworked Manage fonts on phones: grouped M3 Expressive list, single-line samples, hides system fonts missing on the device, consistent title and buttons.",
+      "icon": "font_download"
+    },
     {
       "content": "Rebuilt widgets in Material 3 Expressive: larger corners, a play button that morphs with state, rounded icons, 48dp touch targets and Material You dynamic color.",
       "icon": "widgets"

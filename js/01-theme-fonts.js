@@ -870,9 +870,14 @@
                 list.appendChild(d);
             };
             row('Google Sans Flex', tF('font.manage_default_tag', 'Mặc định'), null);
-            fontEntries.forEach((e, i) => row(e.name, '', e, i));
+            // Phông hệ thống (Arial, Segoe UI, Times New Roman…) không có trên máy thì mẫu chữ sẽ rơi về phông khác -> ẩn đi cho khỏi gây hiểu nhầm
+            let shown = 1;
+            fontEntries.forEach((e, i) => {
+                if (e.kind === 'builtin' && e.system && !fontIsLocal(e.name) && !fontIsLocal(famOf(e))) return;
+                shown++; row(e.name, '', e, i);
+            });
             const cnt = document.getElementById('font-manage-count');
-            if (cnt) cnt.textContent = tF('font.manage_count', '{n} phông chữ').replace('{n}', fontEntries.length + 1);
+            if (cnt) cnt.textContent = tF('font.manage_count', '{n} phông chữ').replace('{n}', shown);
         }
 
         // Màu chủ đạo động (trích từ album art bài đang phát). null = dùng màu người dùng chọn
