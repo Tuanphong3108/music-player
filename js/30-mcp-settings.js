@@ -16,8 +16,8 @@
         wallpaperAccent: { id: 'setting-wallpaper-accent', type: 'switch' },
         fontScaleSync: { id: 'setting-font-scale-sync', type: 'checkbox' },
         font: { id: 'setting-font', type: 'select' },
-        showPipLyric: { id: 'setting-pip-lyric', type: 'switch' },
-        showFullscreenLyric: { id: 'setting-fs-lyric', type: 'switch' },
+        showPipLyric: { id: 'setting-pip-lyric', type: 'switch', pcOnly: true },
+        showFullscreenLyric: { id: 'setting-fs-lyric', type: 'switch', pcOnly: true },
         minDurationSeconds: { id: 'lib-min-dur', type: 'slider' },
         minTracksPerGroup: { id: 'lib-min-tracks', type: 'slider' },
         artCacheMb: { id: 'lib-art-cache', type: 'slider' },
@@ -38,7 +38,17 @@
         compressor: { id: 'mixer-comp', type: 'switch' }
     };
     var BASE_KEYS = ['language', 'theme', 'accent', 'dynamicAccent', 'showMainLyric', 'wakeLockEnabled', 'perfPreset', 'perf', 'uiScale', 'fontScale'];
+    var PC_ONLY_BASE = ['wakeLockEnabled'];
     var A11Y_KEYS = ['motion', 'contrast', 'cues', 'targets', 'transparency', 'announce'];
+    function isMobileUi() {
+        return !!(window.IS_ANDROID_APP || document.documentElement.classList.contains('m-ui'));
+    }
+    function isKeyAvailable(k) {
+        if (!isMobileUi()) return true;
+        if (PC_ONLY_BASE.indexOf(k) >= 0) return false;
+        if (REG[k] && REG[k].pcOnly) return false;
+        return true;
+    }
 
     function readCtl(d) {
         var el = $(d.id);
@@ -88,7 +98,14 @@
 
     base.get = function () {
         var out = baseGet.apply(base, arguments) || {};
-        Object.keys(REG).forEach(function (k) { var v = readCtl(REG[k]); if (v !== undefined) out[k] = v; });
+        if (isMobileUi()) {
+            PC_ONLY_BASE.forEach(function (k) { delete out[k]; });
+        }
+        Object.keys(REG).forEach(function (k) {
+            if (!isKeyAvailable(k)) return;
+            var v = readCtl(REG[k]);
+            if (v !== undefined) out[k] = v;
+        });
         var mixer = {}, has = false;
         Object.keys(MIXER).forEach(function (k) { var v = readCtl(MIXER[k]); if (v !== undefined) { mixer[k] = v; has = true; } });
         var eq = [0, 1, 2, 3, 4].map(function (i) { return readCtl({ id: 'mixer-eq-' + i, type: 'slider' }); });
@@ -109,15 +126,24 @@
         if (!patch || typeof patch !== 'object') return base.get();
         // Phần cũ do js/07 xử lý
         var basePatch = {};
-        BASE_KEYS.forEach(function (k) { if (k in patch) basePatch[k] = patch[k]; });
+        var applied = [];
+        BASE_KEYS.forEach(function (k) {
+            if (k in patch && isKeyAvailable(k)) {
+                basePatch[k] = patch[k];
+                applied.push(k);
+            }
+        });
         if (Object.keys(basePatch).length) baseUpdate.call(base, basePatch);
 
-        var applied = BASE_KEYS.filter(function (k) { return k in patch; });
         var errors = {}, unknown = [];
 
         Object.keys(patch).forEach(function (k) {
-            if (BASE_KEYS.indexOf(k) >= 0 || k === 'mixer' || k === 'accessibility') return;
-            if (REG[k]) {
+            if (k === 'mixer' || k === 'accessibility') return;
+            if (BASE_KEYS.indexOf(k) >= 0) {
+                if (!isKeyAvailable(k)) unknown.push(k);
+                return;
+            }
+            if (REG[k] && isKeyAvailable(k)) {
                 var e = writeCtl(REG[k], patch[k]);
                 if (e) errors[k] = e; else applied.push(k);
             } else unknown.push(k);
