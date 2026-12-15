@@ -1,1 +1,1 @@
-- Native tự ép về 0:00 khi phát sang một bài khác (kể cả khi web lỡ gửi vị trí của bài cũ), trừ khi bài được mở từ Quick Play kèm vị trí. Sửa lỗi bấm bài khác mà vẫn phát tiếp đoạn của bài trước.
+- Sửa lỗi Gemini/ChatGPT báo "app chưa phản hồi trong 28 giây": nếu trang chính bị kẹt quá 9 giây, lệnh tự chuyển sang WebView nền để chạy.

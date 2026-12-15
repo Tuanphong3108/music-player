@@ -471,6 +471,10 @@ final class GeminiMcpClient {
             final String fArgs = args.toString();
             if (act != null && !act.isFinishing() && !act.isDestroyed()) {
                 UI.post(() -> act.dispatchGeminiMcpUi(cmdId, tool, fArgs));
+                // Watchdog: trang của MainActivity có thể bị kẹt/đơ -> sau 9s chưa có kết quả thì chuyển sang WebView nền
+                UI.postDelayed(() -> {
+                    if (pendingUiCmds.containsKey(cmdId)) ensureHeadlessAndDispatch(cmdId, tool, fArgs, true);
+                }, 9000L);
             } else {
                 UI.post(() -> ensureHeadlessAndDispatch(cmdId, tool, fArgs));
             }
@@ -505,7 +509,7 @@ final class GeminiMcpClient {
 
     void postUiResult(String cmdId, String resultJson) {
         if (cmdId == null || cmdId.isEmpty()) return;
-        pendingUiCmds.remove(cmdId);
+        if (pendingUiCmds.remove(cmdId) == null) return; // đã trả kết quả rồi (tránh gửi trùng)
         try {
             JSONObject data = new JSONObject(resultJson == null ? "{}" : resultJson);
             boolean ok = data.optBoolean("ok", true);
@@ -586,8 +590,12 @@ final class GeminiMcpClient {
     }
 
     private void ensureHeadlessAndDispatch(final String cmdId, final String tool, final String argsJson) {
+        ensureHeadlessAndDispatch(cmdId, tool, argsJson, false);
+    }
+
+    private void ensureHeadlessAndDispatch(final String cmdId, final String tool, final String argsJson, final boolean force) {
         MainActivity act = MainActivity.instance;
-        if (act != null && !act.isFinishing() && !act.isDestroyed()) {
+        if (!force && act != null && !act.isFinishing() && !act.isDestroyed()) {
             act.dispatchGeminiMcpUi(cmdId, tool, argsJson);
             return;
         }
