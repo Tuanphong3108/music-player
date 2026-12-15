@@ -12,13 +12,15 @@
 
     function openMenu() {
         closeMenu();
+        var pc = !document.documentElement.classList.contains('m-ui');
         var items = [
             { id: 'file', icon: 'audio_file', t: T('Chia sẻ tệp này', 'Share this file'), d: T('Gửi tệp nhạc đang phát', 'Send the current audio file'), ok: true },
-            { id: 'stats', icon: 'insights', t: T('Chia sẻ thống kê nghe nhạc', 'Share listening stats'), d: T('Thẻ Recap của tháng này', 'Recap card for this month'), ok: true },
+            pc ? null : { id: 'stats', icon: 'insights', t: T('Chia sẻ thống kê nghe nhạc', 'Share listening stats'), d: T('Thẻ Recap của tháng này', 'Recap card for this month'), ok: true },
             { id: 'lyric', icon: 'style', t: T('Chia sẻ Lyric Card', 'Share Lyric Card'), d: hasLyrics() ? T('Chọn câu hát để tạo thẻ', 'Pick lines to make a card') : T('Bài này chưa có lời', 'This track has no lyrics'), ok: hasLyrics() }
-        ];
+        ].filter(Boolean);
         var o = document.createElement('div'); o.id = 'sm-overlay';
-        o.innerHTML = '<div class="sm-sheet" role="dialog" aria-modal="true"><div class="sm-grab"></div><h2>' + T('Chia sẻ', 'Share') + '</h2>' +
+        if (pc) o.classList.add('pc');
+        o.innerHTML = '<div class="sm-sheet" role="dialog" aria-modal="true">' + (pc ? '' : '<div class="sm-grab"></div>') + '<h2>' + T('Chia sẻ', 'Share') + '</h2>' +
             items.map(function (it) {
                 return '<button type="button" class="sm-item" data-sm="' + it.id + '"' + (it.ok ? '' : ' disabled') + '><span class="sm-ic material-symbols-rounded">' + it.icon + '</span><span class="sm-tx"><b>' + it.t + '</b><small>' + it.d + '</small></span></button>';
             }).join('') + '</div>';

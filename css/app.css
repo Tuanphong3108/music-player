@@ -5624,3 +5624,8 @@ md-dialog [slot="content"] { overscroll-behavior: contain; }
 #sm-overlay .sm-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 #sm-overlay .sm-tx b { font-size: 16px; font-weight: 700; }
 #sm-overlay .sm-tx small { font-size: 13px; opacity: .72; }
+
+/* Menu Chia sẻ trên PC: hộp thoại giữa màn hình */
+#sm-overlay.pc { align-items: center; }
+#sm-overlay.pc .sm-sheet { width: min(420px, 100% - 32px); padding: 20px 16px 16px; border-radius: 28px; transform: scale(.92); opacity: 0; transition: transform .25s var(--mp-spring-spatial, cubic-bezier(.2,0,0,1)), opacity .2s; }
+#sm-overlay.pc.show .sm-sheet { transform: scale(1); opacity: 1; }
