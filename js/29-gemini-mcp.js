@@ -435,6 +435,8 @@
         const cur = (typeof playlist !== 'undefined' && curIdx >= 0 && curIdx < playlist.length) ? playlist[curIdx] : null;
         const a = typeof audio !== 'undefined' ? audio : document.getElementById('audio-element');
         const playing = document.body.classList.contains('is-playing') || (a && !a.paused);
+        const rawRepeat = pState ? pState.repeatMode : (typeof repeatMode !== 'undefined' ? repeatMode : 0);
+        const repeatStr = Number(rawRepeat) === 2 ? 'one' : (Number(rawRepeat) === 1 ? 'all' : 'off');
         return {
             playing: !!playing,
             track: cur ? {
@@ -449,7 +451,7 @@
             positionMs: a && Number.isFinite(a.currentTime) ? Math.round(a.currentTime * 1000) : 0,
             durationMs: a && Number.isFinite(a.duration) ? Math.round(a.duration * 1000) : 0,
             shuffle: pState ? !!pState.isShuffle : (typeof isShuffle !== 'undefined' ? !!isShuffle : document.getElementById('shuffle-btn')?.classList.contains('active')),
-            repeat: pState ? pState.repeatMode : (typeof repeatMode !== 'undefined' ? repeatMode : 0),
+            repeat: repeatStr,
             sleepTimer: window.__mcpSleepApi?.getState ? window.__mcpSleepApi.getState() : null,
             ui: {
                 playerExpanded: document.body.classList.contains('m-player-expanded'),
