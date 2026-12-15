@@ -2268,6 +2268,7 @@
             updateMediaSession();
             updateFsUI();
             if (typeof updatePiPUI === 'function') updatePiPUI();
+            if (typeof window.__syncMobileMiniPlayer === 'function') window.__syncMobileMiniPlayer();
         }
 
         // MediaSession của trình duyệt: trạng thái + vị trí chính xác (cập nhật mỗi giây khi đang phát và mỗi khi đổi trạng thái)
