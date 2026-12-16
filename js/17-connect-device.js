@@ -8,11 +8,12 @@
 
     let root = null, tab = 'controls', page = 'main', scanning = false, scanTimer = 0, pollTimer = 0, lastSig = '', lastBaseSig = '', seq = 0;
     let volDragging = false, volDragEndAt = 0;
-    const state = { devs: [], cast: [], castState: { casting: false, name: '' }, conn: { wifi: false, wifiName: '', bt: false }, vol: 0 };
+    const state = { devs: [], btDevs: [], cast: [], castState: { casting: false, name: '' }, conn: { wifi: false, wifiName: '', bt: false }, vol: 0 };
 
     function readState() {
         const ab = AB(); if (!ab) return;
         try { state.devs = JSON.parse(ab.getOutputDevicesJson ? ab.getOutputDevicesJson() : '[]') || []; } catch (e) { state.devs = []; }
+        try { state.btDevs = JSON.parse(ab.getBluetoothAudioDevicesJson ? ab.getBluetoothAudioDevicesJson() : '[]') || []; } catch (e) { state.btDevs = []; }
         try { state.conn = JSON.parse(ab.getConnectivityJson ? ab.getConnectivityJson() : '{}') || {}; } catch (e) { state.conn = {}; }
         try { state.cast = JSON.parse(ab.getCastDevicesJson ? ab.getCastDevicesJson() : '[]') || []; } catch (e) { state.cast = []; }
         try { state.castState = JSON.parse(ab.getCastStateJson ? ab.getCastStateJson() : '{}') || {}; } catch (e) { state.castState = {}; }
@@ -87,6 +88,19 @@
             i,
             type: 'out'
         }));
+        const connectedBtNames = new Set(state.devs.filter(d => d.kind === 'bluetooth').map(d => (d.name || '').trim().toLowerCase()));
+        (state.btDevs || []).forEach((d, i) => {
+            const nm = (d.name || '').trim();
+            if (!nm || d.connected || connectedBtNames.has(nm.toLowerCase())) return;
+            rows.push({
+                icon: 'bluetooth_audio',
+                name: nm,
+                status: d.connecting ? T('cd.connecting', 'Đang kết nối...') : (d.bonded ? T('cd.bt_paired', 'Đã ghép đôi • Chạm để kết nối') : T('cd.bt_available', 'Thiết bị âm thanh Bluetooth')),
+                active: false,
+                i,
+                type: 'bt'
+            });
+        });
         const sub = rows.length ? T('cd.tap_connect', 'Chạm để kết nối') : T('cd.no_devices', 'Chưa có thiết bị');
         let body;
         if (rows.length) {
@@ -130,7 +144,7 @@
         if (volDragging && !force) return;
         const box = root.querySelector('.cd-box');
         if (page === 'perm' || page === 'denied') { box.innerHTML = '<div class="cd-head"><div class="cd-grab"></div></div>' + permHtml(page === 'denied'); return; }
-        const baseSig = JSON.stringify([tab, scanning, state.devs, state.cast, state.castState, state.conn, playing()]);
+        const baseSig = JSON.stringify([tab, scanning, state.devs, state.btDevs, state.cast, state.castState, state.conn, playing()]);
         const sig = JSON.stringify([baseSig, tab === 'controls' ? Math.round(state.vol) : 0]);
         if (!force && sig === lastSig) return;
         // Nếu chỉ âm lượng thay đổi ở tab Điều khiển -> cập nhật thẳng DOM thanh âm lượng, không dựng lại cả sheet
@@ -197,8 +211,10 @@
     // ---------- Actions ----------
     function startScan() {
         scanning = true; clearTimeout(scanTimer);
+        try { AB().startCastDiscovery && AB().startCastDiscovery(); } catch (e) {}
+        try { AB().startBluetoothDiscovery && AB().startBluetoothDiscovery(); } catch (e) {}
         readState(); render(true);
-        scanTimer = setTimeout(() => { scanning = false; readState(); lastSig = ''; render(true); }, 4000);
+        scanTimer = setTimeout(() => { scanning = false; readState(); lastSig = ''; render(true); }, 5000);
     }
     function onAct(e) {
         const b = e.target.closest('[data-act]'); if (!b) return;
@@ -223,6 +239,18 @@
                 setTimeout(() => { readState(); lastSig = ''; render(true); }, 800);
                 return;
             }
+            if (b.dataset.type === 'bt') {
+                const d = state.btDevs[+b.dataset.i]; if (!d || !d.address) return;
+                let ok = false;
+                try { ok = !!(ab.connectBluetoothAudioDevice && ab.connectBluetoothAudioDevice(d.address)); } catch (x) {}
+                if (ok) {
+                    if (typeof showToast === 'function') showToast(T('cd.connecting', 'Đang kết nối...') + ' ' + d.name);
+                    setTimeout(() => { readState(); lastSig = ''; render(true); }, 1000);
+                } else {
+                    try { ab.openConnectivitySettings && ab.openConnectivitySettings('bluetooth'); } catch (x) {}
+                }
+                return;
+            }
             const d = state.devs[+b.dataset.i]; if (!d || d.active) return;
             let ok = false;
             try { ok = !!(ab.setOutputDevice && ab.setOutputDevice(d.id)); } catch (x) {}
@@ -241,6 +269,7 @@
     }
     function startPoll() {
         try { AB().startCastDiscovery && AB().startCastDiscovery(); } catch (e) {}
+        try { AB().startBluetoothDiscovery && AB().startBluetoothDiscovery(); } catch (e) {}
         clearInterval(pollTimer);
         pollTimer = setInterval(() => { if (!root || volDragging) return; readState(); render(false); }, 2000);
     }
@@ -280,6 +309,7 @@
         volDragging = false; volDragEndAt = 0;
         clearInterval(pollTimer); clearTimeout(scanTimer); scanning = false; seq++;
         try { AB().stopCastDiscovery && AB().stopCastDiscovery(); } catch (e) {}
+        try { AB().stopBluetoothDiscovery && AB().stopBluetoothDiscovery(); } catch (e) {}
         r.classList.remove('open');
         setTimeout(() => r.remove(), 320);
         return true;
