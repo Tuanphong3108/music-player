@@ -6,7 +6,7 @@
       "icon": "volume_up"
     },
     {
-      "content": "Đồng bộ thanh tua 2 chiều với Google Cast: tua trên thiết bị Cast (như Google Home, TV) sẽ tự đồng bộ vị trí phát và thanh tua xuống app mà không bị lặp ngược.",
+      "content": "Đồng bộ thanh tua và trạng thái phát/tạm dừng 2 chiều với Google Cast: tua hoặc bấm phát/tạm dừng trên thiết bị Cast (như Google Home, TV) sẽ tự đồng bộ xuống app mà không bị lặp ngược.",
       "icon": "sync"
     },
     {
@@ -60,7 +60,7 @@
       "icon": "volume_up"
     },
     {
-      "content": "Two-way seek sync with Google Cast: seeking on the Cast device (such as Google Home or TV) syncs the playback position and seek bar back to the app without an echo loop.",
+      "content": "Two-way seek and play/pause sync with Google Cast: seeking or pausing/resuming on the Cast device (such as Google Home or TV) syncs back to the app without an echo loop.",
       "icon": "sync"
     },
     {
