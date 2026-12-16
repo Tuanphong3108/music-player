@@ -1356,34 +1356,68 @@ public class MainActivity extends Activity {
         return total;
     }
 
-    /** Sao chép tệp âm thanh sang đích; nếu là MP3 thì ghi trực tiếp khung ID3v2 TALB = albumTag để MediaStore và các app khác nhận đúng Album. */
-    static void copySoundStreamWithAlbum(InputStream in, java.io.OutputStream os, String albumTag, boolean isMp3) throws java.io.IOException {
+    private static boolean isLikelyRawMp3(byte[] buf, int len) {
+        if (buf == null || len < 4) return false;
+        if (len >= 8 && buf[4] == 'f' && buf[5] == 't' && buf[6] == 'y' && buf[7] == 'p') return false;
+        if (buf[0] == 'O' && buf[1] == 'g' && buf[2] == 'g' && buf[3] == 'S') return false;
+        if (buf[0] == 'f' && buf[1] == 'L' && buf[2] == 'a' && buf[3] == 'C') return false;
+        if (buf[0] == 'R' && buf[1] == 'I' && buf[2] == 'F' && buf[3] == 'F') return false;
+        if (buf[0] == 'F' && buf[1] == 'O' && buf[2] == 'R' && buf[3] == 'M') return false;
+        int b0 = buf[0] & 0xFF, b1 = buf[1] & 0xFF, b2 = buf[2] & 0xFF, b3 = buf[3] & 0xFF;
+        if (b0 == 0x1A && b1 == 0x45 && b2 == 0xDF && b3 == 0xA3) return false;
+        if (b0 == 0x30 && b1 == 0x26 && b2 == 0xB2 && b3 == 0x75) return false;
+        int i = 0;
+        int limit = Math.min(len - 4, 512);
+        while (i < limit && buf[i] == 0) i++;
+        if (i >= limit) return false;
+        int h0 = buf[i] & 0xFF, h1 = buf[i + 1] & 0xFF, h2 = buf[i + 2] & 0xFF;
+        if (h0 == 0xFF && (h1 & 0xF6) == 0xF0) return false; // ADTS AAC
+        if (h0 == 0xFF && (h1 & 0xE0) == 0xE0) {
+            int ver = (h1 >> 3) & 3;
+            int layer = (h1 >> 1) & 3;
+            int bi = (h2 >> 4) & 0xF;
+            int ri = (h2 >> 2) & 3;
+            return ver != 1 && layer != 0 && bi != 0 && bi != 15 && ri != 3;
+        }
+        return false;
+    }
+
+    /** Sao chép tệp âm thanh sang đích; nếu đúng là MP3 thì ghi khung ID3v2 TALB = albumTag để MediaStore và các app khác nhận đúng Album. */
+    static long copySoundStreamWithAlbum(InputStream in, java.io.OutputStream os, String albumTag, boolean isMp3) throws java.io.IOException {
         byte[] buf = new byte[65536];
+        long total = 0L;
         if (!isMp3 || albumTag == null || albumTag.isEmpty()) {
             int r;
-            while ((r = in.read(buf)) != -1) os.write(buf, 0, r);
+            while ((r = in.read(buf)) != -1) { os.write(buf, 0, r); total += r; }
             os.flush();
-            return;
+            return total;
         }
         byte[] hdr = new byte[10];
         int hRead = readFullyBytes(in, hdr, 0, 10);
         if (hRead < 10) {
-            if (hRead > 0) os.write(hdr, 0, hRead);
+            if (hRead > 0) { os.write(hdr, 0, hRead); total += hRead; }
             os.flush();
-            return;
+            return total;
         }
         if (hdr[0] == 'I' && hdr[1] == 'D' && hdr[2] == '3') {
             int ver = hdr[3] & 0xFF;
             int rev = hdr[4] & 0xFF;
             int flags = hdr[5] & 0xFF;
+            boolean syncSafeOk = ((hdr[6] | hdr[7] | hdr[8] | hdr[9]) & 0x80) == 0;
             int tagSize = ((hdr[6] & 0x7F) << 21) | ((hdr[7] & 0x7F) << 14) | ((hdr[8] & 0x7F) << 7) | (hdr[9] & 0x7F);
-            if ((ver == 3 || ver == 4) && (flags & 0xC0) == 0 && tagSize >= 0 && tagSize <= 16 * 1024 * 1024) {
+            if (syncSafeOk && (ver == 3 || ver == 4) && (flags & 0xC0) == 0 && tagSize >= 0 && tagSize <= 16 * 1024 * 1024) {
                 byte[] tagBody = new byte[tagSize];
                 int bodyRead = readFullyBytes(in, tagBody, 0, tagSize);
                 if (bodyRead == tagSize) {
+                    boolean v24 = (ver == 4);
+                    byte[] ftr = null;
+                    int fRead = 0;
+                    if (v24 && (flags & 0x10) != 0) {
+                        ftr = new byte[10];
+                        fRead = readFullyBytes(in, ftr, 0, 10);
+                    }
                     java.io.ByteArrayOutputStream kept = new java.io.ByteArrayOutputStream(tagSize + 128);
                     int pos = 0;
-                    boolean v24 = (ver == 4);
                     while (pos + 10 <= tagBody.length) {
                         if (tagBody[pos] == 0) break;
                         boolean validId = true;
@@ -1404,46 +1438,56 @@ public class MainActivity extends Activity {
                     byte[] newBody = kept.toByteArray();
                     int nsz = newBody.length;
                     byte[] newHdr = new byte[]{
-                            'I', 'D', '3', (byte) ver, (byte) rev, (byte) (flags & 0x3F),
+                            'I', 'D', '3', (byte) ver, (byte) rev, 0,
                             (byte) ((nsz >> 21) & 0x7F), (byte) ((nsz >> 14) & 0x7F),
                             (byte) ((nsz >> 7) & 0x7F), (byte) (nsz & 0x7F)
                     };
-                    os.write(newHdr);
-                    os.write(newBody);
+                    os.write(newHdr); total += newHdr.length;
+                    os.write(newBody); total += newBody.length;
+                    if (ftr != null && fRead > 0 && !(fRead == 10 && ftr[0] == '3' && ftr[1] == 'D' && ftr[2] == 'I')) {
+                        os.write(ftr, 0, fRead); total += fRead;
+                    }
                     int r;
-                    while ((r = in.read(buf)) != -1) os.write(buf, 0, r);
+                    while ((r = in.read(buf)) != -1) { os.write(buf, 0, r); total += r; }
                     os.flush();
-                    return;
+                    return total;
                 }
-                os.write(hdr, 0, hRead);
-                if (bodyRead > 0) os.write(tagBody, 0, bodyRead);
+                os.write(hdr, 0, hRead); total += hRead;
+                if (bodyRead > 0) { os.write(tagBody, 0, bodyRead); total += bodyRead; }
                 int r;
-                while ((r = in.read(buf)) != -1) os.write(buf, 0, r);
+                while ((r = in.read(buf)) != -1) { os.write(buf, 0, r); total += r; }
                 os.flush();
-                return;
+                return total;
             }
-            os.write(hdr, 0, hRead);
+            os.write(hdr, 0, hRead); total += hRead;
             int r;
-            while ((r = in.read(buf)) != -1) os.write(buf, 0, r);
+            while ((r = in.read(buf)) != -1) { os.write(buf, 0, r); total += r; }
             os.flush();
-            return;
+            return total;
         }
-        // MP3 chưa có header ID3v2 -> chèn đầu ID3v2.3 gọn nhẹ chứa TALB (và padding để các parser đọc frame chuẩn)
-        byte[] talb = buildId3TalbFrame(albumTag, false);
-        int padLen = 128;
-        int nsz = talb.length + padLen;
-        byte[] newHdr = new byte[]{
-                'I', 'D', '3', 3, 0, 0,
-                (byte) ((nsz >> 21) & 0x7F), (byte) ((nsz >> 14) & 0x7F),
-                (byte) ((nsz >> 7) & 0x7F), (byte) (nsz & 0x7F)
-        };
-        os.write(newHdr);
-        os.write(talb);
-        os.write(new byte[padLen]);
-        os.write(hdr, 0, hRead);
+        // Không có ID3v2 ở đầu: chỉ chèn ID3v2.3 nếu dữ liệu thực sự là MPEG audio (tránh làm hỏng M4A/AAC/OGG/FLAC/WAV bị đặt sai đuôi)
+        byte[] peek = new byte[1024];
+        System.arraycopy(hdr, 0, peek, 0, hRead);
+        int extra = readFullyBytes(in, peek, hRead, peek.length - hRead);
+        int peekLen = hRead + extra;
+        if (isLikelyRawMp3(peek, peekLen)) {
+            byte[] talb = buildId3TalbFrame(albumTag, false);
+            int padLen = 128;
+            int nsz = talb.length + padLen;
+            byte[] newHdr = new byte[]{
+                    'I', 'D', '3', 3, 0, 0,
+                    (byte) ((nsz >> 21) & 0x7F), (byte) ((nsz >> 14) & 0x7F),
+                    (byte) ((nsz >> 7) & 0x7F), (byte) (nsz & 0x7F)
+            };
+            os.write(newHdr); total += newHdr.length;
+            os.write(talb); total += talb.length;
+            os.write(new byte[padLen]); total += padLen;
+        }
+        os.write(peek, 0, peekLen); total += peekLen;
         int r;
-        while ((r = in.read(buf)) != -1) os.write(buf, 0, r);
+        while ((r = in.read(buf)) != -1) { os.write(buf, 0, r); total += r; }
         os.flush();
+        return total;
     }
 
     /** Kiểm tra âm thanh mặc định của hệ thống; tự xóa các tệp âm thanh do Media Player tạo ra nếu không còn được đặt làm mặc định nữa. */
@@ -1722,6 +1766,7 @@ public class MainActivity extends Activity {
                 cv.put(android.provider.MediaStore.Audio.Media.IS_MUSIC, false);
                 if (Build.VERSION.SDK_INT >= 29) {
                     cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, relDir);
+                    cv.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1);
                     // Xóa bản đã cài trước đó (cùng tên + cùng thư mục) để không bị trùng
                     try { cr.delete(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                             android.provider.MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + android.provider.MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ?",
@@ -1734,26 +1779,50 @@ public class MainActivity extends Activity {
                         out = cr.insert(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cv);
                     }
                     if (out == null) throw new Exception("INSERT_FAILED");
+                    long written;
                     try (InputStream in = direct != null ? new java.io.FileInputStream(direct) : cr.openInputStream(src);
-                         java.io.OutputStream os = cr.openOutputStream(out)) {
+                         java.io.OutputStream os = cr.openOutputStream(out, "w")) {
                         if (in == null || os == null) throw new Exception("IO");
-                        copySoundStreamWithAlbum(in, os, albumTag, isMp3);
+                        written = copySoundStreamWithAlbum(in, os, albumTag, isMp3);
+                    } catch (Throwable copyErr) {
+                        try { cr.delete(out, null, null); } catch (Throwable ignored) {}
+                        throw copyErr;
                     }
+                    if (written <= 0) {
+                        try { cr.delete(out, null, null); } catch (Throwable ignored) {}
+                        throw new Exception("EMPTY");
+                    }
+                    android.content.ContentValues doneCv = new android.content.ContentValues();
+                    doneCv.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0);
+                    cr.update(out, doneCv, null, null);
                     outPath = resolveUriLocation(out);
                 } else {
                     File dir = android.os.Environment.getExternalStoragePublicDirectory(relDir);
                     if (!dir.exists()) dir.mkdirs();
                     File dst = new File(dir, base);
+                    long written;
                     try (InputStream in = direct != null ? new java.io.FileInputStream(direct) : cr.openInputStream(src);
                          FileOutputStream os = new FileOutputStream(dst)) {
                         if (in == null) throw new Exception("IO");
-                        copySoundStreamWithAlbum(in, os, albumTag, isMp3);
+                        written = copySoundStreamWithAlbum(in, os, albumTag, isMp3);
+                    } catch (Throwable copyErr) {
+                        try { if (dst.exists()) dst.delete(); } catch (Throwable ignored) {}
+                        throw copyErr;
+                    }
+                    if (written <= 0) {
+                        try { if (dst.exists()) dst.delete(); } catch (Throwable ignored) {}
+                        throw new Exception("EMPTY");
                     }
                     outPath = dst.getAbsolutePath();
+                    try { cr.delete(android.provider.MediaStore.Audio.Media.getContentUriForPath(outPath),
+                            android.provider.MediaStore.MediaColumns.DATA + "=?", new String[]{outPath}); } catch (Throwable ignored) {}
                     cv.put(android.provider.MediaStore.MediaColumns.DATA, outPath);
                     cv.put(android.provider.MediaStore.Audio.Media.ALBUM, albumTag);
                     out = cr.insert(android.provider.MediaStore.Audio.Media.getContentUriForPath(outPath), cv);
-                    if (out == null) throw new Exception("INSERT_FAILED");
+                    if (out == null) {
+                        try { if (dst.exists()) dst.delete(); } catch (Throwable ignored) {}
+                        throw new Exception("INSERT_FAILED");
+                    }
                 }
                 android.media.RingtoneManager.setActualDefaultRingtoneUri(this, rtType, out);
                 recordManagedSound(this, typeLabel, rtType, soundId, albumTag, out, outPath);
