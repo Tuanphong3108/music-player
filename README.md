@@ -25,22 +25,13 @@
 ![Chỉnh sửa Metadata](screenshots/pc-metadata-editor.png)
 
 ### 📱 Điện thoại (Android / Mobile UI)
-<table>
-  <tr>
-    <td align="center"><img src="screenshots/mobile-home.jpg" alt="Trang chủ Mobile UI" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-folders.jpg" alt="Danh sách thư mục" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-subfolders.jpg" alt="Chi tiết thư mục nhạc" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-lyrics.jpg" alt="Lời bài hát đồng bộ &amp; dịch thuật" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-player.jpg" alt="Màn hình Now Playing" width="170" /></td>
-  </tr>
-  <tr>
-    <td align="center">Trang chủ &amp; Daily Mix</td>
-    <td align="center">Thư mục nhạc</td>
-    <td align="center">Chi tiết thư mục</td>
-    <td align="center">Lyrics đồng bộ &amp; Dịch</td>
-    <td align="center">Now Playing</td>
-  </tr>
-</table>
+<p align="center">
+  <img src="screenshots/mobile-home.jpg" alt="Trang chủ &amp; Daily Mix" width="160" />
+  <img src="screenshots/mobile-folders.jpg" alt="Thư mục nhạc" width="160" />
+  <img src="screenshots/mobile-subfolders.jpg" alt="Chi tiết thư mục" width="160" />
+  <img src="screenshots/mobile-lyrics.jpg" alt="Lyrics đồng bộ &amp; Dịch" width="160" />
+  <img src="screenshots/mobile-player.jpg" alt="Now Playing" width="160" />
+</p>
 
 ---
 
