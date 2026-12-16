@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-16",
+  "vi": [
+    {
+      "content": "Chỉnh âm lượng khi đang Cast bằng phím cứng chỉ tăng/giảm 1 nấc mỗi lần bấm thay vì 5 nấc.",
+      "icon": "volume_up"
+    },
+    {
+      "content": "Đồng bộ thanh tua 2 chiều với Google Cast: tua trên thiết bị Cast (như Google Home, TV) sẽ tự đồng bộ vị trí phát và thanh tua xuống app mà không bị lặp ngược.",
+      "icon": "sync"
+    },
+    {
+      "content": "Phản hồi kết nối Bluetooth: khi bấm kết nối sẽ hiện biểu tượng đang tải biến đổi hình dạng; nếu lỗi hoặc hết thời gian sẽ nháy đỏ, đổi icon thành dấu X kèm lý do lỗi và tự trở lại bình thường sau 7 giây.",
+      "icon": "bluetooth_connected"
+    },
+    {
+      "content": "Tự tìm thiết bị Bluetooth âm thanh: bảng Kết nối thiết bị tự động quét và hiển thị các thiết bị Bluetooth hỗ trợ âm thanh có thể kết nối.",
+      "icon": "bluetooth_searching"
+    },
+    {
+      "content": "Khi đang phát qua Google Cast, nút âm lượng trong app và phím âm lượng vật lý điều khiển trực tiếp âm lượng thiết bị Cast.",
+      "icon": "cast_connected"
+    },
+    {
+      "content": "Đồng bộ hàng đợi phát sang Google Cast: hỗ trợ tải cả hàng đợi, chế độ lặp lại, tắt tiếng và tự đồng bộ khi chuyển bài từ phía Cast.",
+      "icon": "queue_music"
+    },
+    {
+      "content": "Predictive Back trên Android cho mọi menu, FAB menu, popup, bảng Chia sẻ, Recap và Lyric Card.",
+      "icon": "arrow_back"
+    },
+    {
+      "content": "Không còn ghi đè ảnh bìa độ phân giải cao bằng ảnh thu nhỏ 144px khi cập nhật thông tin bài hát ở nền.",
+      "icon": "image"
+    },
+    {
+      "content": "Nút \"Tìm hiểu thêm với Google\" khi lỗi phát: tra cứu nhanh mã lỗi trên Google (mở trực tiếp Google App/Chrome trên Android), bố cục gọn để không bị cắt nút trên điện thoại.",
+      "icon": "search"
+    },
+    {
+      "content": "Sửa lỗi Đặt làm nhạc chuông / báo thức / thông báo (MediaStore IS_PENDING, hoàn tác khi lỗi, nhận diện đúng tệp không phải MP3 và ID3v2.4 footer) trên cả app chính và QuickPlay.",
+      "icon": "notifications_active"
+    },
+    {
+      "content": "Chặn chạm xuyên qua lớp phủ Recap, Thống kê bài hát, bảng Chia sẻ và Lyric Card xuống thanh tua hoặc giao diện nền.",
+      "icon": "touch_app"
+    },
+    {
+      "content": "Tách riêng màn hình Sửa danh sách phát và thêm nút lọc bài Yêu thích trong trình chọn bài hát.",
+      "icon": "playlist_add"
+    },
+    {
+      "content": "Bảng Chia sẻ: trên máy tính mở hộp thoại ở giữa màn hình (Chia sẻ tệp và Lyric Card); trên điện thoại, tuỳ chọn thống kê chia sẻ thẻ thống kê của bài đang phát.",
+      "icon": "share"
+    }
+  ],
+  "en": [
+    {
+      "content": "Cast hardware volume keys now adjust Cast volume by 1 step per press instead of 5.",
+      "icon": "volume_up"
+    },
+    {
+      "content": "Two-way seek sync with Google Cast: seeking on the Cast device (such as Google Home or TV) syncs the playback position and seek bar back to the app without an echo loop.",
+      "icon": "sync"
+    },
+    {
+      "content": "Bluetooth connection feedback: tapping a device shows a shape-morphing loader; on failure or timeout it flashes red, switches to an X icon with the error reason, and reverts to normal after 7 seconds.",
+      "icon": "bluetooth_connected"
+    },
+    {
+      "content": "Auto-discover Bluetooth audio devices: the Connect Device sheet automatically scans for and lists connectable Bluetooth audio devices.",
+      "icon": "bluetooth_searching"
+    },
+    {
+      "content": "While casting via Google Cast, the in-app volume controls and hardware volume keys directly control Cast device volume.",
+      "icon": "cast_connected"
+    },
+    {
+      "content": "Sync playback queue to Google Cast: supports loading the full queue, repeat mode, mute toggle, and track progression sync from Cast.",
+      "icon": "queue_music"
+    },
+    {
+      "content": "Android Predictive Back previews for all menus, FAB menu, popups, Share sheet, Recap, and Lyric Card.",
+      "icon": "arrow_back"
+    },
+    {
+      "content": "Background metadata hydration no longer overwrites full-resolution album art with 144px thumbnails.",
+      "icon": "image"
+    },
+    {
+      "content": "Added \"Learn more with Google\" button to the playback error overlay (opens Google App/Chrome on Android) with a compact mobile layout so the button is never clipped.",
+      "icon": "search"
+    },
+    {
+      "content": "Fixed Set-as-sound (ringtone/alarm/notification) MediaStore IS_PENDING handling, error rollback, non-MP3 detection, and ID3v2.4 footer parsing in both MainActivity and QuickPlayActivity.",
+      "icon": "notifications_active"
+    },
+    {
+      "content": "Blocked touches through Recap, Track Stats, Share sheet, and Lyric Card overlays onto the seek bar and background UI.",
+      "icon": "touch_app"
+    },
+    {
+      "content": "Separated the Edit Playlist screen and added a Liked filter pill in the song picker.",
+      "icon": "playlist_add"
+    },
+    {
+      "content": "Share menu: desktop shows a centered dialog with File and Lyric Card options; mobile stats option shares the current track's listening stats card.",
+      "icon": "share"
+    }
+  ]
+}
