@@ -3799,6 +3799,7 @@ public class MainActivity extends Activity {
     // Đăng ký OnBackInvokedCallback thay cho onBackPressed. Từ API 34 dùng OnBackAnimationCallback để nhận tiến trình vuốt
     // và chuyển cho trang chạy hiệu ứng xem trước (thu nhỏ + trượt lớp trên cùng) trước khi quyết định quay lại.
     private Object backCallback;
+    private static final boolean PB_DEBUG = false;
     private boolean pbDbgShown, pbStartedSeen;
     private int pbProgCount; private float pbProgMax;
 
@@ -3848,6 +3849,7 @@ public class MainActivity extends Activity {
 
     // TẠM THỜI: chẩn đoán Predictive Back (toast), xoá sau khi tìm ra nguyên nhân
     private void pbDebug(String m) {
+        if (!PB_DEBUG) return;
         runOnUiThread(() -> android.widget.Toast.makeText(this, m, android.widget.Toast.LENGTH_SHORT).show());
     }
 

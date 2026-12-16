@@ -1,8 +1,4 @@
-- **Bản chẩn đoán Predictive Back (tạm thời, lần 5)**: thông báo khi thả cử chỉ back có thêm số sự kiện tiến trình mà hệ thống gửi cho app.
-- **Bản chẩn đoán Predictive Back (tạm thời, lần 4)**: một thông báo duy nhất khi thả cử chỉ back, kèm trạng thái xem trước của trang.
-- **Bản chẩn đoán Predictive Back (tạm thời, lần 3)**: hiện thông báo khi hệ thống gửi sự kiện quay lại (bắt đầu, huỷ, hoàn tất).
-- **Bản chẩn đoán Predictive Back (tạm thời, lần 2)**: khi vuốt back hiện thêm thông báo trạng thái xem trước phía trang web.
-- **Bản chẩn đoán Predictive Back (tạm thời)**: hiện thông báo nhỏ khi đăng ký callback quay lại và khi bắt đầu vuốt back, để tìm nguyên nhân không thấy hiệu ứng xem trước.
+- **Predictive Back hiện xem trước cả trên ROM không gửi tiến trình vuốt**: nếu hệ thống chỉ báo bắt đầu/hoàn tất mà không gửi tiến trình, trang tự chạy hiệu ứng xem trước cố định (thu nhỏ lớp trên cùng), thả tay thì đóng, huỷ thì trả lại.
 - **Sửa Predictive Back không hiện xem trước ở mọi menu**: đăng ký callback quay lại với mức ưu tiên cao nhất (`PRIORITY_OVERLAY`) để WebView không giành mất cử chỉ vuốt.
 - **Đồng bộ 2 chiều với Google Cast**: gửi cả hàng đợi phát sang Cast (hỗ trợ lặp lại, tắt tiếng, chuyển bài), đồng bộ ngược vị trí tua và trạng thái phát/tạm dừng từ thiết bị Cast (Google Home, TV) về app mà không bị lặp.
 - **Điều khiển âm lượng Google Cast**: khi đang Cast, thanh âm lượng trong app và phím tăng/giảm âm lượng vật lý điều chỉnh trực tiếp âm lượng thiết bị Cast (mỗi lần bấm phím cứng tăng/giảm 1 nấc).

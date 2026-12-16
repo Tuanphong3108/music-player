@@ -2,7 +2,7 @@
   "date": "2026-12-16",
   "vi": [
     {
-      "content": "Sửa Predictive Back không hiện xem trước ở mọi menu: app đăng ký callback quay lại với mức ưu tiên cao nhất để WebView không giành mất cử chỉ vuốt.",
+      "content": "Sửa Predictive Back không hiện xem trước: ưu tiên callback quay lại cao nhất, và với ROM không gửi tiến trình vuốt thì tự chạy hiệu ứng xem trước cố định.",
       "icon": "arrow_back"
     },
     {
@@ -60,7 +60,7 @@
   ],
   "en": [
     {
-      "content": "Fixed Predictive Back previews not showing on any menu: the app now registers its back callback at the highest priority so the WebView can no longer take over the swipe gesture.",
+      "content": "Fixed Predictive Back previews not showing: the back callback now has top priority, and on ROMs that send no swipe progress a fixed preview animation plays automatically.",
       "icon": "arrow_back"
     },
     {

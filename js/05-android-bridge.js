@@ -487,7 +487,7 @@
             // - Đang ở màn hình chính: TOÀN BỘ UI mờ dần và lùi ra sau; thả tay thì zoom-out + fade-out rồi hiện hộp thoại thoát;
             //   khi hộp thoại đóng (Ở lại / chạy nền) UI zoom-in + fade-in về như cũ.
             (function () {
-                let els = [], root = false, dir = 1, timer = 0, cur = null;
+                let els = [], root = false, dir = 1, timer = 0, cur = null, gotProg = false, autoT = 0;
                 const saved = new Map();   // giá trị inline gốc của từng phần tử -> khôi phục chính xác (vd. settings-dialog có border-radius:0 inline)
                 const z = (e) => { const v = parseFloat(getComputedStyle(e).zIndex); return Number.isFinite(v) ? v : 0; };
                 const visible = (e) => { const st = getComputedStyle(e); return st.display !== 'none' && st.visibility !== 'hidden' && parseFloat(st.opacity || '1') > 0.05; };
@@ -611,6 +611,7 @@
                     })();
                 }
                 window.__pbStart = function (edge) {
+                    clearTimeout(autoT); gotProg = false;
                     restoreSilent();
                     dir = edge === 1 ? -1 : 1;
                     const t = target();
@@ -621,8 +622,16 @@
                         t.extra.forEach(x => begin(x));
                         if (t.peek) { t.peek.classList.add('pb-peek'); t.extra.forEach(x => { x.style.opacity = '0'; x.style.transform = 'scale(.94)'; }); }
                     } else { cur = { kind: 'root', el: null, extra: [] }; els = rootEls(); root = true; els.forEach(e => begin(e)); }
+                    // Một số ROM (vd. HyperOS) chỉ gửi start/invoked, không gửi tiến trình vuốt: tự chạy hiệu ứng xem trước cố định
+                    autoT = setTimeout(() => {
+                        if (gotProg || !cur || !els.length) return;
+                        const tr = 'transform .25s cubic-bezier(.2,0,0,1), opacity .25s, filter .25s, border-radius .25s';
+                        els.concat(cur.scrim ? [cur.scrim] : []).forEach(e => { e.style.transition = tr; });
+                        window.__pbProgress(0.6, true);
+                    }, 90);
                 };
-                window.__pbProgress = function (p) {
+                window.__pbProgress = function (p, auto) {
+                    if (!auto) gotProg = true;
                     window.__pbProgN = (window.__pbProgN || 0) + 1;
                     if (!cur || !els.length) return;
                     const k = Math.min(1, Math.max(0, p)), e0 = els[0];
@@ -660,7 +669,7 @@
                         }
                     }
                 };
-                window.__pbCancel = function () { reset(true); };
+                window.__pbCancel = function () { clearTimeout(autoT); reset(true); };
                 // TẠM THỜI: chẩn đoán cho Java (toast)
                 window.__pbDebugInfo = function () {
                     try { const n = window.__pbProgN || 0; window.__pbProgN = 0; const e0 = els[0]; return 'js#' + n + '/' + (cur ? cur.kind : 'nocur') + '|' + els.length + '|' + (e0 ? ((e0.id || e0.className || e0.tagName) + '').slice(0, 24) + '|' + e0.style.transform + '|' + (document.body.className.match(/screen-animating/) ? 'ANIM' : '-') : 'noel'); } catch (e) { return 'ERR ' + e.message; }
@@ -674,6 +683,7 @@
                     return from;
                 };
                 window.__pbCommit = function () {
+                    clearTimeout(autoT);
                     if (!cur) return;
                     clearTimeout(timer);
                     const c = cur;
