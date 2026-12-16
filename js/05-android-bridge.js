@@ -631,7 +631,10 @@
                     }, 90);
                 };
                 window.__pbProgress = function (p, auto) {
-                    if (!auto) gotProg = true;
+                    if (!auto) {
+                        if (!gotProg && cur && els.length) els.concat(cur.scrim ? [cur.scrim] : []).forEach(e => { e.style.transition = 'none'; });   // tiến trình thật tới sau hiệu ứng tự chạy -> bám ngón tay, không trễ
+                        gotProg = true;
+                    }
                     window.__pbProgN = (window.__pbProgN || 0) + 1;
                     if (!cur || !els.length) return;
                     const k = Math.min(1, Math.max(0, p)), e0 = els[0];
