@@ -2,6 +2,10 @@
   "date": "2026-12-06",
   "vi": [
     {
+      "content": "Sửa nút định vị bài đang phát trong hàng đợi bị lệch nhiều khi bài ở xa.",
+      "icon": "my_location"
+    },
+    {
       "content": "Nút Chia sẻ giờ mở bảng chọn: Chia sẻ tệp này, Chia sẻ thống kê nghe nhạc (Recap), Chia sẻ Lyric Card. Bỏ nút Lyric Card riêng; nút Back của Android đóng được Recap, Lyric Card và bảng chia sẻ.",
       "icon": "share"
     },
@@ -347,6 +351,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed the locate-current-track button in the queue landing far off when the track is far away.",
+      "icon": "my_location"
+    },
     {
       "content": "The Share button now opens a sheet: Share this file, Share listening stats (Recap), Share Lyric Card. Removed the standalone Lyric Card button; Android Back now closes Recap, Lyric Card and the share sheet.",
       "icon": "share"

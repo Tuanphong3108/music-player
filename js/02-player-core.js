@@ -1775,7 +1775,13 @@
             }
             if (!el) return;
             if (playlistCard.classList.contains('collapsed') && typeof togglePlaylist === 'function') togglePlaylist();
-            el.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+            // Hàng dùng content-visibility:auto (chiều cao chỉ là ước lượng) nên bài ở xa bị lệch nhiều: tắt tạm để đo đúng chiều cao thật rồi mới cuộn
+            clearTimeout(locateCurrentTrack._t);
+            playlistContainer.classList.add('locating');
+            const far = Math.abs(el.getBoundingClientRect().top - window.innerHeight / 2) > 1600;
+            el.scrollIntoView({ block: 'center', behavior: (smooth && !far) ? 'smooth' : 'auto' });
+            if (far || !smooth) requestAnimationFrame(() => { if (el.isConnected) el.scrollIntoView({ block: 'center', behavior: 'auto' }); });
+            locateCurrentTrack._t = setTimeout(() => playlistContainer.classList.remove('locating'), far || !smooth ? 450 : 1100);
             if (smooth && !document.documentElement.classList.contains('reduce-motion')) {
                 el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-out' });
             }

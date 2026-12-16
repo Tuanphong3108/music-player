@@ -5815,3 +5815,6 @@ body.rc-open :is(.app-container, .player-shell, .seek-container, #seek-slider, #
 body:has(#rc-overlay, #sm-overlay, #lyric-card-modal.show) :is(.app-container, .player-shell, .seek-container, #seek-slider, #m-lyric-panel, #m-lyric-seek, .mlp-seek) { pointer-events: none !important; }
 #rc-overlay, #sm-overlay, #lyric-card-modal { touch-action: none; overscroll-behavior: contain; }
 #rc-overlay .rc-sheet, #sm-overlay .sm-sheet, #lyric-card-modal .lc-dialog { touch-action: pan-y; pointer-events: auto; }
+
+/* Định vị bài trong hàng đợi: đo chiều cao thật của mọi hàng trong lúc cuộn */
+#playlist-container.locating .song-item { content-visibility: visible !important; }
