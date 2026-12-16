@@ -1,2 +1,7 @@
-- Sửa nút Tải PNG và Chia sẻ của Lyric Card và thẻ Recap không hoạt động trong app: ảnh được lưu vào Downloads/MediaPlayer hoặc mở khung chia sẻ của Android.
-- Thẻ Recap dùng icon nốt nhạc Material Symbols Rounded.
+- **Đồng bộ 2 chiều với Google Cast**: gửi cả hàng đợi phát sang Cast (hỗ trợ lặp lại, tắt tiếng, chuyển bài), đồng bộ ngược vị trí tua và trạng thái phát/tạm dừng từ thiết bị Cast (Google Home, TV) về app mà không bị lặp.
+- **Điều khiển âm lượng Google Cast**: khi đang Cast, thanh âm lượng trong app và phím tăng/giảm âm lượng vật lý điều chỉnh trực tiếp âm lượng thiết bị Cast (mỗi lần bấm phím cứng tăng/giảm 1 nấc).
+- **Tự tìm & phản hồi kết nối Bluetooth âm thanh**: bảng Kết nối thiết bị tự động quét các thiết bị Bluetooth hỗ trợ âm thanh; khi kết nối hiện biểu tượng đang tải biến đổi hình dạng, nếu lỗi hoặc hết thời gian sẽ nháy đỏ, đổi sang icon `×` kèm lý do lỗi và tự trở lại bình thường sau 7 giây.
+- **Predictive Back toàn diện**: hỗ trợ xem trước cử chỉ quay lại trên Android cho mọi menu, FAB menu, popup, bảng Chia sẻ, Recap và Lyric Card.
+- **Sửa lỗi Đặt làm nhạc chuông / báo thức / thông báo**: khắc phục lỗi MediaStore `IS_PENDING`, hoàn tác khi ghi lỗi, nhận diện đúng tệp không phải MP3 và ID3v2.4 footer trên cả app chính và QuickPlay.
+- **Nút "Tìm hiểu thêm với Google" khi lỗi phát**: tra cứu nhanh mã lỗi trên Google (mở trực tiếp Google App/Chrome trên Android), bố cục gọn để không bị cắt nút trên màn hình nhỏ.
+- **Cải thiện giao diện & ảnh bìa**: chặn chạm xuyên qua lớp phủ Recap, Thống kê bài hát, Chia sẻ và Lyric Card; tách riêng màn hình Sửa danh sách phát và thêm nút lọc Yêu thích; không ghi đè ảnh bìa độ phân giải cao bằng ảnh thu nhỏ 144px khi cập nhật thông tin nền.
