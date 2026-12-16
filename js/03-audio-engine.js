@@ -220,6 +220,9 @@
             // Chỉ chặn theo TRẠNG THÁI ĐANG MỞ của Cài đặt, bottom sheet, dialog nhập, màn hình Lyric, màn hình Playlist (KHÔNG lọc theo e.target / elementFromPoint)
             const BLOCKING_OPEN_SELECTOR = [
                 '.cl-overlay.open',
+                '#rc-overlay',
+                '#sm-overlay',
+                '#lyric-card-modal.show',
                 'md-dialog[open]',
                 'dialog[open]',
                 'md-menu[open]',
