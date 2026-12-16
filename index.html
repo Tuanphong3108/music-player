@@ -1238,11 +1238,17 @@
             </div>
             <div id="plc-step-songs" style="display:none; flex:1; flex-direction:column; min-height:0; background:var(--md-sys-color-surface);">
                 <div style="padding: 10px 16px 6px; font-size:13px; font-weight:700; opacity:.75;" data-i18n="pl.select_songs">Chọn bài hát</div>
-                <div style="padding: 0 16px 10px; flex-shrink:0;">
+                <div style="padding: 0 16px 8px; flex-shrink:0;">
                     <div class="m-lib-search-wrap" style="width:100%;">
                         <span class="material-symbols-rounded">search</span>
                         <input type="text" id="plc-song-search" placeholder="Tìm tên bài, ca sĩ..." data-i18n-placeholder="playlist.search_placeholder">
                     </div>
+                </div>
+                <div style="padding: 0 16px 10px; display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                    <button type="button" class="plc-pill plc-liked-pill" id="plc-liked-pill">
+                        <span class="material-symbols-rounded" style="font-size:17px;">favorite</span>
+                        <span data-i18n="pl.tab_liked">Yêu thích</span>
+                    </button>
                 </div>
                 <div id="plc-song-pick-list" style="flex:1; overflow-y:auto; padding: 0 16px 16px; display:flex; flex-direction:column; gap:8px;"></div>
             </div>
@@ -1259,6 +1265,96 @@
         </div>
     </div>
     <input type="file" id="plc-image-input" class="hidden" accept="image/*">
+
+    <!-- Modal: Chỉnh sửa Danh sách phát (màn hình riêng, Mobile Playlists Tab) -->
+    <div id="m-pl-edit-modal" class="cl-overlay" style="z-index: 4310;">
+        <div class="cl-dialog ple-dialog" style="max-width: 480px; height: min(92vh, 760px); border-radius: 28px;">
+            <div class="cl-header ple-header" style="padding: 14px 18px;">
+                <button class="btn-m3 ple-close-btn" id="ple-close-btn" title="Đóng" data-i18n-title="misc.close"><span class="material-symbols-rounded">close</span></button>
+                <h2 id="ple-modal-title" style="flex:1; text-align:center; font-size: calc(18px * var(--font-scale-factor, 1)); font-weight: 800; font-family: var(--app-font); padding-right: 40px;" data-i18n="pl.edit_title">Chỉnh sửa danh sách phát</h2>
+            </div>
+            <div id="ple-body" class="ple-body">
+                <div class="plc-preview-wrap" id="ple-preview-wrap">
+                    <div class="plc-preview-box" id="ple-preview-box"></div>
+                </div>
+                <div id="ple-preview-caption" style="text-align:center; font-size:12px; opacity:.7; margin-top:-6px;" data-i18n="pl.auto_collage">Ảnh ghép tự động</div>
+
+                <div id="ple-image-actions" class="ple-img-actions" style="display:none;">
+                    <button type="button" class="ple-img-btn change" id="ple-change-img-btn">
+                        <span class="material-symbols-rounded" style="font-size:18px;">add_photo_alternate</span>
+                        <span data-i18n="pl.change_image">Đổi ảnh</span>
+                    </button>
+                    <button type="button" class="ple-img-btn remove" id="ple-remove-img-btn">
+                        <span class="material-symbols-rounded" style="font-size:18px;">delete</span>
+                        <span data-i18n="pl.remove_image">Xóa</span>
+                    </button>
+                </div>
+
+                <div class="ple-field">
+                    <label class="ple-field-label" for="ple-name-input" data-i18n="pl.name_placeholder">Tên danh sách phát</label>
+                    <input type="text" id="ple-name-input" class="ple-name-input" placeholder="Tên danh sách phát" data-i18n-placeholder="pl.name_placeholder">
+                </div>
+
+                <div class="ple-cover-seg" id="ple-cover-tabs">
+                    <button type="button" class="ple-cover-pill sel" data-cover="default">
+                        <span class="material-symbols-rounded ple-pill-chk">check</span>
+                        <span data-i18n="pl.cover_default">Mặc định</span>
+                    </button>
+                    <button type="button" class="ple-cover-pill" data-cover="image">
+                        <span class="material-symbols-rounded ple-pill-chk">check</span>
+                        <span data-i18n="pl.cover_image">Ảnh</span>
+                    </button>
+                    <button type="button" class="ple-cover-pill" data-cover="icon">
+                        <span class="material-symbols-rounded ple-pill-chk">check</span>
+                        <span data-i18n="pl.cover_icon">Biểu tượng</span>
+                    </button>
+                </div>
+
+                <div id="ple-smart-rules-wrap" style="display:none; flex-direction:column; gap:8px;">
+                    <div style="font-size:12.5px; font-weight:700; opacity:.75;" data-i18n="pl.smart_rule">Quy tắc thông minh</div>
+                    <div class="plc-pills" id="ple-smart-rules">
+                        <button type="button" class="plc-pill sel" data-rule="top" data-i18n="pl.rule_top">Nghe nhiều nhất</button>
+                        <button type="button" class="plc-pill" data-rule="recent" data-i18n="pl.rule_recent">Nghe gần đây</button>
+                        <button type="button" class="plc-pill" data-rule="forgotten" data-i18n="pl.rule_forgotten">Yêu thích bị lãng quên</button>
+                        <button type="button" class="plc-pill" data-rule="new" data-i18n="pl.rule_new">Bài mới thêm</button>
+                    </div>
+                    <div id="ple-rule-desc" style="font-size:12px; opacity:.65;" data-i18n="pl.rule_top_desc">Những bài hát bạn phát nhiều nhất</div>
+                </div>
+
+                <div id="ple-icon-options" style="display:none; flex-direction:column; gap:12px;">
+                    <div style="font-size:12.5px; font-weight:700; opacity:.75;" data-i18n="pl.bg_color">Màu nền</div>
+                    <div class="plc-swatches" id="ple-bg-swatches"></div>
+                    <div style="font-size:12.5px; font-weight:700; opacity:.75;" data-i18n="pl.icon_symbol">Biểu tượng</div>
+                    <div class="plc-icons-grid" id="ple-icon-grid"></div>
+                    <div style="font-size:12.5px; font-weight:700; opacity:.75;" data-i18n="pl.shape_style">Kiểu hình dáng</div>
+                    <div style="display:flex; gap:10px;" id="ple-shape-grid">
+                        <button type="button" class="plc-shape-btn sel" data-shape="circle" title="Circle"><span style="width:26px;height:26px;border-radius:50%;background:var(--md-sys-color-primary);display:block;"></span></button>
+                        <button type="button" class="plc-shape-btn" data-shape="square" title="Square"><span style="width:26px;height:26px;border-radius:8px;background:var(--md-sys-color-on-surface-variant);display:block;"></span></button>
+                        <button type="button" class="plc-shape-btn" data-shape="oval" title="Oval"><span style="width:28px;height:20px;border-radius:999px;transform:rotate(-35deg);background:var(--md-sys-color-on-surface-variant);display:block;"></span></button>
+                        <button type="button" class="plc-shape-btn" data-shape="star" title="Star"><span class="material-symbols-rounded" style="font-size:26px;color:var(--md-sys-color-on-surface-variant);font-variation-settings:'FILL' 1;">star</span></button>
+                    </div>
+                    <div id="ple-star-params" style="display:none; flex-direction:column; gap:8px; padding-top:4px;">
+                        <div style="font-size:12.5px; font-weight:700; opacity:.75;" data-i18n="pl.shape_params">Thông số hình dáng</div>
+                        <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700;"><span data-i18n="pl.sides">Số cạnh</span><span id="ple-sides-val">5</span></div>
+                        <md-slider id="ple-sides" min="3" max="12" step="1" value="5" style="width:100%;"></md-slider>
+                        <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700;"><span data-i18n="pl.curve">Độ cong</span><span id="ple-curve-val">0.15</span></div>
+                        <md-slider id="ple-curve" min="0" max="40" step="1" value="15" style="width:100%;"></md-slider>
+                        <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700;"><span data-i18n="pl.rotation">Góc xoay</span><span id="ple-rot-val">0°</span></div>
+                        <md-slider id="ple-rot" min="0" max="360" step="5" value="0" style="width:100%;"></md-slider>
+                        <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700;"><span data-i18n="pl.scale">Tỉ lệ</span><span id="ple-scale-val">1.0x</span></div>
+                        <md-slider id="ple-scale" min="70" max="120" step="5" value="100" style="width:100%;"></md-slider>
+                    </div>
+                </div>
+            </div>
+            <div class="ple-footer">
+                <button type="button" class="btn-m3 ple-save-fab" id="ple-save-btn">
+                    <span class="material-symbols-rounded" style="font-size:20px;">check</span>
+                    <span data-i18n="pl.save_btn">Lưu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <input type="file" id="ple-image-input" class="hidden" accept="image/*">
 
     <!-- Modal: Thư mục loại trừ (Mobile Music Management) -->
     <div id="lib-excluded-modal" class="cl-overlay" style="z-index: 4200;">
