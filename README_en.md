@@ -17,9 +17,29 @@
 
 ## 🖼️ Preview
 
-![Media Player Interface](screenshots/1.png)
-![Metadata Editor Interface](screenshots/2.png)
-![Synchronized Lyrics Interface](screenshots/3.jpg)
+### 💻 Desktop (Web / PWA)
+![Media Player with Audio Visualizer & Queue](screenshots/pc-visualizer.webp)
+![Synchronized Lyrics](screenshots/pc-lyrics.webp)
+![Lyrics Translation & Dynamic Album Art Theme](screenshots/pc-lyrics-translate.webp)
+![Metadata Editor](screenshots/pc-metadata.webp)
+
+### 📱 Mobile (Android / Mobile UI)
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/mobile-home.webp" alt="Mobile Home UI" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-folders.webp" alt="Folders List" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-folder-detail.webp" alt="Folder Detail" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-lyrics.webp" alt="Synced &amp; Translated Lyrics" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-now-playing.webp" alt="Now Playing Screen" width="170" /></td>
+  </tr>
+  <tr>
+    <td align="center">Home &amp; Daily Mix</td>
+    <td align="center">Folders</td>
+    <td align="center">Folder Detail</td>
+    <td align="center">Synced &amp; Translated Lyrics</td>
+    <td align="center">Now Playing</td>
+  </tr>
+</table>
 
 ---
 
