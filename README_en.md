@@ -25,22 +25,13 @@
 ![Metadata Editor](screenshots/pc-metadata-editor.png)
 
 ### 📱 Mobile (Android / Mobile UI)
-<table>
-  <tr>
-    <td align="center"><img src="screenshots/mobile-home.jpg" alt="Mobile Home UI" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-folders.jpg" alt="Folders List" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-subfolders.jpg" alt="Folder Detail" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-lyrics.jpg" alt="Synced &amp; Translated Lyrics" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-player.jpg" alt="Now Playing Screen" width="170" /></td>
-  </tr>
-  <tr>
-    <td align="center">Home &amp; Daily Mix</td>
-    <td align="center">Folders</td>
-    <td align="center">Folder Detail</td>
-    <td align="center">Synced &amp; Translated Lyrics</td>
-    <td align="center">Now Playing</td>
-  </tr>
-</table>
+<p align="center">
+  <img src="screenshots/mobile-home.jpg" alt="Home &amp; Daily Mix" width="160" />
+  <img src="screenshots/mobile-folders.jpg" alt="Folders" width="160" />
+  <img src="screenshots/mobile-subfolders.jpg" alt="Folder Detail" width="160" />
+  <img src="screenshots/mobile-lyrics.jpg" alt="Synced &amp; Translated Lyrics" width="160" />
+  <img src="screenshots/mobile-player.jpg" alt="Now Playing" width="160" />
+</p>
 
 ---
 
