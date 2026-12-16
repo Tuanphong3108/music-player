@@ -164,10 +164,10 @@
 
     // ---- xử lý ảnh tải lên ----
     async function toBlob(file) {
-        const gif = await isGifBlob(file);
-        if (gif) {
+        const animMime = await getAnimatedMime(file);
+        if (animMime) {
             const buf = await file.arrayBuffer();
-            const blob = new Blob([buf], { type: 'image/gif' });
+            const blob = new Blob([buf], { type: animMime });
             await new Promise((resolve, reject) => {
                 const u = URL.createObjectURL(blob), img = new Image();
                 img.onload = () => { URL.revokeObjectURL(u); resolve(); };
