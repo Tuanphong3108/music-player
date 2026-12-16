@@ -2092,10 +2092,19 @@
                     const foldFg = document.getElementById('m-fold-fg');
                     const reduce = document.documentElement.classList.contains('reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
                     if (foldAnimCancel) { try { foldAnimCancel(); } catch (e) {} foldAnimCancel = null; }
+                    let pFrom = null;
+                    const oldPbGhost = document.getElementById('m-fold-pb-ghost');
+                    if (oldPbGhost) {
+                        try {
+                            const cs = getComputedStyle(oldPbGhost);
+                            if (cs.transform && cs.transform !== 'none') pFrom = { transform: cs.transform, opacity: parseFloat(cs.opacity || '0'), filter: cs.filter || 'blur(5px)' };
+                        } catch (e) {}
+                    }
                     let pb = null;
                     if (dirMode === 'down' && foldFg && window.__pbRelease) {
                         pb = window.__pbRelease(foldFg);
                     }
+                    document.getElementById('m-fold-pb-ghost')?.remove();
                     if (!foldPane || !foldFg || !foldFg.animate || reduce) {
                         foldPath = nextPath;
                         renderMobileFolders();
@@ -2127,11 +2136,11 @@
                         if (srcScroll) { const dl = ghost.querySelector('.m-lib-list'); if (dl) dl.scrollTop = srcScroll; }
                         a1 = ghost.animate([
                             { transform: 'scale(1)', opacity: 1, filter: 'blur(0px)' },
-                            { transform: 'scale(0.92)', opacity: 0.55, filter: 'blur(5px)' }
-                        ], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)' });
+                            { transform: 'scale(0.92)', opacity: 0, filter: 'blur(5px)' }
+                        ], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)', fill: 'forwards' });
                         a2 = foldFg.animate([
-                            { transform: 'translateY(100%)', borderRadius: '28px 28px 0 0' },
-                            { transform: 'translateY(0)', borderRadius: '0px' }
+                            { transform: 'translateY(100%)', opacity: 0.7 },
+                            { transform: 'translateY(0)', opacity: 1 }
                         ], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' });
                     } else {
                         ghost.style.zIndex = '3';
@@ -2140,12 +2149,12 @@
                         const fromT = (pb && pb.transform) ? pb.transform : 'translateY(0)';
                         const fromO = (pb && pb.opacity != null) ? parseFloat(pb.opacity) : 1;
                         a1 = foldFg.animate([
-                            { transform: 'scale(0.92)', opacity: 0.55, filter: 'blur(5px)' },
+                            pFrom || { transform: 'scale(0.92)', opacity: 0, filter: 'blur(5px)' },
                             { transform: 'scale(1)', opacity: 1, filter: 'blur(0px)' }
                         ], { duration: 280, easing: 'cubic-bezier(.2,0,0,1)' });
                         a2 = ghost.animate([
-                            { transform: fromT, opacity: fromO, borderRadius: (pb && pb.borderRadius) || '0px' },
-                            { transform: 'translateY(100%)', opacity: 0.9, borderRadius: '28px 28px 0 0' }
+                            { transform: fromT, opacity: fromO },
+                            { transform: 'translateY(100%)', opacity: 0 }
                         ], { duration: 260, easing: 'cubic-bezier(.3,0,.8,.15)', fill: 'forwards' });
                     }
                     a2.onfinish = cleanup;
@@ -2160,10 +2169,31 @@
                 };
                 window.__getMobileFoldersPbTarget = function () {
                     if (activeTab !== 'folders' || openedPlId || !foldPath.length) return null;
+                    const foldPane = document.getElementById('m-pane-folders');
                     const foldFg = document.getElementById('m-fold-fg');
-                    if (!foldFg) return null;
+                    if (!foldPane || !foldFg) return null;
+                    let pbGhost = null;
                     return {
                         el: foldFg,
+                        onPrepare: () => {
+                            document.getElementById('m-fold-pb-ghost')?.remove();
+                            const savedPath = foldPath.slice();
+                            const savedKey = renderMobileFolders._k;
+                            foldPath = savedPath.slice(0, -1);
+                            renderMobileFolders();
+                            pbGhost = foldFg.cloneNode(true);
+                            stripCloneIds(pbGhost);
+                            pbGhost.id = 'm-fold-pb-ghost';
+                            pbGhost.className = 'm-fold-ghost';
+                            foldPath = savedPath;
+                            renderMobileFolders._k = savedKey;
+                            renderMobileFolders();
+                            foldPane.appendChild(pbGhost);
+                            return [pbGhost];
+                        },
+                        onEnd: () => {
+                            document.getElementById('m-fold-pb-ghost')?.remove();
+                        },
                         isOpen: () => activeTab === 'folders' && !openedPlId && foldPath.length > 0
                     };
                 };
@@ -2401,11 +2431,11 @@
                         const pEls = [tabsEl, parentPane].filter(Boolean);
                         const pAnims = pEls.map(el => el.animate([
                             { transform: 'scale(1)', opacity: 1, filter: 'blur(0px)' },
-                            { transform: 'scale(0.92)', opacity: 0.55, filter: 'blur(5px)' }
-                        ], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)' }));
+                            { transform: 'scale(0.92)', opacity: 0, filter: 'blur(5px)' }
+                        ], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)', fill: 'forwards' }));
                         const dAnim = paneDetail.animate([
-                            { transform: 'translateX(100%)' },
-                            { transform: 'translateX(0)' }
+                            { transform: 'translateX(100%)', opacity: 0.7 },
+                            { transform: 'translateX(0)', opacity: 1 }
                         ], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' });
                         const finish = () => {
                             pAnims.forEach(a => { try { a.cancel(); } catch (e) {} });
@@ -2596,16 +2626,15 @@
                     const dir = (pb && pb.dir) ? pb.dir : 1;
                     const dFromT = (pb && pb.transform) ? pb.transform : 'translateX(0)';
                     const dFromO = (pb && pb.opacity != null) ? parseFloat(pb.opacity) : 1;
-                    const dFromR = (pb && pb.borderRadius) ? pb.borderRadius : '0px';
-                    const pStart = pFrom || { transform: 'scale(0.92)', opacity: 0.55, filter: 'blur(5px)' };
+                    const pStart = pFrom || { transform: 'scale(0.92)', opacity: 0, filter: 'blur(5px)' };
                     const pEls = [tabsEl, parentPane].filter(Boolean);
                     const pAnims = pEls.map(el => el.animate([
                         pStart,
                         { transform: 'scale(1)', opacity: 1, filter: 'blur(0px)' }
                     ], { duration: 280, easing: 'cubic-bezier(.2,0,0,1)' }));
                     const dAnim = paneDetail.animate([
-                        { transform: dFromT, opacity: dFromO, borderRadius: dFromR },
-                        { transform: 'translateX(' + (dir < 0 ? '-100%' : '100%') + ')', opacity: 0.85, borderRadius: '28px' }
+                        { transform: dFromT, opacity: dFromO },
+                        { transform: 'translateX(' + (dir < 0 ? '-100%' : '100%') + ')', opacity: 0 }
                     ], { duration: 260, easing: 'cubic-bezier(.3,0,.8,.15)', fill: 'forwards' });
                     const finish = () => {
                         pAnims.forEach(a => { try { a.cancel(); } catch (e) {} });
