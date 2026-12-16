@@ -3808,6 +3808,7 @@ public class MainActivity extends Activity {
                 cb = new android.window.OnBackAnimationCallback() {
                     @Override public void onBackStarted(android.window.BackEvent e) {
                         if (devConsole != null && devConsole.isVisible()) return;
+                        pbDebug("PB start");
                         callJs("window.__pbStart&&__pbStart(" + e.getSwipeEdge() + ")");
                     }
                     @Override public void onBackProgressed(android.window.BackEvent e) {
@@ -3831,7 +3832,13 @@ public class MainActivity extends Activity {
             }
             backCallback = cb;
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY, cb);
-        } catch (Throwable ignored) { backCallback = null; }
+            pbDebug("PB registered API " + Build.VERSION.SDK_INT);
+        } catch (Throwable t) { backCallback = null; pbDebug("PB register FAIL: " + t); }
+    }
+
+    // TẠM THỜI: chẩn đoán Predictive Back (toast), xoá sau khi tìm ra nguyên nhân
+    private void pbDebug(String m) {
+        runOnUiThread(() -> android.widget.Toast.makeText(this, m, android.widget.Toast.LENGTH_SHORT).show());
     }
 
     private void teardownPredictiveBack() {

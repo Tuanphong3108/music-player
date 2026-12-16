@@ -1,3 +1,4 @@
+- **Bản chẩn đoán Predictive Back (tạm thời)**: hiện thông báo nhỏ khi đăng ký callback quay lại và khi bắt đầu vuốt back, để tìm nguyên nhân không thấy hiệu ứng xem trước.
 - **Sửa Predictive Back không hiện xem trước ở mọi menu**: đăng ký callback quay lại với mức ưu tiên cao nhất (`PRIORITY_OVERLAY`) để WebView không giành mất cử chỉ vuốt.
 - **Đồng bộ 2 chiều với Google Cast**: gửi cả hàng đợi phát sang Cast (hỗ trợ lặp lại, tắt tiếng, chuyển bài), đồng bộ ngược vị trí tua và trạng thái phát/tạm dừng từ thiết bị Cast (Google Home, TV) về app mà không bị lặp.
 - **Điều khiển âm lượng Google Cast**: khi đang Cast, thanh âm lượng trong app và phím tăng/giảm âm lượng vật lý điều chỉnh trực tiếp âm lượng thiết bị Cast (mỗi lần bấm phím cứng tăng/giảm 1 nấc).
