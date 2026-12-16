@@ -18,19 +18,20 @@
 ## 🖼️ Preview
 
 ### 💻 Desktop (Web / PWA)
-![Media Player with Audio Visualizer & Queue](screenshots/pc-visualizer.webp)
-![Synchronized Lyrics](screenshots/pc-lyrics.webp)
-![Lyrics Translation & Dynamic Album Art Theme](screenshots/pc-lyrics-translate.webp)
-![Metadata Editor](screenshots/pc-metadata.webp)
+![Media Player with Audio Visualizer & Queue](screenshots/pc-home.png)
+![Video Playback with Synchronized Lyrics](screenshots/pc-video.png)
+![Synchronized Lyrics](screenshots/pc-lyrics.png)
+![Lyrics Translation & Dynamic Album Art Theme](screenshots/pc-lyrics-translated.png)
+![Metadata Editor](screenshots/pc-metadata-editor.png)
 
 ### 📱 Mobile (Android / Mobile UI)
 <table>
   <tr>
-    <td align="center"><img src="screenshots/mobile-home.webp" alt="Mobile Home UI" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-folders.webp" alt="Folders List" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-folder-detail.webp" alt="Folder Detail" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-lyrics.webp" alt="Synced &amp; Translated Lyrics" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-now-playing.webp" alt="Now Playing Screen" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-home.jpg" alt="Mobile Home UI" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-folders.jpg" alt="Folders List" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-subfolders.jpg" alt="Folder Detail" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-lyrics.jpg" alt="Synced &amp; Translated Lyrics" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-player.jpg" alt="Now Playing Screen" width="170" /></td>
   </tr>
   <tr>
     <td align="center">Home &amp; Daily Mix</td>
