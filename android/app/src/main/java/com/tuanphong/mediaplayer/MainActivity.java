@@ -3800,6 +3800,7 @@ public class MainActivity extends Activity {
     // và chuyển cho trang chạy hiệu ứng xem trước (thu nhỏ + trượt lớp trên cùng) trước khi quyết định quay lại.
     private Object backCallback;
     private boolean pbDbgShown, pbStartedSeen;
+    private int pbProgCount; private float pbProgMax;
 
     private void setupPredictiveBack() {
         if (Build.VERSION.SDK_INT < 33) return;
@@ -3809,10 +3810,11 @@ public class MainActivity extends Activity {
                 cb = new android.window.OnBackAnimationCallback() {
                     @Override public void onBackStarted(android.window.BackEvent e) {
                         if (devConsole != null && devConsole.isVisible()) return;
-                        pbDbgShown = true; pbStartedSeen = true;
+                        pbDbgShown = true; pbStartedSeen = true; pbProgCount = 0; pbProgMax = 0f;
                         callJs("window.__pbStart&&__pbStart(" + e.getSwipeEdge() + ")");
                     }
                     @Override public void onBackProgressed(android.window.BackEvent e) {
+                        pbProgCount++; pbProgMax = Math.max(pbProgMax, e.getProgress());
                         if (devConsole != null && devConsole.isVisible()) return;
                         callJs("window.__pbProgress&&__pbProgress(" + e.getProgress() + "," + e.getSwipeEdge() + ")");
                         if (!pbDbgShown && e.getProgress() > 0.3f) {
@@ -3828,7 +3830,7 @@ public class MainActivity extends Activity {
                     @Override public void onBackInvoked() {
                         if (devConsole != null && devConsole.isVisible()) { devConsole.hide(); return; }
                         final boolean st = pbStartedSeen; pbStartedSeen = false;
-                        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("(function(){return typeof window.__pbStart+'/'+(window.__pbDebugInfo?window.__pbDebugInfo():'noinfo')})()", r -> pbDebug("started=" + st + " js=" + r)); });
+                        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("(function(){return typeof window.__pbStart+'/'+(window.__pbDebugInfo?window.__pbDebugInfo():'noinfo')})()", r -> pbDebug("started=" + st + " prog=" + pbProgCount + "/" + pbProgMax + " js=" + r)); });
                         callJs("window.__pbCommit&&__pbCommit()");
                         handleBack();
                     }

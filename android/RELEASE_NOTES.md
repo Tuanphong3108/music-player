@@ -1,3 +1,4 @@
+- **Bản chẩn đoán Predictive Back (tạm thời, lần 5)**: thông báo khi thả cử chỉ back có thêm số sự kiện tiến trình mà hệ thống gửi cho app.
 - **Bản chẩn đoán Predictive Back (tạm thời, lần 4)**: một thông báo duy nhất khi thả cử chỉ back, kèm trạng thái xem trước của trang.
 - **Bản chẩn đoán Predictive Back (tạm thời, lần 3)**: hiện thông báo khi hệ thống gửi sự kiện quay lại (bắt đầu, huỷ, hoàn tất).
 - **Bản chẩn đoán Predictive Back (tạm thời, lần 2)**: khi vuốt back hiện thêm thông báo trạng thái xem trước phía trang web.

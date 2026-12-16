@@ -623,6 +623,7 @@
                     } else { cur = { kind: 'root', el: null, extra: [] }; els = rootEls(); root = true; els.forEach(e => begin(e)); }
                 };
                 window.__pbProgress = function (p) {
+                    window.__pbProgN = (window.__pbProgN || 0) + 1;
                     if (!cur || !els.length) return;
                     const k = Math.min(1, Math.max(0, p)), e0 = els[0];
                     switch (cur.kind) {
@@ -662,7 +663,7 @@
                 window.__pbCancel = function () { reset(true); };
                 // TẠM THỜI: chẩn đoán cho Java (toast)
                 window.__pbDebugInfo = function () {
-                    try { const e0 = els[0]; return (cur ? cur.kind : 'nocur') + '|' + els.length + '|' + (e0 ? ((e0.id || e0.className || e0.tagName) + '').slice(0, 24) + '|' + e0.style.transform + '|' + (document.body.className.match(/screen-animating/) ? 'ANIM' : '-') : 'noel'); } catch (e) { return 'ERR ' + e.message; }
+                    try { const n = window.__pbProgN || 0; window.__pbProgN = 0; const e0 = els[0]; return 'js#' + n + '/' + (cur ? cur.kind : 'nocur') + '|' + els.length + '|' + (e0 ? ((e0.id || e0.className || e0.tagName) + '').slice(0, 24) + '|' + e0.style.transform + '|' + (document.body.className.match(/screen-animating/) ? 'ANIM' : '-') : 'noel'); } catch (e) { return 'ERR ' + e.message; }
                 };
                 function restoreRoot() { document.body.classList.remove('pb-receded'); reset(true); }
                 // Trang chi tiết Settings lấy trạng thái hiện tại để tự chạy tiếp animation thoát rồi trả phần tử về nguyên trạng
