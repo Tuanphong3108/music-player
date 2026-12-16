@@ -3795,6 +3795,7 @@ public class MainActivity extends Activity {
     }
 
     // ===== Predictive Back (Android 13+ opt-in, mặc định bắt buộc từ Android 16) =====
+    // PRIORITY_OVERLAY: WebView (Chromium) tự đăng ký callback back riêng khi có lịch sử điều hướng (history.pushState của mpBackGuard) và sẽ cướp sự kiện nếu dùng DEFAULT.
     // Đăng ký OnBackInvokedCallback thay cho onBackPressed. Từ API 34 dùng OnBackAnimationCallback để nhận tiến trình vuốt
     // và chuyển cho trang chạy hiệu ứng xem trước (thu nhỏ + trượt lớp trên cùng) trước khi quyết định quay lại.
     private Object backCallback;
@@ -3829,7 +3830,7 @@ public class MainActivity extends Activity {
                 };
             }
             backCallback = cb;
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY, cb);
         } catch (Throwable ignored) { backCallback = null; }
     }
 

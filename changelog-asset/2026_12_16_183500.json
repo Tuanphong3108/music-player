@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Sửa Predictive Back không hiện xem trước ở mọi menu: app đăng ký callback quay lại với mức ưu tiên cao nhất để WebView không giành mất cử chỉ vuốt.",
+      "icon": "arrow_back"
+    },
+    {
       "content": "Chỉnh âm lượng khi đang Cast bằng phím cứng chỉ tăng/giảm 1 nấc mỗi lần bấm thay vì 5 nấc.",
       "icon": "volume_up"
     },
@@ -55,6 +59,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed Predictive Back previews not showing on any menu: the app now registers its back callback at the highest priority so the WebView can no longer take over the swipe gesture.",
+      "icon": "arrow_back"
+    },
     {
       "content": "Cast hardware volume keys now adjust Cast volume by 1 step per press instead of 5.",
       "icon": "volume_up"
