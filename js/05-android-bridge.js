@@ -356,9 +356,24 @@
                     }
                     const fabMenu = document.getElementById('mp-fab-menu');
                     if (fabMenu && fabMenu.classList.contains('open')) {
+                        const items = fabMenu.querySelector('.mfm-items');
                         const scrim = fabMenu.querySelector('.mfm-scrim');
-                        if (scrim) scrim.click();
-                        else fabMenu.classList.remove('open');
+                        const pb = (items && window.__pbRelease) ? window.__pbRelease(items) : null;
+                        const reduceMenu = document.documentElement.classList.contains('reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+                        const closeFab = () => {
+                            if (scrim) scrim.click();
+                            else fabMenu.classList.remove('open');
+                            if (items) { items.style.transform = ''; items.style.opacity = ''; }
+                            if (scrim) scrim.style.opacity = '';
+                        };
+                        if (items && items.animate && !reduceMenu) {
+                            const sDir = pb && pb.dir ? pb.dir : 1;
+                            const fromT = (pb && pb.transform) ? pb.transform : 'translateX(0) scale(1)';
+                            const fromO = (pb && pb.opacity != null) ? parseFloat(pb.opacity) : 1;
+                            if (scrim) scrim.animate([{ opacity: scrim.style.opacity || 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' });
+                            const a = items.animate([{ transform: fromT, opacity: fromO }, { transform: 'translateX(' + (sDir * 44) + 'px) scale(.92)', opacity: 0 }], { duration: 170, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+                            a.onfinish = () => { closeFab(); try { a.cancel(); } catch (e) {} };
+                        } else closeFab();
                         return true;
                     }
                     const openMenus = Array.from(document.querySelectorAll('md-menu, .m3-dropdown, .ctxl')).filter(el => {
@@ -367,6 +382,8 @@
                     });
                     if (openMenus.length) {
                         openMenus.forEach(el => {
+                            const pb = window.__pbRelease ? window.__pbRelease(el) : null;
+                            const sDir = pb && pb.dir ? pb.dir : 1;
                             if (el.tagName === 'MD-MENU') {
                                 try { if (typeof el.close === 'function') el.close(); } catch (e) {}
                                 try { el.open = false; } catch (e) {}
@@ -376,7 +393,9 @@
                                 const reduceMenu = document.documentElement.classList.contains('reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
                                 if (el.animate && !reduceMenu) {
                                     el.style.transformOrigin = el.style.transformOrigin || 'top right';
-                                    const a = el.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.85)', opacity: 0 }], { duration: 160, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+                                    const fromT = (pb && pb.transform) ? pb.transform : 'translateX(0) scale(1)';
+                                    const fromO = (pb && pb.opacity != null) ? parseFloat(pb.opacity) : 1;
+                                    const a = el.animate([{ transform: fromT, opacity: fromO }, { transform: 'translateX(' + (sDir * 40) + 'px) scale(.92)', opacity: 0 }], { duration: 160, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
                                     a.onfinish = () => { fin(); try { a.cancel(); } catch (e) {} };
                                 } else fin();
                             }
@@ -431,15 +450,44 @@
                         return true;
                     }
                     if (document.body.classList.contains('m-more-open')) {
-                        document.body.classList.remove('m-more-open');
-                        const lyricBtn = document.getElementById('lyric-btn');
-                        if (lyricBtn) lyricBtn.style.pointerEvents = '';
+                        const topExtra = document.querySelector('.top-extra');
+                        const pb = (topExtra && window.__pbRelease) ? window.__pbRelease(topExtra) : null;
+                        const reduceMenu = document.documentElement.classList.contains('reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+                        const finMore = () => {
+                            document.body.classList.remove('m-more-open', 'm-more-closing');
+                            if (topExtra) { topExtra.style.display = ''; topExtra.style.transform = ''; topExtra.style.opacity = ''; }
+                            const lyricBtn = document.getElementById('lyric-btn');
+                            if (lyricBtn) lyricBtn.style.pointerEvents = '';
+                        };
+                        if (topExtra && topExtra.animate && !reduceMenu) {
+                            const sDir = pb && pb.dir ? pb.dir : 1;
+                            const fromT = (pb && pb.transform) ? pb.transform : 'translateX(0) scale(1)';
+                            const fromO = (pb && pb.opacity != null) ? parseFloat(pb.opacity) : 1;
+                            topExtra.style.display = 'flex';
+                            const a = topExtra.animate([{ transform: fromT, opacity: fromO }, { transform: 'translateX(' + (sDir * 44) + 'px) scale(.92)', opacity: 0 }], { duration: 170, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+                            a.onfinish = () => { finMore(); try { a.cancel(); } catch (e) {} };
+                        } else finMore();
                         return true;
                     }
                     if (document.body.classList.contains('m-playlist-open')) {
                         const plMore = document.getElementById('m-pl-more-popup');
                         if (plMore && plMore.classList.contains('open')) {
-                            plMore.classList.remove('open');
+                            const pb = window.__pbRelease ? window.__pbRelease(plMore) : null;
+                            const reduceMenu = document.documentElement.classList.contains('reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+                            const finPlMore = () => {
+                                plMore.classList.remove('open');
+                                plMore.style.display = '';
+                                plMore.style.transform = '';
+                                plMore.style.opacity = '';
+                            };
+                            if (plMore.animate && !reduceMenu) {
+                                const sDir = pb && pb.dir ? pb.dir : 1;
+                                const fromT = (pb && pb.transform) ? pb.transform : 'translateX(0) scale(1)';
+                                const fromO = (pb && pb.opacity != null) ? parseFloat(pb.opacity) : 1;
+                                plMore.style.display = 'flex';
+                                const a = plMore.animate([{ transform: fromT, opacity: fromO }, { transform: 'translateX(' + (sDir * 44) + 'px) scale(.92)', opacity: 0 }], { duration: 170, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+                                a.onfinish = () => { finPlMore(); try { a.cancel(); } catch (e) {} };
+                            } else finPlMore();
                             return true;
                         }
                         if (typeof window.__exitQueueSelect === 'function' && window.__exitQueueSelect()) return true;
@@ -574,6 +622,17 @@
                     if (mhPage && mhPage.classList.contains('open') && !b.contains('m-player-expanded')) {
                         return mk(mhPage, 'page', { isOpen: () => mhPage.classList.contains('open') });
                     }
+                    if (!b.contains('m-player-expanded') && !b.contains('m-playlist-open') && !b.contains('lyrics-open')) {
+                        const pldT = window.__getMobilePlDetailPbTarget && window.__getMobilePlDetailPbTarget();
+                        if (pldT && pldT.el) {
+                            if (pldT.onPrepare) pldT.onPrepare();
+                            return mk(pldT.el, 'detail', { peekBlur: true, extra: pldT.extra || [], onEnd: pldT.onEnd, isOpen: pldT.isOpen });
+                        }
+                        const fldT = window.__getMobileFoldersPbTarget && window.__getMobileFoldersPbTarget();
+                        if (fldT && fldT.el) {
+                            return mk(fldT.el, 'sheet', { origin: '50% 100%', isOpen: fldT.isOpen });
+                        }
+                    }
                     return null;
                 }
                 function begin(e, origin, keepOrigin) {
@@ -587,6 +646,7 @@
                     saved.forEach((v, e) => { e.style.transform = v.t; e.style.transition = v.tr; e.style.borderRadius = v.br; e.style.opacity = v.o; e.style.filter = v.f; e.style.willChange = v.wc; e.style.transformOrigin = v.to; });
                     saved.clear();
                     if (cur && cur.peek) cur.peek.classList.remove('pb-peek');
+                    if (cur && cur.onEnd) { try { cur.onEnd(); } catch (e) {} }
                     els = []; root = false; cur = null;
                 }
                 function reset(animated) {
@@ -621,6 +681,7 @@
                         if (t.scrim) begin(t.scrim);
                         t.extra.forEach(x => begin(x));
                         if (t.peek) { t.peek.classList.add('pb-peek'); t.extra.forEach(x => { x.style.opacity = '0'; x.style.transform = 'scale(.94)'; }); }
+                        if (t.peekBlur) { t.extra.forEach(x => { x.style.opacity = '0.55'; x.style.transform = 'scale(.92)'; x.style.filter = 'blur(5px)'; }); }
                     } else { cur = { kind: 'root', el: null, extra: [] }; els = rootEls(); root = true; els.forEach(e => begin(e)); }
                     // Một số ROM (vd. HyperOS) chỉ gửi start/invoked, không gửi tiến trình vuốt: tự chạy hiệu ứng xem trước cố định
                     autoT = setTimeout(() => {
@@ -652,16 +713,28 @@
                             e0.style.transform = 'scale(' + (1 - 0.12 * k).toFixed(3) + ')'; e0.style.opacity = (1 - 0.3 * k).toFixed(3);
                             break;
                         case 'menu':
-                            e0.style.transform = 'scale(' + (1 - 0.14 * k).toFixed(3) + ')'; e0.style.opacity = (1 - 0.45 * k).toFixed(3);
+                            e0.style.transform = 'translateX(' + (dir * k * 36).toFixed(1) + 'px) scale(' + (1 - 0.12 * k).toFixed(3) + ')';
+                            e0.style.opacity = (1 - 0.45 * k).toFixed(3);
                             if (cur.scrim) cur.scrim.style.opacity = (1 - 0.6 * k).toFixed(3);
                             break;
                         case 'center':  // thu nhỏ về giữa, góc bo dần
                             e0.style.transform = 'scale(' + (1 - 0.14 * k).toFixed(3) + ')'; e0.style.borderRadius = Math.round(k * 32) + 'px'; e0.style.opacity = (1 - 0.25 * k).toFixed(3);
                             break;
                         case 'detail':  // trang chi tiết trượt ra, trang chính hiện dần phía sau
-                            e0.style.transform = 'translateX(' + (dir * k * 56).toFixed(1) + 'px) scale(' + (1 - 0.14 * k).toFixed(3) + ')'; e0.style.borderRadius = Math.round(k * 28) + 'px';
-                            e0.style.opacity = (1 - 0.25 * k).toFixed(3);
-                            cur.extra.forEach(x => { x.style.opacity = k.toFixed(3); x.style.transform = 'scale(' + (0.94 + 0.06 * k).toFixed(3) + ')'; });
+                            if (cur.peekBlur) {
+                                e0.style.transform = 'translateX(' + (dir * k * 84).toFixed(1) + 'px) scale(' + (1 - 0.12 * k).toFixed(3) + ')';
+                                e0.style.borderRadius = Math.round(k * 28) + 'px';
+                                e0.style.opacity = (1 - 0.2 * k).toFixed(3);
+                                cur.extra.forEach(x => {
+                                    x.style.opacity = (0.55 + 0.45 * k).toFixed(3);
+                                    x.style.transform = 'scale(' + (0.92 + 0.08 * k).toFixed(3) + ')';
+                                    x.style.filter = 'blur(' + ((1 - k) * 5).toFixed(1) + 'px)';
+                                });
+                            } else {
+                                e0.style.transform = 'translateX(' + (dir * k * 56).toFixed(1) + 'px) scale(' + (1 - 0.14 * k).toFixed(3) + ')'; e0.style.borderRadius = Math.round(k * 28) + 'px';
+                                e0.style.opacity = (1 - 0.25 * k).toFixed(3);
+                                cur.extra.forEach(x => { x.style.opacity = k.toFixed(3); x.style.transform = 'scale(' + (0.94 + 0.06 * k).toFixed(3) + ')'; });
+                            }
                             break;
                         case 'inner':
                             e0.style.transform = 'translateX(' + (dir * k * 32).toFixed(1) + 'px) scale(' + (1 - 0.06 * k).toFixed(3) + ')'; e0.style.opacity = (1 - 0.3 * k).toFixed(3);
@@ -680,9 +753,10 @@
                 function restoreRoot() { document.body.classList.remove('pb-receded'); reset(true); }
                 // Trang chi tiết Settings lấy trạng thái hiện tại để tự chạy tiếp animation thoát rồi trả phần tử về nguyên trạng
                 window.__pbRelease = function (el) {
+                    if (!cur) return null;
                     let from = null;
-                    try { if (el) { const cs = getComputedStyle(el); from = { transform: cs.transform, opacity: cs.opacity, borderRadius: cs.borderRadius }; } } catch (e) {}
-                    if (cur) restoreSilent();
+                    try { if (el) { const cs = getComputedStyle(el); from = { transform: cs.transform === 'none' ? '' : cs.transform, opacity: cs.opacity, borderRadius: cs.borderRadius, dir: dir }; } } catch (e) {}
+                    restoreSilent();
                     return from;
                 };
                 window.__pbCommit = function () {
