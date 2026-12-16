@@ -310,6 +310,10 @@
             function openErrorOnGoogle() {
                 const code = (playbackErrorCode || '').trim();
                 if (!code) return;
+                if (window.AndroidBridge && typeof window.AndroidBridge.openGoogleSearch === 'function') {
+                    window.AndroidBridge.openGoogleSearch(code);
+                    return;
+                }
                 const q = encodeURIComponent(code);
                 const googleUrl = 'https://www.google.com/search?q=' + q;
                 const isAndroid = !!(
