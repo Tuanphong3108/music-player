@@ -574,6 +574,10 @@ final class NativeAudio {
     static volatile long allowStartPosUntil = 0L;
 
     private static void loadImpl(Context c, String id, String t, String a, long startMs, boolean play, float volume, float speed) {
+        loadImpl(c, id, t, a, startMs, play, volume, speed, false);
+    }
+
+    private static void loadImpl(Context c, String id, String t, String a, long startMs, boolean play, float volume, float speed, boolean fromCast) {
         // Đổi sang bài KHÁC khi đang có bài nạp sẵn thì luôn bắt đầu từ 0:00 (web đôi khi còn gửi vị trí của bài cũ), trừ khi mở từ Quick Play
         if (startMs > 0 && loaded && curId != null && !curId.isEmpty() && id != null && !id.equals(curId)
                 && SystemClock.elapsedRealtime() > allowStartPosUntil) {
@@ -599,17 +603,63 @@ final class NativeAudio {
         p.prepare();
         fetchFallbackDuration(id, u);
         emit("load");
-        if (CastController.isCasting()) CastController.load(id, title, artist, Math.max(0, startMs), play);
+        if (!fromCast && CastController.isCasting()) syncCastQueue(id, Math.max(0, startMs), play);
         ph.removeCallbacks(ticker);
         ph.postDelayed(ticker, 500);
     }
 
-    /** Bắt đầu cast: tải bài đang phát lên thiết bị Cast (cùng vị trí/trạng thái) rồi tắt tiếng loa của máy. */
+    /** Đẩy cả hàng đợi hiện tại sang Cast theo đúng thứ tự phát (shuffle hoặc tuần tự). */
+    private static void syncCastQueue(String targetId, long posMs, boolean play) {
+        String[] ids = qIds, ts = qTitles, as = qArtists;
+        int[] ord = order;
+        if (ids != null && ids.length > 0 && targetId != null && !targetId.isEmpty()) {
+            int n = ids.length;
+            boolean useOrd = shuffled && ord != null && ord.length == n;
+            String[] oIds = new String[n];
+            String[] oTitles = new String[n];
+            String[] oArtists = new String[n];
+            int startIdx = -1;
+            for (int i = 0; i < n; i++) {
+                int qi = useOrd ? ord[i] : i;
+                if (qi < 0 || qi >= n) qi = i;
+                oIds[i] = ids[qi] == null ? "" : ids[qi];
+                oTitles[i] = (ts != null && qi < ts.length && ts[qi] != null) ? ts[qi] : "";
+                oArtists[i] = (as != null && qi < as.length && as[qi] != null) ? as[qi] : "";
+                if (startIdx < 0 && targetId.equals(oIds[i])) startIdx = i;
+            }
+            if (startIdx >= 0) {
+                CastController.loadQueue(oIds, oTitles, oArtists, startIdx, Math.max(0L, posMs), play, repeat);
+                return;
+            }
+        }
+        CastController.load(targetId, title, artist, Math.max(0L, posMs), play);
+    }
+
+    /** Khi thiết bị Cast tự chuyển bài (do phát hết bài khi màn hình tắt): đồng bộ ExoPlayer + UI theo bài mới trên Cast. */
+    static void onCastTrackChanged(final String id, final boolean play, final long posMs) {
+        if (id == null || id.isEmpty()) return;
+        ph.post(() -> {
+            if (id.equals(curId) || app == null) return;
+            String t = "", a = "";
+            String[] ids = qIds, ts = qTitles, as = qArtists;
+            for (int i = 0; i < ids.length; i++) {
+                if (id.equals(ids[i])) {
+                    t = (ts != null && i < ts.length && ts[i] != null) ? ts[i] : "";
+                    a = (as != null && i < as.length && as[i] != null) ? as[i] : "";
+                    break;
+                }
+            }
+            loadImpl(app, id, t, a, Math.max(0L, posMs), play, vol <= 0f ? 1f : vol, rate <= 0f ? 1f : rate, true);
+            emit("advanced");
+        });
+    }
+
+    /** Bắt đầu cast: tải hàng đợi & bài đang phát lên thiết bị Cast (cùng vị trí/trạng thái) rồi tắt tiếng loa của máy. */
     static void castSync() {
         try {
             if (p == null || !loaded || curId == null || curId.isEmpty()) return;
             p.setVolume(0f);
-            CastController.load(curId, title, artist, p.getCurrentPosition(), p.getPlayWhenReady() && p.getPlaybackState() != Player.STATE_ENDED);
+            syncCastQueue(curId, p.getCurrentPosition(), p.getPlayWhenReady() && p.getPlaybackState() != Player.STATE_ENDED);
         } catch (Throwable ignored) {}
     }
     /** Kết thúc cast: trả lại âm lượng cho loa của máy. */
@@ -706,6 +756,7 @@ final class NativeAudio {
     static void setRepeat(int mode) {
         repeat = Math.max(0, Math.min(2, mode));
         ph.post(NativeAudio::syncExoRepeatMode);
+        if (CastController.isCasting()) CastController.setRepeatMode(repeat);
     }
 
     static int getRepeat() {
@@ -807,6 +858,9 @@ final class NativeAudio {
             if (order == null || order.length != total) order = seq;
             shuffled = true;
         }
+        if (CastController.isCasting() && loaded && curId != null && !curId.isEmpty() && p != null) {
+            syncCastQueue(curId, Math.max(0L, p.getCurrentPosition()), p.getPlayWhenReady());
+        }
     }
     static boolean isShuffleEnabled() { return shuffled; }
 
@@ -816,6 +870,10 @@ final class NativeAudio {
         if (endedHandled) return;
         endedHandled = true;
         if (sleepTracks > 0 && checkTrackSleepOnEnd()) {
+            return;
+        }
+        if (CastController.isCasting()) {
+            // Khi đang Cast, thiết bị Cast tự điều khiển chuyển bài theo hàng đợi và báo lại qua onCastTrackChanged
             return;
         }
         if (!webAlive() || isAppInBackground(app)) {
