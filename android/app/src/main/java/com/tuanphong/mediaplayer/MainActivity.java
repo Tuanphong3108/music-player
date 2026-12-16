@@ -447,9 +447,32 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                String host = r.getUrl().getHost();
+                Uri url = r.getUrl();
+                String scheme = url != null ? url.getScheme() : null;
+                if ("intent".equalsIgnoreCase(scheme)) {
+                    try {
+                        Intent intent = Intent.parseUri(url.toString(), Intent.URI_INTENT_SCHEME);
+                        if (intent.resolveActivity(getPackageManager()) != null) {
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                            return true;
+                        }
+                        String fallbackUrl = intent.getStringExtra("browser_fallback_url");
+                        if (fallbackUrl != null && !fallbackUrl.isEmpty()) {
+                            Intent fb = new Intent(Intent.ACTION_VIEW, Uri.parse(fallbackUrl));
+                            fb.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(fb);
+                        }
+                    } catch (Throwable ignored) {}
+                    return true;
+                }
+                String host = url != null ? url.getHost() : null;
                 if (host != null && (host.equals("tuanphong3108.github.io") || host.equals(ASSET_HOST))) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception ignored) {}
+                try {
+                    Intent viewIntent = new Intent(Intent.ACTION_VIEW, url);
+                    viewIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(viewIntent);
+                } catch (Exception ignored) {}
                 return true;
             }
 
@@ -4793,6 +4816,46 @@ public class MainActivity extends Activity {
             } catch (Throwable ignored) {
                 return "";
             }
+        }
+
+        @JavascriptInterface
+        public void openGoogleSearch(String query) {
+            final String q = query == null ? "" : query.trim();
+            if (q.isEmpty()) return;
+            final String googleUrl = "https://www.google.com/search?q=" + Uri.encode(q);
+            runOnUiThread(() -> {
+                // 1. Ưu tiên mở trực tiếp bằng App Google (WEB_SEARCH)
+                try {
+                    Intent gSearch = new Intent(Intent.ACTION_WEB_SEARCH);
+                    gSearch.putExtra(android.app.SearchManager.QUERY, q);
+                    gSearch.setPackage("com.google.android.googlequicksearchbox");
+                    gSearch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(gSearch);
+                    return;
+                } catch (Throwable ignored) {}
+                // 2. Thử mở link tìm kiếm trong App Google
+                try {
+                    Intent gView = new Intent(Intent.ACTION_VIEW, Uri.parse(googleUrl));
+                    gView.setPackage("com.google.android.googlequicksearchbox");
+                    gView.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(gView);
+                    return;
+                } catch (Throwable ignored) {}
+                // 3. Nếu không có App Google -> mở bằng Chrome
+                try {
+                    Intent chrome = new Intent(Intent.ACTION_VIEW, Uri.parse(googleUrl));
+                    chrome.setPackage("com.android.chrome");
+                    chrome.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(chrome);
+                    return;
+                } catch (Throwable ignored) {}
+                // 4. Fallback cuối cùng: trình duyệt mặc định của máy
+                try {
+                    Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(googleUrl));
+                    browser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(browser);
+                } catch (Throwable ignored) {}
+            });
         }
 
         @JavascriptInterface
