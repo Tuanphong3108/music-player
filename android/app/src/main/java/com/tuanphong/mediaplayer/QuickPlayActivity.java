@@ -1398,6 +1398,19 @@ public class QuickPlayActivity extends Activity {
         } catch (Throwable ignored) {}
     }
 
+    private static String guessSoundMime(String lowName) {
+        if (lowName == null) return "audio/mpeg";
+        if (lowName.endsWith(".m4a") || lowName.endsWith(".mp4") || lowName.endsWith(".m4b")) return "audio/mp4";
+        if (lowName.endsWith(".aac")) return "audio/aac";
+        if (lowName.endsWith(".ogg") || lowName.endsWith(".oga")) return "audio/ogg";
+        if (lowName.endsWith(".opus")) return "audio/opus";
+        if (lowName.endsWith(".flac")) return "audio/flac";
+        if (lowName.endsWith(".wav")) return "audio/wav";
+        if (lowName.endsWith(".webm") || lowName.endsWith(".weba")) return "audio/webm";
+        if (lowName.endsWith(".amr")) return "audio/amr";
+        return "audio/mpeg";
+    }
+
     private void setSoundImpl(final String type, final String label) {
         final Uri src = uri;
         if (src == null) return;
@@ -1407,7 +1420,7 @@ public class QuickPlayActivity extends Activity {
                 String base = rawDisplayName(src).replaceAll("[\\\\/:*?\"<>|]", "_");
                 if (base.lastIndexOf('.') < 1) base = base + ".mp3";
                 String lowBase = base.toLowerCase(Locale.US);
-                String mime = !empty(metaMime) ? metaMime : "audio/mpeg";
+                String mime = !empty(metaMime) ? metaMime : guessSoundMime(lowBase);
                 boolean isMp3 = lowBase.endsWith(".mp3") || "audio/mpeg".equalsIgnoreCase(mime);
                 int rtType; String relDir; String typeLabel;
                 boolean isRing = false, isNotif = false, isAlarm = false;
@@ -1429,6 +1442,7 @@ public class QuickPlayActivity extends Activity {
                 String outPath = "";
                 if (Build.VERSION.SDK_INT >= 29) {
                     cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, relDir);
+                    cv.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1);
                     try { cr.delete(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                             android.provider.MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + android.provider.MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ?",
                             new String[]{base, relDir + "%"}); } catch (Throwable ignored) {}
@@ -1440,24 +1454,48 @@ public class QuickPlayActivity extends Activity {
                         out = cr.insert(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cv);
                     }
                     if (out == null) throw new Exception("INSERT_FAILED");
-                    try (InputStream in = cr.openInputStream(src); java.io.OutputStream os = cr.openOutputStream(out)) {
+                    long written;
+                    try (InputStream in = cr.openInputStream(src); java.io.OutputStream os = cr.openOutputStream(out, "w")) {
                         if (in == null || os == null) throw new Exception("IO");
-                        MainActivity.copySoundStreamWithAlbum(in, os, albumTag, isMp3);
+                        written = MainActivity.copySoundStreamWithAlbum(in, os, albumTag, isMp3);
+                    } catch (Throwable copyErr) {
+                        try { cr.delete(out, null, null); } catch (Throwable ignored) {}
+                        throw copyErr;
                     }
+                    if (written <= 0) {
+                        try { cr.delete(out, null, null); } catch (Throwable ignored) {}
+                        throw new Exception("EMPTY");
+                    }
+                    android.content.ContentValues doneCv = new android.content.ContentValues();
+                    doneCv.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0);
+                    cr.update(out, doneCv, null, null);
                     outPath = MainActivity.resolveUriPathSimple(this, out);
                 } else {
                     File dir = android.os.Environment.getExternalStoragePublicDirectory(relDir);
                     if (!dir.exists()) dir.mkdirs();
                     File dst = new File(dir, base);
+                    long written;
                     try (InputStream in = cr.openInputStream(src); FileOutputStream os = new FileOutputStream(dst)) {
                         if (in == null) throw new Exception("IO");
-                        MainActivity.copySoundStreamWithAlbum(in, os, albumTag, isMp3);
+                        written = MainActivity.copySoundStreamWithAlbum(in, os, albumTag, isMp3);
+                    } catch (Throwable copyErr) {
+                        try { if (dst.exists()) dst.delete(); } catch (Throwable ignored) {}
+                        throw copyErr;
+                    }
+                    if (written <= 0) {
+                        try { if (dst.exists()) dst.delete(); } catch (Throwable ignored) {}
+                        throw new Exception("EMPTY");
                     }
                     outPath = dst.getAbsolutePath();
+                    try { cr.delete(android.provider.MediaStore.Audio.Media.getContentUriForPath(outPath),
+                            android.provider.MediaStore.MediaColumns.DATA + "=?", new String[]{outPath}); } catch (Throwable ignored) {}
                     cv.put(android.provider.MediaStore.MediaColumns.DATA, outPath);
                     cv.put(android.provider.MediaStore.Audio.Media.ALBUM, albumTag);
                     out = cr.insert(android.provider.MediaStore.Audio.Media.getContentUriForPath(outPath), cv);
-                    if (out == null) throw new Exception("INSERT_FAILED");
+                    if (out == null) {
+                        try { if (dst.exists()) dst.delete(); } catch (Throwable ignored) {}
+                        throw new Exception("INSERT_FAILED");
+                    }
                 }
                 android.media.RingtoneManager.setActualDefaultRingtoneUri(this, rtType, out);
                 MainActivity.recordManagedSound(this, typeLabel, rtType, soundId, albumTag, out, outPath);
