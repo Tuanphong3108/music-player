@@ -4069,7 +4069,7 @@ public class MainActivity extends Activity {
                 if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
                     int cur = CastController.volumePercent();
                     if (cur < 0) cur = 50;
-                    int next = Math.max(0, Math.min(100, cur + (code == android.view.KeyEvent.KEYCODE_VOLUME_UP ? 5 : -5)));
+                    int next = Math.max(0, Math.min(100, cur + (code == android.view.KeyEvent.KEYCODE_VOLUME_UP ? 1 : -1)));
                     CastController.setVolumePercent(next);
                     callJs("window.__onCastVolume&&window.__onCastVolume(" + next + ")");
                 }
