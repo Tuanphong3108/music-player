@@ -93,22 +93,44 @@
     function reapplyColor() {
         try { if (typeof applyAccentColor === 'function') applyAccentColor(); } catch (e) {}
     }
-    async function isGifBlob(blob) {
-        if (!blob) return false;
-        if (blob.type === 'image/gif' || /\.gif$/i.test(blob.name || '')) return true;
+    async function getAnimatedMime(blob) {
+        if (!blob) return '';
+        if (blob.type === 'image/gif' || /\.gif$/i.test(blob.name || '')) return 'image/gif';
         try {
-            const buf = new Uint8Array(await blob.slice(0, 6).arrayBuffer());
-            const hdr = String.fromCharCode.apply(null, buf);
-            return hdr === 'GIF87a' || hdr === 'GIF89a';
-        } catch (e) { return false; }
+            const head = new Uint8Array(await blob.slice(0, 4096).arrayBuffer());
+            if (head.length >= 6) {
+                const gifHdr = String.fromCharCode(head[0], head[1], head[2], head[3], head[4], head[5]);
+                if (gifHdr === 'GIF87a' || gifHdr === 'GIF89a') return 'image/gif';
+            }
+            // Animated WebP: RIFF....WEBP với VP8X (cờ animation bit 1) hoặc chunk ANIM
+            if (head.length >= 16) {
+                const riff = String.fromCharCode(head[0], head[1], head[2], head[3]);
+                const webp = String.fromCharCode(head[8], head[9], head[10], head[11]);
+                if (riff === 'RIFF' && webp === 'WEBP') {
+                    const chunk = String.fromCharCode(head[12], head[13], head[14], head[15]);
+                    if (chunk === 'VP8X' && head.length >= 21 && (head[20] & 0x02)) return 'image/webp';
+                    for (let i = 12; i + 4 <= head.length; i++) {
+                        if (head[i] === 0x41 && head[i + 1] === 0x4E && head[i + 2] === 0x49 && head[i + 3] === 0x4D) return 'image/webp';
+                    }
+                }
+            }
+            // APNG: chữ ký PNG + chunk acTL trước IDAT
+            if (head.length >= 8 && head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4E && head[3] === 0x47) {
+                for (let i = 8; i + 4 <= head.length; i++) {
+                    if (head[i] === 0x61 && head[i + 1] === 0x63 && head[i + 2] === 0x54 && head[i + 3] === 0x4C) return 'image/png';
+                }
+            }
+        } catch (e) {}
+        return '';
     }
-    // Với ảnh GIF: chỉ giải mã frame đầu tiên (index 0) để trích màu chủ đạo
+    // Với ảnh động (GIF / WebP động / APNG): chỉ giải mã frame đầu tiên (index 0) để trích màu chủ đạo
     async function getColorSourceForBlob(blob, fallbackUrl) {
-        if (!blob || !(await isGifBlob(blob))) return { src: fallbackUrl, revoke: null };
+        const animMime = await getAnimatedMime(blob);
+        if (!blob || !animMime) return { src: fallbackUrl, revoke: null };
         if (typeof window.ImageDecoder === 'function') {
             let dec = null;
             try {
-                dec = new window.ImageDecoder({ data: await blob.arrayBuffer(), type: 'image/gif' });
+                dec = new window.ImageDecoder({ data: await blob.arrayBuffer(), type: animMime });
                 const res = await dec.decode({ frameIndex: 0 });
                 const imgFrame = res && res.image;
                 if (imgFrame) {
