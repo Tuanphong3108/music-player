@@ -354,6 +354,13 @@
                         setTimeout(() => stSheet.classList.remove('open'), 260);
                         return true;
                     }
+                    const fabMenu = document.getElementById('mp-fab-menu');
+                    if (fabMenu && fabMenu.classList.contains('open')) {
+                        const scrim = fabMenu.querySelector('.mfm-scrim');
+                        if (scrim) scrim.click();
+                        else fabMenu.classList.remove('open');
+                        return true;
+                    }
                     const openMenus = Array.from(document.querySelectorAll('md-menu, .m3-dropdown, .ctxl')).filter(el => {
                         if (el.tagName === 'MD-MENU') return !!el.open;
                         return isElShown(el);
@@ -430,6 +437,11 @@
                         return true;
                     }
                     if (document.body.classList.contains('m-playlist-open')) {
+                        const plMore = document.getElementById('m-pl-more-popup');
+                        if (plMore && plMore.classList.contains('open')) {
+                            plMore.classList.remove('open');
+                            return true;
+                        }
                         if (typeof window.__exitQueueSelect === 'function' && window.__exitQueueSelect()) return true;
                         document.body.classList.remove('m-playlist-open');
                         return true;
@@ -483,7 +495,7 @@
                 const exitOv = document.getElementById('exit-confirm-overlay');
                 const $id = (i) => document.getElementById(i);
                 const hasOpen = (e) => !!e && (e.classList.contains('open') || e.classList.contains('show'));
-                const mk = (el, kind, o) => Object.assign({ el, kind, scrim: null, isOpen: null, extra: [] }, o || {});
+                const mk = (el, kind, o) => Object.assign({ el, kind, scrim: null, origin: '', isOpen: null, extra: [] }, o || {});
                 function target() {
                     if (document.body.classList.contains('screen-animating')) return null;
                     // Lớp chia sẻ mới (menu Chia sẻ, Recap / Thống kê bài hát, Lyric Card) nằm trên cùng
@@ -495,16 +507,37 @@
                     if (lcO && lcO.classList.contains('show') && lcO.querySelector('.lc-dialog')) return mk(lcO.querySelector('.lc-dialog'), 'card', { isOpen: () => lcO.classList.contains('show') });
                     const md = window.__mdTopDialog && window.__mdTopDialog();
                     if (md) return mk((md.shadowRoot && md.shadowRoot.querySelector('.container')) || md, 'card');
+                    const openMenu = Array.from(document.querySelectorAll('md-menu, .m3-dropdown, .ctxl')).filter(el => {
+                        if (el.tagName === 'MD-MENU') return !!el.open && visible(el);
+                        return visible(el);
+                    }).sort((a, b) => z(b) - z(a))[0];
+                    if (openMenu) {
+                        const isM = openMenu.tagName === 'MD-MENU';
+                        return mk(openMenu, 'menu', {
+                            origin: openMenu.style.transformOrigin || '50% 0%',
+                            isOpen: () => isM ? !!openMenu.open : visible(openMenu)
+                        });
+                    }
+                    const fabMenu = $id('mp-fab-menu');
+                    if (fabMenu && fabMenu.classList.contains('open') && fabMenu.querySelector('.mfm-items')) {
+                        return mk(fabMenu.querySelector('.mfm-items'), 'menu', {
+                            scrim: fabMenu.querySelector('.mfm-scrim'),
+                            origin: '100% 100%',
+                            isOpen: () => fabMenu.classList.contains('open')
+                        });
+                    }
                     const confirmOv = $id('confirm-overwrite-modal');
-                    if (confirmOv && confirmOv.classList.contains('open')) return mk(confirmOv.firstElementChild || confirmOv, 'card');
+                    if (confirmOv && confirmOv.classList.contains('open')) return mk(confirmOv.firstElementChild || confirmOv, 'card', { isOpen: () => confirmOv.classList.contains('open') });
                     if (typeof window.__isMetadataEditorOpen === 'function' && window.__isMetadataEditorOpen()) {
                         const mf = $id('metadata-iframe');
                         if (mf) return mk(mf, 'page');
                     }
+                    const ssSoundConfirm = $id('ss-sound-confirm-dlg');
+                    if (ssSoundConfirm && ssSoundConfirm.classList.contains('open')) return mk(ssSoundConfirm.querySelector('.ssd-card') || ssSoundConfirm, 'card', { isOpen: () => ssSoundConfirm.classList.contains('open') });
                     const ssSound = $id('ss-sound-dlg');
-                    if (ssSound && ssSound.classList.contains('open')) return mk(ssSound.querySelector('.ssd-card') || ssSound, 'card');
+                    if (ssSound && ssSound.classList.contains('open')) return mk(ssSound.querySelector('.ssd-card') || ssSound, 'card', { isOpen: () => ssSound.classList.contains('open') });
                     const ssPl = $id('ss-pl-screen');
-                    if (ssPl && ssPl.classList.contains('open')) return mk(ssPl, 'page');
+                    if (ssPl && ssPl.classList.contains('open')) return mk(ssPl, 'page', { isOpen: () => ssPl.classList.contains('open') });
                     const ssRoot = $id('ss-root');
                     if (ssRoot && ssRoot.classList.contains('open')) return mk(ssRoot.querySelector('#ss-box') || ssRoot, 'sheet', { scrim: ssRoot.querySelector('.ss-scrim'), isOpen: () => ssRoot.classList.contains('open') });
                     const mhAi = $id('mh-ai-scrim');
@@ -528,11 +561,15 @@
                         }
                         return mk(dlg, 'center', { isOpen });
                     }
-                    if (ov) return mk(ov.tagName === 'DIALOG' ? ov : (ov.firstElementChild || ov), 'page');
+                    if (ov) return mk(ov.tagName === 'DIALOG' ? ov : (ov.firstElementChild || ov), 'page', { isOpen: () => ov.tagName === 'DIALOG' ? ov.open : ov.classList.contains('open') });
                     const b = document.body.classList;
-                    if (b.contains('m-more-open')) return mk(document.querySelector('.top-extra'), 'page');
-                    if (b.contains('m-playlist-open')) return mk(document.querySelector('.playlist-card'), 'page');
-                    if (b.contains('lyrics-open')) return mk($id('lyric-overlay'), 'page');
+                    if (b.contains('m-more-open')) return mk(document.querySelector('.top-extra'), 'menu', { origin: '100% 0%', isOpen: () => b.contains('m-more-open') });
+                    const plMore = $id('m-pl-more-popup');
+                    if (b.contains('m-playlist-open') && plMore && plMore.classList.contains('open')) {
+                        return mk(plMore, 'menu', { origin: '50% 100%', isOpen: () => plMore.classList.contains('open') });
+                    }
+                    if (b.contains('m-playlist-open')) return mk(document.querySelector('.playlist-card'), 'page', { isOpen: () => b.contains('m-playlist-open') });
+                    if (b.contains('lyrics-open')) return mk($id('lyric-overlay'), 'page', { isOpen: () => b.contains('lyrics-open') });
                     const mhPage = $id('mh-page-overlay');
                     if (mhPage && mhPage.classList.contains('open') && !b.contains('m-player-expanded')) {
                         return mk(mhPage, 'page', { isOpen: () => mhPage.classList.contains('open') });
@@ -579,7 +616,7 @@
                     const t = target();
                     if (t && t.el) {
                         cur = t; els = [t.el]; root = false;
-                        begin(t.el, t.kind === 'sheet' ? '50% 100%' : (t.kind === 'center' || t.kind === 'card' ? '50% 50%' : ''), t.kind === 'center');
+                        begin(t.el, t.origin || (t.kind === 'sheet' ? '50% 100%' : (t.kind === 'center' || t.kind === 'card' || t.kind === 'menu' ? '50% 50%' : '')), t.kind === 'center');
                         if (t.scrim) begin(t.scrim);
                         t.extra.forEach(x => begin(x));
                         if (t.peek) { t.peek.classList.add('pb-peek'); t.extra.forEach(x => { x.style.opacity = '0'; x.style.transform = 'scale(.94)'; }); }
@@ -600,6 +637,10 @@
                             break;
                         case 'card':
                             e0.style.transform = 'scale(' + (1 - 0.12 * k).toFixed(3) + ')'; e0.style.opacity = (1 - 0.3 * k).toFixed(3);
+                            break;
+                        case 'menu':
+                            e0.style.transform = 'scale(' + (1 - 0.14 * k).toFixed(3) + ')'; e0.style.opacity = (1 - 0.45 * k).toFixed(3);
+                            if (cur.scrim) cur.scrim.style.opacity = (1 - 0.6 * k).toFixed(3);
                             break;
                         case 'center':  // thu nhỏ về giữa, góc bo dần
                             e0.style.transform = 'scale(' + (1 - 0.14 * k).toFixed(3) + ')'; e0.style.borderRadius = Math.round(k * 32) + 'px'; e0.style.opacity = (1 - 0.25 * k).toFixed(3);
