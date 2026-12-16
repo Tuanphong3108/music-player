@@ -2674,6 +2674,35 @@ html.m-ui body.m-playlist-open #m-pl-footer {
             color: #E6E1E5;
             border-color: rgba(255, 255, 255, 0.22);
         }
+        .playback-error-title,
+        .playback-error-desc,
+        .playback-error-code,
+        .playback-error-google-btn {
+            flex-shrink: 0;
+        }
+        html.m-ui .playback-error-overlay {
+            padding: 14px 18px;
+        }
+        html.m-ui .playback-error-icon {
+            width: clamp(80px, 24vw, 116px);
+            margin-bottom: 12px;
+        }
+        html.m-ui .playback-error-title {
+            font-size: calc(18px * var(--font-scale-factor, 1));
+            margin-bottom: 6px;
+        }
+        html.m-ui .playback-error-desc {
+            font-size: calc(13px * var(--font-scale-factor, 1));
+            line-height: 1.4;
+        }
+        html.m-ui .playback-error-code {
+            margin-top: 8px;
+            font-size: calc(11.5px * var(--font-scale-factor, 1));
+        }
+        html.m-ui .playback-error-google-btn {
+            margin-top: 12px;
+            padding: 9px 16px;
+        }
 
 
 /* ===== Nút Yêu thích (trái tim) cạnh nút Lyric ===== */
