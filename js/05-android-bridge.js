@@ -630,7 +630,8 @@
                         }
                         const fldT = window.__getMobileFoldersPbTarget && window.__getMobileFoldersPbTarget();
                         if (fldT && fldT.el) {
-                            return mk(fldT.el, 'sheet', { origin: '50% 100%', isOpen: fldT.isOpen });
+                            const fldExtra = fldT.onPrepare ? fldT.onPrepare() : [];
+                            return mk(fldT.el, 'sheet', { origin: '50% 100%', peekBlur: true, extra: fldExtra || [], onEnd: fldT.onEnd, isOpen: fldT.isOpen });
                         }
                     }
                     return null;
@@ -681,7 +682,7 @@
                         if (t.scrim) begin(t.scrim);
                         t.extra.forEach(x => begin(x));
                         if (t.peek) { t.peek.classList.add('pb-peek'); t.extra.forEach(x => { x.style.opacity = '0'; x.style.transform = 'scale(.94)'; }); }
-                        if (t.peekBlur) { t.extra.forEach(x => { x.style.opacity = '0.55'; x.style.transform = 'scale(.92)'; x.style.filter = 'blur(5px)'; }); }
+                        if (t.peekBlur) { t.extra.forEach(x => { x.style.opacity = '0'; x.style.transform = 'scale(.92)'; x.style.filter = 'blur(5px)'; }); }
                     } else { cur = { kind: 'root', el: null, extra: [] }; els = rootEls(); root = true; els.forEach(e => begin(e)); }
                     // Một số ROM (vd. HyperOS) chỉ gửi start/invoked, không gửi tiến trình vuốt: tự chạy hiệu ứng xem trước cố định
                     autoT = setTimeout(() => {
@@ -708,6 +709,14 @@
                         case 'sheet':   // đáy vẫn chạm cạnh dưới màn hình, chỉ thu nhỏ theo trục đáy
                             e0.style.transform = 'scale(' + (1 - 0.1 * k).toFixed(3) + ')';
                             if (cur.scrim) cur.scrim.style.opacity = (1 - 0.6 * k).toFixed(3);
+                            if (cur.peekBlur) {
+                                e0.style.opacity = (1 - 0.25 * k).toFixed(3);
+                                cur.extra.forEach(x => {
+                                    x.style.opacity = k.toFixed(3);
+                                    x.style.transform = 'scale(' + (0.92 + 0.08 * k).toFixed(3) + ')';
+                                    x.style.filter = 'blur(' + ((1 - k) * 5).toFixed(1) + 'px)';
+                                });
+                            }
                             break;
                         case 'card':
                             e0.style.transform = 'scale(' + (1 - 0.12 * k).toFixed(3) + ')'; e0.style.opacity = (1 - 0.3 * k).toFixed(3);
@@ -723,10 +732,9 @@
                         case 'detail':  // trang chi tiết trượt ra, trang chính hiện dần phía sau
                             if (cur.peekBlur) {
                                 e0.style.transform = 'translateX(' + (dir * k * 84).toFixed(1) + 'px) scale(' + (1 - 0.12 * k).toFixed(3) + ')';
-                                e0.style.borderRadius = Math.round(k * 28) + 'px';
-                                e0.style.opacity = (1 - 0.2 * k).toFixed(3);
+                                e0.style.opacity = (1 - 0.35 * k).toFixed(3);
                                 cur.extra.forEach(x => {
-                                    x.style.opacity = (0.55 + 0.45 * k).toFixed(3);
+                                    x.style.opacity = k.toFixed(3);
                                     x.style.transform = 'scale(' + (0.92 + 0.08 * k).toFixed(3) + ')';
                                     x.style.filter = 'blur(' + ((1 - k) * 5).toFixed(1) + 'px)';
                                 });
