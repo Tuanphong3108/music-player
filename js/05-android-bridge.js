@@ -486,6 +486,13 @@
                 const mk = (el, kind, o) => Object.assign({ el, kind, scrim: null, isOpen: null, extra: [] }, o || {});
                 function target() {
                     if (document.body.classList.contains('screen-animating')) return null;
+                    // Lớp chia sẻ mới (menu Chia sẻ, Recap / Thống kê bài hát, Lyric Card) nằm trên cùng
+                    const smO = $id('sm-overlay');
+                    if (smO && smO.querySelector('.sm-sheet')) return mk(smO.querySelector('.sm-sheet'), smO.classList.contains('pc') ? 'card' : 'sheet', { scrim: smO, isOpen: () => !!smO.isConnected && smO.classList.contains('show') });
+                    const rcO = $id('rc-overlay');
+                    if (rcO && rcO.querySelector('.rc-sheet')) return mk(rcO.querySelector('.rc-sheet'), 'card', { isOpen: () => !!rcO.isConnected });
+                    const lcO = $id('lyric-card-modal');
+                    if (lcO && lcO.classList.contains('show') && lcO.querySelector('.lc-dialog')) return mk(lcO.querySelector('.lc-dialog'), 'card', { isOpen: () => lcO.classList.contains('show') });
                     const md = window.__mdTopDialog && window.__mdTopDialog();
                     if (md) return mk((md.shadowRoot && md.shadowRoot.querySelector('.container')) || md, 'card');
                     const confirmOv = $id('confirm-overwrite-modal');
