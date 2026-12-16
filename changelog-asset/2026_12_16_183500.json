@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Sửa nút định vị bài đang phát trong hàng đợi bị lệch nhiều khi bài ở xa.",
+      "icon": "my_location"
+    },
+    {
       "content": "Sửa Predictive Back không hiện xem trước: ưu tiên callback quay lại cao nhất, và với ROM không gửi tiến trình vuốt thì tự chạy hiệu ứng xem trước cố định.",
       "icon": "arrow_back"
     },
@@ -59,6 +63,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed the locate-current-track button in the queue landing far off when the track is far away.",
+      "icon": "my_location"
+    },
     {
       "content": "Fixed Predictive Back previews not showing: the back callback now has top priority, and on ROMs that send no swipe progress a fixed preview animation plays automatically.",
       "icon": "arrow_back"
