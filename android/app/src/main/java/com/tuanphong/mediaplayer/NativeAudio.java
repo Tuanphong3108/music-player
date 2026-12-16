@@ -66,6 +66,7 @@ final class NativeAudio {
     private static volatile boolean loaded = false;
     private static boolean endedHandled = false;
     private static volatile long suppressCastSeekUntil = 0L;
+    private static volatile long suppressCastPlayStateUntil = 0L;
     /** Lý do gần nhất ExoPlayer đổi playWhenReady (Player.PLAY_WHEN_READY_CHANGE_REASON_*), gửi kèm snapshot để trang biết pause là do người dùng hay do hệ thống. */
     private static volatile int lastPwrReason = 1;
     private static float rate = 1f, vol = 1f;
@@ -532,7 +533,9 @@ final class NativeAudio {
                     return;
                 }
                 if (loaded) ph.postDelayed(ticker, 500);
-                if (CastController.isCasting()) { if (pwr) CastController.play(); else CastController.pause(); }
+                if (CastController.isCasting() && SystemClock.elapsedRealtime() > suppressCastPlayStateUntil) {
+                    if (pwr) CastController.play(); else CastController.pause();
+                }
                 emit("state");
             }
             @Override public void onPositionDiscontinuity(Player.PositionInfo o, Player.PositionInfo n, int reason) {
@@ -657,6 +660,21 @@ final class NativeAudio {
             }
             loadImpl(app, id, t, a, Math.max(0L, posMs), play, vol <= 0f ? 1f : vol, rate <= 0f ? 1f : rate, true);
             emit("advanced");
+        });
+    }
+
+    /** Khi thiết bị Cast bị tạm dừng hoặc phát tiếp từ bên ngoài (Google Home / TV): đồng bộ ExoPlayer + UI mà không đẩy ngược lại Cast. */
+    static void onCastPlayStateChanged(final boolean playing) {
+        ph.post(() -> {
+            if (p == null || !loaded || !CastController.isCasting()) return;
+            if (p.getPlayWhenReady() == playing) return;
+            suppressCastPlayStateUntil = SystemClock.elapsedRealtime() + 1800L;
+            if (playing) {
+                if (p.getPlaybackState() == Player.STATE_ENDED) p.seekTo(0);
+                p.setPlayWhenReady(true);
+            } else {
+                p.setPlayWhenReady(false);
+            }
         });
     }
 
