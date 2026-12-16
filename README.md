@@ -17,9 +17,29 @@
 
 ## 🖼️ Giao diện (Preview)
 
-![Giao diện trình phát nhạc](screenshots/1.png)
-![Giao diện chỉnh sửa Metadata](screenshots/2.png)
-![Giao diện lời bài hát đồng bộ](screenshots/3.jpg)
+### 💻 Máy tính (Web / PWA)
+![Trình phát nhạc với Audio Visualizer & Hàng đợi](screenshots/pc-visualizer.webp)
+![Lời bài hát đồng bộ (Synced Lyrics)](screenshots/pc-lyrics.webp)
+![Dịch lời bài hát & Chủ đề màu theo Album Art](screenshots/pc-lyrics-translate.webp)
+![Chỉnh sửa Metadata](screenshots/pc-metadata.webp)
+
+### 📱 Điện thoại (Android / Mobile UI)
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/mobile-home.webp" alt="Trang chủ Mobile UI" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-folders.webp" alt="Danh sách thư mục" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-folder-detail.webp" alt="Chi tiết thư mục nhạc" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-lyrics.webp" alt="Lời bài hát đồng bộ &amp; dịch thuật" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-now-playing.webp" alt="Màn hình Now Playing" width="170" /></td>
+  </tr>
+  <tr>
+    <td align="center">Trang chủ &amp; Daily Mix</td>
+    <td align="center">Thư mục nhạc</td>
+    <td align="center">Chi tiết thư mục</td>
+    <td align="center">Lyrics đồng bộ &amp; Dịch</td>
+    <td align="center">Now Playing</td>
+  </tr>
+</table>
 
 ---
 
