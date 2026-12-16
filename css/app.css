@@ -5721,6 +5721,7 @@ md-dialog [slot="content"] { overscroll-behavior: contain; }
 #sm-overlay.pc.show .sm-sheet { transform: scale(1); opacity: 1; }
 
 /* Khi Recap / Menu chia sẻ / Lyric Card đang hiện: chặn chạm xuyên xuống thanh seek và nền */
-body:has(#rc-overlay, #sm-overlay, #lyric-card-modal.show) :is(.app-container, .seek-container, #seek-slider, #m-lyric-seek, .mlp-seek) { pointer-events: none !important; }
+body.rc-open :is(.app-container, .player-shell, .seek-container, #seek-slider, #m-lyric-panel, #m-lyric-seek, .mlp-seek),
+body:has(#rc-overlay, #sm-overlay, #lyric-card-modal.show) :is(.app-container, .player-shell, .seek-container, #seek-slider, #m-lyric-panel, #m-lyric-seek, .mlp-seek) { pointer-events: none !important; }
 #rc-overlay, #sm-overlay, #lyric-card-modal { touch-action: none; overscroll-behavior: contain; }
 #rc-overlay .rc-sheet, #sm-overlay .sm-sheet, #lyric-card-modal .lc-dialog { touch-action: pan-y; pointer-events: auto; }
