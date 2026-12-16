@@ -230,6 +230,86 @@
         .markdown-content img:hover {
             transform: scale(1.015);
         }
+
+        /* In-page Image Lightbox */
+        #imgLightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.24s ease, visibility 0.24s ease;
+        }
+        #imgLightbox.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        #imgLightboxImg {
+            max-width: min(92vw, 1000px);
+            max-height: 82vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 20px;
+            background: var(--m3-surface-container-high);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+            transform: scale(0.9);
+            opacity: 0;
+            transition: transform 0.32s var(--spring), opacity 0.22s ease;
+        }
+        #imgLightbox.open #imgLightboxImg {
+            transform: scale(1);
+            opacity: 1;
+        }
+        #imgLightboxClose {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 101;
+            width: 44px;
+            height: 44px;
+            border-radius: 999px;
+            display: grid;
+            place-items: center;
+            background: var(--m3-surface-container-highest);
+            color: var(--m3-on-surface);
+            border: 1px solid color-mix(in srgb, var(--m3-outline) 35%, transparent);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+            transition: transform 0.2s var(--spring), background 0.15s ease;
+        }
+        #imgLightboxClose:hover {
+            transform: scale(1.06);
+        }
+        #imgLightboxClose:active {
+            transform: scale(0.94);
+        }
+        #imgLightboxCaption {
+            margin-top: 12px;
+            max-width: min(90vw, 720px);
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(20, 20, 24, 0.72);
+            color: #f5f5f7;
+            font-size: calc(12px * var(--font-scale-factor, 1));
+            font-weight: 500;
+            text-align: center;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #imgLightbox, #imgLightboxImg, #imgLightboxClose {
+                transition: none !important;
+            }
+        }
         
         /* Table */
         .markdown-content table { border-collapse: collapse; width: 100%; margin-bottom: 1em; font-size: 0.9em; }
@@ -380,6 +460,15 @@
         </div>
     </section>
 
+    <!-- IN-PAGE IMAGE LIGHTBOX -->
+    <div id="imgLightbox" role="dialog" aria-modal="true" aria-hidden="true">
+        <button id="imgLightboxClose" type="button" title="Đóng" aria-label="Đóng">
+            <span class="material-symbols-outlined text-2xl">close</span>
+        </button>
+        <img id="imgLightboxImg" src="" alt="">
+        <div id="imgLightboxCaption" class="hidden"></div>
+    </div>
+
     <script>
         // Config Marked.js with Highlight.js
         marked.setOptions({
@@ -403,7 +492,7 @@
                 exploreMore: "Khám phá thêm",
                 loadingReadme: "Đang tải README.md từ GitHub...",
                 readmeError: "Lỗi khi tải README.md:",
-                imageTooltip: "Bấm để mở ảnh gốc trong tab mới",
+                imageTooltip: "Bấm để phóng to ảnh",
                 licenseCopySuccess: "Đã sao chép văn bản LICENSE!",
                 copyBtn: "Sao chép LICENSE",
                 summaryRightsTitle: "Quyền hạn",
@@ -489,7 +578,7 @@
                 exploreMore: "Explore More",
                 loadingReadme: "Loading README_en.md from GitHub...",
                 readmeError: "Failed to load README.md:",
-                imageTooltip: "Click to open full resolution image in new tab",
+                imageTooltip: "Click to enlarge image",
                 licenseCopySuccess: "LICENSE text copied to clipboard!",
                 copyBtn: "Copy LICENSE",
                 summaryRightsTitle: "Permissions",
@@ -650,8 +739,17 @@
                                 if (rawSrc && !rawSrc.startsWith('http://') && !rawSrc.startsWith('https://') && !rawSrc.startsWith('data:') && !rawSrc.startsWith('//')) {
                                     img.src = 'https://tuanphong3108.github.io/music-player/' + rawSrc.replace(/^\.\//, '');
                                 }
-                                img.title = langData.imageTooltip;
-                                img.onclick = () => window.open(img.src, '_blank');
+                                const parentLink = img.closest('a');
+                                const linkHref = parentLink ? (parentLink.getAttribute('href') || '') : '';
+                                const isImageLink = /\.(png|jpe?g|gif|webp|svg|avif)(\?|#|$)/i.test(linkHref) || linkHref === rawSrc || linkHref === img.src;
+                                if (!parentLink || isImageLink) {
+                                    img.title = langData.imageTooltip;
+                                    img.onclick = (e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        openImageLightbox(img.src, img.alt);
+                                    };
+                                }
                             });
 
                             // Handle Links & MIT Redirection tới tab LICENSE (tìm theo isLicense, không dùng chỉ số cố định)
@@ -755,6 +853,17 @@ SOFTWARE.</pre>
                 if (window.marked && window.DOMPurify) {
                     const rawHtml = marked.parse(feat.description);
                     detailDescEl.innerHTML = DOMPurify.sanitize(rawHtml);
+                    detailDescEl.querySelectorAll('img').forEach(img => {
+                        const parentLink = img.closest('a');
+                        if (!parentLink) {
+                            img.title = langData.imageTooltip;
+                            img.onclick = (e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                openImageLightbox(img.src, img.alt);
+                            };
+                        }
+                    });
                 } else {
                     detailDescEl.innerText = feat.description;
                 }
@@ -790,8 +899,59 @@ SOFTWARE.</pre>
             { name: "Minecraft / MinecraftTen fonts", by: "Mojang / Minecraft Ten", use: "Font", license: "Owners", url: "https://www.minecraft.net" }
         ];
 
+        // In-page Image Lightbox
+        function openImageLightbox(src, alt) {
+            const lb = document.getElementById('imgLightbox');
+            const img = document.getElementById('imgLightboxImg');
+            const cap = document.getElementById('imgLightboxCaption');
+            const closeBtn = document.getElementById('imgLightboxClose');
+            if (!lb || !img || !src) return;
+            img.src = src;
+            img.alt = alt || '';
+            const text = (alt || '').trim();
+            if (cap) {
+                if (text) {
+                    cap.textContent = text;
+                    cap.classList.remove('hidden');
+                } else {
+                    cap.textContent = '';
+                    cap.classList.add('hidden');
+                }
+            }
+            if (closeBtn) {
+                const label = currentLang === 'en' ? 'Close' : 'Đóng';
+                closeBtn.title = label;
+                closeBtn.setAttribute('aria-label', label);
+            }
+            lb.classList.add('open');
+            lb.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeImageLightbox() {
+            const lb = document.getElementById('imgLightbox');
+            const img = document.getElementById('imgLightboxImg');
+            if (!lb) return;
+            lb.classList.remove('open');
+            lb.setAttribute('aria-hidden', 'true');
+            setTimeout(() => {
+                if (!lb.classList.contains('open') && img) img.src = '';
+            }, 250);
+        }
+
+        document.getElementById('imgLightbox').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeImageLightbox();
+        });
+        document.getElementById('imgLightboxClose').addEventListener('click', closeImageLightbox);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('imgLightbox').classList.contains('open')) {
+                e.preventDefault();
+                closeImageLightbox();
+            }
+        });
+
         // Close Feature Detail Screen
         function closeFeatureDetail() {
+            closeImageLightbox();
             const mainView = document.getElementById('mainView');
             const detailView = document.getElementById('detailView');
 
@@ -864,7 +1024,11 @@ SOFTWARE.</pre>
         // PostMessage Event Listener
         window.addEventListener('message', (event) => {
             const data = event.data;
-            if (data && typeof data === 'object' && data.embedBack) { if (!document.getElementById('detailView').classList.contains('hidden')) closeFeatureDetail(); else notifyEmbedDetail(false); return; }
+            if (data && typeof data === 'object' && data.embedBack) {
+                if (document.getElementById('imgLightbox').classList.contains('open')) { closeImageLightbox(); return; }
+                if (!document.getElementById('detailView').classList.contains('hidden')) closeFeatureDetail(); else notifyEmbedDetail(false);
+                return;
+            }
             if (data && typeof data === 'object' && 'changelogDot' in data) { document.getElementById('whatsNewBtn').classList.toggle('has-dot', !!data.changelogDot); return; }
             if (data && typeof data === 'object' && data.fontScale) { applyFontFactor(data.fontScale); return; }
             if (data && typeof data === 'object' && data.font) { applyAppFont(data.font); return; }
