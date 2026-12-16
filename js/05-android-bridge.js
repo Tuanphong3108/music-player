@@ -660,6 +660,10 @@
                     }
                 };
                 window.__pbCancel = function () { reset(true); };
+                // TẠM THỜI: chẩn đoán cho Java (toast)
+                window.__pbDebugInfo = function () {
+                    try { const e0 = els[0]; return (cur ? cur.kind : 'nocur') + '|' + els.length + '|' + (e0 ? ((e0.id || e0.className || e0.tagName) + '').slice(0, 24) + '|' + e0.style.transform + '|' + (document.body.className.match(/screen-animating/) ? 'ANIM' : '-') : 'noel'); } catch (e) { return 'ERR ' + e.message; }
+                };
                 function restoreRoot() { document.body.classList.remove('pb-receded'); reset(true); }
                 // Trang chi tiết Settings lấy trạng thái hiện tại để tự chạy tiếp animation thoát rồi trả phần tử về nguyên trạng
                 window.__pbRelease = function (el) {

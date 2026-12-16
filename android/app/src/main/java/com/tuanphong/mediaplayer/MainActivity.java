@@ -3799,6 +3799,7 @@ public class MainActivity extends Activity {
     // Đăng ký OnBackInvokedCallback thay cho onBackPressed. Từ API 34 dùng OnBackAnimationCallback để nhận tiến trình vuốt
     // và chuyển cho trang chạy hiệu ứng xem trước (thu nhỏ + trượt lớp trên cùng) trước khi quyết định quay lại.
     private Object backCallback;
+    private boolean pbDbgShown;
 
     private void setupPredictiveBack() {
         if (Build.VERSION.SDK_INT < 33) return;
@@ -3808,12 +3809,16 @@ public class MainActivity extends Activity {
                 cb = new android.window.OnBackAnimationCallback() {
                     @Override public void onBackStarted(android.window.BackEvent e) {
                         if (devConsole != null && devConsole.isVisible()) return;
-                        pbDebug("PB start");
+                        pbDebug("PB start"); pbDbgShown = false;
                         callJs("window.__pbStart&&__pbStart(" + e.getSwipeEdge() + ")");
                     }
                     @Override public void onBackProgressed(android.window.BackEvent e) {
                         if (devConsole != null && devConsole.isVisible()) return;
                         callJs("window.__pbProgress&&__pbProgress(" + e.getProgress() + "," + e.getSwipeEdge() + ")");
+                        if (!pbDbgShown && e.getProgress() > 0.3f) {
+                            pbDbgShown = true;
+                            runOnUiThread(() -> { if (web != null) web.evaluateJavascript("(function(){return typeof window.__pbStart+'/'+(window.__pbDebugInfo?window.__pbDebugInfo():'noinfo')})()", r -> pbDebug("PB js: " + r)); });
+                        }
                     }
                     @Override public void onBackCancelled() {
                         if (devConsole != null && devConsole.isVisible()) return;
