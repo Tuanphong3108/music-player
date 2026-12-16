@@ -3828,7 +3828,7 @@ public class MainActivity extends Activity {
                     @Override public void onBackInvoked() {
                         if (devConsole != null && devConsole.isVisible()) { devConsole.hide(); return; }
                         final boolean st = pbStartedSeen; pbStartedSeen = false;
-                        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("(function(){return typeof window.__pbStart+'/'+(window.__pbDebugInfo?window.__pbDebugInfo():'noinfo')+'/SW:'+(document.querySelector('script[src*=\\"05-android\\"]')?1:0)})()", r -> pbDebug("started=" + st + " js=" + r)); });
+                        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("(function(){return typeof window.__pbStart+'/'+(window.__pbDebugInfo?window.__pbDebugInfo():'noinfo')})()", r -> pbDebug("started=" + st + " js=" + r)); });
                         callJs("window.__pbCommit&&__pbCommit()");
                         handleBack();
                     }
