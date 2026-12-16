@@ -1514,6 +1514,7 @@
                 const plDetailList = document.getElementById('m-pl-detail-list');
                 const plDetailTitle = document.getElementById('m-pl-detail-title');
                 const creatorModal = document.getElementById('m-pl-creator-modal');
+                const editModal = document.getElementById('m-pl-edit-modal');
                 const paneArtists = document.getElementById('m-pane-artists');
                 const paneAlbums = document.getElementById('m-pane-albums');
                 const albumListEl = document.getElementById('m-album-list');
@@ -2386,6 +2387,8 @@
                             starCurve: pl.starCurve || 0.15, starRot: pl.starRot || 0, starScale: pl.starScale || 1,
                             pickedKeys: new Set((pl.trackKeys || []).map(k => String(k).toLowerCase()))
                         };
+                        plcLikedOnly = false;
+                        syncLikedPill();
                         const ni = document.getElementById('plc-name-input'); if (ni) ni.value = pl.name;
                         renderSongPicker();
                         syncCreatorUI();
@@ -2398,17 +2401,7 @@
                                 label: isEn ? 'Edit playlist' : 'Chỉnh sửa danh sách phát',
                                 icon: 'edit',
                                 pick: () => {
-                                    plc = {
-                                        editId: pl.id, step: 0, mode: pl.mode || 'manual', smartRule: pl.smartRule || 'top',
-                                        coverType: pl.coverType || 'default', coverImage: pl.coverImage || '',
-                                        iconBg: pl.iconBg || '#93c5fd', iconName: pl.iconName || 'music_note',
-                                        iconShape: pl.iconShape || 'circle', starSides: pl.starSides || 5,
-                                        starCurve: pl.starCurve || 0.15, starRot: pl.starRot || 0, starScale: pl.starScale || 1,
-                                        pickedKeys: new Set((pl.trackKeys || []).map(k => String(k).toLowerCase()))
-                                    };
-                                    const ni = document.getElementById('plc-name-input'); if (ni) ni.value = pl.name;
-                                    syncCreatorUI();
-                                    creatorModal?.classList.add('open');
+                                    openEditPlaylistModal(pl);
                                 }
                             },
                             {
@@ -2526,6 +2519,16 @@
                 }
 
                 const plcSongSearch = document.getElementById('plc-song-search');
+                const plcLikedPill = document.getElementById('plc-liked-pill');
+                let plcLikedOnly = false;
+                function syncLikedPill() {
+                    plcLikedPill?.classList.toggle('sel', plcLikedOnly);
+                }
+                plcLikedPill?.addEventListener('click', () => {
+                    plcLikedOnly = !plcLikedOnly;
+                    syncLikedPill();
+                    renderSongPicker();
+                });
                 function renderSongPicker() {
                     const box = document.getElementById('plc-song-pick-list');
                     if (!box) return;
@@ -2542,9 +2545,12 @@
                         if (pa !== pb) return pb - pa;
                         return String((a && a.name) || '').localeCompare(String((b && b.name) || ''), undefined, { numeric: true, sensitivity: 'base' });
                     });
+                    let shownCount = 0;
                     pool.forEach(tr => {
                         if (!tr) return;
+                        if (plcLikedOnly && !(typeof window.__isLiked === 'function' && window.__isLiked(tr))) return;
                         if (q && !mLibSearchHay(tr).includes(q)) return;
+                        shownCount++;
                         const key = trackKeyOf(tr);
                         const picked = plc.pickedKeys.has(key);
                         const row = document.createElement('div');
@@ -2562,12 +2568,21 @@
                         });
                         box.appendChild(row);
                     });
+                    if (shownCount === 0) {
+                        const empty = document.createElement('div');
+                        empty.style.cssText = 'text-align:center;padding:28px 16px;opacity:.6;font-size:13.5px;';
+                        empty.textContent = plcLikedOnly
+                            ? tr2('pl.liked_empty', 'Chưa có bài hát yêu thích nào.')
+                            : tr2('pl.empty_pick', 'Không có bài hát nào');
+                        box.appendChild(empty);
+                    }
                 }
                 plcSongSearch?.addEventListener('input', renderSongPicker);
 
                 window.__openCreatePlaylistFromTracks = function (tracks) {
                     const keys = new Set((tracks || []).map(t => trackKeyOf(t)).filter(Boolean));
                     plc = { step: 0, mode: 'manual', smartRule: 'top', coverType: 'default', coverImage: '', iconBg: '#93c5fd', iconName: 'music_note', iconShape: 'circle', starSides: 5, starCurve: 0.15, starRot: 0, starScale: 1, pickedKeys: keys };
+                    plcLikedOnly = false; syncLikedPill();
                     const ni = document.getElementById('plc-name-input'); if (ni) ni.value = '';
                     if (plcSongSearch) plcSongSearch.value = '';
                     syncCreatorUI();
@@ -2576,6 +2591,7 @@
 
                 document.getElementById('m-pl-new-btn')?.addEventListener('click', () => {
                     plc = { step: 0, mode: 'manual', smartRule: 'top', coverType: 'default', coverImage: '', iconBg: '#93c5fd', iconName: 'music_note', iconShape: 'circle', starSides: 5, starCurve: 0.15, starRot: 0, starScale: 1, pickedKeys: new Set() };
+                    plcLikedOnly = false; syncLikedPill();
                     const ni = document.getElementById('plc-name-input'); if (ni) ni.value = '';
                     if (plcSongSearch) plcSongSearch.value = '';
                     syncCreatorUI();
@@ -2663,6 +2679,188 @@
                     showToast(plc.editId
                         ? (tr2('font.edit_save', 'Lưu') + ': ' + name)
                         : tr2('pl.created_toast', 'Đã tạo danh sách phát "{name}"!').replace('{name}', name), 'playlist_add_check', 3000);
+                });
+
+                // --- Dedicated Edit Playlist Modal ---
+                let ple = { editId: null, mode: 'manual', smartRule: 'top', coverType: 'default', coverImage: '', iconBg: '#93c5fd', iconName: 'music_note', iconShape: 'circle', starSides: 5, starCurve: 0.15, starRot: 0, starScale: 1, tracks: [] };
+                const pleBgGrid = document.getElementById('ple-bg-swatches');
+                const pleIcoGrid = document.getElementById('ple-icon-grid');
+                if (pleBgGrid) BG_COLORS.forEach(c => {
+                    const b = document.createElement('button'); b.type = 'button'; b.className = 'plc-sw'; b.style.background = c; b.dataset.color = c;
+                    b.addEventListener('click', () => { ple.iconBg = c; syncEditUI(); });
+                    pleBgGrid.appendChild(b);
+                });
+                if (pleIcoGrid) ICON_LIST.forEach(ic => {
+                    const b = document.createElement('button'); b.type = 'button'; b.className = 'plc-ico-btn'; b.dataset.ico = ic;
+                    b.innerHTML = '<span class="material-symbols-rounded" style="font-variation-settings:\'FILL\' 1;">' + ic + '</span>';
+                    b.addEventListener('click', () => { ple.iconName = ic; syncEditUI(); });
+                    pleIcoGrid.appendChild(b);
+                });
+
+                function syncEditUI() {
+                    const prevBox = document.getElementById('ple-preview-box');
+                    const prevCap = document.getElementById('ple-preview-caption');
+                    const imgActs = document.getElementById('ple-image-actions');
+                    const rmBtn = document.getElementById('ple-remove-img-btn');
+                    const smartWrap = document.getElementById('ple-smart-rules-wrap');
+                    const iconOpts = document.getElementById('ple-icon-options');
+                    const starParams = document.getElementById('ple-star-params');
+                    const saveBtn = document.getElementById('ple-save-btn');
+
+                    if (imgActs) imgActs.style.display = ple.coverType === 'image' ? 'grid' : 'none';
+                    if (rmBtn) rmBtn.disabled = !ple.coverImage;
+                    if (smartWrap) smartWrap.style.display = ple.mode === 'smart' ? 'flex' : 'none';
+
+                    document.querySelectorAll('#ple-smart-rules .plc-pill').forEach(b => b.classList.toggle('sel', b.dataset.rule === ple.smartRule));
+                    const rd = RULE_DESC_KEYS[ple.smartRule] || RULE_DESC_KEYS.top;
+                    const rdEl = document.getElementById('ple-rule-desc');
+                    if (rdEl) rdEl.textContent = tr2(rd[0], rd[1]);
+
+                    document.querySelectorAll('#ple-cover-tabs .ple-cover-pill').forEach(b => b.classList.toggle('sel', b.dataset.cover === ple.coverType));
+                    if (iconOpts) iconOpts.style.display = ple.coverType === 'icon' ? 'flex' : 'none';
+                    if (starParams) starParams.style.display = (ple.coverType === 'icon' && ple.iconShape === 'star') ? 'flex' : 'none';
+
+                    document.querySelectorAll('#ple-bg-swatches .plc-sw').forEach(b => b.classList.toggle('sel', b.dataset.color === ple.iconBg));
+                    document.querySelectorAll('#ple-icon-grid .plc-ico-btn').forEach(b => b.classList.toggle('sel', b.dataset.ico === ple.iconName));
+                    document.querySelectorAll('#ple-shape-grid .plc-shape-btn').forEach(b => b.classList.toggle('sel', b.dataset.shape === ple.iconShape));
+
+                    if (prevBox) {
+                        prevBox.style.background = 'var(--md-sys-color-surface-variant)';
+                        prevBox.style.borderRadius = '28px';
+                        if (ple.coverType === 'default') {
+                            if (ple.tracks && ple.tracks.length) {
+                                prevBox.innerHTML = renderAutoCollage({ id: ple.editId || 'edit' }, 136, ple.tracks);
+                                const inner = prevBox.firstElementChild;
+                                if (inner) inner.style.borderRadius = '28px';
+                            } else {
+                                prevBox.innerHTML = '<span class="material-symbols-rounded" style="font-size:48px;opacity:.6;">grid_view</span>';
+                            }
+                            if (prevCap) { prevCap.style.display = ''; prevCap.textContent = tr2('pl.auto_collage', 'Ảnh ghép tự động'); }
+                        } else if (ple.coverType === 'image') {
+                            prevBox.innerHTML = ple.coverImage
+                                ? '<img src="' + ple.coverImage + '" style="width:100%;height:100%;object-fit:cover;">'
+                                : '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><span class="material-symbols-rounded" style="font-size:36px;">add_photo_alternate</span><span style="font-size:12px;font-weight:700;">' + tr2('pl.pick_image', 'Chọn ảnh') + '</span></div>';
+                            if (prevCap) prevCap.style.display = 'none';
+                        } else {
+                            prevBox.style.background = 'transparent';
+                            if (ple.iconShape === 'star') {
+                                prevBox.innerHTML = buildStarSvg(ple.iconBg, ple.starSides, ple.starCurve, ple.starRot, ple.starScale, ple.iconName, 136);
+                            } else {
+                                const rad = ple.iconShape === 'circle' ? '50%' : (ple.iconShape === 'oval' ? '999px' : '28px');
+                                const tf = ple.iconShape === 'oval' ? 'transform:scaleY(0.76) rotate(-25deg);' : '';
+                                prevBox.innerHTML = '<div style="width:100%;height:100%;border-radius:' + rad + ';background:' + ple.iconBg + ';' + tf + '"></div><span class="material-symbols-rounded" style="position:absolute;font-size:50px;color:#111;font-variation-settings:\'FILL\' 1;">' + ple.iconName + '</span>';
+                            }
+                            if (prevCap) prevCap.style.display = 'none';
+                        }
+                    }
+
+                    const nameOk = (document.getElementById('ple-name-input')?.value || '').trim().length > 0;
+                    if (saveBtn) saveBtn.style.opacity = nameOk ? '1' : '.45';
+                }
+
+                function openEditPlaylistModal(pl) {
+                    if (!pl) return;
+                    ple = {
+                        editId: pl.id,
+                        mode: pl.mode || 'manual',
+                        smartRule: pl.smartRule || 'top',
+                        coverType: pl.coverType || 'default',
+                        coverImage: pl.coverImage || '',
+                        iconBg: pl.iconBg || '#93c5fd',
+                        iconName: pl.iconName || 'music_note',
+                        iconShape: pl.iconShape || 'circle',
+                        starSides: pl.starSides || 5,
+                        starCurve: pl.starCurve || 0.15,
+                        starRot: pl.starRot || 0,
+                        starScale: pl.starScale || 1,
+                        tracks: resolvePlaylistTracks(pl)
+                    };
+                    const ni = document.getElementById('ple-name-input'); if (ni) ni.value = pl.name || '';
+                    const setSl = (id, valId, val, fmt) => {
+                        const sl = document.getElementById(id), vl = document.getElementById(valId);
+                        if (sl) sl.value = val;
+                        if (vl) vl.textContent = fmt;
+                    };
+                    setSl('ple-sides', 'ple-sides-val', ple.starSides, String(ple.starSides));
+                    setSl('ple-curve', 'ple-curve-val', Math.round(ple.starCurve * 100), ple.starCurve.toFixed(2));
+                    setSl('ple-rot', 'ple-rot-val', ple.starRot, ple.starRot + '°');
+                    setSl('ple-scale', 'ple-scale-val', Math.round(ple.starScale * 100), ple.starScale.toFixed(1) + 'x');
+                    syncEditUI();
+                    editModal?.classList.add('open');
+                }
+
+                document.getElementById('ple-close-btn')?.addEventListener('click', () => editModal?.classList.remove('open'));
+                document.getElementById('ple-name-input')?.addEventListener('input', syncEditUI);
+                document.querySelectorAll('#ple-smart-rules .plc-pill').forEach(b => b.addEventListener('click', () => { ple.smartRule = b.dataset.rule; syncEditUI(); }));
+                document.querySelectorAll('#ple-cover-tabs .ple-cover-pill').forEach(b => b.addEventListener('click', () => { ple.coverType = b.dataset.cover; syncEditUI(); }));
+                document.querySelectorAll('#ple-shape-grid .plc-shape-btn').forEach(b => b.addEventListener('click', () => { ple.iconShape = b.dataset.shape; syncEditUI(); }));
+                document.getElementById('ple-preview-wrap')?.addEventListener('click', () => {
+                    if (ple.coverType === 'image') document.getElementById('ple-image-input')?.click();
+                });
+                document.getElementById('ple-change-img-btn')?.addEventListener('click', () => {
+                    document.getElementById('ple-image-input')?.click();
+                });
+                document.getElementById('ple-remove-img-btn')?.addEventListener('click', () => {
+                    ple.coverImage = '';
+                    syncEditUI();
+                });
+                document.getElementById('ple-image-input')?.addEventListener('change', (e) => {
+                    const f = e.target.files && e.target.files[0]; if (!f) return;
+                    const rd = new FileReader();
+                    rd.onload = () => {
+                        const im = new Image();
+                        im.onload = () => {
+                            const cv = document.createElement('canvas'), S = 200;
+                            cv.width = S; cv.height = S;
+                            const k = Math.max(S / im.width, S / im.height);
+                            cv.getContext('2d').drawImage(im, (S - im.width * k) / 2, (S - im.height * k) / 2, im.width * k, im.height * k);
+                            ple.coverImage = cv.toDataURL('image/jpeg', 0.82);
+                            syncEditUI();
+                        };
+                        im.src = rd.result;
+                    };
+                    rd.readAsDataURL(f);
+                    e.target.value = '';
+                });
+                const bindEditStarSl = (id, valId, prop, fmt, div) => {
+                    const sl = document.getElementById(id), vl = document.getElementById(valId);
+                    if (!sl) return;
+                    sl.addEventListener('input', () => {
+                        ple[prop] = div ? (+sl.value / div) : (+sl.value);
+                        if (vl) vl.textContent = fmt(ple[prop]);
+                        syncEditUI();
+                    });
+                };
+                bindEditStarSl('ple-sides', 'ple-sides-val', 'starSides', v => String(v), 0);
+                bindEditStarSl('ple-curve', 'ple-curve-val', 'starCurve', v => v.toFixed(2), 100);
+                bindEditStarSl('ple-rot', 'ple-rot-val', 'starRot', v => v + '°', 0);
+                bindEditStarSl('ple-scale', 'ple-scale-val', 'starScale', v => v.toFixed(1) + 'x', 100);
+
+                document.getElementById('ple-save-btn')?.addEventListener('click', () => {
+                    const name = (document.getElementById('ple-name-input')?.value || '').trim();
+                    if (!name) { document.getElementById('ple-name-input')?.focus(); return; }
+                    const pls = loadPls();
+                    const idx = pls.findIndex(x => x.id === ple.editId);
+                    if (idx < 0) return;
+                    pls[idx] = Object.assign({}, pls[idx], {
+                        name,
+                        mode: ple.mode,
+                        smartRule: ple.smartRule,
+                        coverType: ple.coverType,
+                        coverImage: ple.coverImage,
+                        iconBg: ple.iconBg,
+                        iconName: ple.iconName,
+                        iconShape: ple.iconShape,
+                        starSides: ple.starSides,
+                        starCurve: ple.starCurve,
+                        starRot: ple.starRot,
+                        starScale: ple.starScale
+                    });
+                    savePls(pls);
+                    editModal?.classList.remove('open');
+                    if (openedPlId === ple.editId) openPlaylistDetail(ple.editId, false);
+                    else renderMobilePlaylists();
+                    showToast(tr2('font.edit_save', 'Lưu') + ': ' + name, 'playlist_add_check', 3000);
                 });
 
                 window.__getMobileNav = function () { return { tab: activeTab, plId: openedPlId }; };
