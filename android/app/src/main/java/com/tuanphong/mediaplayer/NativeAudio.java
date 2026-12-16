@@ -65,6 +65,7 @@ final class NativeAudio {
     private static volatile int repeat = 0;
     private static volatile boolean loaded = false;
     private static boolean endedHandled = false;
+    private static volatile long suppressCastSeekUntil = 0L;
     /** Lý do gần nhất ExoPlayer đổi playWhenReady (Player.PLAY_WHEN_READY_CHANGE_REASON_*), gửi kèm snapshot để trang biết pause là do người dùng hay do hệ thống. */
     private static volatile int lastPwrReason = 1;
     private static float rate = 1f, vol = 1f;
@@ -536,7 +537,12 @@ final class NativeAudio {
             }
             @Override public void onPositionDiscontinuity(Player.PositionInfo o, Player.PositionInfo n, int reason) {
                 android.util.Log.d("MPSeek", "discontinuity reason=" + reason + " old=" + o.positionMs + " new=" + n.positionMs);
-                if (reason == Player.DISCONTINUITY_REASON_SEEK) { emit("seeked"); if (CastController.isCasting()) CastController.seek(n.positionMs); }
+                if (reason == Player.DISCONTINUITY_REASON_SEEK) {
+                    emit("seeked");
+                    if (CastController.isCasting() && SystemClock.elapsedRealtime() > suppressCastSeekUntil) {
+                        CastController.seek(n.positionMs);
+                    }
+                }
             }
             @Override public void onMediaItemTransition(MediaItem mediaItem, int reason) {
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
@@ -651,6 +657,22 @@ final class NativeAudio {
             }
             loadImpl(app, id, t, a, Math.max(0L, posMs), play, vol <= 0f ? 1f : vol, rate <= 0f ? 1f : rate, true);
             emit("advanced");
+        });
+    }
+
+    /** Khi thiết bị Cast bị tua từ bên ngoài (Google Home / TV): đồng bộ vị trí ExoPlayer + UI mà không đẩy ngược lại Cast. */
+    static void onCastSeeked(final long posMs) {
+        ph.post(() -> {
+            if (p == null || !loaded || !CastController.isCasting()) return;
+            long cur = Math.max(0L, p.getCurrentPosition());
+            long t = Math.max(0L, posMs);
+            long d = p.getDuration();
+            if (d != C.TIME_UNSET && d > 2000 && t > d - 800) t = d - 800;
+            if (Math.abs(t - cur) < 1800L) return;
+            if (!p.isCurrentMediaItemSeekable() && t > 0) return;
+            endedHandled = false;
+            suppressCastSeekUntil = SystemClock.elapsedRealtime() + 1800L;
+            p.seekTo(t);
         });
     }
 
