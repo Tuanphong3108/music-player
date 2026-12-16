@@ -2936,17 +2936,261 @@ public class MainActivity extends Activity {
         return "";
     }
 
-    // ===== Chọn thiết bị đầu ra (Bluetooth cần quyền "Thiết bị ở gần" = BLUETOOTH_CONNECT trên Android 12+) =====
+    // ===== Chọn thiết bị đầu ra (Bluetooth cần quyền "Thiết bị ở gần" = BLUETOOTH_CONNECT + BLUETOOTH_SCAN trên Android 12+) =====
     private boolean hasNearbyPermissionInternal() {
         boolean ok = true;
         if (Build.VERSION.SDK_INT >= 31) {
-            ok = checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED;
+            ok = checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+                    && checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED;
         }
         // Android 17: Google Cast + máy chủ HTTP cục bộ cần quyền mạng cục bộ (cùng nhóm "Thiết bị ở gần")
         if (ok && Build.VERSION.SDK_INT >= 37) {
             ok = checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK") == PackageManager.PERMISSION_GRANTED;
         }
         return ok;
+    }
+
+    private android.bluetooth.BluetoothA2dp btA2dpProxy = null;
+    private boolean btA2dpBinding = false;
+    private boolean btReceiverRegistered = false;
+    private volatile boolean btDiscovering = false;
+    private volatile String pendingBtConnectAddress = null;
+    private final java.util.Map<String, JSONObject> discoveredBtAudio = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static boolean isBluetoothAudioDevice(android.bluetooth.BluetoothDevice d) {
+        if (d == null) return false;
+        try {
+            android.bluetooth.BluetoothClass bc = d.getBluetoothClass();
+            if (bc == null) return false;
+            int major = bc.getMajorDeviceClass();
+            if (major == android.bluetooth.BluetoothClass.Device.Major.AUDIO_VIDEO) {
+                if (bc.hasService(android.bluetooth.BluetoothClass.Service.AUDIO)
+                        || bc.hasService(android.bluetooth.BluetoothClass.Service.RENDER)) {
+                    return true;
+                }
+                int dc = bc.getDeviceClass();
+                return dc == android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES
+                        || dc == android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_LOUDSPEAKER
+                        || dc == android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_PORTABLE_AUDIO
+                        || dc == android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO
+                        || dc == android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_HIFI_AUDIO
+                        || dc == android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_WEARABLE_HEADSET
+                        || dc == android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE
+                        || dc == android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_MICROPHONE
+                        || dc == android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_UNCATEGORIZED;
+            }
+            if (major != android.bluetooth.BluetoothClass.Device.Major.PHONE
+                    && major != android.bluetooth.BluetoothClass.Device.Major.COMPUTER
+                    && major != android.bluetooth.BluetoothClass.Device.Major.PERIPHERAL
+                    && major != android.bluetooth.BluetoothClass.Device.Major.IMAGING
+                    && bc.hasService(android.bluetooth.BluetoothClass.Service.AUDIO)
+                    && bc.hasService(android.bluetooth.BluetoothClass.Service.RENDER)) {
+                return true;
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private void ensureBtA2dpProxy() {
+        if (btA2dpProxy != null || btA2dpBinding) return;
+        try {
+            android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+            if (ad == null) return;
+            btA2dpBinding = true;
+            ad.getProfileProxy(getApplicationContext(), new android.bluetooth.BluetoothProfile.ServiceListener() {
+                @Override
+                public void onServiceConnected(int profile, android.bluetooth.BluetoothProfile proxy) {
+                    btA2dpBinding = false;
+                    if (profile == android.bluetooth.BluetoothProfile.A2DP && proxy instanceof android.bluetooth.BluetoothA2dp) {
+                        btA2dpProxy = (android.bluetooth.BluetoothA2dp) proxy;
+                    }
+                }
+                @Override
+                public void onServiceDisconnected(int profile) {
+                    btA2dpBinding = false;
+                    if (profile == android.bluetooth.BluetoothProfile.A2DP) btA2dpProxy = null;
+                }
+            }, android.bluetooth.BluetoothProfile.A2DP);
+        } catch (Throwable ignored) {
+            btA2dpBinding = false;
+        }
+    }
+
+    private final android.content.BroadcastReceiver btDiscoveryReceiver = new android.content.BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent == null) return;
+            String act = intent.getAction();
+            try {
+                if (android.bluetooth.BluetoothDevice.ACTION_FOUND.equals(act)) {
+                    android.bluetooth.BluetoothDevice d = intent.getParcelableExtra(android.bluetooth.BluetoothDevice.EXTRA_DEVICE);
+                    if (d != null && isBluetoothAudioDevice(d)) {
+                        String addr = d.getAddress();
+                        String nm = d.getName();
+                        if (addr != null && !addr.isEmpty() && nm != null && !nm.trim().isEmpty()) {
+                            JSONObject o = new JSONObject();
+                            o.put("name", nm.trim());
+                            o.put("address", addr);
+                            o.put("bonded", d.getBondState() == android.bluetooth.BluetoothDevice.BOND_BONDED);
+                            o.put("connected", false);
+                            o.put("connecting", false);
+                            discoveredBtAudio.put(addr, o);
+                        }
+                    }
+                } else if (android.bluetooth.BluetoothAdapter.ACTION_DISCOVERY_STARTED.equals(act)) {
+                    btDiscovering = true;
+                } else if (android.bluetooth.BluetoothAdapter.ACTION_DISCOVERY_FINISHED.equals(act)) {
+                    btDiscovering = false;
+                } else if (android.bluetooth.BluetoothDevice.ACTION_BOND_STATE_CHANGED.equals(act)) {
+                    android.bluetooth.BluetoothDevice d = intent.getParcelableExtra(android.bluetooth.BluetoothDevice.EXTRA_DEVICE);
+                    int bs = intent.getIntExtra(android.bluetooth.BluetoothDevice.EXTRA_BOND_STATE, android.bluetooth.BluetoothDevice.BOND_NONE);
+                    if (d != null && d.getAddress() != null) {
+                        JSONObject prev = discoveredBtAudio.get(d.getAddress());
+                        if (prev != null) prev.put("bonded", bs == android.bluetooth.BluetoothDevice.BOND_BONDED);
+                        if (bs == android.bluetooth.BluetoothDevice.BOND_BONDED && d.getAddress().equalsIgnoreCase(pendingBtConnectAddress)) {
+                            pendingBtConnectAddress = null;
+                            connectA2dpDevice(d);
+                        } else if (bs == android.bluetooth.BluetoothDevice.BOND_NONE && d.getAddress().equalsIgnoreCase(pendingBtConnectAddress)) {
+                            pendingBtConnectAddress = null;
+                            if (prev != null) prev.put("connecting", false);
+                        }
+                    }
+                } else if (android.bluetooth.BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED.equals(act)) {
+                    android.bluetooth.BluetoothDevice d = intent.getParcelableExtra(android.bluetooth.BluetoothDevice.EXTRA_DEVICE);
+                    int st = intent.getIntExtra(android.bluetooth.BluetoothProfile.EXTRA_STATE, android.bluetooth.BluetoothProfile.STATE_DISCONNECTED);
+                    if (d != null && d.getAddress() != null) {
+                        JSONObject prev = discoveredBtAudio.get(d.getAddress());
+                        if (prev != null) {
+                            prev.put("connected", st == android.bluetooth.BluetoothProfile.STATE_CONNECTED);
+                            prev.put("connecting", st == android.bluetooth.BluetoothProfile.STATE_CONNECTING);
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {}
+        }
+    };
+
+    private void registerBtDiscoveryReceiver() {
+        if (btReceiverRegistered) return;
+        try {
+            android.content.IntentFilter f = new android.content.IntentFilter();
+            f.addAction(android.bluetooth.BluetoothDevice.ACTION_FOUND);
+            f.addAction(android.bluetooth.BluetoothAdapter.ACTION_DISCOVERY_STARTED);
+            f.addAction(android.bluetooth.BluetoothAdapter.ACTION_DISCOVERY_FINISHED);
+            f.addAction(android.bluetooth.BluetoothDevice.ACTION_BOND_STATE_CHANGED);
+            f.addAction(android.bluetooth.BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED);
+            if (Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(btDiscoveryReceiver, f, Context.RECEIVER_EXPORTED);
+            } else {
+                registerReceiver(btDiscoveryReceiver, f);
+            }
+            btReceiverRegistered = true;
+        } catch (Throwable ignored) {}
+    }
+
+    private void startBluetoothDiscoveryInternal() {
+        try {
+            if (!hasNearbyPermissionInternal()) return;
+            android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+            if (ad == null || !ad.isEnabled()) return;
+            ensureBtA2dpProxy();
+            registerBtDiscoveryReceiver();
+            if (ad.isDiscovering()) ad.cancelDiscovery();
+            ad.startDiscovery();
+        } catch (Throwable ignored) {}
+    }
+
+    private void stopBluetoothDiscoveryInternal() {
+        try {
+            btDiscovering = false;
+            android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+            if (ad != null && hasNearbyPermissionInternal() && ad.isDiscovering()) {
+                ad.cancelDiscovery();
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private String getBluetoothAudioDevicesJsonInternal() {
+        JSONArray arr = new JSONArray();
+        try {
+            if (!hasNearbyPermissionInternal()) return arr.toString();
+            android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+            if (ad == null || !ad.isEnabled()) return arr.toString();
+            ensureBtA2dpProxy();
+            java.util.Set<String> connectedAddrs = new java.util.HashSet<>();
+            if (btA2dpProxy != null) {
+                try {
+                    for (android.bluetooth.BluetoothDevice cd : btA2dpProxy.getConnectedDevices()) {
+                        if (cd != null && cd.getAddress() != null) connectedAddrs.add(cd.getAddress().toUpperCase(java.util.Locale.US));
+                    }
+                } catch (Throwable ignored) {}
+            }
+            java.util.LinkedHashMap<String, JSONObject> merged = new java.util.LinkedHashMap<>();
+            java.util.Set<android.bluetooth.BluetoothDevice> bonded = ad.getBondedDevices();
+            if (bonded != null) {
+                for (android.bluetooth.BluetoothDevice d : bonded) {
+                    if (!isBluetoothAudioDevice(d)) continue;
+                    String addr = d.getAddress();
+                    if (addr == null || addr.isEmpty()) continue;
+                    String nm = d.getName() == null ? "" : d.getName().trim();
+                    if (nm.isEmpty()) continue;
+                    boolean isConn = connectedAddrs.contains(addr.toUpperCase(java.util.Locale.US));
+                    JSONObject prev = discoveredBtAudio.get(addr);
+                    boolean isConnecting = prev != null && prev.optBoolean("connecting", false) && !isConn;
+                    JSONObject o = new JSONObject();
+                    o.put("name", nm);
+                    o.put("address", addr);
+                    o.put("bonded", true);
+                    o.put("connected", isConn);
+                    o.put("connecting", isConnecting);
+                    merged.put(addr.toUpperCase(java.util.Locale.US), o);
+                }
+            }
+            for (java.util.Map.Entry<String, JSONObject> e : discoveredBtAudio.entrySet()) {
+                String k = e.getKey().toUpperCase(java.util.Locale.US);
+                if (!merged.containsKey(k)) {
+                    JSONObject o = new JSONObject(e.getValue().toString());
+                    o.put("connected", connectedAddrs.contains(k));
+                    merged.put(k, o);
+                }
+            }
+            for (JSONObject o : merged.values()) arr.put(o);
+        } catch (Throwable ignored) {}
+        return arr.toString();
+    }
+
+    private boolean connectA2dpDevice(android.bluetooth.BluetoothDevice dev) {
+        if (dev == null) return false;
+        try {
+            if (btA2dpProxy != null) {
+                java.lang.reflect.Method m = android.bluetooth.BluetoothA2dp.class.getMethod("connect", android.bluetooth.BluetoothDevice.class);
+                m.setAccessible(true);
+                Object res = m.invoke(btA2dpProxy, dev);
+                if (res instanceof Boolean && (Boolean) res) return true;
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private boolean connectBluetoothAudioDeviceInternal(String address) {
+        try {
+            if (address == null || address.trim().isEmpty() || !hasNearbyPermissionInternal()) return false;
+            android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+            if (ad == null || !ad.isEnabled()) return false;
+            if (ad.isDiscovering()) ad.cancelDiscovery();
+            ensureBtA2dpProxy();
+            android.bluetooth.BluetoothDevice dev = ad.getRemoteDevice(address.trim());
+            if (dev == null) return false;
+            JSONObject entry = discoveredBtAudio.get(dev.getAddress());
+            if (entry != null) entry.put("connecting", true);
+            if (dev.getBondState() != android.bluetooth.BluetoothDevice.BOND_BONDED) {
+                pendingBtConnectAddress = dev.getAddress();
+                return dev.createBond();
+            }
+            if (connectA2dpDevice(dev)) return true;
+            if (entry != null) entry.put("connecting", false);
+        } catch (Throwable ignored) {}
+        return false;
     }
 
     private String phoneDeviceName(String fallback) {
@@ -3774,8 +4018,44 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (event != null && CastController.isCasting()) {
+            int code = event.getKeyCode();
+            if (code == android.view.KeyEvent.KEYCODE_VOLUME_UP || code == android.view.KeyEvent.KEYCODE_VOLUME_DOWN) {
+                if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+                    int cur = CastController.volumePercent();
+                    if (cur < 0) cur = 50;
+                    int next = Math.max(0, Math.min(100, cur + (code == android.view.KeyEvent.KEYCODE_VOLUME_UP ? 5 : -5)));
+                    CastController.setVolumePercent(next);
+                    callJs("window.__onCastVolume&&window.__onCastVolume(" + next + ")");
+                }
+                return true;
+            }
+            if (code == android.view.KeyEvent.KEYCODE_VOLUME_MUTE) {
+                if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                    CastController.toggleMute();
+                }
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
     protected void onDestroy() {
         teardownPredictiveBack();
+        stopBluetoothDiscoveryInternal();
+        if (btReceiverRegistered) {
+            try { unregisterReceiver(btDiscoveryReceiver); } catch (Throwable ignored) {}
+            btReceiverRegistered = false;
+        }
+        if (btA2dpProxy != null) {
+            try {
+                android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+                if (ad != null) ad.closeProfileProxy(android.bluetooth.BluetoothProfile.A2DP, btA2dpProxy);
+            } catch (Throwable ignored) {}
+            btA2dpProxy = null;
+        }
         if (instance == this) instance = null;
         updateInstallPending = false;
         updateDownloadCancelled = true;
@@ -5125,14 +5405,26 @@ public class MainActivity extends Activity {
                     callJs("window.__onNearbyPermResult&&window.__onNearbyPermResult(true)");
                     return;
                 }
-                if (Build.VERSION.SDK_INT >= 37) requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT, "android.permission.ACCESS_LOCAL_NETWORK", Manifest.permission.ACCESS_FINE_LOCATION}, 104);
-                else if (Build.VERSION.SDK_INT >= 31) requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.ACCESS_FINE_LOCATION}, 104);
+                if (Build.VERSION.SDK_INT >= 37) requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN, "android.permission.ACCESS_LOCAL_NETWORK", Manifest.permission.ACCESS_FINE_LOCATION}, 104);
+                else if (Build.VERSION.SDK_INT >= 31) requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.ACCESS_FINE_LOCATION}, 104);
                 else requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 104);
             });
         }
 
         @JavascriptInterface
         public String getOutputDevicesJson() { return getOutputDevicesJsonInternal(); }
+
+        @JavascriptInterface
+        public void startBluetoothDiscovery() { startBluetoothDiscoveryInternal(); }
+
+        @JavascriptInterface
+        public void stopBluetoothDiscovery() { stopBluetoothDiscoveryInternal(); }
+
+        @JavascriptInterface
+        public String getBluetoothAudioDevicesJson() { return getBluetoothAudioDevicesJsonInternal(); }
+
+        @JavascriptInterface
+        public boolean connectBluetoothAudioDevice(final String address) { return connectBluetoothAudioDeviceInternal(address); }
 
         @JavascriptInterface
         public void openAppPermissionSettings() {
