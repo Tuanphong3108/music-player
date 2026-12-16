@@ -8,7 +8,48 @@
 
     let root = null, tab = 'controls', page = 'main', scanning = false, scanTimer = 0, pollTimer = 0, lastSig = '', lastBaseSig = '', seq = 0;
     let volDragging = false, volDragEndAt = 0;
+    const btUiState = new Map();
     const state = { devs: [], btDevs: [], cast: [], castState: { casting: false, name: '' }, conn: { wifi: false, wifiName: '', bt: false }, vol: 0 };
+
+    function clearBtUi(addr) {
+        const cur = btUiState.get(addr);
+        if (cur && cur.timer) clearTimeout(cur.timer);
+        btUiState.delete(addr);
+    }
+    function clearAllBtUi() {
+        btUiState.forEach(v => { if (v && v.timer) clearTimeout(v.timer); });
+        btUiState.clear();
+    }
+    function btErrMsg(reason) {
+        switch (reason) {
+            case 'timeout': return T('cd.bt_err_timeout', 'Hết thời gian kết nối');
+            case 'connect_failed': return T('cd.bt_err_connect_failed', 'Không thể kết nối với thiết bị');
+            case 'pair_failed': return T('cd.bt_err_pair_failed', 'Ghép đôi không thành công');
+            case 'bt_off': return T('cd.bt_err_bt_off', 'Bluetooth đang tắt');
+            case 'no_permission': return T('cd.bt_err_no_permission', 'Thiếu quyền Thiết bị ở gần');
+            case 'a2dp_blocked': return T('cd.bt_err_a2dp_blocked', 'Không thể mở luồng âm thanh Bluetooth');
+            case 'proxy_unavailable': return T('cd.bt_err_proxy_unavailable', 'Dịch vụ âm thanh Bluetooth chưa sẵn sàng');
+            case 'invalid_device': return T('cd.bt_err_invalid_device', 'Thiết bị không hợp lệ');
+            default: return T('cd.bt_err_unknown', 'Kết nối thất bại');
+        }
+    }
+    function setBtError(addr, reason) {
+        if (!addr) return;
+        clearBtUi(addr);
+        const timer = setTimeout(() => {
+            clearBtUi(addr);
+            if (root) render(false);
+        }, 2000);
+        btUiState.set(addr, { status: 'error', reason: reason || 'unknown', timer });
+        if (root) render(false);
+    }
+    function setBtConnecting(addr) {
+        if (!addr) return;
+        clearBtUi(addr);
+        const timer = setTimeout(() => setBtError(addr, 'timeout'), 12000);
+        btUiState.set(addr, { status: 'connecting', timer });
+        if (root) render(false);
+    }
 
     function readState() {
         const ab = AB(); if (!ab) return;
@@ -18,6 +59,16 @@
         try { state.cast = JSON.parse(ab.getCastDevicesJson ? ab.getCastDevicesJson() : '[]') || []; } catch (e) { state.cast = []; }
         try { state.castState = JSON.parse(ab.getCastStateJson ? ab.getCastStateJson() : '{}') || {}; } catch (e) { state.castState = {}; }
         try { if (!volDragging && Date.now() >= volDragEndAt && ab.getMusicVolumePercent) state.vol = ab.getMusicVolumePercent(); } catch (e) {}
+        if (btUiState.size) {
+            const connectedBtNames = new Set(state.devs.filter(d => d.kind === 'bluetooth').map(d => (d.name || '').trim().toLowerCase()));
+            for (const [addr, st] of btUiState.entries()) {
+                if (st.status !== 'connecting') continue;
+                const found = (state.btDevs || []).find(d => d.address === addr);
+                if (found && (found.connected || connectedBtNames.has((found.name || '').trim().toLowerCase()))) {
+                    clearBtUi(addr);
+                }
+            }
+        }
     }
     const playing = () => { try { return typeof audio !== 'undefined' && audio && !audio.paused && !audio.ended; } catch (e) { return false; } };
     const kindIcon = { speaker: 'smartphone', bluetooth: 'bluetooth_audio', wired: 'headphones', usb: 'usb', hdmi: 'tv', hearing: 'hearing' };
@@ -92,10 +143,14 @@
         (state.btDevs || []).forEach((d, i) => {
             const nm = (d.name || '').trim();
             if (!nm || d.connected || connectedBtNames.has(nm.toLowerCase())) return;
+            const ui = d.address ? btUiState.get(d.address) : null;
+            const isConnecting = (ui && ui.status === 'connecting') || !!d.connecting;
+            const isError = ui && ui.status === 'error';
             rows.push({
-                icon: 'bluetooth_audio',
+                icoHtml: isError ? icon('close') : (isConnecting ? '<m3e-loader style="--m3e-size:22px"></m3e-loader>' : icon('bluetooth_audio')),
+                cls: isError ? ' is-error' : (isConnecting ? ' is-connecting' : ''),
                 name: nm,
-                status: d.connecting ? T('cd.connecting', 'Đang kết nối...') : (d.bonded ? T('cd.bt_paired', 'Đã ghép đôi • Chạm để kết nối') : T('cd.bt_available', 'Thiết bị âm thanh Bluetooth')),
+                status: isError ? btErrMsg(ui.reason) : (isConnecting ? T('cd.connecting', 'Đang kết nối...') : (d.bonded ? T('cd.bt_paired', 'Đã ghép đôi • Chạm để kết nối') : T('cd.bt_available', 'Thiết bị âm thanh Bluetooth'))),
                 active: false,
                 i,
                 type: 'bt'
@@ -104,8 +159,8 @@
         const sub = rows.length ? T('cd.tap_connect', 'Chạm để kết nối') : T('cd.no_devices', 'Chưa có thiết bị');
         let body;
         if (rows.length) {
-            body = rows.map(r => `<button type="button" class="cd-dev${r.active ? ' on' : ''}" data-act="dev" data-type="${r.type}" data-i="${r.i}">
-                <span class="cd-ico">${icon(r.icon)}</span>
+            body = rows.map(r => `<button type="button" class="cd-dev${r.active ? ' on' : ''}${r.cls || ''}" data-act="dev" data-type="${r.type}" data-i="${r.i}">
+                <span class="cd-ico">${r.icoHtml || icon(r.icon)}</span>
                 <div class="cd-dev-txt"><b>${esc(r.name)}</b><span class="cd-st">${esc(r.status)}</span></div>
                 ${r.active ? `<span class="cd-dev-end">${icon('check_circle')}</span>` : `<span class="cd-dev-end">${icon('chevron_right')}</span>`}
             </button>`).join('');
@@ -144,7 +199,8 @@
         if (volDragging && !force) return;
         const box = root.querySelector('.cd-box');
         if (page === 'perm' || page === 'denied') { box.innerHTML = '<div class="cd-head"><div class="cd-grab"></div></div>' + permHtml(page === 'denied'); return; }
-        const baseSig = JSON.stringify([tab, scanning, state.devs, state.btDevs, state.cast, state.castState, state.conn, playing()]);
+        const btUiSig = Array.from(btUiState.entries()).map(([k, v]) => [k, v.status, v.reason || '']);
+        const baseSig = JSON.stringify([tab, scanning, state.devs, state.btDevs, btUiSig, state.cast, state.castState, state.conn, playing()]);
         const sig = JSON.stringify([baseSig, tab === 'controls' ? Math.round(state.vol) : 0]);
         if (!force && sig === lastSig) return;
         // Nếu chỉ âm lượng thay đổi ở tab Điều khiển -> cập nhật thẳng DOM thanh âm lượng, không dựng lại cả sheet
@@ -241,14 +297,14 @@
             }
             if (b.dataset.type === 'bt') {
                 const d = state.btDevs[+b.dataset.i]; if (!d || !d.address) return;
-                let ok = false;
-                try { ok = !!(ab.connectBluetoothAudioDevice && ab.connectBluetoothAudioDevice(d.address)); } catch (x) {}
-                if (ok) {
-                    if (typeof showToast === 'function') showToast(T('cd.connecting', 'Đang kết nối...') + ' ' + d.name);
-                    setTimeout(() => { readState(); lastSig = ''; render(true); }, 1000);
-                } else {
-                    try { ab.openConnectivitySettings && ab.openConnectivitySettings('bluetooth'); } catch (x) {}
+                const cur = btUiState.get(d.address);
+                if (cur && cur.status === 'connecting') return;
+                if (!ab.connectBluetoothAudioDevice) {
+                    setBtError(d.address, 'connect_failed');
+                    return;
                 }
+                setBtConnecting(d.address);
+                try { ab.connectBluetoothAudioDevice(d.address); } catch (x) { setBtError(d.address, 'connect_failed'); }
                 return;
             }
             const d = state.devs[+b.dataset.i]; if (!d || d.active) return;
@@ -294,6 +350,7 @@
     function open() {
         if (root) return;
         build();
+        clearAllBtUi();
         tab = 'controls'; page = 'main'; lastSig = ''; lastBaseSig = ''; volDragging = false; volDragEndAt = 0;
         readState();
         let has = true;
@@ -307,7 +364,7 @@
         if (!root) return false;
         const r = root; root = null;
         volDragging = false; volDragEndAt = 0;
-        clearInterval(pollTimer); clearTimeout(scanTimer); scanning = false; seq++;
+        clearInterval(pollTimer); clearTimeout(scanTimer); clearAllBtUi(); scanning = false; seq++;
         try { AB().stopCastDiscovery && AB().stopCastDiscovery(); } catch (e) {}
         try { AB().stopBluetoothDiscovery && AB().stopBluetoothDiscovery(); } catch (e) {}
         r.classList.remove('open');
@@ -320,6 +377,16 @@
         if (isNaN(v) || volDragging || Date.now() < volDragEndAt) return;
         state.vol = v;
         if (root) { try { updateVolumeDom(v); } catch (e) {} }
+    };
+    window.__onBtConnectResult = (address, status, reason) => {
+        if (!address) return;
+        if (status === 'connected') {
+            clearBtUi(address);
+            readState();
+            if (root) render(false);
+        } else if (status === 'error') {
+            setBtError(address, reason || 'connect_failed');
+        }
     };
     window.__openConnectDevice = open;
     window.__closeConnectDevice = () => !!(root && close());
