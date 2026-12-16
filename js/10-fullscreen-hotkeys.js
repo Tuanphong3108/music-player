@@ -270,19 +270,25 @@
         (function setupPlaybackErrorUI() {
             const errTitleEl = document.getElementById('playback-error-title');
             const errDescEl = document.getElementById('playback-error-desc');
+            const googleBtn = document.getElementById('playback-error-google-btn');
+            const googleBtnText = googleBtn ? googleBtn.querySelector('[data-i18n="player.error_google"]') : null;
 
             let playbackErrorCode = '';
+            function syncGoogleBtnVisibility() {
+                if (googleBtn) googleBtn.classList.toggle('visible', !!playbackErrorCode);
+            }
             function updatePlaybackErrorText() {
                 if (!document.body.classList.contains('has-playback-error')) return;
                 const codeEl = document.getElementById('playback-error-code');
+                const isEn = /^en/i.test(localStorage.getItem('settings_language') || '');
                 if (codeEl) {
                     const ct = (typeof currentLangDict !== 'undefined' && currentLangDict['player.error_code'])
-                        || (/^en/i.test(localStorage.getItem('settings_language') || '') ? 'Error code: {code}' : 'Mã lỗi: {code}');
-                    codeEl.textContent = ct.replace('{code}', playbackErrorCode);
+                        || (isEn ? 'Error code: {code}' : 'Mã lỗi: {code}');
+                    codeEl.textContent = playbackErrorCode ? ct.replace('{code}', playbackErrorCode) : '';
                 }
+                syncGoogleBtnVisibility();
                 const track = playlist[currentIndex];
                 const fileName = (track && track.file && track.file.name) ? track.file.name : (track ? track.name : '');
-                const isEn = /^en/i.test(localStorage.getItem('settings_language') || '');
 
                 if (errTitleEl) {
                     errTitleEl.textContent = (typeof currentLangDict !== 'undefined' && currentLangDict['player.error_title'])
@@ -295,13 +301,89 @@
                             : '“{name}” có thể không được hỗ trợ. Quá trình phát có thể gặp một số vấn đề.');
                     errDescEl.textContent = tpl.replace('{name}', fileName);
                 }
+                if (googleBtnText) {
+                    googleBtnText.textContent = (typeof currentLangDict !== 'undefined' && currentLangDict['player.error_google'])
+                        || (isEn ? 'Learn more with Google' : 'Tìm hiểu thêm với Google');
+                }
+            }
+
+            function openErrorOnGoogle() {
+                const code = (playbackErrorCode || '').trim();
+                if (!code) return;
+                const q = encodeURIComponent(code);
+                const googleUrl = 'https://www.google.com/search?q=' + q;
+                const isAndroid = !!(
+                    window.IS_ANDROID_APP
+                    || /[?&]android=true/.test(location.search)
+                    || document.documentElement.classList.contains('is-android-app')
+                    || document.documentElement.classList.contains('m-ui')
+                    || /Android/i.test(navigator.userAgent || '')
+                );
+                if (!isAndroid) {
+                    window.open(googleUrl, '_blank', 'noopener,noreferrer');
+                    return;
+                }
+                const triggerIntent = (intentUrl) => {
+                    const a = document.createElement('a');
+                    a.href = intentUrl;
+                    a.rel = 'noopener noreferrer';
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                };
+                const googleAppIntent = 'intent://www.google.com/search?q=' + q
+                    + '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;S.browser_fallback_url='
+                    + encodeURIComponent(googleUrl) + ';end';
+                const chromeIntent = 'intent://www.google.com/search?q=' + q
+                    + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='
+                    + encodeURIComponent(googleUrl) + ';end';
+
+                let settled = false;
+                let fallbackTimer = null;
+                const cleanup = () => {
+                    settled = true;
+                    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+                    document.removeEventListener('visibilitychange', onLeave);
+                    window.removeEventListener('pagehide', onLeave);
+                    window.removeEventListener('blur', onLeave);
+                };
+                const onLeave = () => {
+                    if (document.hidden || !document.hasFocus()) cleanup();
+                };
+                document.addEventListener('visibilitychange', onLeave);
+                window.addEventListener('pagehide', onLeave);
+                window.addEventListener('blur', onLeave);
+
+                triggerIntent(googleAppIntent);
+
+                fallbackTimer = setTimeout(() => {
+                    if (settled || document.hidden) { cleanup(); return; }
+                    cleanup();
+                    try {
+                        triggerIntent(chromeIntent);
+                    } catch (e) {
+                        window.open(googleUrl, '_blank', 'noopener,noreferrer');
+                    }
+                }, 700);
+            }
+
+            if (googleBtn) {
+                googleBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openErrorOnGoogle();
+                });
             }
 
             // Khi bắt đầu nạp bài mới hoặc phát thành công -> tắt khung lỗi và hiện lại sóng nhạc
             audio.addEventListener('loadstart', () => {
+                playbackErrorCode = '';
+                syncGoogleBtnVisibility();
                 document.body.classList.remove('has-playback-error');
             });
             audio.addEventListener('loadedmetadata', () => {
+                playbackErrorCode = '';
+                syncGoogleBtnVisibility();
                 document.body.classList.remove('has-playback-error');
             });
 
