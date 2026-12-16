@@ -14,7 +14,9 @@ import com.google.android.gms.cast.CastMediaControlIntent;
 import com.google.android.gms.cast.MediaInfo;
 import com.google.android.gms.cast.MediaLoadRequestData;
 import com.google.android.gms.cast.MediaMetadata;
+import com.google.android.gms.cast.MediaQueueItem;
 import com.google.android.gms.cast.MediaSeekOptions;
+import com.google.android.gms.cast.MediaStatus;
 import com.google.android.gms.cast.framework.CastContext;
 import com.google.android.gms.cast.framework.CastSession;
 import com.google.android.gms.cast.framework.SessionManagerListener;
@@ -23,6 +25,9 @@ import com.google.android.gms.common.images.WebImage;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Google Cast: tìm thiết bị Cast, kết nối và "phản chiếu" trình phát native lên thiết bị đó.
@@ -44,6 +49,8 @@ final class CastController {
     private static volatile int volPct = -1;
     private static Cast.Listener castListener;
     private static CastSession listenedSession;
+    private static RemoteMediaClient.Callback remoteCb;
+    private static RemoteMediaClient listenedClient;
 
     /** Chạy trên luồng chính và chờ kết quả (MediaRouter/SessionManager chỉ gọi được ở luồng chính). */
     private static <T> T onMain(java.util.concurrent.Callable<T> c, T def) {
@@ -142,7 +149,21 @@ final class CastController {
     static int volumePercent() { return volPct; }
     static void setVolumePercent(final int pct) {
         volPct = Math.max(0, Math.min(100, pct));
-        main.post(() -> { try { CastSession s = cc.getSessionManager().getCurrentCastSession(); if (s != null) s.setVolume(Math.max(0, Math.min(100, pct)) / 100.0); } catch (Throwable ignored) {} });
+        main.post(() -> { try { CastSession s = cc.getSessionManager().getCurrentCastSession(); if (s != null) { if (s.isMute() && volPct > 0) s.setMute(false); s.setVolume(Math.max(0, Math.min(100, pct)) / 100.0); } } catch (Throwable ignored) {} });
+    }
+    static void toggleMute() {
+        main.post(() -> {
+            try {
+                CastSession s = cc.getSessionManager().getCurrentCastSession();
+                if (s == null) return;
+                boolean nextMute = !s.isMute();
+                s.setMute(nextMute);
+                int v = nextMute ? 0 : (int) Math.round(s.getVolume() * 100);
+                volPct = v;
+                final MainActivity a = MainActivity.instance;
+                if (a != null) a.callJs("window.__onCastVolume&&window.__onCastVolume(" + v + ")");
+            } catch (Throwable ignored) {}
+        });
     }
 
     // ---- Phản chiếu trình phát native ----
@@ -154,8 +175,9 @@ final class CastController {
             castName = (s != null && s.getCastDevice() != null) ? s.getCastDevice().getFriendlyName() : "";
             volPct = s == null ? -1 : readVolPct(s);
             attachVolumeListener(s);
+            attachRemoteCallback(s == null ? null : s.getRemoteMediaClient());
         } catch (Throwable t) { casting = true; }
-        NativeAudio.post(NativeAudio::castSync);       // tải bài đang phát lên thiết bị Cast, rồi tắt tiếng ở máy
+        NativeAudio.post(NativeAudio::castSync);       // tải hàng đợi & bài đang phát lên thiết bị Cast, rồi tắt tiếng ở máy
     }
     /** Âm lượng thiết bị Cast (0..100); đang tắt tiếng thì coi là 0. */
     private static int readVolPct(CastSession s) {
@@ -180,8 +202,65 @@ final class CastController {
         try { if (listenedSession != null && castListener != null) listenedSession.removeCastListener(castListener); } catch (Throwable ignored) {}
         castListener = null; listenedSession = null;
     }
+    private static String extractIdFromMediaInfo(MediaInfo mi) {
+        if (mi == null) return "";
+        String cid = mi.getContentId();
+        if (cid == null) return "";
+        int idx = cid.lastIndexOf("/t/");
+        if (idx < 0) return "";
+        String raw = cid.substring(idx + 3);
+        int q = raw.indexOf('?');
+        if (q >= 0) raw = raw.substring(0, q);
+        try { return Uri.decode(raw); } catch (Throwable t) { return raw; }
+    }
+
+    private static void attachRemoteCallback(final RemoteMediaClient rc) {
+        if (rc == null) return;
+        if (listenedClient == rc && remoteCb != null) return;
+        detachRemoteCallback();
+        remoteCb = new RemoteMediaClient.Callback() {
+            @Override
+            public void onStatusUpdated() {
+                if (!casting) return;
+                try {
+                    MediaStatus ms = rc.getMediaStatus();
+                    if (ms == null) return;
+                    MediaInfo mi = ms.getMediaInfo();
+                    if (mi == null && ms.getCurrentItemId() != MediaQueueItem.INVALID_ITEM_ID) {
+                        MediaQueueItem qi = ms.getQueueItemById(ms.getCurrentItemId());
+                        if (qi != null) mi = qi.getMedia();
+                    }
+                    String id = extractIdFromMediaInfo(mi);
+                    if (!id.isEmpty() && !id.equals(lastLoadedId)) {
+                        lastLoadedId = id;
+                        int ps = ms.getPlayerState();
+                        boolean playing = (ps == MediaStatus.PLAYER_STATE_PLAYING || ps == MediaStatus.PLAYER_STATE_BUFFERING);
+                        long pos = Math.max(0L, rc.getApproximateStreamPosition());
+                        NativeAudio.onCastTrackChanged(id, playing, pos);
+                    }
+                } catch (Throwable ignored) {}
+            }
+        };
+        try {
+            rc.registerCallback(remoteCb);
+            listenedClient = rc;
+        } catch (Throwable ignored) {
+            remoteCb = null;
+            listenedClient = null;
+        }
+    }
+
+    private static void detachRemoteCallback() {
+        try {
+            if (listenedClient != null && remoteCb != null) listenedClient.unregisterCallback(remoteCb);
+        } catch (Throwable ignored) {}
+        remoteCb = null;
+        listenedClient = null;
+    }
+
     private static void onEnded() {
         detachVolumeListener();
+        detachRemoteCallback();
         lastLoadedId = "";
         casting = false; castName = ""; volPct = -1;
         NativeAudio.post(NativeAudio::castEnded);
@@ -191,23 +270,87 @@ final class CastController {
         try { CastSession s = cc.getSessionManager().getCurrentCastSession(); return s == null || !s.isConnected() ? null : s.getRemoteMediaClient(); } catch (Throwable t) { return null; }
     }
 
+    private static MediaInfo buildMediaInfo(String base, String id, String title, String artist) {
+        MediaMetadata md = new MediaMetadata(MediaMetadata.MEDIA_TYPE_MUSIC_TRACK);
+        md.putString(MediaMetadata.KEY_TITLE, title == null ? "" : title);
+        md.putString(MediaMetadata.KEY_ARTIST, artist == null ? "" : artist);
+        md.addImage(new WebImage(Uri.parse(base + "/art/" + Uri.encode(id))));
+        return new MediaInfo.Builder(base + "/t/" + Uri.encode(id))
+                .setStreamType(MediaInfo.STREAM_TYPE_BUFFERED)
+                .setContentType(CastServer.mimeFor(app, id))
+                .setMetadata(md)
+                .build();
+    }
+
+    private static int mapCastRepeat(int repeatMode) {
+        if (repeatMode == 1) return MediaStatus.REPEAT_MODE_REPEAT_ALL;
+        if (repeatMode == 2) return MediaStatus.REPEAT_MODE_REPEAT_SINGLE;
+        return MediaStatus.REPEAT_MODE_REPEAT_OFF;
+    }
+
     static void load(final String id, final String title, final String artist, final long posMs, final boolean play) {
         main.post(() -> {
             final RemoteMediaClient rc = client();
             if (rc == null || id == null || id.isEmpty() || app == null) return;
             String base = CastServer.baseUrl(app);
             if (base == null) return;
-            MediaMetadata md = new MediaMetadata(MediaMetadata.MEDIA_TYPE_MUSIC_TRACK);
-            md.putString(MediaMetadata.KEY_TITLE, title == null ? "" : title);
-            md.putString(MediaMetadata.KEY_ARTIST, artist == null ? "" : artist);
-            md.addImage(new WebImage(Uri.parse(base + "/art/" + Uri.encode(id))));
-            MediaInfo info = new MediaInfo.Builder(base + "/t/" + Uri.encode(id))
-                    .setStreamType(MediaInfo.STREAM_TYPE_BUFFERED)
-                    .setContentType(CastServer.mimeFor(app, id))
-                    .setMetadata(md)
-                    .build();
+            attachRemoteCallback(rc);
+            MediaInfo info = buildMediaInfo(base, id, title, artist);
             lastLoadedId = id;
             rc.load(new MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(play).setCurrentTime(Math.max(0, posMs)).build());
+        });
+    }
+
+    /** Đẩy toàn bộ hàng đợi (tối đa 120 bài quanh vị trí hiện tại) lên thiết bị Cast để tự chuyển bài khi tắt màn hình. */
+    static void loadQueue(final String[] ids, final String[] titles, final String[] artists, final int startIndex, final long posMs, final boolean play, final int repeatMode) {
+        main.post(() -> {
+            final RemoteMediaClient rc = client();
+            if (rc == null || app == null || ids == null || ids.length == 0 || startIndex < 0 || startIndex >= ids.length) return;
+            String base = CastServer.baseUrl(app);
+            if (base == null) return;
+            attachRemoteCallback(rc);
+            int total = ids.length;
+            int maxItems = 120;
+            int from = 0;
+            int to = total;
+            if (total > maxItems) {
+                from = Math.max(0, Math.min(total - maxItems, startIndex - 20));
+                to = from + maxItems;
+            }
+            List<MediaQueueItem> list = new ArrayList<>(to - from);
+            int adjStart = -1;
+            for (int i = from; i < to; i++) {
+                String id = ids[i];
+                if (id == null || id.isEmpty()) continue;
+                String t = (titles != null && i < titles.length) ? titles[i] : "";
+                String a = (artists != null && i < artists.length) ? artists[i] : "";
+                MediaInfo info = buildMediaInfo(base, id, t, a);
+                MediaQueueItem qi = new MediaQueueItem.Builder(info)
+                        .setAutoplay(true)
+                        .setPreloadTime(5.0)
+                        .build();
+                if (i == startIndex) adjStart = list.size();
+                list.add(qi);
+            }
+            if (list.isEmpty() || adjStart < 0) return;
+            lastLoadedId = ids[startIndex];
+            MediaQueueItem[] items = list.toArray(new MediaQueueItem[0]);
+            rc.queueLoad(items, adjStart, mapCastRepeat(repeatMode), Math.max(0L, posMs), null);
+            if (!play) {
+                main.postDelayed(() -> {
+                    RemoteMediaClient rc2 = client();
+                    if (rc2 != null) rc2.pause();
+                }, 400);
+            }
+        });
+    }
+
+    static void setRepeatMode(final int repeatMode) {
+        main.post(() -> {
+            RemoteMediaClient rc = client();
+            if (rc != null) {
+                try { rc.queueSetRepeatMode(mapCastRepeat(repeatMode), null); } catch (Throwable ignored) {}
+            }
         });
     }
     static void play() { main.post(() -> { RemoteMediaClient rc = client(); if (rc != null) rc.play(); }); }
