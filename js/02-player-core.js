@@ -2031,6 +2031,7 @@
                     if (track.cover !== meta.pictureDataUrl || !track._hasRealCover) {
                         track.cover = meta.pictureDataUrl;
                         track._hasRealCover = true;
+                        track._coverFull = meta.pictureDataUrl.length >= 36000;
                         changed = true;
                     }
                 } else if (!meta.hasPicture && (track.cover || track._hasRealCover) && (fromCache || !track._hasRealCover)) {

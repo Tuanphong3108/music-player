@@ -529,7 +529,8 @@
                                         const picUrl = (meta.pictureDataUrl.length < 36000)
                                             ? meta.pictureDataUrl
                                             : (await dataUrlToThumb(meta.pictureDataUrl) || meta.pictureDataUrl);
-                                        if (picUrl && (tr.cover !== picUrl || !tr._hasRealCover)) {
+                                        // Không ghi đè ảnh bìa gốc (đã nạp khi phát) bằng thumbnail 144px -> tránh ảnh sắc nét bị mờ đi
+                                        if (picUrl && !(tr._coverFull && tr._hasRealCover) && (tr.cover !== picUrl || !tr._hasRealCover)) {
                                             tr.cover = picUrl;
                                             tr._hasRealCover = true;
                                             changed = true;
