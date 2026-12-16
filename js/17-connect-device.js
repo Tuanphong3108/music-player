@@ -39,7 +39,7 @@
         const timer = setTimeout(() => {
             clearBtUi(addr);
             if (root) render(false);
-        }, 2000);
+        }, 7000);
         btUiState.set(addr, { status: 'error', reason: reason || 'unknown', timer });
         if (root) render(false);
     }
