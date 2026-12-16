@@ -2574,7 +2574,11 @@ html.m-ui body.m-playlist-open #m-pl-footer {
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 24px;
+            justify-content: safe center;
+            padding: 20px 24px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            overscroll-behavior: contain;
             text-align: center;
             z-index: 12;
             pointer-events: none;
@@ -2582,6 +2586,7 @@ html.m-ui body.m-playlist-open #m-pl-footer {
         }
         body.has-playback-error .playback-error-overlay {
             display: flex;
+            pointer-events: auto;
         }
         /* Ẩn sóng nhạc, video, hiệu ứng pause và lời bài hát nổi khi tệp bị lỗi để không đè lên nhau */
         body.has-playback-error #visualizer,
@@ -2595,6 +2600,7 @@ html.m-ui body.m-playlist-open #m-pl-footer {
             height: auto;
             margin-bottom: 20px;
             object-fit: contain;
+            flex-shrink: 0;
         }
         /* Tự động chuyển đổi error.png (Light) và error-dark.png (Dark) theo theme */
         .playback-error-icon.icon-light { display: none; }
