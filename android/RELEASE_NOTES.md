@@ -1,3 +1,4 @@
+- **Bản chẩn đoán Predictive Back (tạm thời, lần 4)**: một thông báo duy nhất khi thả cử chỉ back, kèm trạng thái xem trước của trang.
 - **Bản chẩn đoán Predictive Back (tạm thời, lần 3)**: hiện thông báo khi hệ thống gửi sự kiện quay lại (bắt đầu, huỷ, hoàn tất).
 - **Bản chẩn đoán Predictive Back (tạm thời, lần 2)**: khi vuốt back hiện thêm thông báo trạng thái xem trước phía trang web.
 - **Bản chẩn đoán Predictive Back (tạm thời)**: hiện thông báo nhỏ khi đăng ký callback quay lại và khi bắt đầu vuốt back, để tìm nguyên nhân không thấy hiệu ứng xem trước.

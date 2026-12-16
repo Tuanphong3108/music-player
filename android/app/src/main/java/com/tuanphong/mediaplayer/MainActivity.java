@@ -3809,7 +3809,7 @@ public class MainActivity extends Activity {
                 cb = new android.window.OnBackAnimationCallback() {
                     @Override public void onBackStarted(android.window.BackEvent e) {
                         if (devConsole != null && devConsole.isVisible()) return;
-                        pbDebug("PB start"); pbDbgShown = false; pbStartedSeen = true;
+                        pbDbgShown = true; pbStartedSeen = true;
                         callJs("window.__pbStart&&__pbStart(" + e.getSwipeEdge() + ")");
                     }
                     @Override public void onBackProgressed(android.window.BackEvent e) {
@@ -3821,13 +3821,14 @@ public class MainActivity extends Activity {
                         }
                     }
                     @Override public void onBackCancelled() {
-                        pbDebug("PB cancelled");
+                        
                         if (devConsole != null && devConsole.isVisible()) return;
                         callJs("window.__pbCancel&&__pbCancel()");
                     }
                     @Override public void onBackInvoked() {
                         if (devConsole != null && devConsole.isVisible()) { devConsole.hide(); return; }
-                        pbDebug("PB invoked (started=" + pbStartedSeen + ")"); pbStartedSeen = false;
+                        final boolean st = pbStartedSeen; pbStartedSeen = false;
+                        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("(function(){return typeof window.__pbStart+'/'+(window.__pbDebugInfo?window.__pbDebugInfo():'noinfo')+'/SW:'+(document.querySelector('script[src*=\\"05-android\\"]')?1:0)})()", r -> pbDebug("started=" + st + " js=" + r)); });
                         callJs("window.__pbCommit&&__pbCommit()");
                         handleBack();
                     }
