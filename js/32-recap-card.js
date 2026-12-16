@@ -177,27 +177,54 @@
     async function save() { var b = await toBlob(document.getElementById('rc-canvas')); if (b) await window.__exportImage.save(b, fname()); }
     async function share() { var b = await toBlob(document.getElementById('rc-canvas')); if (b) await window.__exportImage.share(b, fname(), 'Recap'); }
 
-    function close() { var o = document.getElementById('rc-overlay'); if (o) o.remove(); }
+    var closeTimer = 0;
+    function setBackgroundBlocked(blocked) {
+        document.body.classList.toggle('rc-open', !!blocked);
+        var app = document.querySelector('.app-container');
+        if (app) { try { app.inert = !!blocked; } catch (e) {} }
+    }
+    function close() {
+        clearTimeout(closeTimer);
+        var o = document.getElementById('rc-overlay');
+        if (o) o.remove();
+        // Giữ khóa nền ngắn sau khi đóng để cú chạm tắt dialog không lọt xuống thanh seek
+        closeTimer = setTimeout(function () {
+            if (!document.getElementById('rc-overlay')) setBackgroundBlocked(false);
+        }, 280);
+    }
     function render() { var c = document.getElementById('rc-canvas'); if (c) draw(c); document.querySelectorAll('#rc-overlay [data-rc-style]').forEach(function (b) { b.classList.toggle('on', b.dataset.rcStyle === style); }); }
 
     async function open(payload) {
         data = payload; coverImg = await loadCover(payload.cover);
         try { await document.fonts.load('150px "Material Symbols Rounded"', 'music_note'); } catch (e) {}
-        close();
+        clearTimeout(closeTimer);
+        var prev = document.getElementById('rc-overlay');
+        if (prev) prev.remove();
+        try {
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+            }
+        } catch (e) {}
+        setBackgroundBlocked(true);
         var o = document.createElement('div'); o.id = 'rc-overlay';
-        o.innerHTML = '<div class="rc-sheet" role="dialog" aria-modal="true" aria-label="Recap">' +
+        o.innerHTML = '<div class="rc-sheet" role="dialog" aria-modal="true" aria-label="Recap" tabindex="-1">' +
             '<div class="rc-head"><button type="button" class="rc-x" id="rc-close" aria-label="Close"><span class="material-symbols-rounded">close</span></button><h2>' + (payload.mode === 'track' ? T('Thống kê bài hát', 'Track stats') : T('Thẻ Recap', 'Recap card')) + '</h2></div>' +
             '<div class="rc-stage"><canvas id="rc-canvas"></canvas></div>' +
             '<div class="rc-styles">' + STYLES.map(function (s) { return '<button type="button" class="rc-chip" data-rc-style="' + s.id + '">' + T(s.vi, s.en) + '</button>'; }).join('') + '</div>' +
             '<div class="rc-actions"><button type="button" class="rc-btn sec" id="rc-save"><span class="material-symbols-rounded">download</span>' + T('Tải PNG', 'Save PNG') + '</button>' +
             '<button type="button" class="rc-btn pri" id="rc-share"><span class="material-symbols-rounded">share</span>' + T('Chia sẻ', 'Share') + '</button></div></div>';
         document.body.appendChild(o);
-        o.addEventListener('click', function (e) { if (e.target === o) close(); });
-        o.querySelector('#rc-close').addEventListener('click', close);
+        ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) {
+            o.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
+        });
+        o.addEventListener('click', function (e) { if (e.target === o) { e.preventDefault(); e.stopPropagation(); close(); } });
+        o.querySelector('#rc-close').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); close(); });
         o.querySelector('#rc-save').addEventListener('click', save);
         o.querySelector('#rc-share').addEventListener('click', share);
         o.querySelectorAll('[data-rc-style]').forEach(function (b) { b.addEventListener('click', function () { style = b.dataset.rcStyle; render(); }); });
         render();
+        var sheet = o.querySelector('.rc-sheet');
+        if (sheet) { try { sheet.focus({ preventScroll: true }); } catch (e) { try { sheet.focus(); } catch (e2) {} } }
     }
     window.__openRecapCard = open;
     window.__closeRecapCard = function () { if (document.getElementById('rc-overlay')) { close(); return true; } return false; };
