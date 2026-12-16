@@ -423,6 +423,7 @@ metaeditor.saved_subtitle=Đã lưu phụ đề trong ứng dụng (không ghi v
 player.error_title=Lỗi khi phát
 player.error_desc=“{name}” có thể không được hỗ trợ. Quá trình phát có thể gặp một số vấn đề.
 player.error_code=Mã lỗi: {code}
+player.error_google=Tìm hiểu thêm với Google
 settings.download_android=Tải bản Android
 settings.desc_general=Ngôn ngữ, màn hình luôn sáng, đặt lại
 settings.desc_appearance=Màu chủ đạo, kích thước giao diện và chữ
