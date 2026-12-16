@@ -2090,6 +2090,21 @@
         }
         html.m-ui .m-lib-pane { display: none; flex-direction: column; flex: 1; min-height: 0; gap: 10px; }
         html.m-ui .m-lib-pane.active { display: flex; }
+        html.m-ui #m-library-home.m-lib-animating { overflow: hidden; }
+        html.m-ui #m-library-home.m-pld-under .m-lib-tabs,
+        html.m-ui #m-library-home.m-pld-under .m-lib-pane.m-pb-parent { pointer-events: none; }
+        html.m-ui #m-library-home.m-pld-under #m-pane-pl-detail {
+            position: absolute; inset: 0; z-index: 4; background: var(--md-sys-color-surface);
+        }
+        html.m-ui #m-pane-folders { position: relative; overflow: hidden; }
+        html.m-ui .m-fold-fg {
+            display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 10px;
+            background: var(--md-sys-color-surface); position: relative; z-index: 2;
+        }
+        html.m-ui .m-fold-ghost {
+            position: absolute; inset: 0; display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 10px;
+            background: var(--md-sys-color-surface); pointer-events: none; z-index: 1;
+        }
         html.m-ui .m-pl-empty {
             flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
             text-align: center; gap: 8px; padding: 28px 24px; color: var(--md-sys-color-on-surface);
