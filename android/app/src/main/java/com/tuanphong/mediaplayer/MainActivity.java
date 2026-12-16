@@ -3044,25 +3044,36 @@ public class MainActivity extends Activity {
                 } else if (android.bluetooth.BluetoothDevice.ACTION_BOND_STATE_CHANGED.equals(act)) {
                     android.bluetooth.BluetoothDevice d = intent.getParcelableExtra(android.bluetooth.BluetoothDevice.EXTRA_DEVICE);
                     int bs = intent.getIntExtra(android.bluetooth.BluetoothDevice.EXTRA_BOND_STATE, android.bluetooth.BluetoothDevice.BOND_NONE);
+                    int prevBs = intent.getIntExtra(android.bluetooth.BluetoothDevice.EXTRA_PREVIOUS_BOND_STATE, android.bluetooth.BluetoothDevice.BOND_NONE);
                     if (d != null && d.getAddress() != null) {
                         JSONObject prev = discoveredBtAudio.get(d.getAddress());
                         if (prev != null) prev.put("bonded", bs == android.bluetooth.BluetoothDevice.BOND_BONDED);
                         if (bs == android.bluetooth.BluetoothDevice.BOND_BONDED && d.getAddress().equalsIgnoreCase(pendingBtConnectAddress)) {
                             pendingBtConnectAddress = null;
-                            connectA2dpDevice(d);
-                        } else if (bs == android.bluetooth.BluetoothDevice.BOND_NONE && d.getAddress().equalsIgnoreCase(pendingBtConnectAddress)) {
-                            pendingBtConnectAddress = null;
+                            if (!connectA2dpDevice(d)) {
+                                if (prev != null) prev.put("connecting", false);
+                                notifyBtConnectResult(d.getAddress(), "error", "a2dp_blocked");
+                            }
+                        } else if (bs == android.bluetooth.BluetoothDevice.BOND_NONE && (prevBs == android.bluetooth.BluetoothDevice.BOND_BONDING || d.getAddress().equalsIgnoreCase(pendingBtConnectAddress))) {
+                            if (d.getAddress().equalsIgnoreCase(pendingBtConnectAddress)) pendingBtConnectAddress = null;
                             if (prev != null) prev.put("connecting", false);
+                            notifyBtConnectResult(d.getAddress(), "error", "pair_failed");
                         }
                     }
                 } else if (android.bluetooth.BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED.equals(act)) {
                     android.bluetooth.BluetoothDevice d = intent.getParcelableExtra(android.bluetooth.BluetoothDevice.EXTRA_DEVICE);
                     int st = intent.getIntExtra(android.bluetooth.BluetoothProfile.EXTRA_STATE, android.bluetooth.BluetoothProfile.STATE_DISCONNECTED);
+                    int prevSt = intent.getIntExtra(android.bluetooth.BluetoothProfile.EXTRA_PREVIOUS_STATE, android.bluetooth.BluetoothProfile.STATE_DISCONNECTED);
                     if (d != null && d.getAddress() != null) {
                         JSONObject prev = discoveredBtAudio.get(d.getAddress());
                         if (prev != null) {
                             prev.put("connected", st == android.bluetooth.BluetoothProfile.STATE_CONNECTED);
                             prev.put("connecting", st == android.bluetooth.BluetoothProfile.STATE_CONNECTING);
+                        }
+                        if (st == android.bluetooth.BluetoothProfile.STATE_CONNECTED) {
+                            notifyBtConnectResult(d.getAddress(), "connected", "");
+                        } else if (st == android.bluetooth.BluetoothProfile.STATE_DISCONNECTED && prevSt == android.bluetooth.BluetoothProfile.STATE_CONNECTING) {
+                            notifyBtConnectResult(d.getAddress(), "error", "connect_failed");
                         }
                     }
                 }
@@ -3172,24 +3183,57 @@ public class MainActivity extends Activity {
         return false;
     }
 
+    private void notifyBtConnectResult(String address, String status, String reason) {
+        if (address == null) return;
+        callJs("window.__onBtConnectResult&&window.__onBtConnectResult("
+                + JSONObject.quote(address) + ","
+                + JSONObject.quote(status == null ? "" : status) + ","
+                + JSONObject.quote(reason == null ? "" : reason) + ")");
+    }
+
     private boolean connectBluetoothAudioDeviceInternal(String address) {
         try {
-            if (address == null || address.trim().isEmpty() || !hasNearbyPermissionInternal()) return false;
+            if (address == null || address.trim().isEmpty()) {
+                notifyBtConnectResult(address, "error", "invalid_device");
+                return false;
+            }
+            if (!hasNearbyPermissionInternal()) {
+                notifyBtConnectResult(address, "error", "no_permission");
+                return false;
+            }
             android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
-            if (ad == null || !ad.isEnabled()) return false;
+            if (ad == null || !ad.isEnabled()) {
+                notifyBtConnectResult(address, "error", "bt_off");
+                return false;
+            }
             if (ad.isDiscovering()) ad.cancelDiscovery();
             ensureBtA2dpProxy();
             android.bluetooth.BluetoothDevice dev = ad.getRemoteDevice(address.trim());
-            if (dev == null) return false;
+            if (dev == null) {
+                notifyBtConnectResult(address, "error", "invalid_device");
+                return false;
+            }
             JSONObject entry = discoveredBtAudio.get(dev.getAddress());
             if (entry != null) entry.put("connecting", true);
             if (dev.getBondState() != android.bluetooth.BluetoothDevice.BOND_BONDED) {
                 pendingBtConnectAddress = dev.getAddress();
-                return dev.createBond();
+                if (dev.createBond()) return true;
+                pendingBtConnectAddress = null;
+                if (entry != null) entry.put("connecting", false);
+                notifyBtConnectResult(dev.getAddress(), "error", "pair_failed");
+                return false;
+            }
+            if (btA2dpProxy == null) {
+                if (entry != null) entry.put("connecting", false);
+                notifyBtConnectResult(dev.getAddress(), "error", "proxy_unavailable");
+                return false;
             }
             if (connectA2dpDevice(dev)) return true;
             if (entry != null) entry.put("connecting", false);
-        } catch (Throwable ignored) {}
+            notifyBtConnectResult(dev.getAddress(), "error", "a2dp_blocked");
+        } catch (Throwable ignored) {
+            notifyBtConnectResult(address, "error", "connect_failed");
+        }
         return false;
     }
 
