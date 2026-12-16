@@ -1882,11 +1882,11 @@
         @keyframes pgInBack { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
         @keyframes pgInUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
         @keyframes pgFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-        .st-pane.active { animation: pgFade .28s var(--mp-spring-effects) both; }
-        html.st-mui #settings-dialog.st-m-detail .st-pane.active { animation: pgInFwd 0.5s var(--mp-spring-page) both; }
-        html.st-mui #settings-dialog:not(.st-m-detail) #st-m-list, html.st-mui #settings-dialog:not(.st-m-detail) #st-m-bigtitle { animation: pgInBack 0.5s var(--mp-spring-page) both; }
-        html.m-ui body.m-playlist-open .playlist-card { animation: pgInUp 0.5s var(--mp-spring-page) both; }
-        html.m-ui body.m-more-open .top-extra { animation: pgFade .22s var(--mp-spring-effects) both; }
+        .st-pane.active { animation: pgFade .28s var(--mp-spring-effects) backwards; }
+        html.st-mui #settings-dialog.st-m-detail .st-pane.active { animation: pgInFwd 0.5s var(--mp-spring-page) backwards; }
+        html.st-mui #settings-dialog:not(.st-m-detail) #st-m-list, html.st-mui #settings-dialog:not(.st-m-detail) #st-m-bigtitle { animation: pgInBack 0.5s var(--mp-spring-page) backwards; }
+        html.m-ui body.m-playlist-open .playlist-card { animation: pgInUp 0.5s var(--mp-spring-page) backwards; }
+        html.m-ui body.m-more-open .top-extra { animation: pgFade .22s var(--mp-spring-effects) backwards; }
         body.lyrics-open .lyric-overlay { animation: pgInUp 0.5s var(--mp-spring-page) backwards; }
         /* Animation thoát (bản điện thoại): đóng trang thì trượt xuống + mờ dần, đối xứng với lúc mở */
         html.m-ui .cl-overlay { transition: opacity .28s var(--mp-spring-effects),  visibility 0s linear .28s; }
@@ -2513,7 +2513,7 @@ html.m-ui body.m-playlist-open #m-pl-footer {
             display: flex; flex-direction: column; align-items: center; gap: 10px;
             position: absolute; left: 16px; right: 16px; bottom: calc(82px + var(--safe-b, 0px));
             z-index: 3200; pointer-events: auto;
-            animation: pgInUp 0.5s var(--mp-spring-page) both;
+            animation: pgInUp 0.5s var(--mp-spring-page) backwards;
         }
         html.m-ui .m-pl-more-pill {
             height: 44px; padding: 0 20px; border: none; border-radius: 999px; cursor: pointer;
