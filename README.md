@@ -18,19 +18,20 @@
 ## 🖼️ Giao diện (Preview)
 
 ### 💻 Máy tính (Web / PWA)
-![Trình phát nhạc với Audio Visualizer & Hàng đợi](screenshots/pc-visualizer.webp)
-![Lời bài hát đồng bộ (Synced Lyrics)](screenshots/pc-lyrics.webp)
-![Dịch lời bài hát & Chủ đề màu theo Album Art](screenshots/pc-lyrics-translate.webp)
-![Chỉnh sửa Metadata](screenshots/pc-metadata.webp)
+![Trình phát nhạc với Audio Visualizer & Hàng đợi](screenshots/pc-home.png)
+![Phát Video kèm lời bài hát đồng bộ](screenshots/pc-video.png)
+![Lời bài hát đồng bộ (Synced Lyrics)](screenshots/pc-lyrics.png)
+![Dịch lời bài hát & Chủ đề màu theo Album Art](screenshots/pc-lyrics-translated.png)
+![Chỉnh sửa Metadata](screenshots/pc-metadata-editor.png)
 
 ### 📱 Điện thoại (Android / Mobile UI)
 <table>
   <tr>
-    <td align="center"><img src="screenshots/mobile-home.webp" alt="Trang chủ Mobile UI" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-folders.webp" alt="Danh sách thư mục" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-folder-detail.webp" alt="Chi tiết thư mục nhạc" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-lyrics.webp" alt="Lời bài hát đồng bộ &amp; dịch thuật" width="170" /></td>
-    <td align="center"><img src="screenshots/mobile-now-playing.webp" alt="Màn hình Now Playing" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-home.jpg" alt="Trang chủ Mobile UI" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-folders.jpg" alt="Danh sách thư mục" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-subfolders.jpg" alt="Chi tiết thư mục nhạc" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-lyrics.jpg" alt="Lời bài hát đồng bộ &amp; dịch thuật" width="170" /></td>
+    <td align="center"><img src="screenshots/mobile-player.jpg" alt="Màn hình Now Playing" width="170" /></td>
   </tr>
   <tr>
     <td align="center">Trang chủ &amp; Daily Mix</td>
