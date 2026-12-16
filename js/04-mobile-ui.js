@@ -1937,6 +1937,10 @@
                         appendSep();
                     };
                     const goDepth = (depth) => {
+                        if (depth < foldPath.length && typeof window.__mobileFoldersStepTo === 'function') {
+                            window.__mobileFoldersStepTo(foldPath.slice(0, depth), 'down');
+                            return;
+                        }
                         foldPath = foldPath.slice(0, depth);
                         renderMobileFolders();
                         const l = document.getElementById('m-fold-list');
@@ -2023,7 +2027,13 @@
                             '<span class="material-symbols-rounded" style="opacity:.5;">chevron_right</span>';
                         row.querySelector('.m-lib-title').textContent = sub.name;
                         row.querySelector('.m-lib-artist').textContent = tr2('pl.tracks_count', '{n} bài hát').replace('{n}', sub.total);
-                        row.addEventListener('click', () => { foldPath = foldPath.concat([sub.name]); renderMobileFolders(); const l = document.getElementById('m-fold-list'); if (l) l.scrollTop = 0; });
+                        row.addEventListener('click', () => {
+                            if (typeof window.__mobileFoldersStepTo === 'function') {
+                                window.__mobileFoldersStepTo(foldPath.concat([sub.name]), 'up');
+                                return;
+                            }
+                            foldPath = foldPath.concat([sub.name]); renderMobileFolders(); const l = document.getElementById('m-fold-list'); if (l) l.scrollTop = 0;
+                        });
                         listEl.appendChild(row);
                     });
                     const activeTr = playlist[currentIndex] || null;
@@ -2066,9 +2076,96 @@
                     });
                     return true;
                 };
+                let foldAnimCancel = null;
+                function stripCloneIds(rootEl) {
+                    if (!rootEl) return;
+                    if (rootEl.id) rootEl.removeAttribute('id');
+                    rootEl.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+                }
+                function syncCloneScroll(srcRoot, dstRoot) {
+                    const sl = srcRoot && srcRoot.querySelector('.m-lib-list');
+                    const dl = dstRoot && dstRoot.querySelector('.m-lib-list');
+                    if (sl && dl && sl.scrollTop) dl.scrollTop = sl.scrollTop;
+                }
+                window.__mobileFoldersStepTo = function (nextPath, dirMode) {
+                    const foldPane = document.getElementById('m-pane-folders');
+                    const foldFg = document.getElementById('m-fold-fg');
+                    const reduce = document.documentElement.classList.contains('reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+                    if (foldAnimCancel) { try { foldAnimCancel(); } catch (e) {} foldAnimCancel = null; }
+                    let pb = null;
+                    if (dirMode === 'down' && foldFg && window.__pbRelease) {
+                        pb = window.__pbRelease(foldFg);
+                    }
+                    if (!foldPane || !foldFg || !foldFg.animate || reduce) {
+                        foldPath = nextPath;
+                        renderMobileFolders();
+                        const l = document.getElementById('m-fold-list'); if (l) l.scrollTop = 0;
+                        return;
+                    }
+                    const ghost = foldFg.cloneNode(true);
+                    stripCloneIds(ghost);
+                    ghost.className = 'm-fold-ghost';
+                    const srcScroll = foldFg.querySelector('.m-lib-list')?.scrollTop || 0;
+                    foldPath = nextPath;
+                    renderMobileFolders();
+                    const l = document.getElementById('m-fold-list'); if (l && dirMode === 'up') l.scrollTop = 0;
+                    let a1 = null, a2 = null;
+                    const cleanup = () => {
+                        try { a1 && a1.cancel(); } catch (e) {}
+                        try { a2 && a2.cancel(); } catch (e) {}
+                        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+                        foldFg.style.transform = '';
+                        foldFg.style.opacity = '';
+                        foldFg.style.filter = '';
+                        foldFg.style.borderRadius = '';
+                        if (foldAnimCancel === cleanup) foldAnimCancel = null;
+                    };
+                    foldAnimCancel = cleanup;
+                    if (dirMode === 'up') {
+                        ghost.style.zIndex = '1';
+                        foldPane.appendChild(ghost);
+                        if (srcScroll) { const dl = ghost.querySelector('.m-lib-list'); if (dl) dl.scrollTop = srcScroll; }
+                        a1 = ghost.animate([
+                            { transform: 'scale(1)', opacity: 1, filter: 'blur(0px)' },
+                            { transform: 'scale(0.92)', opacity: 0.55, filter: 'blur(5px)' }
+                        ], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)' });
+                        a2 = foldFg.animate([
+                            { transform: 'translateY(100%)', borderRadius: '28px 28px 0 0' },
+                            { transform: 'translateY(0)', borderRadius: '0px' }
+                        ], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' });
+                    } else {
+                        ghost.style.zIndex = '3';
+                        foldPane.appendChild(ghost);
+                        if (srcScroll) { const dl = ghost.querySelector('.m-lib-list'); if (dl) dl.scrollTop = srcScroll; }
+                        const fromT = (pb && pb.transform) ? pb.transform : 'translateY(0)';
+                        const fromO = (pb && pb.opacity != null) ? parseFloat(pb.opacity) : 1;
+                        a1 = foldFg.animate([
+                            { transform: 'scale(0.92)', opacity: 0.55, filter: 'blur(5px)' },
+                            { transform: 'scale(1)', opacity: 1, filter: 'blur(0px)' }
+                        ], { duration: 280, easing: 'cubic-bezier(.2,0,0,1)' });
+                        a2 = ghost.animate([
+                            { transform: fromT, opacity: fromO, borderRadius: (pb && pb.borderRadius) || '0px' },
+                            { transform: 'translateY(100%)', opacity: 0.9, borderRadius: '28px 28px 0 0' }
+                        ], { duration: 260, easing: 'cubic-bezier(.3,0,.8,.15)', fill: 'forwards' });
+                    }
+                    a2.onfinish = cleanup;
+                    a2.oncancel = cleanup;
+                };
                 window.__mobileFoldersBack = function () {
-                    if (activeTab === 'folders' && !openedPlId && foldPath.length) { foldPath = foldPath.slice(0, -1); renderMobileFolders(); return true; }
+                    if (activeTab === 'folders' && !openedPlId && foldPath.length) {
+                        window.__mobileFoldersStepTo(foldPath.slice(0, -1), 'down');
+                        return true;
+                    }
                     return false;
+                };
+                window.__getMobileFoldersPbTarget = function () {
+                    if (activeTab !== 'folders' || openedPlId || !foldPath.length) return null;
+                    const foldFg = document.getElementById('m-fold-fg');
+                    if (!foldFg) return null;
+                    return {
+                        el: foldFg,
+                        isOpen: () => activeTab === 'folders' && !openedPlId && foldPath.length > 0
+                    };
                 };
 
                 // --- Tab Yêu thích: các bài đã bấm trái tim ---
@@ -2260,9 +2357,17 @@
                     handle.addEventListener('pointercancel', onCancel);
                 }
 
+                let pldAnimCancel = null;
+                function mLibPaneOf(tab) {
+                    if (tab === 'artists') return paneArtists;
+                    if (tab === 'albums') return paneAlbums;
+                    return panePls;
+                }
                 function openPlaylistDetail(plId, keepModes) {
                     const pl = loadPls().find(x => x.id === plId) || virtualPls[plId];
                     if (!pl || !plDetailList) return;
+                    const wasOpenHere = (openedPlId === plId && paneDetail?.classList.contains('active'));
+                    const wasAnyDetailOpen = !!openedPlId && paneDetail?.classList.contains('active');
                     // Vẽ lại chính danh sách đang mở (xoá / di chuyển bài...) thì giữ nguyên vị trí cuộn
                     if (!plDetailList.__scrollMemBound) {
                         // Nhớ vị trí cuộn liên tục: nhiều lần vẽ lại liên tiếp (lưu -> rerender) không làm mất vị trí vì danh sách bị xoá/clamp về 0
@@ -2276,13 +2381,50 @@
                     openedPlId = plId;
                     detailReturnTab = pl.mode === 'virtual' ? (pl.returnTab || 'artists') : 'playlists';
                     if (!keepModes) { pldRemoveMode = false; pldReorderMode = false; }
+                    const libHome = document.getElementById('m-library-home');
+                    const tabsEl = document.getElementById('m-lib-tabs');
+                    const parentPane = mLibPaneOf(detailReturnTab);
+                    const reduce = document.documentElement.classList.contains('reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+                    const shouldAnim = !wasOpenHere && !wasAnyDetailOpen && !keepModes && !reduce && !!libHome && !!parentPane && !!paneDetail?.animate && parentPane.classList.contains('active');
+                    if (pldAnimCancel) { try { pldAnimCancel(); } catch (e) {} pldAnimCancel = null; }
                     paneSongs?.classList.remove('active');
-                    panePls?.classList.remove('active');
-                    paneArtists?.classList.remove('active');
                     paneLiked?.classList.remove('active');
                     paneFolders?.classList.remove('active');
-                    paneDetail?.classList.add('active');
-                    document.getElementById('m-lib-tabs')?.style.setProperty('display', 'none');
+                    if (parentPane !== panePls) panePls?.classList.remove('active');
+                    if (parentPane !== paneArtists) paneArtists?.classList.remove('active');
+                    if (parentPane !== paneAlbums) paneAlbums?.classList.remove('active');
+                    if (shouldAnim) {
+                        tabsEl?.style.removeProperty('display');
+                        parentPane.classList.add('active', 'm-pb-parent');
+                        libHome.classList.add('m-lib-animating', 'm-pld-under');
+                        paneDetail?.classList.add('active');
+                        const pEls = [tabsEl, parentPane].filter(Boolean);
+                        const pAnims = pEls.map(el => el.animate([
+                            { transform: 'scale(1)', opacity: 1, filter: 'blur(0px)' },
+                            { transform: 'scale(0.92)', opacity: 0.55, filter: 'blur(5px)' }
+                        ], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)' }));
+                        const dAnim = paneDetail.animate([
+                            { transform: 'translateX(100%)' },
+                            { transform: 'translateX(0)' }
+                        ], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' });
+                        const finish = () => {
+                            pAnims.forEach(a => { try { a.cancel(); } catch (e) {} });
+                            try { dAnim.cancel(); } catch (e) {}
+                            parentPane.classList.remove('active', 'm-pb-parent');
+                            libHome.classList.remove('m-lib-animating', 'm-pld-under');
+                            tabsEl?.style.setProperty('display', 'none');
+                            if (pldAnimCancel === finish) pldAnimCancel = null;
+                        };
+                        pldAnimCancel = finish;
+                        dAnim.onfinish = finish;
+                        dAnim.oncancel = finish;
+                    } else {
+                        panePls?.classList.remove('active');
+                        paneArtists?.classList.remove('active');
+                        paneAlbums?.classList.remove('active');
+                        paneDetail?.classList.add('active');
+                        tabsEl?.style.setProperty('display', 'none');
+                    }
                     if (plDetailTitle) setPlTitle(plDetailTitle, pl);
                     const isEn = /^en/i.test(localStorage.getItem('settings_language') || '');
                     const playTxt = document.getElementById('m-pl-detail-play-txt');
@@ -2418,9 +2560,93 @@
                         ]);
                     };
                 }
+                function closePlaylistDetailWithAnim() {
+                    if (!openedPlId) return false;
+                    const libHome = document.getElementById('m-library-home');
+                    const tabsEl = document.getElementById('m-lib-tabs');
+                    const retTab = detailReturnTab || 'playlists';
+                    const parentPane = mLibPaneOf(retTab);
+                    const reduce = document.documentElement.classList.contains('reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+                    if (pldAnimCancel) { try { pldAnimCancel(); } catch (e) {} pldAnimCancel = null; }
+                    let pFrom = null;
+                    if (parentPane) {
+                        try {
+                            const cs = getComputedStyle(parentPane);
+                            if (cs.transform && cs.transform !== 'none') {
+                                pFrom = { transform: cs.transform, opacity: parseFloat(cs.opacity || '0.55'), filter: cs.filter || 'blur(5px)' };
+                            }
+                        } catch (e) {}
+                    }
+                    const pb = (paneDetail && window.__pbRelease) ? window.__pbRelease(paneDetail) : null;
+                    if (reduce || !paneDetail || !paneDetail.animate || !libHome || !parentPane) {
+                        tabsEl?.style.removeProperty('display');
+                        setMobileLibTab(retTab);
+                        return true;
+                    }
+                    activeTab = retTab;
+                    openedPlId = null;
+                    tabBtns.forEach(b => b.classList.toggle('active', b.dataset.mlib === retTab));
+                    tabsEl?.style.removeProperty('display');
+                    parentPane.classList.add('active', 'm-pb-parent');
+                    libHome.classList.add('m-lib-animating', 'm-pld-under');
+                    paneDetail.classList.add('active');
+                    if (retTab === 'playlists' && plListEl && !plListEl.childElementCount) renderMobilePlaylists();
+                    if (retTab === 'artists' && artistListEl && !artistListEl.childElementCount) renderMobileArtists();
+                    if (retTab === 'albums' && albumListEl && !albumListEl.childElementCount) renderMobileAlbums();
+                    const dir = (pb && pb.dir) ? pb.dir : 1;
+                    const dFromT = (pb && pb.transform) ? pb.transform : 'translateX(0)';
+                    const dFromO = (pb && pb.opacity != null) ? parseFloat(pb.opacity) : 1;
+                    const dFromR = (pb && pb.borderRadius) ? pb.borderRadius : '0px';
+                    const pStart = pFrom || { transform: 'scale(0.92)', opacity: 0.55, filter: 'blur(5px)' };
+                    const pEls = [tabsEl, parentPane].filter(Boolean);
+                    const pAnims = pEls.map(el => el.animate([
+                        pStart,
+                        { transform: 'scale(1)', opacity: 1, filter: 'blur(0px)' }
+                    ], { duration: 280, easing: 'cubic-bezier(.2,0,0,1)' }));
+                    const dAnim = paneDetail.animate([
+                        { transform: dFromT, opacity: dFromO, borderRadius: dFromR },
+                        { transform: 'translateX(' + (dir < 0 ? '-100%' : '100%') + ')', opacity: 0.85, borderRadius: '28px' }
+                    ], { duration: 260, easing: 'cubic-bezier(.3,0,.8,.15)', fill: 'forwards' });
+                    const finish = () => {
+                        pAnims.forEach(a => { try { a.cancel(); } catch (e) {} });
+                        try { dAnim.cancel(); } catch (e) {}
+                        paneDetail.classList.remove('active');
+                        parentPane.classList.remove('m-pb-parent');
+                        libHome.classList.remove('m-lib-animating', 'm-pld-under');
+                        if (pldAnimCancel === finish) pldAnimCancel = null;
+                    };
+                    pldAnimCancel = finish;
+                    dAnim.onfinish = finish;
+                    dAnim.oncancel = finish;
+                    return true;
+                }
+                window.__getMobilePlDetailPbTarget = function () {
+                    if (!openedPlId || !paneDetail || !paneDetail.classList.contains('active')) return null;
+                    const libHome = document.getElementById('m-library-home');
+                    const tabsEl = document.getElementById('m-lib-tabs');
+                    const parentPane = mLibPaneOf(detailReturnTab || 'playlists');
+                    if (!libHome || !parentPane) return null;
+                    return {
+                        el: paneDetail,
+                        extra: [tabsEl, parentPane].filter(Boolean),
+                        onPrepare: () => {
+                            if (pldAnimCancel) { try { pldAnimCancel(); } catch (e) {} pldAnimCancel = null; }
+                            tabsEl?.style.removeProperty('display');
+                            parentPane.classList.add('active', 'm-pb-parent');
+                            libHome.classList.add('m-lib-animating', 'm-pld-under');
+                        },
+                        onEnd: () => {
+                            if (openedPlId) {
+                                parentPane.classList.remove('active', 'm-pb-parent');
+                                libHome.classList.remove('m-lib-animating', 'm-pld-under');
+                                tabsEl?.style.setProperty('display', 'none');
+                            }
+                        },
+                        isOpen: () => !!openedPlId && paneDetail.classList.contains('active')
+                    };
+                };
                 document.getElementById('m-pl-detail-back')?.addEventListener('click', () => {
-                    document.getElementById('m-lib-tabs')?.style.removeProperty('display');
-                    setMobileLibTab(detailReturnTab);
+                    closePlaylistDetailWithAnim();
                 });
 
                 // --- Creator Modal State ---
@@ -2886,7 +3112,7 @@
                     if (typeof window.__handleAndroidBackAi === 'function' && window.__handleAndroidBackAi()) return true;
                     if (window.__closeSongSheet && window.__closeSongSheet()) return true;
                     if (window.__exitMobileSelect && window.__exitMobileSelect()) return true;
-                    if (openedPlId) { setMobileLibTab(detailReturnTab); return true; }
+                    if (openedPlId) { closePlaylistDetailWithAnim(); return true; }
                     if (window.__mobileFoldersBack && window.__mobileFoldersBack()) return true;
                     return false;
                 };
