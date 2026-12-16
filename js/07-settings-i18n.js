@@ -99,6 +99,7 @@
             "player.error_title": "Playback error",
             "player.error_code": "Error code: {code}",
             "player.error_desc": "“{name}” may not be supported. Playback may experience some issues.",
+            "player.error_google": "Learn more with Google",
             "metaeditor.field_subtitle": "Subtitle Embed",
             "metaeditor.section_subtitle": "Subtitle",
             "metaeditor.saved_subtitle": "Subtitle saved in the app (the video file itself is not modified).",
