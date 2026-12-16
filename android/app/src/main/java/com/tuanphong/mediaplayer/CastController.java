@@ -45,6 +45,7 @@ final class CastController {
     private static String lastLoadedId = "";
     private static volatile long lastLocalSeekAt = 0L;
     private static volatile long lastLocalSeekMs = -1L;
+    private static volatile long lastLocalPlayStateAt = 0L;
     private static final MediaRouter.Callback routeCb = new MediaRouter.Callback() {};
     private static volatile boolean casting;
     private static volatile String castName = "";
@@ -243,6 +244,10 @@ final class CastController {
                         return;
                     }
                     long nowEl = android.os.SystemClock.elapsedRealtime();
+                    if ((ps == MediaStatus.PLAYER_STATE_PLAYING || ps == MediaStatus.PLAYER_STATE_PAUSED)
+                            && nowEl - lastLocalPlayStateAt >= 1800L) {
+                        NativeAudio.onCastPlayStateChanged(ps == MediaStatus.PLAYER_STATE_PLAYING);
+                    }
                     if (nowEl - lastLocalSeekAt < 1800L) return;
                     if (ps != MediaStatus.PLAYER_STATE_PLAYING && ps != MediaStatus.PLAYER_STATE_PAUSED && ps != MediaStatus.PLAYER_STATE_BUFFERING) return;
                     NativeAudio.onCastSeeked(pos);
@@ -272,6 +277,7 @@ final class CastController {
         lastLoadedId = "";
         lastLocalSeekAt = 0L;
         lastLocalSeekMs = -1L;
+        lastLocalPlayStateAt = 0L;
         casting = false; castName = ""; volPct = -1;
         NativeAudio.post(NativeAudio::castEnded);
     }
@@ -309,6 +315,7 @@ final class CastController {
             lastLoadedId = id;
             lastLocalSeekAt = android.os.SystemClock.elapsedRealtime();
             lastLocalSeekMs = Math.max(0, posMs);
+            lastLocalPlayStateAt = lastLocalSeekAt;
             rc.load(new MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(play).setCurrentTime(Math.max(0, posMs)).build());
         });
     }
@@ -348,6 +355,7 @@ final class CastController {
             lastLoadedId = ids[startIndex];
             lastLocalSeekAt = android.os.SystemClock.elapsedRealtime();
             lastLocalSeekMs = Math.max(0L, posMs);
+            lastLocalPlayStateAt = lastLocalSeekAt;
             MediaQueueItem[] items = list.toArray(new MediaQueueItem[0]);
             rc.queueLoad(items, adjStart, mapCastRepeat(repeatMode), Math.max(0L, posMs), null);
             if (!play) {
@@ -367,8 +375,14 @@ final class CastController {
             }
         });
     }
-    static void play() { main.post(() -> { RemoteMediaClient rc = client(); if (rc != null) rc.play(); }); }
-    static void pause() { main.post(() -> { RemoteMediaClient rc = client(); if (rc != null) rc.pause(); }); }
+    static void play() {
+        lastLocalPlayStateAt = android.os.SystemClock.elapsedRealtime();
+        main.post(() -> { RemoteMediaClient rc = client(); if (rc != null) rc.play(); });
+    }
+    static void pause() {
+        lastLocalPlayStateAt = android.os.SystemClock.elapsedRealtime();
+        main.post(() -> { RemoteMediaClient rc = client(); if (rc != null) rc.pause(); });
+    }
     static void seek(final long ms) {
         lastLocalSeekAt = android.os.SystemClock.elapsedRealtime();
         lastLocalSeekMs = Math.max(0L, ms);
