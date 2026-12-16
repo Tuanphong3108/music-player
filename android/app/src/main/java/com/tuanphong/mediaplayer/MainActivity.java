@@ -629,34 +629,15 @@ public class MainActivity extends Activity {
                 boolean allowMultiple = (p != null && p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                 if (wantsImage) {
                     try {
-                        Intent imgIntent;
-                        if (Build.VERSION.SDK_INT >= 33) {
-                            imgIntent = new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES);
-                            imgIntent.setType("image/*");
-                            if (allowMultiple) {
-                                imgIntent.putExtra(android.provider.MediaStore.EXTRA_PICK_IMAGES_MAX,
-                                        android.provider.MediaStore.getPickImagesMaxLimit());
-                            }
-                        } else {
-                            imgIntent = new Intent(Intent.ACTION_PICK, android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-                            imgIntent.setType("image/*");
-                            if (allowMultiple) imgIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-                        }
-                        startActivityForResult(imgIntent, 42);
+                        Intent imgIntent = new Intent(Intent.ACTION_GET_CONTENT);
+                        imgIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                        imgIntent.setType("image/*");
+                        if (allowMultiple) imgIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                        startActivityForResult(Intent.createChooser(imgIntent, null), 42);
                         pickerState("waiting");
                         return true;
-                    } catch (Throwable ignored) {
-                        try {
-                            Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
-                            fallback.addCategory(Intent.CATEGORY_OPENABLE);
-                            fallback.setType("image/*");
-                            fallback.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, allowMultiple);
-                            startActivityForResult(Intent.createChooser(fallback, null), 42);
-                            pickerState("waiting");
-                            return true;
-                        } catch (Exception e) {
-                            filePathCb = null; cb.onReceiveValue(null); return false;
-                        }
+                    } catch (Exception e) {
+                        filePathCb = null; cb.onReceiveValue(null); return false;
                     }
                 }
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
