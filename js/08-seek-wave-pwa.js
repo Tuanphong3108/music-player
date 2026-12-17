@@ -1,7 +1,9 @@
         // --- Trạng thái "chưa có bài" + nút Thêm ở giữa, class is-playing cho nút Play ---
         (function () {
             const body = document.body;
-            const sync = () => body.classList.toggle('no-track', !(typeof playlist !== 'undefined' && playlist.length));
+            const hasAnyTrack = () => (typeof playlist !== 'undefined' && playlist.length > 0)
+                || (Array.isArray(window.__mobileLibrary) && window.__mobileLibrary.length > 0);
+            const sync = () => body.classList.toggle('no-track', !hasAnyTrack());
             document.getElementById('m-empty-add').addEventListener('click', () => document.getElementById('add-music-trigger').click());
             audio.addEventListener('play', () => body.classList.add('is-playing'));
             audio.addEventListener('pause', () => body.classList.remove('is-playing'));
