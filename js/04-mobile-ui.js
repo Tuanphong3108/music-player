@@ -3132,6 +3132,7 @@
                         if (typeof window.__renderMobileHome === 'function') window.__renderMobileHome();
                         renderMobilePlaylists();
                         if (activeTab === 'artists') renderMobileArtists();
+                        if (activeTab === 'albums') renderMobileAlbums();
                         if (activeTab === 'liked') renderMobileLiked();
                         if (activeTab === 'folders') renderMobileFolders();
                         if (openedPlId) openPlaylistDetail(openedPlId, true);
