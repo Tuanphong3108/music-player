@@ -1,4 +1,3 @@
 # Phiên bản mới
 
-- **Video làm hình nền**: chọn video trong Cài đặt > Hình nền (dưới 10 phút, tối đa 200 MB). Video phát lặp, tắt tiếng, tự dừng khi ẩn app hoặc khi bật giảm chuyển động, và không nằm trong bản sao lưu.
-- Trình chọn tệp trên Android giờ cho chọn cả ảnh lẫn video khi đặt hình nền.
+- **Hình xem trước cho widget**: khi chọn widget từ màn hình chính (Android 12 trở lên) giờ thấy bản xem trước có sẵn bài hát mẫu, thanh tiến trình và các nút, cho cả 3 widget trình phát và widget hàng đợi (4 bài mẫu).

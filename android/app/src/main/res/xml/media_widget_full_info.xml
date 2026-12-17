@@ -7,7 +7,7 @@
     android:minResizeWidth="110dp"
     android:minResizeHeight="56dp"
     android:previewImage="@drawable/ic_launcher"
-    android:previewLayout="@layout/media_widget_expanded"
+    android:previewLayout="@layout/media_widget_expanded_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="2"

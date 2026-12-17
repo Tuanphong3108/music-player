@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Widget có hình xem trước khi chọn từ màn hình chính (Android 12 trở lên), kèm bài hát mẫu, thanh tiến trình và các nút.",
+      "icon": "widgets"
+    },
+    {
       "content": "Trên Android: bỏ context menu tuỳ chỉnh khi nhấn giữ/chọn chữ để dùng menu hệ thống mặc định (bao gồm cả khi chọn hoặc nhấn giữ trong ô nhập liệu).",
       "icon": "content_copy"
     },
@@ -99,6 +103,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Widgets now have a preview when picking them from the home screen (Android 12+), with a sample song, progress bar and buttons.",
+      "icon": "widgets"
+    },
     {
       "content": "On Android: disabled the custom context menu so selecting text or long-pressing inside text boxes uses the native system menu.",
       "icon": "content_copy"
