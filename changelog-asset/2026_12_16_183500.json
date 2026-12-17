@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Hình nền: PC hiện vòng tải trong khung chọn ảnh, điện thoại hiện bảng \"Đang cập nhật hình nền\"; ảnh xem trước của video hiện khung đầu, tối đi và có biểu tượng video.",
+      "icon": "wallpaper"
+    },
+    {
       "content": "Cho phép đặt video làm hình nền (dưới 10 phút, tối đa 200 MB, báo lý do khi tệp không hợp lệ): phát lặp, tắt tiếng, tự dừng khi ẩn app hoặc bật giảm chuyển động. Video không nằm trong bản sao lưu.",
       "icon": "movie"
     },
@@ -67,6 +71,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Wallpaper: PC shows a spinner in the picker box, phones show an \"Updating wallpaper\" sheet; a video preview shows its first frame, dimmed, with a video icon.",
+      "icon": "wallpaper"
+    },
     {
       "content": "You can now set a video as the wallpaper (under 10 minutes, 200 MB max, with a reason shown for invalid files): looped, muted, paused when the app is hidden or reduced motion is on. Videos are not included in backups.",
       "icon": "movie"

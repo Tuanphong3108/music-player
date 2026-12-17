@@ -938,6 +938,7 @@ settings.wallpaper_video_big=Video is {size} MB, 200 MB max.
 settings.wallpaper_video_long=Video is {dur} seconds long, 600 seconds (10 minutes) max.
 settings.wallpaper_video_bad=Couldn't read this video (unsupported format or codec).
 settings.wallpaper_notmedia=This file isn't an image or a video.
+settings.wallpaper_updating=Updating wallpaper...
 settings.wallpaper_bad=Couldn't read this image.
 dev.flag_seasonal=Seasonal & event theme
 dev.flag_seasonal_desc=Force an event or season theme (seasons only decorate, they do not change the color). "Seasonal" follows the date automatically.

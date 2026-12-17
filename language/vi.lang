@@ -937,6 +937,7 @@ settings.wallpaper_video_big=Video nặng {size} MB, tối đa 200 MB.
 settings.wallpaper_video_long=Video dài {dur} giây, tối đa 600 giây (10 phút).
 settings.wallpaper_video_bad=Không đọc được video này (định dạng hoặc codec không được hỗ trợ).
 settings.wallpaper_notmedia=Tệp này không phải ảnh hoặc video.
+settings.wallpaper_updating=Đang cập nhật hình nền...
 settings.wallpaper_bad=Không đọc được hình ảnh này.
 dev.flag_seasonal=Giao diện theo mùa & sự kiện
 dev.flag_seasonal_desc=Ép bật một giao diện sự kiện hoặc mùa (mùa chỉ trang trí, không đổi màu). "Theo mùa" là tự động theo ngày.

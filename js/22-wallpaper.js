@@ -88,6 +88,23 @@
     document.addEventListener('visibilitychange', syncVideoPlay);
     new MutationObserver(syncVideoPlay).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     // Khung hình đại diện của video (ảnh xem trước trong Cài đặt + trích màu chủ đạo)
+    function posterFromWallpaperVideo(blob) {
+        return new Promise((resolve) => {
+            if (!wpVid || curBlob !== blob) return resolve('');
+            const draw = () => {
+                try {
+                    const v = wpVid, r = Math.min(1, 320 / Math.max(v.videoWidth, v.videoHeight, 1));
+                    const cv = document.createElement('canvas');
+                    cv.width = Math.max(1, Math.round(v.videoWidth * r)); cv.height = Math.max(1, Math.round(v.videoHeight * r));
+                    cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+                    resolve(cv.toDataURL('image/jpeg', 0.8));
+                } catch (e) { resolve(''); }
+            };
+            if (wpVid.readyState >= 2 && wpVid.videoWidth) return draw();
+            const t = setTimeout(() => resolve(''), 6000);
+            wpVid.addEventListener('loadeddata', () => { clearTimeout(t); draw(); }, { once: true });
+        });
+    }
     function videoPoster(blob) {
         return new Promise((resolve) => {
             const u = URL.createObjectURL(blob), v = document.createElement('video');
@@ -113,7 +130,7 @@
         if (url) { try { URL.revokeObjectURL(url); } catch (e) {} }
         curBlob = blob || null;
         curPoster = '';
-        if (isVideo(blob)) videoPoster(blob).then((p) => { if (curBlob === blob) { curPoster = p; syncUi(); } });
+        if (isVideo(blob)) posterFromWallpaperVideo(blob).then((p) => p || videoPoster(blob)).then((p) => { if (curBlob === blob) { curPoster = p; syncUi(); } });
         url = blob ? URL.createObjectURL(blob) : null;
         hasImg = !!blob;
         const l = ensureLayer();
@@ -326,6 +343,7 @@
         if (!ui) return;
         ui.root.classList.toggle('has-img', hasImg);
         ui.more.classList.toggle('open', hasImg);
+        ui.thumb.classList.toggle('is-video', hasImg && isVideo(curBlob));
         if (hasImg && url) { const th = isVideo(curBlob) ? curPoster : url; ui.thumb.style.backgroundImage = th ? `url("${th}")` : ''; }
         ui.sw.selected = accentOn();
         ui.slider.value = opacity(); ui.val.textContent = opacity() + '%';
@@ -356,7 +374,22 @@
         const isPhone = () => document.documentElement.classList.contains('m-ui') || !!window.IS_ANDROID_APP || /iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || '');
         const dlg = document.getElementById('wallpaper-dialog'), drop = document.getElementById('wallpaper-drop');
         const pick = () => { if (!isPhone() && dlg && typeof dlg.show === 'function') dlg.show(); else openPicker(); };
-        const apply = async (f) => { if (await setFromFile(f) && dlg && dlg.open) dlg.close(); };
+        const sheet = document.getElementById('wp-busy-sheet');
+        let sheetT = 0;
+        const busy = (on) => {
+            if (isPhone() || !dlg || !drop) {
+                if (!sheet) return;
+                clearTimeout(sheetT);
+                if (on) { sheet.classList.add('open'); requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add('show'))); }
+                else { sheet.classList.remove('show'); sheetT = setTimeout(() => sheet.classList.remove('open'), 520); }
+            } else drop.classList.toggle('busy', on);   // PC: khung chọn ảnh hiện vòng tải
+        };
+        const apply = async (f) => {
+            busy(true);
+            let ok = false;
+            try { ok = await setFromFile(f); } finally { busy(false); }
+            if (ok && dlg && dlg.open) dlg.close();
+        };
         if (dlg && drop) {
             drop.addEventListener('click', openPicker);   // nút Tải lên nằm trong khung nên dùng chung sự kiện này
             document.getElementById('wallpaper-dialog-cancel').addEventListener('click', () => dlg.close());
