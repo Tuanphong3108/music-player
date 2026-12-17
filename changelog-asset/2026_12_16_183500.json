@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Video nền: khi chưa tải xong thì ẩn khung video và hiện vòng tải ở nền, xong thì video hiện lại mượt.",
+      "icon": "movie"
+    },
+    {
       "content": "Hình nền: PC hiện vòng tải trong khung chọn ảnh, điện thoại hiện bảng \"Đang cập nhật hình nền\"; ảnh xem trước của video hiện khung đầu, tối đi và có biểu tượng video.",
       "icon": "wallpaper"
     },
@@ -71,6 +75,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Video wallpaper: while it is still loading the video is hidden and a loader shows in the background, then the video fades in.",
+      "icon": "movie"
+    },
     {
       "content": "Wallpaper: PC shows a spinner in the picker box, phones show an \"Updating wallpaper\" sheet; a video preview shows its first frame, dimmed, with a video icon.",
       "icon": "wallpaper"

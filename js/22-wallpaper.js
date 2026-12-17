@@ -71,6 +71,10 @@
         wpVid.setAttribute('muted', ''); wpVid.setAttribute('playsinline', ''); wpVid.setAttribute('disablepictureinpicture', ''); wpVid.disableRemotePlayback = true;
         wpVid.preload = 'auto';
         wpVid.style.display = 'none';
+        const vidReady = () => setVideoLoading(false);
+        wpVid.addEventListener('loadeddata', vidReady);
+        wpVid.addEventListener('canplay', vidReady);
+        wpVid.addEventListener('error', vidReady);
         layer.appendChild(wpVid);
         const amb = document.querySelector('.ambient-bg');
         if (amb && amb.parentNode) amb.parentNode.insertBefore(layer, amb.nextSibling); else document.body.insertBefore(layer, document.body.firstChild);
@@ -126,6 +130,20 @@
             v.src = u;
         });
     }
+    // Video nền chưa tải xong: ẩn khung video, hiện vòng tải ở nền; xong thì cho video hiện lại
+    let wpLoader = null;
+    function setVideoLoading(on) {
+        if (!wpLoader && on) {
+            wpLoader = document.createElement('div');
+            wpLoader.id = 'wp-video-loader';
+            wpLoader.setAttribute('aria-hidden', 'true');
+            wpLoader.appendChild(document.createElement('m3e-loader'));
+            const l = ensureLayer();
+            l.parentNode.insertBefore(wpLoader, l.nextSibling);
+        }
+        if (wpLoader) wpLoader.classList.toggle('show', !!on);
+        if (wpVid) wpVid.classList.toggle('wp-loading', !!on);
+    }
     function showBlob(blob) {
         if (url) { try { URL.revokeObjectURL(url); } catch (e) {} }
         curBlob = blob || null;
@@ -148,6 +166,7 @@
         }
         if (wpVid) {
             if (url && vid) {
+                setVideoLoading(true);
                 wpVid.src = url;
                 wpVid.style.display = 'block';
                 syncVideoPlay();
@@ -156,6 +175,7 @@
                 wpVid.removeAttribute('src');
                 try { wpVid.load(); } catch (e) {}
                 wpVid.style.display = 'none';
+                setVideoLoading(false);
             }
         }
         l.style.opacity = hasImg ? String(opacity() / 100) : '0';

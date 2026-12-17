@@ -5856,3 +5856,9 @@ html.e2e.m-ui #wp-busy-sheet .share-sheet-box { padding-bottom: calc(32px + var(
     font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; font-feature-settings: 'liga'; -webkit-font-feature-settings: 'liga';
     color: #fff; background: rgba(0,0,0,.45); text-shadow: 0 1px 6px rgba(0,0,0,.5); pointer-events: none;
 }
+/* Video nền: ẩn khung video đến khi tải xong, trong lúc đó hiện vòng tải ở nền */
+#custom-wallpaper video.wp-img { opacity: 1; transition: opacity .45s ease; }
+#custom-wallpaper video.wp-img.wp-loading { opacity: 0; }
+#wp-video-loader { position: fixed; inset: 0; z-index: -1; display: none; align-items: center; justify-content: center; pointer-events: none; }
+#wp-video-loader.show { display: flex; }
+#wp-video-loader m3e-loader { --md-circular-progress-size: 48px; }
