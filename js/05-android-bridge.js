@@ -607,6 +607,8 @@
                             const pane = document.querySelector('.st-pane.active');
                             if (pane) return mk(pane, 'detail', { peek: dlg, extra: [$id('st-m-list'), $id('st-m-bigtitle')].filter(Boolean) });
                         }
+                        // Settings dạng điện thoại: cả màn hình trượt ra theo hướng tay
+                        if (document.documentElement.classList.contains('st-mui')) return mk(dlg, 'slide', { isOpen });
                         return mk(dlg, 'center', { isOpen });
                     }
                     if (ov) return mk(ov.tagName === 'DIALOG' ? ov : (ov.firstElementChild || ov), 'page', { isOpen: () => ov.tagName === 'DIALOG' ? ov.open : ov.classList.contains('open') });
@@ -726,6 +728,9 @@
                             e0.style.opacity = (1 - 0.45 * k).toFixed(3);
                             if (cur.scrim) cur.scrim.style.opacity = (1 - 0.6 * k).toFixed(3);
                             break;
+                        case 'slide':   // cả màn hình dịch + thu nhỏ nhẹ theo hướng tay, góc bo dần
+                            e0.style.transform = 'translateX(' + (dir * k * 56).toFixed(1) + 'px) scale(' + (1 - 0.1 * k).toFixed(3) + ')'; e0.style.borderRadius = Math.round(k * 28) + 'px'; e0.style.opacity = (1 - 0.2 * k).toFixed(3);
+                            break;
                         case 'center':  // thu nhỏ về giữa, góc bo dần
                             e0.style.transform = 'scale(' + (1 - 0.14 * k).toFixed(3) + ')'; e0.style.borderRadius = Math.round(k * 32) + 'px'; e0.style.opacity = (1 - 0.25 * k).toFixed(3);
                             break;
@@ -789,6 +794,15 @@
                         timer = setTimeout(() => {
                             if (cur !== c) return;
                             if (c.isOpen && c.isOpen()) reset(true);          // back không đóng sheet này -> trả về
+                            else timer = setTimeout(() => { if (cur === c) restoreSilent(); }, 420);
+                        }, 140);
+                    } else if (c.kind === 'slide') {
+                        // Trượt hẳn ra khỏi màn hình theo hướng tay rồi mới đóng
+                        c.el.style.transition = 'transform .3s cubic-bezier(.3,0,.8,.15), opacity .3s ease, border-radius .3s';
+                        c.el.style.transform = 'translateX(' + (dir * 105) + '%)'; c.el.style.opacity = '0.6'; c.el.style.borderRadius = '28px';
+                        timer = setTimeout(() => {
+                            if (cur !== c) return;
+                            if (c.isOpen && c.isOpen()) reset(true);
                             else timer = setTimeout(() => { if (cur === c) restoreSilent(); }, 420);
                         }, 140);
                     } else if (c.kind === 'center' || (c.isOpen && c.kind !== 'detail')) {

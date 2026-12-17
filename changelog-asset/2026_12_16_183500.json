@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Settings, About và Changelog giờ trượt ra theo hướng tay khi vuốt Predictive Back (back thường thì trượt sang phải); Settings mở trượt từ phải vào.",
+      "icon": "arrow_back"
+    },
+    {
       "content": "Kéo xuống để làm mới: biểu tượng giữ nguyên hình soft burst và chỉ xoay theo độ cao kéo, thả ra mới chuyển sang vòng tải đổi hình như thường.",
       "icon": "refresh"
     },
@@ -79,6 +83,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Settings, About and Changelog now slide out in the direction of your swipe with Predictive Back (normal back slides right); Settings opens by sliding in from the right.",
+      "icon": "arrow_back"
+    },
     {
       "content": "Pull to refresh: the icon stays a soft burst and only rotates with the pull height; releasing switches to the normal morphing loader.",
       "icon": "refresh"

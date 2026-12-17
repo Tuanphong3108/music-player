@@ -5862,3 +5862,8 @@ html.e2e.m-ui #wp-busy-sheet .share-sheet-box { padding-bottom: calc(32px + var(
 #wp-video-loader { position: fixed; inset: 0; z-index: -1; display: none; align-items: center; justify-content: center; pointer-events: none; }
 #wp-video-loader.show { display: flex; }
 #wp-video-loader m3e-loader { --md-circular-progress-size: 48px; }
+
+/* Settings dạng điện thoại: mở trượt từ phải vào, đóng (back thường) trượt sang phải. Vuốt Predictive Back thì trượt theo hướng tay (js/05) */
+html.st-mui:not(.reduce-motion) #settings-overlay .cl-dialog { transform: translateX(100%); opacity: 1; transition: transform .4s var(--mp-spring-page, cubic-bezier(.2,.9,.25,1)), opacity .2s linear; }
+html.st-mui:not(.reduce-motion) #settings-overlay.open .cl-dialog { transform: none; }
+html.st-mui:not(.reduce-motion) #settings-overlay:not(.open) { transition: opacity .1s linear .3s, visibility 0s linear .42s; }

@@ -1469,13 +1469,35 @@
         }
         // Back thông minh: đang ở trong một mục của Changelog/About -> thoát mục đó; đang ở What's New/More apps -> về About;
         // còn lại trả false để lớp ngoài quay về danh sách Settings hoặc đóng Settings
+        // Trang con About / Changelog quay lại: nội dung hiện tại trượt ra theo hướng tay (back thường: sang phải), rồi trang trước trượt vào từ phía ngược lại
+        let clAnimating = false;
+        function clBackAnimated(fn) {
+            const wrap = document.querySelector('.st-pane-about .cl-iframe-wrap');
+            const reduce = document.documentElement.classList.contains('reduce-motion');
+            const from = (window.__pbRelease && wrap) ? window.__pbRelease(wrap) : null;
+            if (reduce || !wrap || !wrap.animate) { fn(); return; }
+            if (clAnimating) return;
+            clAnimating = true;
+            const d = (from && from.dir) || 1;
+            const out = wrap.animate([
+                { transform: (from && from.transform && from.transform !== 'none') ? from.transform : 'none', opacity: from ? from.opacity : 1 },
+                { transform: 'translateX(' + d * 60 + '%)', opacity: 0 }
+            ], { duration: 200, easing: 'cubic-bezier(.3,0,.8,.15)', fill: 'forwards' });
+            out.onfinish = () => {
+                fn();
+                wrap.animate([{ transform: 'translateX(' + (-d * 30) + '%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.2,.9,.25,1)' });
+                try { out.cancel(); } catch (e) {}
+                clAnimating = false;
+            };
+            out.oncancel = () => { clAnimating = false; };
+        }
         function clSmartBack() {
             if (!settingsOverlay.classList.contains('open') || currentSettingsTab !== 'about') return false;
             if (clEmbedDetail) {
-                try { clIframe.contentWindow.postMessage({ embedBack: true }, '*'); } catch (e) { clSetEmbedDetail(false); }
+                clBackAnimated(() => { try { clIframe.contentWindow.postMessage({ embedBack: true }, '*'); } catch (e) { clSetEmbedDetail(false); } });
                 return true;
             }
-            if (clPage !== 'about') { clNavigateTo('about'); return true; }
+            if (clPage !== 'about') { clBackAnimated(() => clNavigateTo('about')); return true; }
             return false;
         }
         window.__clSmartBack = clSmartBack;
@@ -1755,8 +1777,8 @@
                 dlg.classList.add('pb-peek');
                 const a = pane.animate([
                     { transform: (from && from.transform !== 'none') ? from.transform : 'none', opacity: from ? from.opacity : 1, borderRadius: from ? from.borderRadius : '0px' },
-                    { transform: 'translateX(36px) scale(.92)', opacity: 0, borderRadius: '28px' }
-                ], { duration: 240, easing: 'cubic-bezier(.3,0,.8,.15)', fill: 'forwards' });
+                    { transform: 'translateX(' + ((from && from.dir) || 1) * 100 + '%) scale(.92)', opacity: 0, borderRadius: '28px' }   // trượt ra theo hướng tay (back thường: sang phải)
+                ], { duration: 260, easing: 'cubic-bezier(.3,0,.8,.15)', fill: 'forwards' });
                 extra.forEach(x => x.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.25,1)' }));
                 const done = () => {
                     leaving = false;
