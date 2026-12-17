@@ -263,10 +263,23 @@
             };
             doc.__ctxMenuApi = { open, close, isOpen: () => menu.classList.contains('open') };
 
+            const isAndroidCtx = () => !!(
+                win.IS_ANDROID_APP
+                || window.IS_ANDROID_APP
+                || /[?&]android=true/.test((win.location && win.location.search) || '')
+                || /[?&]android=true/.test((window.location && window.location.search) || '')
+                || doc.documentElement.classList.contains('is-android-app')
+                || doc.documentElement.classList.contains('m-ui')
+                || document.documentElement.classList.contains('is-android-app')
+                || document.documentElement.classList.contains('m-ui')
+                || /Android/i.test((win.navigator && win.navigator.userAgent) || '')
+            );
             let lastTouchStartAt = 0;
             doc.addEventListener('touchstart', () => { lastTouchStartAt = performance.now(); }, { passive: true, capture: true });
             doc.addEventListener('touchmove', () => { if (lastTouchStartAt) lastTouchStartAt = 0; }, { passive: true, capture: true });
             doc.addEventListener('contextmenu', (e) => {
+                // Trên Android: dùng menu hệ thống khi chọn chữ hoặc nhấn giữ trong ô nhập, không chặn hay hiện context menu tuỳ chỉnh
+                if (isAndroidCtx()) { close(); return; }
                 const el = findEditable(e);
                 if (el) { close(); return; }
                 // Khi máy/WebView hơi khựng lag, chạm nhanh trên màn hình cảm ứng dễ bị trình duyệt hiểu nhầm thành nhấn giữ -> mở menu chuột phải
