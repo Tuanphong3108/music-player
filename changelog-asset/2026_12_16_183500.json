@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Sửa lỗi tab Album không tự cập nhật giao diện khi kéo xuống làm mới, quét lại thư viện hoặc sau khi đọc xong metadata ở nền.",
+      "icon": "album"
+    },
+    {
       "content": "Sửa lỗi xóa bài cuối cùng khỏi hàng đợi làm toàn bộ màn hình hiện \"Chưa có gì để phát\" dù thư viện vẫn còn bài; tự ẩn mini player và thu gọn trình phát khi hàng đợi trống.",
       "icon": "playlist_remove"
     },
@@ -91,6 +95,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed the Albums tab not refreshing its UI when pulling down to refresh, rescanning the library, or after background metadata updates finish.",
+      "icon": "album"
+    },
     {
       "content": "Fixed removing the last song from the queue showing \"Nothing to play yet\" across the whole app even when the library still has songs; automatically hides the mini player and collapses the empty player.",
       "icon": "playlist_remove"
