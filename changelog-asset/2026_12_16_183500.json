@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Trên Android: bỏ context menu tuỳ chỉnh khi nhấn giữ/chọn chữ để dùng menu hệ thống mặc định (bao gồm cả khi chọn hoặc nhấn giữ trong ô nhập liệu).",
+      "icon": "content_copy"
+    },
+    {
       "content": "Sửa lỗi tab Album không tự cập nhật giao diện khi kéo xuống làm mới, quét lại thư viện hoặc sau khi đọc xong metadata ở nền.",
       "icon": "album"
     },
@@ -95,6 +99,10 @@
     }
   ],
   "en": [
+    {
+      "content": "On Android: disabled the custom context menu so selecting text or long-pressing inside text boxes uses the native system menu.",
+      "icon": "content_copy"
+    },
     {
       "content": "Fixed the Albums tab not refreshing its UI when pulling down to refresh, rescanning the library, or after background metadata updates finish.",
       "icon": "album"
