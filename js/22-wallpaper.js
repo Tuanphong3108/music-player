@@ -8,7 +8,7 @@
 (function () {
     'use strict';
     const K_OP = 'settings_wallpaper_opacity', K_BL = 'settings_wallpaper_blur', K_ACC = 'settings_wallpaper_accent', K_HAS = 'settings_wallpaper_has', K_HEX = 'settings_wallpaper_hex';
-    const DB = 'mp_wallpaper', STORE = 'kv', KEY = 'img', MAX_SIDE = 1920, MAX_VIDEO_BYTES = 200 * 1024 * 1024;
+    const DB = 'mp_wallpaper', STORE = 'kv', KEY = 'img', MAX_SIDE = 1920, MAX_VIDEO_BYTES = 200 * 1024 * 1024, MAX_VIDEO_SEC = 60;
     const isVideo = (b) => !!b && /^video\//.test(b.type || '');
     const ls = {
         get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -222,14 +222,19 @@
     // ---- xử lý ảnh tải lên ----
     async function toBlob(file) {
         if (/^video\//.test(file.type || '')) {
-            if (file.size > MAX_VIDEO_BYTES) throw new Error('big');
+            if (file.size > MAX_VIDEO_BYTES) { const e = new Error('big'); e.size = file.size; throw e; }
             const blob = new Blob([file], { type: file.type });
             await new Promise((resolve, reject) => {
                 const u = URL.createObjectURL(blob), v = document.createElement('video');
                 const t = setTimeout(() => { URL.revokeObjectURL(u); reject(new Error('timeout')); }, 10000);
                 v.preload = 'metadata'; v.muted = true;
-                v.onloadedmetadata = () => { clearTimeout(t); URL.revokeObjectURL(u); (v.videoWidth > 0 && v.videoHeight > 0) ? resolve() : reject(new Error('novideo')); };
-                v.onerror = () => { clearTimeout(t); URL.revokeObjectURL(u); reject(new Error('decode')); };
+                v.onloadedmetadata = () => {
+                    clearTimeout(t); URL.revokeObjectURL(u);
+                    if (!(v.videoWidth > 0 && v.videoHeight > 0)) return reject(new Error('novideo'));
+                    if (isFinite(v.duration) && v.duration > MAX_VIDEO_SEC + 0.5) { const e = new Error('long'); e.dur = v.duration; return reject(e); }
+                    resolve();
+                };
+                v.onerror = () => { clearTimeout(t); URL.revokeObjectURL(u); reject(new Error('vdecode')); };
                 v.src = u;
             });
             return blob;
@@ -261,10 +266,11 @@
             img.src = u;
         });
     }
-    const toast = (m, icon) => { try { if (typeof showToast === 'function') showToast(m, icon || 'check_circle', 2500); } catch (e) {} };
+    const toast = (m, icon) => { try { if (typeof showToast === 'function') showToast(m, icon || 'check_circle', icon === 'error' ? 4500 : 2500); } catch (e) {} };
 
     async function setFromFile(file) {
-        if (!file || !/^(image|video)\//.test(file.type || 'image/')) { toast(tr('settings.wallpaper_bad', 'Không đọc được hình ảnh này.'), 'error'); return false; }
+        if (!file) return false;
+        if (!/^(image|video)\//.test(file.type || 'image/')) { toast(tr('settings.wallpaper_notmedia', 'Tệp này không phải ảnh hoặc video.'), 'error'); return false; }
         try {
             const blob = await toBlob(file);
             await saveBlob(blob);
@@ -274,8 +280,14 @@
             toast(tr('settings.wallpaper_done', 'Đã đặt hình nền.'));
             return true;
         } catch (e) {
-            const big = e && e.message === 'big';
-            toast(big ? tr('settings.wallpaper_video_big', 'Video quá nặng (tối đa 200 MB).') : tr('settings.wallpaper_bad', 'Không đọc được hình ảnh này.'), 'error'); return false;
+            const m = e && e.message;
+            let msg;
+            if (m === 'big') msg = tr('settings.wallpaper_video_big', 'Video nặng {size} MB, tối đa 200 MB.').replace('{size}', (e.size / 1048576).toFixed(0));
+            else if (m === 'long') msg = tr('settings.wallpaper_video_long', 'Video dài {dur} giây, tối đa 60 giây (1 phút).').replace('{dur}', Math.round(e.dur));
+            else if (m === 'vdecode' || m === 'novideo' || m === 'timeout') msg = tr('settings.wallpaper_video_bad', 'Không đọc được video này (định dạng hoặc codec không được hỗ trợ).');
+            else msg = tr('settings.wallpaper_bad', 'Không đọc được hình ảnh này.');
+            toast(msg, 'error');
+            return false;
         }
     }
     async function clearWallpaper() {
