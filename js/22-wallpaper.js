@@ -8,7 +8,7 @@
 (function () {
     'use strict';
     const K_OP = 'settings_wallpaper_opacity', K_BL = 'settings_wallpaper_blur', K_ACC = 'settings_wallpaper_accent', K_HAS = 'settings_wallpaper_has', K_HEX = 'settings_wallpaper_hex';
-    const DB = 'mp_wallpaper', STORE = 'kv', KEY = 'img', MAX_SIDE = 1920, MAX_VIDEO_BYTES = 200 * 1024 * 1024, MAX_VIDEO_SEC = 60;
+    const DB = 'mp_wallpaper', STORE = 'kv', KEY = 'img', MAX_SIDE = 1920, MAX_VIDEO_BYTES = 200 * 1024 * 1024, MAX_VIDEO_SEC = 600;
     const isVideo = (b) => !!b && /^video\//.test(b.type || '');
     const ls = {
         get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },

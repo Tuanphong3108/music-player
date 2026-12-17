@@ -2,7 +2,7 @@
   "date": "2026-12-16",
   "vi": [
     {
-      "content": "Cho phép đặt video làm hình nền (dưới 1 phút, tối đa 200 MB, báo lý do khi tệp không hợp lệ): phát lặp, tắt tiếng, tự dừng khi ẩn app hoặc bật giảm chuyển động. Video không nằm trong bản sao lưu.",
+      "content": "Cho phép đặt video làm hình nền (dưới 10 phút, tối đa 200 MB, báo lý do khi tệp không hợp lệ): phát lặp, tắt tiếng, tự dừng khi ẩn app hoặc bật giảm chuyển động. Video không nằm trong bản sao lưu.",
       "icon": "movie"
     },
     {
@@ -68,7 +68,7 @@
   ],
   "en": [
     {
-      "content": "You can now set a video as the wallpaper (under 1 minute, 200 MB max, with a reason shown for invalid files): looped, muted, paused when the app is hidden or reduced motion is on. Videos are not included in backups.",
+      "content": "You can now set a video as the wallpaper (under 10 minutes, 200 MB max, with a reason shown for invalid files): looped, muted, paused when the app is hidden or reduced motion is on. Videos are not included in backups.",
       "icon": "movie"
     },
     {
