@@ -1,8 +1,4 @@
-- **Predictive Back hiện xem trước cả trên ROM không gửi tiến trình vuốt**: nếu hệ thống chỉ báo bắt đầu/hoàn tất mà không gửi tiến trình, trang tự chạy hiệu ứng xem trước cố định (thu nhỏ lớp trên cùng), thả tay thì đóng, huỷ thì trả lại.
-- **Sửa Predictive Back không hiện xem trước ở mọi menu**: đăng ký callback quay lại với mức ưu tiên cao nhất (`PRIORITY_OVERLAY`) để WebView không giành mất cử chỉ vuốt.
-- **Đồng bộ 2 chiều với Google Cast**: gửi cả hàng đợi phát sang Cast (hỗ trợ lặp lại, tắt tiếng, chuyển bài), đồng bộ ngược vị trí tua và trạng thái phát/tạm dừng từ thiết bị Cast (Google Home, TV) về app mà không bị lặp.
-- **Điều khiển âm lượng Google Cast**: khi đang Cast, thanh âm lượng trong app và phím tăng/giảm âm lượng vật lý điều chỉnh trực tiếp âm lượng thiết bị Cast (mỗi lần bấm phím cứng tăng/giảm 1 nấc).
-- **Tự tìm & phản hồi kết nối Bluetooth âm thanh**: cấp quyền quét Bluetooth (`BLUETOOTH_SCAN`) để tự tìm thiết bị Bluetooth hỗ trợ âm thanh; khi kết nối hiện biểu tượng đang tải biến đổi hình dạng, nếu lỗi hoặc hết thời gian sẽ nháy đỏ, đổi sang icon `×` kèm lý do lỗi và tự trở lại bình thường sau 7 giây.
-- **Predictive Back trên Android**: hỗ trợ xem trước cử chỉ quay lại cho mọi menu, FAB menu, popup, bảng Chia sẻ, Recap và Lyric Card.
-- **Mở tìm kiếm Google trực tiếp từ app Android**: thêm `AndroidBridge.openGoogleSearch` và `<queries>` cho Google App / Chrome để nút "Tìm hiểu thêm với Google" ở màn lỗi phát mở thẳng tìm kiếm mã lỗi.
-- **Sửa lỗi Đặt làm nhạc chuông / báo thức / thông báo**: khắc phục lỗi MediaStore `IS_PENDING`, hoàn tác khi ghi lỗi, nhận diện đúng tệp không phải MP3 và xử lý ID3v2.4 footer trên cả `MainActivity` và `QuickPlayActivity`.
+# Phiên bản mới
+
+- **Video làm hình nền**: chọn video trong Cài đặt > Hình nền (tối đa 200 MB). Video phát lặp, tắt tiếng, tự dừng khi ẩn app hoặc khi bật giảm chuyển động, và không nằm trong bản sao lưu.
+- Trình chọn tệp trên Android giờ cho chọn cả ảnh lẫn video khi đặt hình nền.

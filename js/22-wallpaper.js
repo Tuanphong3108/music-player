@@ -8,7 +8,8 @@
 (function () {
     'use strict';
     const K_OP = 'settings_wallpaper_opacity', K_BL = 'settings_wallpaper_blur', K_ACC = 'settings_wallpaper_accent', K_HAS = 'settings_wallpaper_has', K_HEX = 'settings_wallpaper_hex';
-    const DB = 'mp_wallpaper', STORE = 'kv', KEY = 'img', MAX_SIDE = 1920;
+    const DB = 'mp_wallpaper', STORE = 'kv', KEY = 'img', MAX_SIDE = 1920, MAX_VIDEO_BYTES = 200 * 1024 * 1024;
+    const isVideo = (b) => !!b && /^video\//.test(b.type || '');
     const ls = {
         get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
         set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -39,12 +40,12 @@
 
     // Dùng cho sao lưu/khôi phục .mepl: lấy / đặt nguyên tệp ảnh nền đã lưu (không xử lý lại)
     window.__wallpaperIO = {
-        get: async () => { try { return ls.get(K_HAS) === '1' ? (await loadBlob()) || null : null; } catch (e) { return null; } },
+        get: async () => { try { if (ls.get(K_HAS) !== '1') return null; const b = (await loadBlob()) || null; return isVideo(b) ? null : b; } catch (e) { return null; } },   // video quá nặng nên không đưa vào bản sao lưu
         set: async (blob) => { await saveBlob(blob); ls.set(K_HAS, '1'); ls.del(K_HEX); }
     };
 
     // ---- lớp hình nền ----
-    let layer = null, wpImg = null, url = null, curBlob = null, hasImg = false;
+    let layer = null, wpImg = null, wpVid = null, url = null, curBlob = null, curPoster = '', hasImg = false;
     const opacity = () => { const v = parseInt(ls.get(K_OP), 10); return isNaN(v) ? 60 : Math.min(100, Math.max(0, v)); };
     const blur = () => { const v = parseInt(ls.get(K_BL), 10); return isNaN(v) ? 0 : Math.min(100, Math.max(0, v)); };
     function applyBlur(p) {
@@ -64,25 +65,80 @@
         wpImg.alt = '';
         wpImg.decoding = 'async';
         layer.appendChild(wpImg);
+        wpVid = document.createElement('video');
+        wpVid.className = 'wp-img';
+        wpVid.muted = true; wpVid.defaultMuted = true; wpVid.loop = true; wpVid.autoplay = true; wpVid.playsInline = true;
+        wpVid.setAttribute('muted', ''); wpVid.setAttribute('playsinline', ''); wpVid.setAttribute('disablepictureinpicture', ''); wpVid.disableRemotePlayback = true;
+        wpVid.preload = 'auto';
+        wpVid.style.display = 'none';
+        layer.appendChild(wpVid);
         const amb = document.querySelector('.ambient-bg');
         if (amb && amb.parentNode) amb.parentNode.insertBefore(layer, amb.nextSibling); else document.body.insertBefore(layer, document.body.firstChild);
         return layer;
     }
+    // Video nền: chỉ chạy khi app đang hiện và người dùng không bật "giảm chuyển động" (khi đó giữ khung hình đầu); dừng khi ẩn app để tiết kiệm pin
+    function syncVideoPlay() {
+        if (!wpVid || !wpVid.src) return;
+        const stop = document.hidden || document.documentElement.classList.contains('reduce-motion');
+        try {
+            if (stop) wpVid.pause();
+            else { const p = wpVid.play(); if (p && p.catch) p.catch(() => {}); }
+        } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', syncVideoPlay);
+    new MutationObserver(syncVideoPlay).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    // Khung hình đại diện của video (ảnh xem trước trong Cài đặt + trích màu chủ đạo)
+    function videoPoster(blob) {
+        return new Promise((resolve) => {
+            const u = URL.createObjectURL(blob), v = document.createElement('video');
+            let done = false;
+            const fin = (r) => { if (done) return; done = true; try { URL.revokeObjectURL(u); } catch (e) {} v.removeAttribute('src'); resolve(r || ''); };
+            v.muted = true; v.playsInline = true; v.preload = 'auto';
+            v.onloadeddata = () => { try { v.currentTime = Math.min(0.5, (v.duration || 1) / 4); } catch (e) { fin(''); } };
+            v.onseeked = () => {
+                try {
+                    const r = Math.min(1, 320 / Math.max(v.videoWidth, v.videoHeight, 1));
+                    const cv = document.createElement('canvas');
+                    cv.width = Math.max(1, Math.round(v.videoWidth * r)); cv.height = Math.max(1, Math.round(v.videoHeight * r));
+                    cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+                    fin(cv.toDataURL('image/jpeg', 0.8));
+                } catch (e) { fin(''); }
+            };
+            v.onerror = () => fin('');
+            setTimeout(() => fin(''), 8000);
+            v.src = u;
+        });
+    }
     function showBlob(blob) {
         if (url) { try { URL.revokeObjectURL(url); } catch (e) {} }
         curBlob = blob || null;
+        curPoster = '';
+        if (isVideo(blob)) videoPoster(blob).then((p) => { if (curBlob === blob) { curPoster = p; syncUi(); } });
         url = blob ? URL.createObjectURL(blob) : null;
         hasImg = !!blob;
         const l = ensureLayer();
         l.style.backgroundImage = '';
         l.dataset.wpSrc = url || '';
+        const vid = isVideo(blob);
         if (wpImg) {
-            if (url) {
+            if (url && !vid) {
                 wpImg.src = url;
                 wpImg.style.display = 'block';
             } else {
                 wpImg.removeAttribute('src');
                 wpImg.style.display = 'none';
+            }
+        }
+        if (wpVid) {
+            if (url && vid) {
+                wpVid.src = url;
+                wpVid.style.display = 'block';
+                syncVideoPlay();
+            } else {
+                try { wpVid.pause(); } catch (e) {}
+                wpVid.removeAttribute('src');
+                try { wpVid.load(); } catch (e) {}
+                wpVid.style.display = 'none';
             }
         }
         l.style.opacity = hasImg ? String(opacity() / 100) : '0';
@@ -125,6 +181,7 @@
     }
     // Với ảnh động (GIF / WebP động / APNG): chỉ giải mã frame đầu tiên (index 0) để trích màu chủ đạo
     async function getColorSourceForBlob(blob, fallbackUrl) {
+        if (isVideo(blob)) { const p = curPoster || await videoPoster(blob); return { src: p || fallbackUrl, revoke: null }; }
         const animMime = await getAnimatedMime(blob);
         if (!blob || !animMime) return { src: fallbackUrl, revoke: null };
         if (typeof window.ImageDecoder === 'function') {
@@ -164,6 +221,19 @@
 
     // ---- xử lý ảnh tải lên ----
     async function toBlob(file) {
+        if (/^video\//.test(file.type || '')) {
+            if (file.size > MAX_VIDEO_BYTES) throw new Error('big');
+            const blob = new Blob([file], { type: file.type });
+            await new Promise((resolve, reject) => {
+                const u = URL.createObjectURL(blob), v = document.createElement('video');
+                const t = setTimeout(() => { URL.revokeObjectURL(u); reject(new Error('timeout')); }, 10000);
+                v.preload = 'metadata'; v.muted = true;
+                v.onloadedmetadata = () => { clearTimeout(t); URL.revokeObjectURL(u); (v.videoWidth > 0 && v.videoHeight > 0) ? resolve() : reject(new Error('novideo')); };
+                v.onerror = () => { clearTimeout(t); URL.revokeObjectURL(u); reject(new Error('decode')); };
+                v.src = u;
+            });
+            return blob;
+        }
         const animMime = await getAnimatedMime(file);
         if (animMime) {
             const buf = await file.arrayBuffer();
@@ -194,7 +264,7 @@
     const toast = (m, icon) => { try { if (typeof showToast === 'function') showToast(m, icon || 'check_circle', 2500); } catch (e) {} };
 
     async function setFromFile(file) {
-        if (!file || !/^image\//.test(file.type || 'image/')) { toast(tr('settings.wallpaper_bad', 'Không đọc được hình ảnh này.'), 'error'); return false; }
+        if (!file || !/^(image|video)\//.test(file.type || 'image/')) { toast(tr('settings.wallpaper_bad', 'Không đọc được hình ảnh này.'), 'error'); return false; }
         try {
             const blob = await toBlob(file);
             await saveBlob(blob);
@@ -203,7 +273,10 @@
             await updateSeed();
             toast(tr('settings.wallpaper_done', 'Đã đặt hình nền.'));
             return true;
-        } catch (e) { toast(tr('settings.wallpaper_bad', 'Không đọc được hình ảnh này.'), 'error'); return false; }
+        } catch (e) {
+            const big = e && e.message === 'big';
+            toast(big ? tr('settings.wallpaper_video_big', 'Video quá nặng (tối đa 200 MB).') : tr('settings.wallpaper_bad', 'Không đọc được hình ảnh này.'), 'error'); return false;
+        }
     }
     async function clearWallpaper() {
         try { await delBlob(); } catch (e) {}
@@ -241,7 +314,7 @@
         if (!ui) return;
         ui.root.classList.toggle('has-img', hasImg);
         ui.more.classList.toggle('open', hasImg);
-        if (hasImg && url) ui.thumb.style.backgroundImage = `url("${url}")`;
+        if (hasImg && url) { const th = isVideo(curBlob) ? curPoster : url; ui.thumb.style.backgroundImage = th ? `url("${th}")` : ''; }
         ui.sw.selected = accentOn();
         ui.slider.value = opacity(); ui.val.textContent = opacity() + '%';
         ui.bslider.value = blur(); ui.bval.textContent = blur() + '%';

@@ -607,7 +607,7 @@ public class MainActivity extends Activity {
                 if (filePathCb != null) filePathCb.onReceiveValue(null);
                 filePathCb = cb;
                 String[] accept = (p != null) ? p.getAcceptTypes() : null;
-                boolean wantsImage = false;
+                boolean wantsImage = false, wantsVideo = false;
                 boolean wantsPlaylist = false;
                 boolean wantsFont = false;
                 boolean wantsJson = false;
@@ -615,7 +615,8 @@ public class MainActivity extends Activity {
                     for (String a : accept) {
                         if (a == null) continue;
                         String low = a.toLowerCase();
-                        if (low.contains("image/") || low.endsWith(".png") || low.endsWith(".jpg") || low.endsWith(".jpeg") || low.endsWith(".webp")) {
+                        if (low.contains("video/")) wantsVideo = true;
+                        if (low.contains("image/") || low.contains("video/") || low.endsWith(".png") || low.endsWith(".jpg") || low.endsWith(".jpeg") || low.endsWith(".webp")) {
                             wantsImage = true;
                         } else if (low.contains("mpegurl") || low.endsWith(".m3u") || low.endsWith(".m3u8")) {
                             wantsPlaylist = true;
@@ -631,7 +632,12 @@ public class MainActivity extends Activity {
                     try {
                         Intent imgIntent = new Intent(Intent.ACTION_GET_CONTENT);
                         imgIntent.addCategory(Intent.CATEGORY_OPENABLE);
-                        imgIntent.setType("image/*");
+                        if (wantsVideo) {
+                            imgIntent.setType("*/*");
+                            imgIntent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
+                        } else {
+                            imgIntent.setType("image/*");
+                        }
                         if (allowMultiple) imgIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                         startActivityForResult(Intent.createChooser(imgIntent, null), 42);
                         pickerState("waiting");

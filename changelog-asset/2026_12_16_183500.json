@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Cho phép đặt video làm hình nền (tối đa 200 MB): phát lặp, tắt tiếng, tự dừng khi ẩn app hoặc bật giảm chuyển động. Video không nằm trong bản sao lưu.",
+      "icon": "movie"
+    },
+    {
       "content": "Sửa nút định vị bài đang phát trong hàng đợi bị lệch nhiều khi bài ở xa.",
       "icon": "my_location"
     },
@@ -63,6 +67,10 @@
     }
   ],
   "en": [
+    {
+      "content": "You can now set a video as the wallpaper (200 MB max): looped, muted, paused when the app is hidden or reduced motion is on. Videos are not included in backups.",
+      "icon": "movie"
+    },
     {
       "content": "Fixed the locate-current-track button in the queue landing far off when the track is far away.",
       "icon": "my_location"
