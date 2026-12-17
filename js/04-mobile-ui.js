@@ -883,6 +883,12 @@
                     }
                 }
                 if (playingGone) currentIndex = -1;
+                if (!playlist.length) {
+                    document.body.classList.remove('m-mini-visible');
+                    if (Array.isArray(window.__mobileLibrary) && window.__mobileLibrary.length > 0) {
+                        document.body.classList.remove('m-player-expanded');
+                    }
+                }
                 if (typeof shuffleInitialized !== 'undefined' && shuffleInitialized && typeof generateShuffleOrder === 'function') generateShuffleOrder();
                 try { updatePlaylistUI(); } catch (e) {}
                 try { syncMobileMiniPlayer(); } catch (e) {}
