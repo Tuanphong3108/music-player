@@ -52,7 +52,7 @@
         document.documentElement.classList.toggle('wp-blur', p > 0);   // Queue đổi kiểu theo việc hình nền có nhòe hay không
         if (!layer) return;
         layer.style.filter = p > 0 ? `blur(${(p * 0.4).toFixed(1)}px)` : '';
-        layer.style.transform = p > 0 ? `scale(${(1 + p * 0.0015).toFixed(3)})` : '';   // phóng nhẹ để viền không bị lộ
+        layer.style.transform = p > 0 ? `scale(${(1 + p * 0.0015).toFixed(3)}) translateZ(0)` : (hasImg ? 'translateZ(0)' : '');   // phóng nhẹ để viền không bị lộ + tách layer GPU cho mượt
     }
     const accentOn = () => ls.get(K_ACC) === 'true';
     function ensureLayer() {
@@ -144,11 +144,51 @@
         if (wpLoader) wpLoader.classList.toggle('show', !!on);
         if (wpVid) wpVid.classList.toggle('wp-loading', !!on);
     }
+    // Trích 1 khung hình tĩnh (tối đa 160px) cho ô xem trước của ảnh động để không phải decode/chạy song song 2 bản trong Cài đặt
+    async function animatedPoster(blob) {
+        const animMime = await getAnimatedMime(blob);
+        if (!animMime) return '';
+        if (typeof window.ImageDecoder === 'function') {
+            let dec = null;
+            try {
+                dec = new window.ImageDecoder({ data: await blob.arrayBuffer(), type: animMime });
+                const res = await dec.decode({ frameIndex: 0 });
+                const f = res && res.image;
+                if (f) {
+                    const r = Math.min(1, 160 / Math.max(f.displayWidth || f.codedWidth || 1, f.displayHeight || f.codedHeight || 1));
+                    const cv = document.createElement('canvas');
+                    cv.width = Math.max(1, Math.round((f.displayWidth || f.codedWidth || 1) * r));
+                    cv.height = Math.max(1, Math.round((f.displayHeight || f.codedHeight || 1) * r));
+                    cv.getContext('2d').drawImage(f, 0, 0, cv.width, cv.height);
+                    try { f.close(); } catch (e) {}
+                    return cv.toDataURL('image/jpeg', 0.8);
+                }
+            } catch (e) {}
+            finally { try { if (dec && typeof dec.close === 'function') dec.close(); } catch (e) {} }
+        }
+        return new Promise((resolve) => {
+            const u = URL.createObjectURL(blob), img = new Image();
+            img.onload = () => {
+                try {
+                    const r = Math.min(1, 160 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+                    const cv = document.createElement('canvas');
+                    cv.width = Math.max(1, Math.round((img.naturalWidth || 1) * r));
+                    cv.height = Math.max(1, Math.round((img.naturalHeight || 1) * r));
+                    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+                    URL.revokeObjectURL(u);
+                    resolve(cv.toDataURL('image/jpeg', 0.8));
+                } catch (e) { URL.revokeObjectURL(u); resolve(''); }
+            };
+            img.onerror = () => { URL.revokeObjectURL(u); resolve(''); };
+            img.src = u;
+        });
+    }
     function showBlob(blob) {
         if (url) { try { URL.revokeObjectURL(url); } catch (e) {} }
         curBlob = blob || null;
         curPoster = '';
         if (isVideo(blob)) posterFromWallpaperVideo(blob).then((p) => p || videoPoster(blob)).then((p) => { if (curBlob === blob) { curPoster = p; syncUi(); } });
+        else if (blob) animatedPoster(blob).then((p) => { if (curBlob === blob && p) { curPoster = p; syncUi(); } });
         url = blob ? URL.createObjectURL(blob) : null;
         hasImg = !!blob;
         const l = ensureLayer();
@@ -364,7 +404,7 @@
         ui.root.classList.toggle('has-img', hasImg);
         ui.more.classList.toggle('open', hasImg);
         ui.thumb.classList.toggle('is-video', hasImg && isVideo(curBlob));
-        if (hasImg && url) { const th = isVideo(curBlob) ? curPoster : url; ui.thumb.style.backgroundImage = th ? `url("${th}")` : ''; }
+        if (hasImg && url) { const th = (isVideo(curBlob) || curPoster) ? curPoster : url; ui.thumb.style.backgroundImage = th ? `url("${th}")` : ''; }
         ui.sw.selected = accentOn();
         ui.slider.value = opacity(); ui.val.textContent = opacity() + '%';
         ui.bslider.value = blur(); ui.bval.textContent = blur() + '%';
