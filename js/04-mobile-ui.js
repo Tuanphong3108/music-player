@@ -1258,8 +1258,9 @@
                     ind.style.opacity = String(Math.min(1, prog * 1.25));
                     ind.style.transform = `translate(-50%, ${(y - 44).toFixed(1)}px) scale(${sc.toFixed(3)})`;
                     if (!refreshing && ico) {
-                        ico.style.transform = `rotate(${Math.round(prog * 270)}deg)`;
-                        ptrShape(Math.min(1, y / (THRESHOLD * 1.5)));
+                        // Đang kéo: giữ nguyên hình soft burst, chỉ xoay theo độ cao kéo; thả ra mới chuyển sang vòng tải bình thường (đổi hình liên tục)
+                        ico.style.transform = `rotate(${Math.round((y / THRESHOLD) * 270)}deg)`;
+                        ptrShape(0);
                     }
                 };
 

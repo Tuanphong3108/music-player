@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Kéo xuống để làm mới: biểu tượng giữ nguyên hình soft burst và chỉ xoay theo độ cao kéo, thả ra mới chuyển sang vòng tải đổi hình như thường.",
+      "icon": "refresh"
+    },
+    {
       "content": "Video nền: khi chưa tải xong thì ẩn khung video và hiện vòng tải ở nền, xong thì video hiện lại mượt.",
       "icon": "movie"
     },
@@ -75,6 +79,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Pull to refresh: the icon stays a soft burst and only rotates with the pull height; releasing switches to the normal morphing loader.",
+      "icon": "refresh"
+    },
     {
       "content": "Video wallpaper: while it is still loading the video is hidden and a loader shows in the background, then the video fades in.",
       "icon": "movie"
