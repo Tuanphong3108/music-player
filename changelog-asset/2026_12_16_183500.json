@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Sửa lỗi xóa bài cuối cùng khỏi hàng đợi làm toàn bộ màn hình hiện \"Chưa có gì để phát\" dù thư viện vẫn còn bài; tự ẩn mini player và thu gọn trình phát khi hàng đợi trống.",
+      "icon": "playlist_remove"
+    },
+    {
       "content": "Tối ưu hình nền GIF/WebP động cho mượt hơn trên Android: ô xem trước trong Cài đặt dùng ảnh tĩnh thu nhỏ thay vì chạy song song 2 bản động, và tách lớp GPU cho nền.",
       "icon": "speed"
     },
@@ -87,6 +91,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed removing the last song from the queue showing \"Nothing to play yet\" across the whole app even when the library still has songs; automatically hides the mini player and collapses the empty player.",
+      "icon": "playlist_remove"
+    },
     {
       "content": "Optimized animated GIF/WebP wallpapers for smoother performance on Android: the Settings preview now uses a static resized thumbnail instead of animating two copies at once, and the background layer is GPU-promoted.",
       "icon": "speed"
