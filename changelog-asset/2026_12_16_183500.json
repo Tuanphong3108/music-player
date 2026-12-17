@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Tối ưu hình nền GIF/WebP động cho mượt hơn trên Android: ô xem trước trong Cài đặt dùng ảnh tĩnh thu nhỏ thay vì chạy song song 2 bản động, và tách lớp GPU cho nền.",
+      "icon": "speed"
+    },
+    {
       "content": "Settings, About và Changelog giờ trượt ra theo hướng tay khi vuốt Predictive Back (back thường thì trượt sang phải); Settings mở trượt từ phải vào.",
       "icon": "arrow_back"
     },
@@ -83,6 +87,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Optimized animated GIF/WebP wallpapers for smoother performance on Android: the Settings preview now uses a static resized thumbnail instead of animating two copies at once, and the background layer is GPU-promoted.",
+      "icon": "speed"
+    },
     {
       "content": "Settings, About and Changelog now slide out in the direction of your swipe with Predictive Back (normal back slides right); Settings opens by sliding in from the right.",
       "icon": "arrow_back"
