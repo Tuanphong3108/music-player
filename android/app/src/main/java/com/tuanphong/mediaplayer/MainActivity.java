@@ -4748,6 +4748,12 @@ public class MainActivity extends Activity {
             try { getSharedPreferences("app", MODE_PRIVATE).edit().putString("qp_prefs", json == null ? "" : json).apply(); } catch (Exception ignored) {}
         }
 
+        /** Liên kết Clock: web gửi {tracks:[{p,t,a}], playlists:[{id,n,p[]}]}; ClockLinkProvider phục vụ cho app Clock. */
+        @JavascriptInterface
+        public void setClockLibrary(String json) {
+            ClockLinkProvider.save(MainActivity.this, json);
+        }
+
         /** Lưu tệp sao lưu (.mepl) vào thư mục Downloads/MediaPlayer/ trên thiết bị. */
         @JavascriptInterface
         public String saveBackupFile(String fileName, String content) {
