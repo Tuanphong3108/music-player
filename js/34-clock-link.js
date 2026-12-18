@@ -84,4 +84,5 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) send(); else queue(); });
     window.addEventListener('pagehide', send);
     window.addEventListener('storage', queue);
+    document.addEventListener('mp-liked-changed', queue);
 })();
