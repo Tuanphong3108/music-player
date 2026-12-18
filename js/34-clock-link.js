@@ -23,9 +23,18 @@
         try { pls = JSON.parse(localStorage.getItem(PL_KEY) || '[]'); } catch (e) {}
         const playlists = [];
         (Array.isArray(pls) ? pls : []).forEach(pl => {
-            if (!pl || !pl.id || !Array.isArray(pl.trackKeys)) return;
-            const paths = pl.trackKeys.map(k => byKey.get(String(k).toLowerCase())).filter(Boolean);
-            if (paths.length) playlists.push({ id: String(pl.id), n: String(pl.name || ''), p: paths });
+            if (!pl || !pl.id) return;
+            let paths = [];
+            if (pl.mode === 'smart') {
+                // Danh sách phát thông minh: tính từ thống kê nghe (top / gần đây / lâu chưa nghe)
+                try {
+                    const api = window.__plApi;
+                    paths = ((api && api.resolve(pl)) || []).map(t => t && t.nativeLocation && byKey.get(String(t.nativeLocation).toLowerCase())).filter(Boolean);
+                } catch (e) {}
+            } else if (Array.isArray(pl.trackKeys)) {
+                paths = pl.trackKeys.map(k => byKey.get(String(k).toLowerCase())).filter(Boolean);
+            }
+            if (paths.length) playlists.push({ id: String(pl.id), n: String(pl.name || ''), p: paths, k: pl.mode === 'smart' ? 'smart' : (pl.ai ? 'ai' : '') });
         });
         return { v: 1, tracks: tracks, playlists: playlists };
     }

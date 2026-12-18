@@ -1,3 +1,3 @@
 # Phiên bản mới
 
-- **Liên kết với app Clock**: Media Player giờ chia sẻ danh sách bài hát và danh sách phát (chỉ cho app Clock) để Clock chọn nhạc làm chuông báo thức hoặc hẹn giờ. Nếu Media Player bị lỗi hoặc tệp nhạc không còn, Clock tự dùng chuông mặc định.
+- **Liên kết với app Clock**: Media Player chia sẻ danh sách bài hát và danh sách phát (cả thông minh và AI) cho app Clock để chọn làm chuông báo thức hoặc hẹn giờ. Nếu Media Player lỗi hoặc tệp mất, Clock tự dùng chuông mặc định.
