@@ -5,19 +5,39 @@
     const AB = window.AndroidBridge;
     if (!AB || typeof AB.setClockLibrary !== 'function') return;
     const PL_KEY = 'mp_mobile_playlists_v1';
+    const LIKE_KEY = 'mp_liked_v1';
     let last = '', timer = null;
 
     function build() {
         const list = (typeof playlist !== 'undefined' && Array.isArray(playlist)) ? playlist : [];
         const byKey = new Map();
         const tracks = [];
+        const albumMap = new Map();
+        const artistMap = new Map();
         list.forEach(t => {
             const p = t && t.nativeLocation;
             if (!p || t.isVideo) return;
             const key = String(p).toLowerCase();
             if (byKey.has(key)) return;
             byKey.set(key, p);
-            tracks.push({ p: p, t: String(t.name || t.rawName || ''), a: String(t.artist || '') });
+            const title = String(t.name || t.rawName || '');
+            const artist = String(t.artist || '').trim();
+            const album = String(t.album || '').trim();
+            tracks.push({ p: p, t: title, a: artist, al: album });
+
+            const alLow = album.toLowerCase();
+            if (album && alLow !== 'unknown album') {
+                let rec = albumMap.get(alLow);
+                if (!rec) { rec = { id: alLow, n: album, a: artist, p: [] }; albumMap.set(alLow, rec); }
+                else if (!rec.a && artist) rec.a = artist;
+                rec.p.push(p);
+            }
+            const arLow = artist.toLowerCase();
+            if (artist && arLow !== 'unknown artist') {
+                let rec = artistMap.get(arLow);
+                if (!rec) { rec = { id: arLow, n: artist, p: [] }; artistMap.set(arLow, rec); }
+                rec.p.push(p);
+            }
         });
         let pls = [];
         try { pls = JSON.parse(localStorage.getItem(PL_KEY) || '[]'); } catch (e) {}
@@ -36,7 +56,15 @@
             }
             if (paths.length) playlists.push({ id: String(pl.id), n: String(pl.name || ''), p: paths, k: pl.mode === 'smart' ? 'smart' : (pl.ai ? 'ai' : '') });
         });
-        return { v: 1, tracks: tracks, playlists: playlists };
+        let likedRaw = [];
+        try { likedRaw = JSON.parse(localStorage.getItem(LIKE_KEY) || '[]'); } catch (e) {}
+        const liked = (Array.isArray(likedRaw) ? likedRaw : [])
+            .map(k => byKey.get(String(k).toLowerCase()))
+            .filter(Boolean);
+        const byName = (x, y) => x.n.localeCompare(y.n, 'vi', { sensitivity: 'base' });
+        const albums = Array.from(albumMap.values()).sort(byName);
+        const artists = Array.from(artistMap.values()).sort(byName);
+        return { v: 2, tracks: tracks, playlists: playlists, liked: liked, albums: albums, artists: artists };
     }
 
     function send() {
