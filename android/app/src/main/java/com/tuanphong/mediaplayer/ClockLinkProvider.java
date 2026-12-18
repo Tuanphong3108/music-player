@@ -5,6 +5,9 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.MatrixCursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 
@@ -15,11 +18,13 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.FileNotFoundException;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 
 /**
  * Cầu nối cho app Clock (com.tuanphong.clock) chọn nhạc làm chuông.
  *  - query  content://com.tuanphong.mediaplayer.clocklink/library  -> 1 hàng, cột "json" = thư viện web đã đẩy xuống.
  *  - openFile content://com.tuanphong.mediaplayer.clocklink/track?p=<đường dẫn>  -> chỉ đọc, và chỉ khi đường dẫn có trong thư viện.
+ *  - openFile content://com.tuanphong.mediaplayer.clocklink/cover?p=<đường dẫn>  -> ảnh bìa JPEG thu nhỏ (cache), chỉ khi có trong thư viện.
  * Chỉ gói Clock (hoặc chính Media Player) được gọi; gói khác nhận SecurityException.
  */
 public class ClockLinkProvider extends ContentProvider {
