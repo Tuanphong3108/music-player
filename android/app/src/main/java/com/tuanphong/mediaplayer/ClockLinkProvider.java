@@ -90,10 +90,73 @@ public class ClockLinkProvider extends ContentProvider {
         if (!ok) throw new FileNotFoundException();
         File f = new File(p);
         if (!f.isFile() || !f.canRead()) throw new FileNotFoundException();
+        if ("/cover".equals(uri.getPath())) {
+            File cover = getOrCreateCover(getContext(), p);
+            if (cover == null || !cover.isFile()) throw new FileNotFoundException();
+            return ParcelFileDescriptor.open(cover, ParcelFileDescriptor.MODE_READ_ONLY);
+        }
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
-    @Override public String getType(Uri uri) { return null; }
+    private static String sha1Hex(String s) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-1");
+            byte[] d = md.digest(s.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(d.length * 2);
+            for (byte b : d) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Throwable t) {
+            return String.valueOf(Math.abs(s.hashCode()));
+        }
+    }
+
+    private static File getOrCreateCover(Context c, String path) {
+        if (c == null) return null;
+        File dir = new File(c.getCacheDir(), "clock_covers");
+        if (!dir.exists()) dir.mkdirs();
+        File out = new File(dir, sha1Hex(path) + ".jpg");
+        if (out.isFile() && out.length() > 0) return out;
+        File miss = new File(dir, sha1Hex(path) + ".none");
+        if (miss.isFile()) return null;
+
+        MediaMetadataRetriever mmr = new MediaMetadataRetriever();
+        try {
+            mmr.setDataSource(path);
+            byte[] art = mmr.getEmbeddedPicture();
+            if (art == null || art.length == 0) {
+                try { miss.createNewFile(); } catch (Throwable ignored) {}
+                return null;
+            }
+            Bitmap raw = BitmapFactory.decodeByteArray(art, 0, art.length);
+            if (raw == null) {
+                try { miss.createNewFile(); } catch (Throwable ignored) {}
+                return null;
+            }
+            int max = 160;
+            int w = raw.getWidth(), h = raw.getHeight();
+            Bitmap scaled = raw;
+            if (w > max || h > max) {
+                float sc = Math.min((float) max / w, (float) max / h);
+                scaled = Bitmap.createScaledBitmap(raw, Math.max(1, Math.round(w * sc)), Math.max(1, Math.round(h * sc)), true);
+                if (scaled != raw) raw.recycle();
+            }
+            File tmp = new File(dir, out.getName() + ".tmp");
+            try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                scaled.compress(Bitmap.CompressFormat.JPEG, 82, fos);
+            }
+            scaled.recycle();
+            if (!tmp.renameTo(out)) { out.delete(); tmp.renameTo(out); }
+            return out.isFile() ? out : null;
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            try { mmr.release(); } catch (Throwable ignored) {}
+        }
+    }
+
+    @Override public String getType(Uri uri) {
+        return (uri != null && "/cover".equals(uri.getPath())) ? "image/jpeg" : null;
+    }
     @Override public Uri insert(Uri uri, ContentValues values) { return null; }
     @Override public int delete(Uri uri, String selection, String[] selectionArgs) { return 0; }
     @Override public int update(Uri uri, ContentValues values, String selection, String[] selectionArgs) { return 0; }
