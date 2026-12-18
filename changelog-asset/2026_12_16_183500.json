@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Liên kết với app Clock: Media Player chia sẻ thư viện, danh sách phát (cả thông minh), Yêu thích, Album và Nghệ sĩ cùng ảnh bìa thu nhỏ cho Clock để chọn nhạc làm chuông báo thức hoặc hẹn giờ. Danh sách tự đồng bộ lại khi bạn đổi mục Yêu thích. Nếu Media Player lỗi hoặc tệp mất, Clock tự dùng chuông mặc định.",
+      "icon": "alarm"
+    },
+    {
       "content": "Widget có hình xem trước khi chọn từ màn hình chính (Android 12 trở lên), kèm bài hát mẫu, thanh tiến trình và các nút.",
       "icon": "widgets"
     },
@@ -103,6 +107,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Clock app link: Media Player now shares your library, playlists (including smart ones), Liked songs, Albums and Artists, plus small cover art, with the Clock app so you can pick music as an alarm or timer sound. The lists re-sync when you change Liked songs. If Media Player fails or a file is missing, Clock falls back to its default sound.",
+      "icon": "alarm"
+    },
     {
       "content": "Widgets now have a preview when picking them from the home screen (Android 12+), with a sample song, progress bar and buttons.",
       "icon": "widgets"
