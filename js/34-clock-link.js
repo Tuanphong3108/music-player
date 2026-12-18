@@ -25,19 +25,32 @@
             const album = String(t.album || '').trim();
             tracks.push({ p: p, t: title, a: artist, al: album });
 
+            const ofTrack = (typeof window.__artistsOfTrack === 'function') ? window.__artistsOfTrack : null;
+            const names = ofTrack ? ofTrack(t) : (artist ? [artist] : []);
             const alLow = album.toLowerCase();
-            if (album && alLow !== 'unknown album') {
+            if (album && !/^unknown( album)?$/i.test(album)) {
                 let rec = albumMap.get(alLow);
-                if (!rec) { rec = { id: alLow, n: album, a: artist, p: [] }; albumMap.set(alLow, rec); }
-                else if (!rec.a && artist) rec.a = artist;
+                if (!rec) { rec = { id: alLow, n: album, a: '', p: [], _who: new Set(), _first: '' }; albumMap.set(alLow, rec); }
+                // Giống tab Album của Media Player: một nghệ sĩ -> tên đó, nhiều nghệ sĩ -> "Nhiều nghệ sĩ"
+                const who = String(t.albumArtist || '').trim() || names[0] || '';
+                rec._who.add(who.toLowerCase());
+                if (!rec._first) rec._first = who;
                 rec.p.push(p);
             }
-            const arLow = artist.toLowerCase();
-            if (artist && arLow !== 'unknown artist') {
+            // Nghệ sĩ: tách nhiều nghệ sĩ như tab Artists của Media Player (một bài có thể thuộc nhiều nghệ sĩ)
+            names.forEach(nm => {
+                const arLow = String(nm).toLowerCase();
+                if (!nm || arLow === 'unknown artist') return;
                 let rec = artistMap.get(arLow);
-                if (!rec) { rec = { id: arLow, n: artist, p: [] }; artistMap.set(arLow, rec); }
+                if (!rec) { rec = { id: arLow, n: nm, p: [] }; artistMap.set(arLow, rec); }
                 rec.p.push(p);
-            }
+            });
+        });
+        albumMap.forEach(rec => {
+            const one = rec._who.size === 1;
+            const who = one ? rec._first : 'Nhiều nghệ sĩ';
+            rec.a = /^unknown artist$/i.test(who) ? '' : who;
+            delete rec._who; delete rec._first;
         });
         let pls = [];
         try { pls = JSON.parse(localStorage.getItem(PL_KEY) || '[]'); } catch (e) {}
