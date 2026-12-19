@@ -1,4 +1,4 @@
-# Phiên bản mới
-
-- **Liên kết với app Clock**: Media Player chia sẻ danh sách bài hát và danh sách phát (cả thông minh và AI) cho app Clock để chọn làm chuông báo thức hoặc hẹn giờ. Nếu Media Player lỗi hoặc tệp mất, Clock tự dùng chuông mặc định.
-- **Clock nhận thêm Yêu thích, Album, Nghệ sĩ và ảnh bìa thu nhỏ** từ Media Player, tự đồng bộ lại khi bạn đổi mục Yêu thích.
+- Thêm hộp thoại chọn cách đặt âm báo thức: **Đặt làm âm thanh mặc định** hoặc **Đặt trong ứng dụng Đồng hồ** (`com.tuanphong.clock`).
+- Nếu chưa cài đặt ứng dụng Đồng hồ bởi Phong VN, hiển thị thông báo kèm nút **Tải xuống** mở trang release của Clock.
+- Nếu đã cài, mở màn hình chọn nhiều báo thức (giống màn hình chọn danh sách phát), hỗ trợ tránh thanh trạng thái/điều hướng, chặn bấm xuyên vào thanh seek và Predictive Back.
+- Thêm tuỳ chọn **Đặt playlist làm âm thanh báo thức** trong menu 3 chấm của danh sách phát.
