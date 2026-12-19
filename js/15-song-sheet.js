@@ -576,6 +576,7 @@
             toast(changed ? T('ss.pl_saved', 'Đã cập nhật danh sách phát') : T('ss.pl_nochange', 'Không có thay đổi'), 'playlist_add_check');
         };
         scr.style.display = 'flex';
+        list.scrollTop = 0;
         void scr.offsetWidth;
         scr.classList.add('open');
     }
@@ -884,6 +885,7 @@
         };
 
         scr.style.display = 'flex';
+        list.scrollTop = 0;
         void scr.offsetWidth;
         scr.classList.add('open');
     }
