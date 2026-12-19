@@ -580,6 +580,12 @@
                         const mf = $id('metadata-iframe');
                         if (mf) return mk(mf, 'page');
                     }
+                    const ssClockMissing = $id('ss-clock-missing-dlg');
+                    if (ssClockMissing && ssClockMissing.classList.contains('open')) return mk(ssClockMissing.querySelector('.ssd-card') || ssClockMissing, 'card', { isOpen: () => ssClockMissing.classList.contains('open') });
+                    const ssClockAlarm = $id('ss-clock-alarm-screen');
+                    if (ssClockAlarm && ssClockAlarm.classList.contains('open')) return mk(ssClockAlarm, 'page', { isOpen: () => ssClockAlarm.classList.contains('open') });
+                    const ssAlarmMode = $id('ss-alarm-mode-dlg');
+                    if (ssAlarmMode && ssAlarmMode.classList.contains('open')) return mk(ssAlarmMode.querySelector('.ssd-card') || ssAlarmMode, 'card', { isOpen: () => ssAlarmMode.classList.contains('open') });
                     const ssSoundConfirm = $id('ss-sound-confirm-dlg');
                     if (ssSoundConfirm && ssSoundConfirm.classList.contains('open')) return mk(ssSoundConfirm.querySelector('.ssd-card') || ssSoundConfirm, 'card', { isOpen: () => ssSoundConfirm.classList.contains('open') });
                     const ssSound = $id('ss-sound-dlg');
