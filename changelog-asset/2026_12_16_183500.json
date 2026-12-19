@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Tự động cuộn lên đầu danh sách mỗi khi mở màn hình Chọn danh sách phát hoặc Chọn báo thức.",
+      "icon": "vertical_align_top"
+    },
+    {
       "content": "Thêm nút biểu tượng báo thức trong màn hình chi tiết Album và Nghệ sĩ để mở màn hình chọn báo thức của ứng dụng Đồng hồ (map đúng ID album/nghệ sĩ để Clock tick chọn chính xác).",
       "icon": "alarm_add"
     },
@@ -131,6 +135,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Automatically scroll to the top whenever the Select Playlist or Select Alarm screen opens.",
+      "icon": "vertical_align_top"
+    },
     {
       "content": "Added an alarm icon button to Album and Artist detail screens to open the Clock app's alarm picker (mapped accurately to Clock's album/artist IDs).",
       "icon": "alarm_add"
