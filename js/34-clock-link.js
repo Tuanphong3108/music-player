@@ -9,7 +9,9 @@
     let last = '', timer = null;
 
     function build() {
-        const list = (typeof playlist !== 'undefined' && Array.isArray(playlist)) ? playlist : [];
+        const list = [];
+        if (Array.isArray(window.__mobileLibrary)) list.push(...window.__mobileLibrary);
+        if (typeof playlist !== 'undefined' && Array.isArray(playlist)) list.push(...playlist);
         const byKey = new Map();
         const tracks = [];
         const albumMap = new Map();
