@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Sửa lỗi bấm \"Đặt playlist làm âm thanh báo thức\" trong menu 3 chấm của danh sách phát không phản hồi (sai tên hàm resolvePlTracks -> resolvePlaylistTracks).",
+      "icon": "bug_report"
+    },
+    {
       "content": "Sửa lỗi hộp thoại chọn âm báo thức / chưa cài ứng dụng Đồng hồ và màn hình chọn báo thức bị mất giao diện nút (ra nút trắng mặc định), đồng thời sửa lỗi bấm Hủy/Đặt chỉ ẩn dialog mà vẫn chặn chạm vào màn hình bên dưới.",
       "icon": "bug_report"
     },
@@ -119,6 +123,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed \"Set playlist as alarm sound\" in the playlist 3-dot menu doing nothing (wrong function name resolvePlTracks -> resolvePlaylistTracks).",
+      "icon": "bug_report"
+    },
     {
       "content": "Fixed missing button styles in the alarm mode dialog, Clock-not-installed dialog, and alarm picker screen, and fixed Cancel/Set leaving the hidden dialog blocking touches underneath.",
       "icon": "bug_report"
