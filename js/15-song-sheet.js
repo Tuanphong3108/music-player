@@ -562,12 +562,6 @@
         if (!track) return;
         const ab = AB();
         if (!ab || typeof ab.setAsSound !== 'function') return;
-        // Cần quyền "Sửa đổi cài đặt hệ thống" trước: chưa có thì mở trang cấp quyền
-        if (typeof ab.canWriteSettings === 'function' && !ab.canWriteSettings()) {
-            toast(T('ss.need_write', 'Hãy bật "Cho phép sửa đổi cài đặt hệ thống" rồi quay lại bấm lại'), 'settings');
-            try { ab.openWriteSettings(); } catch (e) {}
-            return;
-        }
         let dlg = document.getElementById('ss-sound-dlg');
         if (!dlg) {
             dlg = document.createElement('div');
@@ -595,6 +589,15 @@
             b.addEventListener('click', () => {
                 const t = track;
                 dlg.classList.remove('open');
+                if (type === 'alarm') {
+                    openAlarmModeDialog(t);
+                    return;
+                }
+                if (typeof ab.canWriteSettings === 'function' && !ab.canWriteSettings()) {
+                    toast(T('ss.need_write', 'Hãy bật "Cho phép sửa đổi cài đặt hệ thống" rồi quay lại bấm lại'), 'settings');
+                    try { ab.openWriteSettings(); } catch (e) {}
+                    return;
+                }
                 openSoundConfirmDialog(t, type, ic, shortType, lowerType);
             });
             box.appendChild(b);
@@ -603,6 +606,250 @@
         void dlg.offsetWidth;
         dlg.classList.add('open');
     }
+
+    function openAlarmModeDialog(t) {
+        if (!t) return;
+        const ab = AB();
+        let dlg = document.getElementById('ss-alarm-mode-dlg');
+        if (!dlg) {
+            dlg = document.createElement('div');
+            dlg.id = 'ss-alarm-mode-dlg';
+            dlg.className = 'ssd-dlg';
+            dlg.innerHTML = '<div class="ssd-card"><div class="ssd-head"><span class="ssd-ic">' + icon('alarm') + '</span><h3></h3></div><p class="ssd-desc"></p>' +
+                '<div class="ssd-opts"></div><div class="ssd-foot"><button type="button" class="ssd-cancel"></button></div></div>';
+            document.body.appendChild(dlg);
+            dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.classList.remove('open'); });
+            dlg.querySelector('.ssd-cancel').addEventListener('click', () => dlg.classList.remove('open'));
+        }
+        dlg.querySelector('h3').textContent = T('ss.alarm_mode_title', 'Đặt âm báo thức');
+        dlg.querySelector('.ssd-desc').textContent = T('ss.alarm_mode_desc', 'Chọn nơi bạn muốn đặt âm thanh báo thức này.');
+        dlg.querySelector('.ssd-cancel').textContent = T('ss.cancel', 'Hủy');
+        const box = dlg.querySelector('.ssd-opts');
+        box.innerHTML = '';
+        const modeOpts = [
+            ['default', 'notifications_active', T('ss.alarm_default', 'Đặt làm âm thanh mặc định'), T('ss.alarm_default_d', 'Âm báo thức mặc định của hệ thống Android')],
+            ['clock', 'alarm', T('ss.alarm_in_clock', 'Đặt trong ứng dụng Đồng hồ'), T('ss.alarm_in_clock_d', 'Chọn báo thức trong Đồng hồ bởi Phong VN')]
+        ];
+        modeOpts.forEach(([mode, ic, name, desc]) => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'ssd-opt';
+            b.innerHTML = '<span class="ssd-oic">' + icon(ic) + '</span><span class="ssd-ot"><b></b><small></small></span>';
+            b.querySelector('b').textContent = name; b.querySelector('small').textContent = desc;
+            b.addEventListener('click', () => {
+                dlg.classList.remove('open');
+                if (mode === 'default') {
+                    if (ab && typeof ab.canWriteSettings === 'function' && !ab.canWriteSettings()) {
+                        toast(T('ss.need_write', 'Hãy bật "Cho phép sửa đổi cài đặt hệ thống" rồi quay lại bấm lại'), 'settings');
+                        try { ab.openWriteSettings(); } catch (e) {}
+                        return;
+                    }
+                    openSoundConfirmDialog(t, 'alarm', 'alarm', T('ss.type_alarm', 'Âm báo thức'), T('ss.type_alarm_lower', 'âm báo thức'));
+                } else {
+                    openClockAlarmFlow({ kind: 'track', track: t });
+                }
+            });
+            box.appendChild(b);
+        });
+        dlg.style.display = 'flex';
+        void dlg.offsetWidth;
+        dlg.classList.add('open');
+    }
+
+    function openClockMissingDialog() {
+        const ab = AB();
+        let dlg = document.getElementById('ss-clock-missing-dlg');
+        if (!dlg) {
+            dlg = document.createElement('div');
+            dlg.id = 'ss-clock-missing-dlg';
+            dlg.className = 'ssd-dlg';
+            dlg.innerHTML = '<div class="ssd-card"><div class="ssd-head"><span class="ssd-ic sca-err-ic">' + icon('error', true) + '</span><h3></h3></div><p class="ssd-desc"></p>' +
+                '<div class="ssd-foot"><button type="button" class="ssd-cancel"></button><button type="button" class="ssd-confirm"></button></div></div>';
+            document.body.appendChild(dlg);
+            dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.classList.remove('open'); });
+            dlg.querySelector('.ssd-cancel').addEventListener('click', () => dlg.classList.remove('open'));
+        }
+        dlg.querySelector('h3').textContent = T('ss.clock_missing_title', 'Ối, có vẻ đã xảy ra lỗi');
+        dlg.querySelector('.ssd-desc').textContent = T('ss.clock_missing_desc', 'Bạn chưa cài đặt ứng dụng Đồng hồ bởi Phong VN, hãy cài đặt và thử lại.');
+        dlg.querySelector('.ssd-cancel').textContent = T('ss.cancel', 'Hủy');
+        const dlBtn = dlg.querySelector('.ssd-confirm');
+        dlBtn.textContent = T('ss.clock_download', 'Tải xuống');
+        dlBtn.onclick = () => {
+            dlg.classList.remove('open');
+            if (ab && typeof ab.openClockDownloadPage === 'function') {
+                ab.openClockDownloadPage();
+            } else {
+                try { window.open('https://github.com/Tuanphong3108/clock/releases', '_blank', 'noopener'); } catch (e) {}
+            }
+        };
+        dlg.style.display = 'flex';
+        void dlg.offsetWidth;
+        dlg.classList.add('open');
+    }
+
+    function closeClockAlarmPicker(scr) {
+        scr = scr || document.getElementById('ss-clock-alarm-screen');
+        if (!scr) return;
+        scr.classList.remove('open');
+        scr.style.transform = '';
+        setTimeout(() => { if (!scr.classList.contains('open')) scr.style.display = 'none'; }, 310);
+    }
+
+    function safeMpHash(str) {
+        let h = 2166136261;
+        const s = String(str || '');
+        for (let i = 0; i < s.length; i++) {
+            h ^= s.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(36);
+    }
+
+    function formatClockDays(daysMask) {
+        const d = Number(daysMask) || 0;
+        if (d === 0) return T('ss.clock_once', 'Một lần');
+        if ((d & 127) === 127) return T('ss.clock_every_day', 'Hàng ngày');
+        const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en') || (localStorage.getItem('lang') || '') === 'en';
+        const labels = isEn ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+        const out = [];
+        for (let i = 0; i < 7; i++) if (d & (1 << i)) out.push(labels[i]);
+        return out.join(', ');
+    }
+
+    function openClockAlarmFlow(payload) {
+        if (!payload) return;
+        const ab = AB();
+        const installed = !!(ab && typeof ab.isClockAppInstalled === 'function' && ab.isClockAppInstalled());
+        if (!installed) {
+            openClockMissingDialog();
+            return;
+        }
+        let sourceId = '', sourceObj = null, sourceLabel = '';
+        if (payload.kind === 'playlist') {
+            const tracks = Array.isArray(payload.tracks) ? payload.tracks : [];
+            const paths = tracks.map(x => x && x.nativeLocation).filter(Boolean);
+            if (!paths.length) {
+                toast(T('pl.empty_alarm', 'Danh sách phát này chưa có tệp nhạc nào trên thiết bị.'), 'error');
+                return;
+            }
+            const plId = String(payload.id || 'playlist');
+            sourceLabel = String(payload.name || 'Playlist');
+            sourceId = 'mp_p_' + safeMpHash(plId + '|' + sourceLabel);
+            sourceObj = { k: 'p', n: sourceLabel, pl: plId, p: paths };
+        } else {
+            const t = payload.track;
+            const p = t && t.nativeLocation;
+            if (!p) {
+                toast(T('ss.sound_fail', 'Không đặt được âm thanh'), 'error');
+                return;
+            }
+            sourceLabel = String((t && (t.name || t.rawName)) || 'Song');
+            sourceId = 'mp_t_' + safeMpHash(p);
+            sourceObj = { k: 't', n: sourceLabel, p: [String(p)] };
+        }
+
+        let res = { ok: false, alarms: [], error: 'PROVIDER_UNAVAILABLE' };
+        try {
+            if (typeof ab.getClockAlarmsJson === 'function') {
+                res = JSON.parse(ab.getClockAlarmsJson() || '{}');
+            }
+        } catch (e) { res = { ok: false, alarms: [], error: String(e) }; }
+        if (!res.ok) {
+            if (res.error === 'NOT_INSTALLED') { openClockMissingDialog(); return; }
+            toast(T('ss.clock_provider_err', 'Không thể kết nối với ứng dụng Đồng hồ. Hãy cập nhật ứng dụng Đồng hồ rồi thử lại.'), 'error');
+            return;
+        }
+        const alarms = Array.isArray(res.alarms) ? res.alarms.slice() : [];
+        alarms.sort((a, b) => ((a.hour || 0) * 60 + (a.minute || 0)) - ((b.hour || 0) * 60 + (b.minute || 0)));
+
+        let scr = document.getElementById('ss-clock-alarm-screen');
+        if (!scr) {
+            scr = document.createElement('div');
+            scr.id = 'ss-clock-alarm-screen';
+            scr.innerHTML =
+                '<div class="ssp-grip"></div>' +
+                '<h2 class="ssp-title"></h2>' +
+                '<div class="sca-sub" id="sca-sub"></div>' +
+                '<div class="ssp-list" id="sca-list"></div>' +
+                '<div class="ssp-actions">' +
+                '<button type="button" class="ssp-cancel" id="sca-cancel">' + icon('close') + '<span></span></button>' +
+                '<button type="button" class="ssp-save" id="sca-done">' + icon('check', true) + '<span></span></button>' +
+                '</div>';
+            document.body.appendChild(scr);
+            const grip = scr.querySelector('.ssp-grip');
+            if (grip) {
+                let py0 = null;
+                grip.addEventListener('pointerdown', (e) => { py0 = e.clientY; try { grip.setPointerCapture(e.pointerId); } catch (er) {} });
+                grip.addEventListener('pointermove', (e) => { if (py0 == null) return; const dy = Math.max(0, e.clientY - py0); scr.style.transition = 'none'; scr.style.transform = 'translateY(' + dy + 'px)'; });
+                const endDrag = () => {
+                    if (py0 == null) return;
+                    const dy = parseFloat((scr.style.transform.match(/translateY\(([^)]+)px\)/) || [0, 0])[1]) || 0;
+                    py0 = null;
+                    scr.style.transition = '';
+                    if (dy > 90) closeClockAlarmPicker(scr); else scr.style.transform = '';
+                };
+                grip.addEventListener('pointerup', endDrag);
+                grip.addEventListener('pointercancel', endDrag);
+            }
+        }
+        scr.querySelector('.ssp-title').textContent = T('ss.clock_pick_title', 'Chọn báo thức');
+        scr.querySelector('#sca-sub').textContent = sourceLabel;
+        scr.querySelector('#sca-cancel span:last-child').textContent = T('ss.cancel', 'Hủy');
+        scr.querySelector('#sca-done span:last-child').textContent = T('ss.done', 'Xong');
+        scr.querySelector('#sca-cancel').onclick = () => closeClockAlarmPicker(scr);
+
+        const picked = new Set();
+        const list = scr.querySelector('#sca-list');
+        list.innerHTML = '';
+        if (!alarms.length) {
+            list.innerHTML = '<div class="ssp-empty">' + esc(T('ss.clock_pick_empty', 'Chưa có báo thức nào trong ứng dụng Đồng hồ.')) + '</div>';
+        } else {
+            alarms.forEach(a => {
+                const aid = Number(a.id);
+                const hh = String(a.hour || 0).padStart(2, '0');
+                const mm = String(a.minute || 0).padStart(2, '0');
+                const lbl = String(a.label || '').trim() || T('ss.clock_no_label', 'Báo thức');
+                const daysStr = formatClockDays(a.days);
+                const snd = String(a.soundLabel || '').trim();
+                const row = document.createElement('div');
+                row.className = 'ssp-row sca-row' + (a.enabled ? '' : ' sca-off');
+                row.innerHTML =
+                    '<div class="sca-time">' + hh + ':' + mm + '</div>' +
+                    '<div class="ssp-meta"><div class="ssp-name"></div><div class="ssp-cnt"></div></div>' +
+                    '<span class="ssp-check">' + icon('check', true) + '</span>';
+                row.querySelector('.ssp-name').textContent = lbl;
+                row.querySelector('.ssp-cnt').textContent = snd ? (daysStr + ' • ' + snd) : daysStr;
+                row.addEventListener('click', () => {
+                    if (picked.has(aid)) picked.delete(aid);
+                    else picked.add(aid);
+                    row.querySelector('.ssp-check').classList.toggle('on', picked.has(aid));
+                });
+                list.appendChild(row);
+            });
+        }
+
+        scr.querySelector('#sca-done').onclick = () => {
+            if (!picked.size) {
+                toast(T('ss.clock_pick_none', 'Hãy chọn ít nhất một báo thức'), 'alarm');
+                return;
+            }
+            let out = { ok: false };
+            try {
+                out = JSON.parse(ab.setClockAlarmsSound(JSON.stringify(Array.from(picked)), sourceId, JSON.stringify(sourceObj)) || '{}');
+            } catch (e) { out = { ok: false, error: String(e) }; }
+            if (out && out.ok) {
+                closeClockAlarmPicker(scr);
+                if (root && root.classList.contains('open')) close();
+                toast(T('ss.clock_done_ok', 'Đã đặt âm báo thức cho {n} báo thức trong Đồng hồ').replace('{n}', out.count || picked.size), 'check_circle');
+            } else {
+                toast(T('ss.clock_done_fail', 'Không đặt được âm báo thức trong Đồng hồ'), 'error');
+            }
+        };
+
+        scr.style.display = 'flex';
+        void scr.offsetWidth;
+        scr.classList.add('open');
+    }
+    window.__openClockAlarmFlow = openClockAlarmFlow;
 
     function openSoundConfirmDialog(t, type, ic, shortType, lowerType) {
         if (!t) return;
