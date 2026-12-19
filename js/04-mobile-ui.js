@@ -1803,7 +1803,7 @@
                         row.querySelector('.m-lib-artist').textContent = (who && !/^unknown artist$/i.test(who) ? who + ' • ' : '') + tr2('pl.tracks_count', '{n} bài hát').replace('{n}', g.tracks.length);
                         row.addEventListener('click', () => {
                             const id = 'virt_album_' + g.key;
-                            virtualPls[id] = { id, name: g.name, mode: 'virtual', returnTab: 'albums',
+                            virtualPls[id] = { id, name: g.name, mode: 'virtual', returnTab: 'albums', clockKind: 'album', clockId: g.key,
                                 getTracks: () => getLibPool().filter(t => t && albumNameOf(t).toLowerCase() === g.key) };
                             openPlaylistDetail(id);
                         });
@@ -1836,7 +1836,7 @@
                         row.querySelector('.m-lib-artist').textContent = tr2('pl.tracks_count', '{n} bài hát').replace('{n}', g.tracks.length);
                         row.addEventListener('click', () => {
                             const id = 'virt_artist_' + g.name.toLowerCase();
-                            virtualPls[id] = { id, name: g.name, mode: 'virtual', returnTab: 'artists',
+                            virtualPls[id] = { id, name: g.name, mode: 'virtual', returnTab: 'artists', clockKind: 'artist', clockId: g.name.toLowerCase(),
                                 getTracks: () => getLibPool().filter(t => t && window.__artistsOfTrack(t).some(n => n.toLowerCase() === g.name.toLowerCase())) };
                             openPlaylistDetail(id);
                         });
@@ -2480,6 +2480,21 @@
                     document.getElementById('m-pl-detail-reorder')?.classList.toggle('active', pldReorderMode);
 
                     const plTracks = resolvePlaylistTracks(pl);
+                    const alarmBtn = document.getElementById('m-pl-detail-alarm');
+                    const primaryRow = alarmBtn ? alarmBtn.closest('.m-pld-primary-row') : null;
+                    const showAlarmBtn = pl.mode === 'virtual' && (pl.clockKind === 'album' || pl.clockKind === 'artist');
+                    if (alarmBtn) {
+                        alarmBtn.style.display = showAlarmBtn ? 'inline-flex' : 'none';
+                        if (primaryRow) primaryRow.classList.toggle('has-alarm', showAlarmBtn);
+                        const alarmLbl = tr2('pl.set_alarm_sound', isEn ? 'Set as alarm sound' : 'Đặt làm âm thanh báo thức');
+                        alarmBtn.title = alarmLbl;
+                        alarmBtn.setAttribute('aria-label', alarmLbl);
+                        alarmBtn.onclick = showAlarmBtn ? () => {
+                            if (typeof window.__openClockAlarmFlow === 'function') {
+                                window.__openClockAlarmFlow({ kind: pl.clockKind, id: pl.clockId, name: pl.name, tracks: plTracks });
+                            }
+                        } : null;
+                    }
                     const subEl = document.getElementById('m-pl-detail-sub');
                     if (subEl) subEl.textContent = tr2('pl.tracks_count', '{n} bài hát').replace('{n}', plTracks.length);
 
