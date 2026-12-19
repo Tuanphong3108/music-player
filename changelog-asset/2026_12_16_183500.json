@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Sửa lỗi khi đặt bài hát/playlist từ Media Player sang ứng dụng Đồng hồ không được tick chọn trong danh sách chọn âm báo (đồng bộ hàm hash DJB2 và ID playlist với Clock).",
+      "icon": "bug_report"
+    },
+    {
       "content": "Sửa lỗi bấm \"Đặt playlist làm âm thanh báo thức\" trong menu 3 chấm của danh sách phát không phản hồi (sai tên hàm resolvePlTracks -> resolvePlaylistTracks).",
       "icon": "bug_report"
     },
@@ -123,6 +127,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed songs/playlists set from Media Player not appearing ticked in the Clock app's sound picker (synced DJB2 hash function and playlist ID format with Clock).",
+      "icon": "bug_report"
+    },
     {
       "content": "Fixed \"Set playlist as alarm sound\" in the playlist 3-dot menu doing nothing (wrong function name resolvePlTracks -> resolvePlaylistTracks).",
       "icon": "bug_report"
