@@ -2578,6 +2578,21 @@
                         if (typeof window.__openSheetItems !== 'function') return;
                         window.__openSheetItems((isEn ? 'Playlist options' : 'Tùy chọn danh sách phát') + ' • ' + pl.name, [
                             {
+                                label: tr2('pl.set_alarm_sound', isEn ? 'Set playlist as alarm sound' : 'Đặt playlist làm âm thanh báo thức'),
+                                icon: 'alarm',
+                                pick: () => {
+                                    if (typeof window.__openClockAlarmFlow === 'function') {
+                                        window.__openClockAlarmFlow({
+                                            kind: 'playlist',
+                                            id: pl.id,
+                                            name: pl.name,
+                                            mode: pl.mode,
+                                            tracks: resolvePlTracks(pl)
+                                        });
+                                    }
+                                }
+                            },
+                            {
                                 label: isEn ? 'Edit playlist' : 'Chỉnh sửa danh sách phát',
                                 icon: 'edit',
                                 pick: () => {
