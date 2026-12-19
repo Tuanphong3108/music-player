@@ -751,6 +751,28 @@
             sourceLabel = String(payload.name || 'Playlist');
             sourceId = 'mp_p_' + safeMpHash(plId);
             sourceObj = { k: 'p', n: sourceLabel, pl: plId, p: paths };
+        } else if (payload.kind === 'album') {
+            const tracks = Array.isArray(payload.tracks) ? payload.tracks : [];
+            const paths = tracks.map(x => x && x.nativeLocation).filter(Boolean);
+            if (!paths.length) {
+                toast(T('pl.empty_alarm', 'Album này chưa có tệp nhạc nào trên thiết bị.'), 'error');
+                return;
+            }
+            const alId = String(payload.id || '').toLowerCase();
+            sourceLabel = String(payload.name || 'Album');
+            sourceId = 'mp_al_' + safeMpHash(alId);
+            sourceObj = { k: 'album', n: sourceLabel, pl: alId, p: paths };
+        } else if (payload.kind === 'artist') {
+            const tracks = Array.isArray(payload.tracks) ? payload.tracks : [];
+            const paths = tracks.map(x => x && x.nativeLocation).filter(Boolean);
+            if (!paths.length) {
+                toast(T('pl.empty_alarm', 'Nghệ sĩ này chưa có tệp nhạc nào trên thiết bị.'), 'error');
+                return;
+            }
+            const arId = String(payload.id || '').toLowerCase();
+            sourceLabel = String(payload.name || 'Artist');
+            sourceId = 'mp_ar_' + safeMpHash(arId);
+            sourceObj = { k: 'artist', n: sourceLabel, pl: arId, p: paths };
         } else {
             const t = payload.track;
             const p = t && t.nativeLocation;
