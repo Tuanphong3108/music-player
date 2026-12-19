@@ -3251,6 +3251,7 @@ html.reduce-motion #settings-overlay.closing, html.reduce-motion #settings-overl
 html.st-mui #settings-dialog.pb-peek .st-content { position: relative; overflow: hidden; }
 html.st-mui #settings-dialog.pb-peek #st-m-bigtitle { display: block !important; position: absolute; left: 0; right: 0; top: 0; z-index: 0; }
 html.st-mui #settings-dialog.pb-peek #st-m-list { display: flex !important; position: absolute; left: 0; right: 0; top: 56px; z-index: 0; }
+html.st-mui #settings-dialog .st-pane.pb-keep { animation: none !important; }
 html.st-mui #settings-dialog.pb-peek .st-pane.active { animation: none !important; position: relative; z-index: 2; background: var(--md-sys-color-surface); min-height: 100%; }
 /* About / Changelog: khi mở chi tiết một mục thì thanh đầu của Settings trượt lên và ẩn đi (CHỈ trên điện thoại Android 1 cột; PC và Tablet 2 cột luôn giữ hiện) */
 #settings-dialog { --st-hdr-h: 68px; }

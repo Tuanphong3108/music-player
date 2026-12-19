@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Sửa Predictive Back trong Cài đặt: khi bạn thôi không quay lại nữa (huỷ cử chỉ) thì trang không còn chạy lại animation mở.",
+      "icon": "arrow_back"
+    },
+    {
       "content": "Liên kết với app Clock: Media Player chia sẻ thư viện, danh sách phát (cả thông minh), Yêu thích, Album và Nghệ sĩ cùng ảnh bìa thu nhỏ cho Clock để chọn nhạc làm chuông báo thức hoặc hẹn giờ. Danh sách tự đồng bộ lại khi bạn đổi mục Yêu thích. Nếu Media Player lỗi hoặc tệp mất, Clock tự dùng chuông mặc định.",
       "icon": "alarm"
     },
@@ -107,6 +111,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed Predictive Back in Settings: cancelling the gesture no longer replays the page's opening animation.",
+      "icon": "arrow_back"
+    },
     {
       "content": "Clock app link: Media Player now shares your library, playlists (including smart ones), Liked songs, Albums and Artists, plus small cover art, with the Clock app so you can pick music as an alarm or timer sound. The lists re-sync when you change Liked songs. If Media Player fails or a file is missing, Clock falls back to its default sound.",
       "icon": "alarm"

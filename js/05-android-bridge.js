@@ -644,11 +644,22 @@
                     e.style.transition = 'none'; e.style.willChange = 'transform, opacity, filter';
                     if (origin) e.style.transformOrigin = origin;
                 }
+                // Khi bỏ pb-peek, rule "animation: none" của pane đang hiện biến mất -> animation mở của pane chạy lại. Giữ "animation: none" cho pane đó (pb-keep) cho tới khi nó không còn active.
+                window.__pbKeepPane = function (dlg) {
+                    if (!dlg || !dlg.querySelectorAll) return;
+                    dlg.querySelectorAll('.st-pane.active').forEach(p => {
+                        p.classList.add('pb-keep');
+                        if (!p.__pbKeepObs) {
+                            p.__pbKeepObs = new MutationObserver(() => { if (!p.classList.contains('active')) { p.classList.remove('pb-keep'); p.__pbKeepObs.disconnect(); p.__pbKeepObs = null; } });
+                            p.__pbKeepObs.observe(p, { attributes: true, attributeFilter: ['class'] });
+                        }
+                    });
+                };
                 function restoreSilent() {
                     clearTimeout(timer);
                     saved.forEach((v, e) => { e.style.transform = v.t; e.style.transition = v.tr; e.style.borderRadius = v.br; e.style.opacity = v.o; e.style.filter = v.f; e.style.willChange = v.wc; e.style.transformOrigin = v.to; });
                     saved.clear();
-                    if (cur && cur.peek) cur.peek.classList.remove('pb-peek');
+                    if (cur && cur.peek) { window.__pbKeepPane(cur.peek); cur.peek.classList.remove('pb-peek'); }
                     if (cur && cur.onEnd) { try { cur.onEnd(); } catch (e) {} }
                     els = []; root = false; cur = null;
                 }

@@ -1786,7 +1786,7 @@
                     dlg.classList.remove('pb-peek');
                     try { a.cancel(); } catch (e) {}
                 };
-                a.onfinish = done; a.oncancel = () => { leaving = false; dlg.classList.remove('pb-peek'); };
+                a.onfinish = done; a.oncancel = () => { leaving = false; if (window.__pbKeepPane) window.__pbKeepPane(dlg); dlg.classList.remove('pb-peek'); };
                 return true;
             }
             window.__stLeaveDetail = leaveDetail;
