@@ -291,8 +291,14 @@
         }, 280);
     }
     window.__closeSongSheet = function () {
+        const cm = document.getElementById('ss-clock-missing-dlg');
+        const ca = document.getElementById('ss-clock-alarm-screen');
+        const am = document.getElementById('ss-alarm-mode-dlg');
         const sc = document.getElementById('ss-sound-confirm-dlg');
         const pl = document.getElementById('ss-pl-screen'), sd = document.getElementById('ss-sound-dlg');
+        if (cm && cm.classList.contains('open')) { cm.classList.remove('open'); return true; }
+        if (ca && ca.classList.contains('open')) { closeClockAlarmPicker(ca); return true; }
+        if (am && am.classList.contains('open')) { am.classList.remove('open'); return true; }
         if (sc && sc.classList.contains('open')) { sc.classList.remove('open'); return true; }
         if (sd && sd.classList.contains('open')) { sd.classList.remove('open'); return true; }
         if (pl && pl.classList.contains('open')) { pl.classList.remove('open'); return true; }
