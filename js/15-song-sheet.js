@@ -712,13 +712,12 @@
     }
 
     function safeMpHash(str) {
-        let h = 2166136261;
+        let h = 5381;
         const s = String(str || '');
         for (let i = 0; i < s.length; i++) {
-            h ^= s.charCodeAt(i);
-            h = Math.imul(h, 16777619);
+            h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
         }
-        return (h >>> 0).toString(36);
+        return h.toString(36);
     }
 
     function formatClockDays(daysMask) {
@@ -750,7 +749,7 @@
             }
             const plId = String(payload.id || 'playlist');
             sourceLabel = String(payload.name || 'Playlist');
-            sourceId = 'mp_p_' + safeMpHash(plId + '|' + sourceLabel);
+            sourceId = 'mp_p_' + safeMpHash(plId);
             sourceObj = { k: 'p', n: sourceLabel, pl: plId, p: paths };
         } else {
             const t = payload.track;
