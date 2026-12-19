@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Sửa lỗi hộp thoại chọn âm báo thức / chưa cài ứng dụng Đồng hồ và màn hình chọn báo thức bị mất giao diện nút (ra nút trắng mặc định), đồng thời sửa lỗi bấm Hủy/Đặt chỉ ẩn dialog mà vẫn chặn chạm vào màn hình bên dưới.",
+      "icon": "bug_report"
+    },
+    {
       "content": "Đặt âm báo thức trực tiếp trong ứng dụng Đồng hồ bởi Phong VN: khi chọn Âm báo thức sẽ có thêm lựa chọn \"Đặt làm âm thanh mặc định\" hoặc \"Đặt trong ứng dụng Đồng hồ\" kèm màn hình chọn nhiều báo thức (hỗ trợ Predictive Back, né thanh hệ thống và chặn chạm xuyên thanh tua). Thêm mục \"Đặt playlist làm âm thanh báo thức\" trong menu 3 chấm của danh sách phát.",
       "icon": "alarm_add"
     },
@@ -115,6 +119,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed missing button styles in the alarm mode dialog, Clock-not-installed dialog, and alarm picker screen, and fixed Cancel/Set leaving the hidden dialog blocking touches underneath.",
+      "icon": "bug_report"
+    },
     {
       "content": "Set alarm sounds directly in the Clock app by Phong VN: choosing Alarm sound now lets you pick between \"Set as default sound\" and \"Set in Clock app\" with a multi-select alarm picker (Predictive Back, safe-area insets, and click-through blocking). Added \"Set playlist as alarm sound\" to the playlist 3-dot menu.",
       "icon": "alarm_add"
