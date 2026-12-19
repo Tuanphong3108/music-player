@@ -290,17 +290,34 @@
             }
         }, 280);
     }
+    function openDlg(dlg) {
+        if (!dlg) return;
+        clearTimeout(dlg._closeTimer);
+        dlg.style.pointerEvents = '';
+        dlg.style.display = 'flex';
+        void dlg.offsetWidth;
+        dlg.classList.add('open');
+    }
+    function closeDlg(dlg) {
+        if (!dlg) return;
+        clearTimeout(dlg._closeTimer);
+        dlg.classList.remove('open');
+        dlg.style.pointerEvents = 'none';
+        dlg._closeTimer = setTimeout(() => {
+            if (!dlg.classList.contains('open')) dlg.style.display = 'none';
+        }, 230);
+    }
     window.__closeSongSheet = function () {
         const cm = document.getElementById('ss-clock-missing-dlg');
         const ca = document.getElementById('ss-clock-alarm-screen');
         const am = document.getElementById('ss-alarm-mode-dlg');
         const sc = document.getElementById('ss-sound-confirm-dlg');
         const pl = document.getElementById('ss-pl-screen'), sd = document.getElementById('ss-sound-dlg');
-        if (cm && cm.classList.contains('open')) { cm.classList.remove('open'); return true; }
+        if (cm && cm.classList.contains('open')) { closeDlg(cm); return true; }
         if (ca && ca.classList.contains('open')) { closeClockAlarmPicker(ca); return true; }
-        if (am && am.classList.contains('open')) { am.classList.remove('open'); return true; }
-        if (sc && sc.classList.contains('open')) { sc.classList.remove('open'); return true; }
-        if (sd && sd.classList.contains('open')) { sd.classList.remove('open'); return true; }
+        if (am && am.classList.contains('open')) { closeDlg(am); return true; }
+        if (sc && sc.classList.contains('open')) { closeDlg(sc); return true; }
+        if (sd && sd.classList.contains('open')) { closeDlg(sd); return true; }
         if (pl && pl.classList.contains('open')) { pl.classList.remove('open'); return true; }
         if (root && root.classList.contains('open')) { close(); return true; }
         return false;
@@ -575,8 +592,8 @@
             dlg.innerHTML = '<div class="ssd-card"><div class="ssd-head"><span class="ssd-ic">' + icon('notifications_active') + '</span><h3></h3></div><p class="ssd-desc"></p>' +
                 '<div class="ssd-opts"></div><div class="ssd-foot"><button type="button" class="ssd-cancel"></button></div></div>';
             document.body.appendChild(dlg);
-            dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.classList.remove('open'); });
-            dlg.querySelector('.ssd-cancel').addEventListener('click', () => dlg.classList.remove('open'));
+            dlg.addEventListener('click', (e) => { if (e.target === dlg) closeDlg(dlg); });
+            dlg.querySelector('.ssd-cancel').addEventListener('click', () => closeDlg(dlg));
         }
         dlg.querySelector('h3').textContent = T('ss.use_as', 'Dùng bài này làm');
         dlg.querySelector('.ssd-desc').textContent = T('ss.use_as_desc', 'Chọn nơi Media Player sẽ cài âm thanh này.');
@@ -594,7 +611,7 @@
             b.querySelector('b').textContent = name; b.querySelector('small').textContent = desc;
             b.addEventListener('click', () => {
                 const t = track;
-                dlg.classList.remove('open');
+                closeDlg(dlg);
                 if (type === 'alarm') {
                     openAlarmModeDialog(t);
                     return;
@@ -608,9 +625,7 @@
             });
             box.appendChild(b);
         });
-        dlg.style.display = 'flex';
-        void dlg.offsetWidth;
-        dlg.classList.add('open');
+        openDlg(dlg);
     }
 
     function openAlarmModeDialog(t) {
@@ -624,8 +639,8 @@
             dlg.innerHTML = '<div class="ssd-card"><div class="ssd-head"><span class="ssd-ic">' + icon('alarm') + '</span><h3></h3></div><p class="ssd-desc"></p>' +
                 '<div class="ssd-opts"></div><div class="ssd-foot"><button type="button" class="ssd-cancel"></button></div></div>';
             document.body.appendChild(dlg);
-            dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.classList.remove('open'); });
-            dlg.querySelector('.ssd-cancel').addEventListener('click', () => dlg.classList.remove('open'));
+            dlg.addEventListener('click', (e) => { if (e.target === dlg) closeDlg(dlg); });
+            dlg.querySelector('.ssd-cancel').addEventListener('click', () => closeDlg(dlg));
         }
         dlg.querySelector('h3').textContent = T('ss.alarm_mode_title', 'Đặt âm báo thức');
         dlg.querySelector('.ssd-desc').textContent = T('ss.alarm_mode_desc', 'Chọn nơi bạn muốn đặt âm thanh báo thức này.');
@@ -642,7 +657,7 @@
             b.innerHTML = '<span class="ssd-oic">' + icon(ic) + '</span><span class="ssd-ot"><b></b><small></small></span>';
             b.querySelector('b').textContent = name; b.querySelector('small').textContent = desc;
             b.addEventListener('click', () => {
-                dlg.classList.remove('open');
+                closeDlg(dlg);
                 if (mode === 'default') {
                     if (ab && typeof ab.canWriteSettings === 'function' && !ab.canWriteSettings()) {
                         toast(T('ss.need_write', 'Hãy bật "Cho phép sửa đổi cài đặt hệ thống" rồi quay lại bấm lại'), 'settings');
@@ -656,9 +671,7 @@
             });
             box.appendChild(b);
         });
-        dlg.style.display = 'flex';
-        void dlg.offsetWidth;
-        dlg.classList.add('open');
+        openDlg(dlg);
     }
 
     function openClockMissingDialog() {
@@ -671,8 +684,8 @@
             dlg.innerHTML = '<div class="ssd-card"><div class="ssd-head"><span class="ssd-ic sca-err-ic">' + icon('error', true) + '</span><h3></h3></div><p class="ssd-desc"></p>' +
                 '<div class="ssd-foot"><button type="button" class="ssd-cancel"></button><button type="button" class="ssd-confirm"></button></div></div>';
             document.body.appendChild(dlg);
-            dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.classList.remove('open'); });
-            dlg.querySelector('.ssd-cancel').addEventListener('click', () => dlg.classList.remove('open'));
+            dlg.addEventListener('click', (e) => { if (e.target === dlg) closeDlg(dlg); });
+            dlg.querySelector('.ssd-cancel').addEventListener('click', () => closeDlg(dlg));
         }
         dlg.querySelector('h3').textContent = T('ss.clock_missing_title', 'Ối, có vẻ đã xảy ra lỗi');
         dlg.querySelector('.ssd-desc').textContent = T('ss.clock_missing_desc', 'Bạn chưa cài đặt ứng dụng Đồng hồ bởi Phong VN, hãy cài đặt và thử lại.');
@@ -680,16 +693,14 @@
         const dlBtn = dlg.querySelector('.ssd-confirm');
         dlBtn.textContent = T('ss.clock_download', 'Tải xuống');
         dlBtn.onclick = () => {
-            dlg.classList.remove('open');
+            closeDlg(dlg);
             if (ab && typeof ab.openClockDownloadPage === 'function') {
                 ab.openClockDownloadPage();
             } else {
                 try { window.open('https://github.com/Tuanphong3108/clock/releases', '_blank', 'noopener'); } catch (e) {}
             }
         };
-        dlg.style.display = 'flex';
-        void dlg.offsetWidth;
-        dlg.classList.add('open');
+        openDlg(dlg);
     }
 
     function closeClockAlarmPicker(scr) {
@@ -868,8 +879,8 @@
             cdlg.innerHTML = '<div class="ssd-card"><div class="ssd-head"><span class="ssd-ic"></span><h3></h3></div><p class="ssd-desc"></p>' +
                 '<div class="ssd-foot"><button type="button" class="ssd-cancel"></button><button type="button" class="ssd-confirm"></button></div></div>';
             document.body.appendChild(cdlg);
-            cdlg.addEventListener('click', (e) => { if (e.target === cdlg) cdlg.classList.remove('open'); });
-            cdlg.querySelector('.ssd-cancel').addEventListener('click', () => cdlg.classList.remove('open'));
+            cdlg.addEventListener('click', (e) => { if (e.target === cdlg) closeDlg(cdlg); });
+            cdlg.querySelector('.ssd-cancel').addEventListener('click', () => closeDlg(cdlg));
         }
         const fileName = String(t.nativeName || (t.file && t.file.name) || ((t.name || 'sound') + '.' + (t.ext || 'mp3').toLowerCase()));
         cdlg.querySelector('.ssd-ic').innerHTML = icon(ic || 'notifications_active');
@@ -881,14 +892,12 @@
         const okBtn = cdlg.querySelector('.ssd-confirm');
         okBtn.textContent = T('ss.confirm_ok', 'Đặt');
         okBtn.onclick = () => {
-            cdlg.classList.remove('open');
+            closeDlg(cdlg);
             close();
             toast(T('ss.installing', 'Đang cài đặt âm thanh...'), 'notifications_active');
             ab.setAsSound(String(t.nativeId || ''), String(t.nativeLocation || ''), fileName, type);
         };
-        cdlg.style.display = 'flex';
-        void cdlg.offsetWidth;
-        cdlg.classList.add('open');
+        openDlg(cdlg);
     }
     window.__onSetSoundResult = function (r) {
         try {
