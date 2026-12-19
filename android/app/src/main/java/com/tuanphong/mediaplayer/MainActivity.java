@@ -5928,6 +5928,95 @@ public class MainActivity extends Activity {
                 getSharedPreferences("app", MODE_PRIVATE).edit().putStringSet("excluded_dirs", set).apply();
             } catch (Throwable ignored) {}
         }
+
+        // ===== Liên kết ngược với app Đồng hồ (com.tuanphong.clock) =====
+        @JavascriptInterface
+        public boolean isClockAppInstalled() {
+            try {
+                getPackageManager().getPackageInfo("com.tuanphong.clock", 0);
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void openClockDownloadPage() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Tuanphong3108/clock/releases"));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Throwable ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public String getClockAlarmsJson() {
+            JSONObject res = new JSONObject();
+            try {
+                boolean installed = isClockAppInstalled();
+                res.put("installed", installed);
+                if (!installed) {
+                    res.put("ok", false);
+                    res.put("error", "NOT_INSTALLED");
+                    res.put("alarms", new JSONArray());
+                    return res.toString();
+                }
+                Uri u = Uri.parse("content://com.tuanphong.clock.medialink/alarms");
+                try (Cursor c = getContentResolver().query(u, null, null, null, null)) {
+                    if (c != null && c.moveToFirst()) {
+                        String raw = c.getString(0);
+                        res.put("ok", true);
+                        res.put("alarms", new JSONArray(raw == null || raw.isEmpty() ? "[]" : raw));
+                        return res.toString();
+                    }
+                }
+                res.put("ok", false);
+                res.put("error", "PROVIDER_UNAVAILABLE");
+                res.put("alarms", new JSONArray());
+            } catch (Throwable t) {
+                try {
+                    res.put("ok", false);
+                    res.put("error", String.valueOf(t.getMessage()));
+                    res.put("alarms", new JSONArray());
+                } catch (Throwable ignored) {}
+            }
+            return res.toString();
+        }
+
+        @JavascriptInterface
+        public String setClockAlarmsSound(String alarmIdsJson, String sourceId, String sourceJson) {
+            JSONObject res = new JSONObject();
+            try {
+                if (!isClockAppInstalled()) {
+                    res.put("ok", false);
+                    res.put("error", "NOT_INSTALLED");
+                    return res.toString();
+                }
+                Uri u = Uri.parse("content://com.tuanphong.clock.medialink");
+                Bundle extras = new Bundle();
+                extras.putString("alarmIdsJson", alarmIdsJson == null ? "[]" : alarmIdsJson);
+                extras.putString("sourceId", sourceId == null ? "" : sourceId);
+                extras.putString("sourceJson", sourceJson == null ? "{}" : sourceJson);
+                Bundle out = getContentResolver().call(u, "setAlarmsSound", null, extras);
+                if (out == null) {
+                    res.put("ok", false);
+                    res.put("error", "PROVIDER_UNAVAILABLE");
+                    return res.toString();
+                }
+                res.put("ok", out.getBoolean("ok", false));
+                res.put("count", out.getInt("count", 0));
+                String err = out.getString("error", "");
+                if (err != null && !err.isEmpty()) res.put("error", err);
+            } catch (Throwable t) {
+                try {
+                    res.put("ok", false);
+                    res.put("error", String.valueOf(t.getMessage()));
+                } catch (Throwable ignored) {}
+            }
+            return res.toString();
+        }
     }
 
     /** Phát hiện máy đang dùng thanh điều hướng Cử chỉ ("gesture") hay 3/2 nút ("buttons"). */
