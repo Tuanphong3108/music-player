@@ -2427,6 +2427,7 @@
         html.m-ui .m-pld-title { margin: 0; font-size: calc(26px * var(--font-scale-factor, 1)); font-weight: 800; line-height: 1.18; word-break: break-word; }
         html.m-ui .m-pld-sub { font-size: calc(13px * var(--font-scale-factor, 1)); opacity: .68; margin-top: 2px; font-weight: 600; }
         html.m-ui .m-pld-primary-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex-shrink: 0; }
+        html.m-ui .m-pld-primary-row.has-alarm { grid-template-columns: 1fr 1fr 46px; }
         html.m-ui .m-pld-big-btn {
             height: 46px; border: none; border-radius: 999px; cursor: pointer;
             font-family: var(--app-font); font-size: calc(14px * var(--font-scale-factor, 1)); font-weight: 700;
@@ -2435,6 +2436,7 @@
         html.m-ui .m-pld-big-btn:active { transform: scale(.96); }
         html.m-ui .m-pld-big-btn.primary { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
         html.m-ui .m-pld-big-btn.tonal { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+        html.m-ui .m-pld-big-btn.icon-only { width: 46px; padding: 0; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
         html.m-ui .m-pld-chips-row { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
         html.m-ui .m-pld-chip {
             height: 36px; padding: 0 14px; border: none; border-radius: 999px; cursor: pointer;
