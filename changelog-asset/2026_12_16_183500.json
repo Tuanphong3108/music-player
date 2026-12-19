@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Thêm nút biểu tượng báo thức trong màn hình chi tiết Album và Nghệ sĩ để mở màn hình chọn báo thức của ứng dụng Đồng hồ (map đúng ID album/nghệ sĩ để Clock tick chọn chính xác).",
+      "icon": "alarm_add"
+    },
+    {
       "content": "Sửa lỗi khi đặt bài hát/playlist từ Media Player sang ứng dụng Đồng hồ không được tick chọn trong danh sách chọn âm báo (đồng bộ hàm hash DJB2 và ID playlist với Clock).",
       "icon": "bug_report"
     },
@@ -127,6 +131,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Added an alarm icon button to Album and Artist detail screens to open the Clock app's alarm picker (mapped accurately to Clock's album/artist IDs).",
+      "icon": "alarm_add"
+    },
     {
       "content": "Fixed songs/playlists set from Media Player not appearing ticked in the Clock app's sound picker (synced DJB2 hash function and playlist ID format with Clock).",
       "icon": "bug_report"
