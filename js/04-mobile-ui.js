@@ -2587,7 +2587,7 @@
                                             id: pl.id,
                                             name: pl.name,
                                             mode: pl.mode,
-                                            tracks: resolvePlTracks(pl)
+                                            tracks: resolvePlaylistTracks(pl)
                                         });
                                     }
                                 }
