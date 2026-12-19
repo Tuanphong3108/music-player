@@ -31,6 +31,8 @@
     <queries>
         <package android:name="com.google.android.googlequicksearchbox" />
         <package android:name="com.android.chrome" />
+        <package android:name="com.tuanphong.clock" />
+        <provider android:authorities="com.tuanphong.clock.medialink" />
         <intent>
             <action android:name="android.intent.action.WEB_SEARCH" />
         </intent>
