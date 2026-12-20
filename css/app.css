@@ -6112,3 +6112,7 @@ body:has(#ss-clock-alarm-screen.open, #ss-clock-create-sheet.open, #ss-clock-tp-
 .scc-tp-ampm-btn { flex: 1; min-width: 46px; border: 0; background: transparent; color: var(--md-sys-color-on-surface-variant); font: 600 .95rem var(--app-font); cursor: pointer; padding: 0 8px; }
 .scc-tp-ampm-btn + .scc-tp-ampm-btn { border-top: 1px solid var(--md-sys-color-outline); }
 .scc-tp-ampm-btn.on { background: var(--md-sys-color-tertiary-container, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-tertiary-container, var(--md-sys-color-on-secondary-container)); }
+
+/* 12 giờ: thu nhỏ ô giờ/phút để vừa nút AM/PM */
+.scc-tp-inputs:has(.scc-tp-ampm:not([hidden])) .scc-tp-box { width: 88px; font-size: 2.4rem; }
+.scc-tp-ampm-btn { padding: 0 6px; }
