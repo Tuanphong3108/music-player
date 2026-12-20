@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Sửa lỗi hộp chọn giờ/phút bị hiển thị đúp (cả nút bấm lẫn ô nhập) do display: inline-flex đè lên thuộc tính hidden, và bổ sung đầy đủ chuỗi ngôn ngữ vi/en cho màn hình tạo báo thức mới và bộ chọn giờ.",
+      "icon": "translate"
+    },
+    {
       "content": "Trong màn hình tạo báo thức mới, đổi công tắc Rung sang chuẩn <md-switch> của ứng dụng (giống Cài đặt) và căn chỉnh lại hàng nút dưới cùng của Chọn báo thức để nút + không bị tràn ra ngoài màn hình.",
       "icon": "tune"
     },
@@ -155,6 +159,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed duplicate hour/minute boxes appearing in the time picker (display: inline-flex overriding the hidden attribute), and added full vi/en localization strings for the new alarm sheet and time picker.",
+      "icon": "translate"
+    },
     {
       "content": "In the new alarm bottom sheet, switched the Vibrate toggle to the app's standard <md-switch> (matching Settings) and fixed the bottom action row layout in Select Alarm so the + button no longer overflows off-screen.",
       "icon": "tune"
