@@ -135,12 +135,15 @@
 
             function replaceQueueAndPlay(tracks, startTrack) {
                 if (!Array.isArray(tracks) || !tracks.length) return;
+                window.__queueRestored = true;
+                if (typeof window.__markQueueUserChanged === 'function') window.__markQueueUserChanged();
                 playlist.length = 0;
                 tracks.forEach(t => { if (t) playlist.push(t); });
                 const startIdx = Math.max(0, startTrack ? playlist.indexOf(startTrack) : 0);
                 currentIndex = -1;
-                if (shuffleInitialized) generateShuffleOrder();
+                if ((typeof isShuffle !== 'undefined' && isShuffle) || shuffleInitialized) generateShuffleOrder();
                 playTrack(startIdx);
+                if (typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
                 document.body.classList.add('m-mini-visible');
             }
 
@@ -890,6 +893,8 @@
                     }
                 }
                 if (typeof shuffleInitialized !== 'undefined' && shuffleInitialized && typeof generateShuffleOrder === 'function') generateShuffleOrder();
+                window.__queueRestored = true;
+                if (typeof window.__markQueueUserChanged === 'function') window.__markQueueUserChanged();
                 try { updatePlaylistUI(); } catch (e) {}
                 try { syncMobileMiniPlayer(); } catch (e) {}
                 try { if (typeof window.__syncPldActive === 'function') window.__syncPldActive(); } catch (e) {}
@@ -897,6 +902,7 @@
                     const ni = playlist.indexOf(nextTr);
                     if (ni >= 0) playTrack(ni);
                 }
+                if (playlist.length && typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
                 if (removed > 0) {
                     showToast(tr2('sel.rem_queue_done', 'Đã xóa {n} tệp khỏi hàng đợi').replace('{n}', removed), 'playlist_remove');
                 }
@@ -1494,9 +1500,12 @@
                     playlist.length = 0;
                     currentIndex = -1;
                 }
+                window.__queueRestored = true;
+                if (typeof window.__markQueueUserChanged === 'function') window.__markQueueUserChanged();
                 if (shuffleInitialized) generateShuffleOrder();
                 updatePlaylistUI();
                 syncMobileMiniPlayer();
+                if (playlist.length && typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
             });
             document.getElementById('m-pl-opt-save')?.addEventListener('click', (e) => {
                 e.stopPropagation();
