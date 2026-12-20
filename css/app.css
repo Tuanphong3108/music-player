@@ -5902,7 +5902,23 @@ html.st-mui:not(.reduce-motion) #settings-overlay:not(.open) { transition: opaci
     opacity: .68;
 }
 #ss-clock-alarm-screen .ssp-list { -webkit-overflow-scrolling: touch; }
-#ss-clock-alarm-screen .ssp-actions { bottom: calc(18px + var(--sab, env(safe-area-inset-bottom, 0px))); }
+#ss-clock-alarm-screen .ssp-actions {
+    left: 16px; right: 16px; bottom: calc(18px + var(--sab, env(safe-area-inset-bottom, 0px)));
+    justify-content: flex-end; gap: 8px;
+    box-sizing: border-box; max-width: calc(100% - 32px);
+}
+#ss-clock-alarm-screen .ssp-cancel,
+#ss-clock-alarm-screen .ssp-save {
+    height: 52px; padding: 0 18px; min-width: 0; max-width: 100%;
+    font-size: calc(16px * var(--font-scale-factor, 1));
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    flex: 0 1 auto;
+}
+#ss-clock-alarm-screen .ssp-save { padding: 0 22px; }
+#ss-clock-alarm-screen .ssp-cancel span:last-child,
+#ss-clock-alarm-screen .ssp-save span:last-child {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis;
+}
 #ss-clock-alarm-screen .sca-add {
     width: 52px; height: 52px; flex: none; border: none; border-radius: 999px;
     background: var(--md-sys-color-primary-container);
@@ -5997,34 +6013,7 @@ html.st-mui:not(.reduce-motion) #settings-overlay:not(.open) { transition: opaci
 .scc-actions { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
 .scc-spacer { flex: 1; }
 
-/* M3E Switch giống bên Clock */
-.scc-switch { position: relative; display: inline-block; width: 52px; height: 32px; flex: none; cursor: pointer; }
-.scc-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
-.scc-switch-track {
-    position: absolute; inset: 0; border-radius: 999px;
-    background: var(--md-sys-color-surface-container-highest, var(--md-sys-color-surface-variant));
-    border: 2px solid var(--md-sys-color-outline, #79747e);
-    transition: background .22s ease, border-color .22s ease;
-}
-.scc-switch-thumb {
-    position: absolute; top: 50%; left: 6px; width: 16px; height: 16px;
-    border-radius: 50%; background: var(--md-sys-color-outline, #79747e);
-    transform: translateY(-50%);
-    display: flex; align-items: center; justify-content: center;
-    transition: left .3s var(--mp-spring-spatial, cubic-bezier(.34,1.56,.64,1)), width .25s ease, height .25s ease, background .2s;
-}
-.scc-switch-thumb .material-symbols-rounded { font-size: 15px; display: none; }
-.scc-switch input:checked + .scc-switch-track {
-    background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary);
-}
-.scc-switch input:checked + .scc-switch-track .scc-switch-thumb {
-    left: 22px; width: 24px; height: 24px;
-    background: var(--md-sys-color-on-primary); color: var(--md-sys-color-primary);
-}
-.scc-switch input:checked + .scc-switch-track .scc-switch-thumb .material-symbols-rounded:first-child { display: inline-flex; }
-.scc-switch input:not(:checked) + .scc-switch-track .scc-switch-thumb .material-symbols-rounded:last-child {
-    display: inline-flex; font-size: 12px; color: var(--md-sys-color-surface);
-}
+#scc-vibrate-row md-switch { flex: none; }
 
 /* Dialog con & Time Picker 24h giống bên Clock */
 .scc-dialog {
