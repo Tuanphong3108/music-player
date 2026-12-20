@@ -932,7 +932,10 @@
                             '<div class="scc-stack-row" id="scc-vibrate-row">' +
                                 icon('vibration') +
                                 '<span class="scc-stack-label"></span>' +
-                                '<label class="scc-switch"><input type="checkbox" id="scc-vibrate" checked><span class="scc-switch-track"><span class="scc-switch-thumb">' + icon('check', true) + icon('close') + '</span></span></label>' +
+                                '<md-switch icons id="scc-vibrate" selected>' +
+                                    '<span class="material-symbols-rounded" slot="on-icon">check</span>' +
+                                    '<span class="material-symbols-rounded" slot="off-icon">close</span>' +
+                                '</md-switch>' +
                             '</div>' +
                         '</div>' +
                         '<div class="scc-actions">' +
@@ -1191,8 +1194,14 @@
             ov.querySelector('#scc-sound-val').textContent = sourceLabel;
             ov.querySelector('#scc-vibrate-row .scc-stack-label').textContent = T('ss.clock_vibrate', 'Rung');
             const vibInput = ov.querySelector('#scc-vibrate');
-            vibInput.checked = sVibrate;
-            vibInput.onchange = () => { sVibrate = vibInput.checked; };
+            vibInput.selected = sVibrate;
+            vibInput.onchange = () => { sVibrate = !!vibInput.selected; };
+            const vibRow = ov.querySelector('#scc-vibrate-row');
+            vibRow.onclick = (e) => {
+                if (e.target === vibInput || vibInput.contains(e.target)) return;
+                sVibrate = !sVibrate;
+                vibInput.selected = sVibrate;
+            };
             ov.querySelector('#scc-cancel').textContent = T('ss.cancel', 'Hủy');
             ov.querySelector('#scc-save').textContent = T('ss.save', 'Lưu');
 
