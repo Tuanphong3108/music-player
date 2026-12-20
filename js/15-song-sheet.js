@@ -881,8 +881,15 @@
         function openCreateClockAlarmSheet() {
             const pad2 = n => String(n).padStart(2, '0');
             const fmtHM = (h, m) => pad2(h) + ':' + pad2(m);
-            const isEn = (typeof currentLanguage === 'string' && currentLanguage.startsWith('en'));
-            const DAY_LABELS = isEn ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+            const DAY_LABELS = [
+                T('ss.clock_day_mon', 'T2'),
+                T('ss.clock_day_tue', 'T3'),
+                T('ss.clock_day_wed', 'T4'),
+                T('ss.clock_day_thu', 'T5'),
+                T('ss.clock_day_fri', 'T6'),
+                T('ss.clock_day_sat', 'T7'),
+                T('ss.clock_day_sun', 'CN'),
+            ];
 
             const oneShotText = (h, m) => {
                 const now = new Date();
@@ -893,7 +900,7 @@
             const maskText = (mask, h, m) => {
                 if (!mask) return oneShotText(h, m);
                 if (mask === 127) return T('ss.clock_everyday', 'Mỗi ngày');
-                if (mask === 31) return isEn ? 'Mon–Fri' : 'Thứ 2–Thứ 6';
+                if (mask === 31) return T('ss.clock_weekdays', 'Thứ 2–Thứ 6');
                 return DAY_LABELS.filter((_, i) => (mask >> i) & 1).join(' ');
             };
 
@@ -1038,8 +1045,9 @@
                 const mIn = tpOv.querySelector('#scc-tp-min');
                 const modeBtn = tpOv.querySelector('#scc-tp-mode');
 
-                tpOv.querySelector('#scc-tp-hlbl').textContent = isEn ? 'Hour' : 'Giờ';
-                tpOv.querySelector('#scc-tp-mlbl').textContent = isEn ? 'Minute' : 'Phút';
+                tpOv.querySelector('#scc-tp-hlbl').textContent = T('ss.clock_tp_hour', 'Giờ');
+                tpOv.querySelector('#scc-tp-mlbl').textContent = T('ss.clock_tp_minute', 'Phút');
+                modeBtn.setAttribute('aria-label', T('ss.clock_tp_mode_aria', 'Đổi kiểu nhập'));
                 tpOv.querySelector('#scc-tp-cancel').textContent = T('ss.cancel', 'Hủy');
                 tpOv.querySelector('#scc-tp-ok').textContent = T('ss.done', 'Xong');
 
@@ -1075,7 +1083,7 @@
                     hBox.hidden = tpKb; mBox.hidden = tpKb;
                     hIn.hidden = !tpKb; mIn.hidden = !tpKb;
                     dial.hidden = tpKb;
-                    tpOv.querySelector('#scc-tp-title').textContent = tpKb ? (isEn ? 'Enter time' : 'Nhập thời gian') : (isEn ? 'Select time' : 'Chọn giờ');
+                    tpOv.querySelector('#scc-tp-title').textContent = tpKb ? T('ss.clock_tp_enter', 'Nhập thời gian') : T('ss.clock_tp_select', 'Chọn giờ');
                     modeBtn.innerHTML = icon(tpKb ? 'schedule' : 'keyboard');
                     if (tpKb) return;
                     const cx = 128, cy = 128;
