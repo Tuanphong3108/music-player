@@ -798,6 +798,16 @@
             return;
         }
         const alarms = Array.isArray(res.alarms) ? res.alarms.slice() : [];
+        // Giờ theo chế độ 12/24 giờ của máy; 12 giờ thì buổi chiều thêm chữ PM nhỏ
+        const is24H = () => { try { return window.AndroidBridge && AndroidBridge.is24Hour ? !!AndroidBridge.is24Hour() : !/AM|PM/i.test(new Intl.DateTimeFormat(navigator.language, { hour: 'numeric' }).format(new Date(2000, 0, 1, 15))); } catch (e) { return true; } };
+        const hmText = (h, m) => { const mm = String(m).padStart(2, '0'); return is24H() ? String(h).padStart(2, '0') + ':' + mm : ((h % 12) || 12) + ':' + mm + (h >= 12 ? ' PM' : ''); };
+        const setHMEl = (el, h, m) => {
+            if (!el) return;
+            const mm = String(m).padStart(2, '0');
+            if (is24H()) { el.textContent = String(h).padStart(2, '0') + ':' + mm; return; }
+            el.textContent = ((h % 12) || 12) + ':' + mm;
+            if (h >= 12) { const s = document.createElement('small'); s.className = 'ampm-s'; s.textContent = 'PM'; el.append(s); }
+        };
         alarms.sort((a, b) => ((a.hour || 0) * 60 + (a.minute || 0)) - ((b.hour || 0) * 60 + (b.minute || 0)));
 
         let scr = document.getElementById('ss-clock-alarm-screen');
@@ -858,9 +868,10 @@
                 const row = document.createElement('div');
                 row.className = 'ssp-row sca-row' + (a.enabled ? '' : ' sca-off');
                 row.innerHTML =
-                    '<div class="sca-time">' + hh + ':' + mm + '</div>' +
+                    '<div class="sca-time"></div>' +
                     '<div class="ssp-meta"><div class="ssp-name"></div><div class="ssp-cnt"></div></div>' +
                     '<span class="ssp-check">' + icon('check', true) + '</span>';
+                setHMEl(row.querySelector('.sca-time'), Number(a.hour) || 0, Number(a.minute) || 0);
                 row.querySelector('.ssp-name').textContent = lbl;
                 row.querySelector('.ssp-cnt').textContent = snd ? (daysStr + ' • ' + snd) : daysStr;
                 if (picked.has(aid)) row.querySelector('.ssp-check').classList.add('on');
@@ -880,7 +891,8 @@
 
         function openCreateClockAlarmSheet() {
             const pad2 = n => String(n).padStart(2, '0');
-            const fmtHM = (h, m) => pad2(h) + ':' + pad2(m);
+            const fmtHM = (h, m) => hmText(h, m);
+            const setHM = (el, h, m) => setHMEl(el, h, m);
             const DAY_LABELS = [
                 T('ss.clock_day_mon', 'T2'),
                 T('ss.clock_day_tue', 'T3'),
@@ -1182,7 +1194,7 @@
                         if (rm !== '') tpM = Math.max(0, Math.min(59, parseInt(rm, 10) || 0));
                     }
                     sHour = tpH; sMin = tpM;
-                    ov.querySelector('#scc-time-display').textContent = fmtHM(sHour, sMin);
+                    setHM(ov.querySelector('#scc-time-display'), sHour, sMin);
                     ov.querySelector('#scc-status-text').textContent = maskText(sMask, sHour, sMin);
                     hideTP();
                 };
@@ -1194,7 +1206,7 @@
             }
 
             // Gắn dữ liệu & sự kiện mỗi lần mở
-            ov.querySelector('#scc-time-display').textContent = fmtHM(sHour, sMin);
+            setHM(ov.querySelector('#scc-time-display'), sHour, sMin);
             ov.querySelector('#scc-edit-time').textContent = T('ss.clock_edit_time', 'Chỉnh sửa');
             ov.querySelector('#scc-label-row .scc-stack-label').textContent = T('ss.clock_label_title', 'Tên chuông báo');
             ov.querySelector('#scc-label-val').textContent = sLabel || T('ss.clock_no_label', 'Báo thức');

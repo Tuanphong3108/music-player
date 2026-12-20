@@ -6100,3 +6100,7 @@ input.scc-tp-box { cursor: text; padding: 0; box-sizing: border-box; }
 body:has(#ss-clock-alarm-screen.open, #ss-clock-create-sheet.open, #ss-clock-tp-overlay.open, #ss-clock-sub-dlg.open, #ss-alarm-mode-dlg.open, #ss-clock-missing-dlg.open) :is(.app-container, .player-shell, .seek-container, #seek-slider, #m-lyric-panel, #m-lyric-seek, .mlp-seek) {
     pointer-events: none !important;
 }
+
+/* AM/PM nhỏ cạnh giờ báo thức khi máy dùng 12 giờ */
+.ampm-s { font-size: .42em; font-weight: 600; margin-left: .2em; letter-spacing: 0; white-space: nowrap; }
+.scc-big-time .ampm-s { font-size: .34em; }

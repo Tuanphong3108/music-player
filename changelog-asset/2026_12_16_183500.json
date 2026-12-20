@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Giờ báo thức trong Chọn báo thức và màn hình tạo báo thức mới giờ theo chế độ 12/24 giờ của máy; chế độ 12 giờ thì buổi chiều có chữ PM nhỏ.",
+      "icon": "schedule"
+    },
+    {
       "content": "Sửa lỗi hộp chọn giờ/phút bị hiển thị đúp (cả nút bấm lẫn ô nhập) do display: inline-flex đè lên thuộc tính hidden, và bổ sung đầy đủ chuỗi ngôn ngữ vi/en cho màn hình tạo báo thức mới và bộ chọn giờ.",
       "icon": "translate"
     },
@@ -159,6 +163,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Alarm times in Select Alarm and the new alarm sheet now follow the device's 12/24-hour setting; in 12-hour mode afternoon times show a small PM.",
+      "icon": "schedule"
+    },
     {
       "content": "Fixed duplicate hour/minute boxes appearing in the time picker (display: inline-flex overriding the hidden attribute), and added full vi/en localization strings for the new alarm sheet and time picker.",
       "icon": "translate"

@@ -4361,6 +4361,7 @@ public class MainActivity extends Activity {
 
         // ===== Trình phát native (ExoPlayer) =====
         @JavascriptInterface public boolean nativeAudioAvailable() { return true; }
+        @JavascriptInterface public boolean is24Hour() { try { return android.text.format.DateFormat.is24HourFormat(MainActivity.this); } catch (Exception e) { return true; } }
         @JavascriptInterface public String nativeAudioState() { return NativeAudio.stateJson(); }
         @JavascriptInterface public String nativeAudioQueueState() { return NativeAudio.queueStateJson(); }
         @JavascriptInterface public String nativeAudioSavedState() { return NativeAudio.persistedSessionJson(MainActivity.this); }
