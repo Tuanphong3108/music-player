@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Khi bấm nút Shuffle trong màn hình chi tiết danh sách phát, nghệ sĩ hoặc album, ứng dụng sẽ nạp hết bài vào hàng đợi rồi tự trộn lại (reshuffle) 1 lần để đồng bộ thứ tự phát.",
+      "icon": "shuffle"
+    },
+    {
       "content": "Sửa lỗi bấm Tiếp theo (Next) khi đang phát hàng đợi rút gọn bị nhảy sang bài ngoài hàng đợi và tự reset về toàn bộ thư viện.",
       "icon": "bug_report"
     },
@@ -143,6 +147,10 @@
     }
   ],
   "en": [
+    {
+      "content": "When tapping Shuffle in a playlist, artist, or album detail view, all tracks are loaded into the queue and then reshuffled once to sync the playback order.",
+      "icon": "shuffle"
+    },
     {
       "content": "Fixed pressing Next on a custom/short queue jumping to a track outside the queue and resetting the queue back to the full library.",
       "icon": "bug_report"
