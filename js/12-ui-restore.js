@@ -649,8 +649,12 @@
         return !!(hasNative || (saved && saved.key) || (card && card.key));
     };
     window.__hasPendingQueueRestore = function () {
-        if (window.__externalOpenActive || qDone) return false;
+        if (window.__externalOpenActive || qDone || window.__queueRestored) return false;
         return !!(window.__nativeBootQueue || localStorage.getItem(QKEY) || (window.AndroidBridge && typeof window.AndroidBridge.nativeAudioQueueState === 'function'));
+    };
+    window.__markQueueUserChanged = function () {
+        qDone = true;
+        window.__queueRestored = true;
     };
     window.__tryRestoreNow = function (autoPlay) {
         if (autoPlay) window.__pendingMiniResume = true;
