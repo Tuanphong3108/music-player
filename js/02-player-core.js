@@ -2593,7 +2593,7 @@
         document.getElementById('next-btn').addEventListener('click', () => {
             if (isEditorOpen()) return;   // đang chỉnh sửa: khoá chuyển bài
             if (isShuffle) {
-                if (!shuffleInitialized) generateShuffleOrder();
+                if (!shuffleInitialized || shuffleOrder.length !== playlist.length) generateShuffleOrder();
                 if (shuffleOrder.length === 0) return;
                 let pos = shuffleOrder.indexOf(currentIndex);
                 pos = (pos + 1) % shuffleOrder.length;
