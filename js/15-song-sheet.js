@@ -1034,6 +1034,10 @@
                                     '<input type="text" id="scc-tp-min" class="scc-tp-box" inputmode="numeric" maxlength="2" hidden>' +
                                     '<small id="scc-tp-mlbl"></small>' +
                                 '</div>' +
+                                '<div id="scc-tp-ampm" class="scc-tp-ampm" role="group" aria-label="AM/PM" hidden>' +
+                                    '<button type="button" id="scc-tp-am" class="scc-tp-ampm-btn">AM</button>' +
+                                    '<button type="button" id="scc-tp-pm" class="scc-tp-ampm-btn">PM</button>' +
+                                '</div>' +
                             '</div>' +
                             '<div id="scc-tp-dial" class="scc-tp-dial">' +
                                 '<div class="scc-tp-center"></div>' +
@@ -1066,10 +1070,11 @@
                 function buildDial() {
                     dial.querySelectorAll('.scc-tp-num').forEach(el => el.remove());
                     const cx = 128, cy = 128;
+                    const is24 = is24H();
                     const items = tpUnit === 'hour'
                         ? [
-                            ...Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 12 : i, label: pad2(i === 0 ? 12 : i), idx: i, r: 96, inner: false })),
-                            ...Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 0 : i + 12, label: pad2(i === 0 ? 0 : i + 12), idx: i, r: 62, inner: true })),
+                            ...Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 12 : i, label: is24 ? pad2(i === 0 ? 12 : i) : String(i === 0 ? 12 : i), idx: i, r: 96, inner: false })),
+                            ...(is24 ? Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 0 : i + 12, label: pad2(i === 0 ? 0 : i + 12), idx: i, r: 62, inner: true })) : []),
                           ]
                         : Array.from({ length: 12 }, (_, i) => ({ val: i * 5, label: pad2(i * 5), idx: i, r: 96, inner: false }));
                     items.forEach(it => {
@@ -1086,9 +1091,14 @@
 
                 function paintTP(rebuild) {
                     if (rebuild) buildDial();
-                    hBox.textContent = pad2(tpH);
+                    const is24 = is24H();
+                    const hShow = is24 ? pad2(tpH) : String((tpH % 12) || 12);
+                    hBox.textContent = hShow;
                     mBox.textContent = pad2(tpM);
-                    hIn.value = pad2(tpH);
+                    tpOv.querySelector('#scc-tp-ampm').hidden = is24;
+                    tpOv.querySelector('#scc-tp-am').classList.toggle('on', tpH < 12);
+                    tpOv.querySelector('#scc-tp-pm').classList.toggle('on', tpH >= 12);
+                    hIn.value = hShow;
                     mIn.value = pad2(tpM);
                     hBox.classList.toggle('active', tpUnit === 'hour');
                     mBox.classList.toggle('active', tpUnit === 'minute');
@@ -1100,8 +1110,8 @@
                     if (tpKb) return;
                     const cx = 128, cy = 128;
                     const isHour = tpUnit === 'hour';
-                    const val = isHour ? tpH : tpM;
-                    const isInner = isHour && (val === 0 || val >= 13);
+                    const val = isHour ? (is24 ? tpH : ((tpH % 12) || 12)) : tpM;
+                    const isInner = is24 && isHour && (val === 0 || val >= 13);
                     const r = isInner ? 62 : 96;
                     const deg = isHour ? ((val % 12) * 30) : (val * 6);
                     const rad = (deg - 90) * (Math.PI / 180);
@@ -1125,8 +1135,11 @@
                     if (deg < 0) deg += 360;
                     if (tpUnit === 'hour') {
                         const idx = Math.round(deg / 30) % 12;
-                        const isInner = dist < rect.width * 0.31;
-                        const nextH = isInner ? (idx === 0 ? 0 : idx + 12) : (idx === 0 ? 12 : idx);
+                        const is24 = is24H();
+                        const isInner = is24 && dist < rect.width * 0.31;
+                        const nextH = is24
+                            ? (isInner ? (idx === 0 ? 0 : idx + 12) : (idx === 0 ? 12 : idx))
+                            : (idx % 12) + (tpH >= 12 ? 12 : 0);
                         if (nextH !== tpH) { tpH = nextH; paintTP(false); }
                         if (isFinal) { tpUnit = 'minute'; paintTP(true); }
                     } else {
@@ -1152,13 +1165,21 @@
                 dial.onpointerup = endD;
                 dial.onpointercancel = endD;
 
+                // Giờ nhập tay: 24h thì 0–23; 12h thì 1–12 kết hợp AM/PM đang chọn
+                const hourFromInput = (raw) => {
+                    const n = parseInt(raw, 10) || 0;
+                    if (is24H()) return Math.max(0, Math.min(23, n));
+                    return (Math.max(1, Math.min(12, n || 12)) % 12) + (tpH >= 12 ? 12 : 0);
+                };
+                tpOv.querySelector('#scc-tp-am').onclick = () => { tpH = tpH % 12; paintTP(false); };
+                tpOv.querySelector('#scc-tp-pm').onclick = () => { tpH = (tpH % 12) + 12; paintTP(false); };
                 hBox.onclick = () => { tpUnit = 'hour'; paintTP(true); };
                 mBox.onclick = () => { tpUnit = 'minute'; paintTP(true); };
                 hIn.oninput = (e) => {
                     const dg = e.target.value.replace(/\D/g, '').slice(0, 2);
                     e.target.value = dg;
-                    if (dg !== '') tpH = Math.max(0, Math.min(23, parseInt(dg, 10) || 0));
-                    if (dg.length === 2) { e.target.value = pad2(tpH); mIn.focus(); mIn.select(); }
+                    if (dg !== '') tpH = hourFromInput(dg);
+                    if (dg.length === 2) { e.target.value = is24H() ? pad2(tpH) : String((tpH % 12) || 12); mIn.focus(); mIn.select(); }
                 };
                 mIn.oninput = (e) => {
                     const dg = e.target.value.replace(/\D/g, '').slice(0, 2);
@@ -1170,7 +1191,7 @@
                     if (tpKb) {
                         const rh = (hIn.value || '').replace(/\D/g, '');
                         const rm = (mIn.value || '').replace(/\D/g, '');
-                        if (rh !== '') tpH = Math.max(0, Math.min(23, parseInt(rh, 10) || 0));
+                        if (rh !== '') tpH = hourFromInput(rh);
                         if (rm !== '') tpM = Math.max(0, Math.min(59, parseInt(rm, 10) || 0));
                     }
                     tpKb = !tpKb;
@@ -1190,7 +1211,7 @@
                     if (tpKb) {
                         const rh = (hIn.value || '').replace(/\D/g, '');
                         const rm = (mIn.value || '').replace(/\D/g, '');
-                        if (rh !== '') tpH = Math.max(0, Math.min(23, parseInt(rh, 10) || 0));
+                        if (rh !== '') tpH = hourFromInput(rh);
                         if (rm !== '') tpM = Math.max(0, Math.min(59, parseInt(rm, 10) || 0));
                     }
                     sHour = tpH; sMin = tpM;

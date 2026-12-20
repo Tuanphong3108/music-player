@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Bộ chọn giờ báo thức theo chế độ 12/24 giờ của máy: chế độ 12 giờ dùng mặt đồng hồ 1–12 kèm nút AM/PM.",
+      "icon": "schedule"
+    },
+    {
       "content": "Giờ báo thức trong Chọn báo thức và màn hình tạo báo thức mới giờ theo chế độ 12/24 giờ của máy; chế độ 12 giờ thì buổi chiều có chữ PM nhỏ.",
       "icon": "schedule"
     },
@@ -163,6 +167,10 @@
     }
   ],
   "en": [
+    {
+      "content": "The alarm time picker follows the device's 12/24-hour setting: 12-hour mode uses a 1–12 dial with AM/PM buttons.",
+      "icon": "schedule"
+    },
     {
       "content": "Alarm times in Select Alarm and the new alarm sheet now follow the device's 12/24-hour setting; in 12-hour mode afternoon times show a small PM.",
       "icon": "schedule"

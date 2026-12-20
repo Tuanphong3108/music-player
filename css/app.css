@@ -6104,3 +6104,11 @@ body:has(#ss-clock-alarm-screen.open, #ss-clock-create-sheet.open, #ss-clock-tp-
 /* AM/PM nhỏ cạnh giờ báo thức khi máy dùng 12 giờ */
 .ampm-s { font-size: .42em; font-weight: 600; margin-left: .2em; letter-spacing: 0; white-space: nowrap; }
 .scc-big-time .ampm-s { font-size: .34em; }
+
+/* Bộ chọn giờ 12 giờ: nút AM/PM */
+.scc-tp-inputs { align-items: flex-start; }
+.scc-tp-ampm { display: flex; flex-direction: column; margin-left: 8px; height: 76px; box-sizing: border-box; border: 1px solid var(--md-sys-color-outline); border-radius: 12px; overflow: hidden; }
+.scc-tp-ampm[hidden] { display: none; }
+.scc-tp-ampm-btn { flex: 1; min-width: 46px; border: 0; background: transparent; color: var(--md-sys-color-on-surface-variant); font: 600 .95rem var(--app-font); cursor: pointer; padding: 0 8px; }
+.scc-tp-ampm-btn + .scc-tp-ampm-btn { border-top: 1px solid var(--md-sys-color-outline); }
+.scc-tp-ampm-btn.on { background: var(--md-sys-color-tertiary-container, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-tertiary-container, var(--md-sys-color-on-secondary-container)); }
