@@ -6016,6 +6016,7 @@ html.st-mui:not(.reduce-motion) #settings-overlay:not(.open) { transition: opaci
 #scc-vibrate-row md-switch { flex: none; }
 
 /* Dialog con & Time Picker 24h giống bên Clock */
+.scc-dialog [hidden], .scc-tp-box[hidden], .scc-tp-dial[hidden] { display: none !important; }
 .scc-dialog {
     width: min(92vw, 380px); max-height: 82dvh;
     background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface-variant));
