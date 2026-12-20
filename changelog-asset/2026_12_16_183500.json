@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Trong màn hình Chọn báo thức, thêm nút + bên cạnh nút Hủy để mở bottom sheet tạo báo thức mới giống bên Clock (có chọn giờ mặt đồng hồ/bàn phím, ngày lặp lại, tên chuông, rung và gắn sẵn âm thanh đang chọn).",
+      "icon": "alarm_add"
+    },
+    {
       "content": "Khi bấm nút Shuffle trong màn hình chi tiết danh sách phát, nghệ sĩ hoặc album, ứng dụng sẽ nạp hết bài vào hàng đợi rồi tự trộn lại (reshuffle) 1 lần để đồng bộ thứ tự phát.",
       "icon": "shuffle"
     },
@@ -147,6 +151,10 @@
     }
   ],
   "en": [
+    {
+      "content": "In the Select Alarm screen, added a + button next to Cancel that opens a Clock-style bottom sheet to create a new alarm (with dial/keyboard time picker, repeat days, label, vibrate toggle, and the selected sound pre-assigned).",
+      "icon": "alarm_add"
+    },
     {
       "content": "When tapping Shuffle in a playlist, artist, or album detail view, all tracks are loaded into the queue and then reshuffled once to sync the playback order.",
       "icon": "shuffle"
