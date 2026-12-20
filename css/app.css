@@ -5903,8 +5903,210 @@ html.st-mui:not(.reduce-motion) #settings-overlay:not(.open) { transition: opaci
 }
 #ss-clock-alarm-screen .ssp-list { -webkit-overflow-scrolling: touch; }
 #ss-clock-alarm-screen .ssp-actions { bottom: calc(18px + var(--sab, env(safe-area-inset-bottom, 0px))); }
+#ss-clock-alarm-screen .sca-add {
+    width: 52px; height: 52px; flex: none; border: none; border-radius: 999px;
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,.18);
+    transition: transform .25s var(--mp-spring-spatial, cubic-bezier(.2,.9,.25,1)), border-radius .25s ease, background .2s;
+}
+#ss-clock-alarm-screen .sca-add:active { transform: scale(.92); border-radius: 16px; }
+#ss-clock-alarm-screen .sca-add .material-symbols-rounded { font-size: 26px; }
+
+/* ===== Bottom sheet tạo báo thức mới giống bên Clock ===== */
+.scc-overlay, .scc-sub-overlay {
+    display: none; position: fixed; inset: 0; z-index: 99995;
+    background: rgba(0,0,0,.56);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    align-items: flex-end; justify-content: center;
+    opacity: 0; transition: opacity .22s ease;
+    touch-action: none; overscroll-behavior: contain;
+}
+.scc-sub-overlay { z-index: 99997; align-items: center; padding: 20px; }
+.scc-overlay.open, .scc-sub-overlay.open { opacity: 1; }
+.scc-sheet {
+    width: 100%; max-width: 680px; max-height: 90dvh; overflow-y: auto;
+    background: var(--md-sys-color-surface-container, var(--md-sys-color-surface));
+    color: var(--md-sys-color-on-surface);
+    border-top: 1px solid var(--md-sys-color-outline-variant, var(--playlist-border));
+    border-radius: 32px 32px 0 0;
+    padding: 12px 18px calc(22px + var(--sab, env(safe-area-inset-bottom, 0px)));
+    display: flex; flex-direction: column; gap: 14px;
+    font-family: var(--app-font);
+    transform: translateY(100%);
+    transition: transform .36s var(--mp-spring-page, cubic-bezier(.2,.9,.25,1));
+    touch-action: pan-y;
+}
+.scc-overlay.open .scc-sheet { transform: translateY(0); }
+.scc-handle {
+    width: 40px; height: 4px; border-radius: 2px;
+    background: var(--md-sys-color-outline, #79747e); opacity: .5;
+    align-self: center; margin-bottom: 4px;
+}
+.scc-time-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.scc-big-time {
+    font-size: 3rem; font-weight: 400; font-variant-numeric: tabular-nums;
+    font-variation-settings: "ROND" 100; cursor: pointer;
+    color: var(--md-sys-color-on-surface);
+}
+.scc-pill {
+    border: 0; border-radius: 28px; min-height: 46px; padding: 0 22px;
+    font: 600 .94rem var(--app-font); cursor: pointer;
+    transition: transform .25s var(--mp-spring-spatial, cubic-bezier(.2,.9,.25,1)), border-radius .25s ease, background .2s;
+}
+.scc-pill:active { transform: scale(.94); border-radius: 18px; }
+.scc-pill.primary { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.scc-pill.tonal { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+
+.scc-days-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.scc-days-row button {
+    height: 44px; border: 0; border-radius: 22px;
+    background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface-variant));
+    color: var(--md-sys-color-on-surface);
+    font: 600 .82rem var(--app-font); font-variation-settings: "ROND" 100;
+    cursor: pointer;
+    transition: transform .25s var(--mp-spring-spatial, cubic-bezier(.2,.9,.25,1)), border-radius .25s ease, background .2s;
+}
+.scc-days-row button[aria-pressed="true"] {
+    background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 12px;
+}
+.scc-days-row button:active { transform: scale(.9); }
+.scc-status-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: .9rem; color: var(--md-sys-color-on-surface-variant); padding: 0 2px;
+}
+.scc-stack { display: flex; flex-direction: column; gap: 3px; border-radius: 24px; overflow: hidden; }
+.scc-stack-row {
+    width: 100%; display: flex; align-items: center; gap: 14px; padding: 15px 16px;
+    border: 0; border-radius: 6px;
+    background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface-variant));
+    color: var(--md-sys-color-on-surface);
+    font: 500 .96rem var(--app-font); font-variation-settings: "ROND" 100;
+    text-align: left; cursor: pointer;
+    transition: background .15s, transform .25s var(--mp-spring-spatial, cubic-bezier(.2,.9,.25,1));
+}
+.scc-stack-row:active:not(.scc-readonly) { transform: scale(.985); }
+.scc-stack-row.scc-readonly { cursor: default; }
+.scc-stack-label { flex: 1; }
+.scc-stack-val {
+    color: var(--md-sys-color-on-surface-variant); font-size: .9rem;
+    max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.scc-actions { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
+.scc-spacer { flex: 1; }
+
+/* M3E Switch giống bên Clock */
+.scc-switch { position: relative; display: inline-block; width: 52px; height: 32px; flex: none; cursor: pointer; }
+.scc-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.scc-switch-track {
+    position: absolute; inset: 0; border-radius: 999px;
+    background: var(--md-sys-color-surface-container-highest, var(--md-sys-color-surface-variant));
+    border: 2px solid var(--md-sys-color-outline, #79747e);
+    transition: background .22s ease, border-color .22s ease;
+}
+.scc-switch-thumb {
+    position: absolute; top: 50%; left: 6px; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--md-sys-color-outline, #79747e);
+    transform: translateY(-50%);
+    display: flex; align-items: center; justify-content: center;
+    transition: left .3s var(--mp-spring-spatial, cubic-bezier(.34,1.56,.64,1)), width .25s ease, height .25s ease, background .2s;
+}
+.scc-switch-thumb .material-symbols-rounded { font-size: 15px; display: none; }
+.scc-switch input:checked + .scc-switch-track {
+    background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary);
+}
+.scc-switch input:checked + .scc-switch-track .scc-switch-thumb {
+    left: 22px; width: 24px; height: 24px;
+    background: var(--md-sys-color-on-primary); color: var(--md-sys-color-primary);
+}
+.scc-switch input:checked + .scc-switch-track .scc-switch-thumb .material-symbols-rounded:first-child { display: inline-flex; }
+.scc-switch input:not(:checked) + .scc-switch-track .scc-switch-thumb .material-symbols-rounded:last-child {
+    display: inline-flex; font-size: 12px; color: var(--md-sys-color-surface);
+}
+
+/* Dialog con & Time Picker 24h giống bên Clock */
+.scc-dialog {
+    width: min(92vw, 380px); max-height: 82dvh;
+    background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface-variant));
+    color: var(--md-sys-color-on-surface);
+    border: 1px solid var(--md-sys-color-outline-variant, var(--playlist-border));
+    border-radius: 32px; padding: 24px 22px 18px;
+    display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 24px 48px rgba(0,0,0,.5);
+    font-family: var(--app-font);
+    transform: scale(.9); opacity: 0;
+    transition: transform .28s var(--mp-spring-spatial, cubic-bezier(.34,1.4,.64,1)), opacity .2s ease;
+}
+.scc-sub-overlay.open .scc-dialog { transform: scale(1); opacity: 1; }
+.scc-dialog h3 { margin: 0; font-size: 1.32rem; font-weight: 600; font-variation-settings: "ROND" 100; }
+.scc-text-input {
+    width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 16px;
+    border: 1px solid var(--md-sys-color-outline, #79747e);
+    background: var(--md-sys-color-surface-container, var(--md-sys-color-surface));
+    color: var(--md-sys-color-on-surface); font: 400 1rem var(--app-font);
+}
+.scc-dlg-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; }
+.scc-tp-dialog { width: min(94vw, 356px); gap: 16px; }
+.scc-tp-head { display: flex; align-items: center; justify-content: space-between; }
+.scc-tp-title {
+    font-size: .84rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--md-sys-color-on-surface-variant);
+}
+.scc-tp-inputs { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.scc-tp-unit { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.scc-tp-unit small { font-size: .76rem; color: var(--md-sys-color-on-surface-variant); }
+.scc-tp-box {
+    width: 108px; height: 76px; border: 2px solid transparent; border-radius: 22px;
+    background: var(--md-sys-color-surface-container, var(--md-sys-color-surface));
+    color: var(--md-sys-color-on-surface);
+    font: 420 2.75rem var(--app-font); font-variation-settings: "ROND" 100; font-variant-numeric: tabular-nums;
+    text-align: center; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background .2s, color .2s, border-color .2s, border-radius .25s ease;
+}
+.scc-tp-box.active, input.scc-tp-box:focus {
+    background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+    border-color: var(--md-sys-color-primary); border-radius: 26px; outline: 0;
+}
+input.scc-tp-box { cursor: text; padding: 0; box-sizing: border-box; }
+.scc-tp-colon { font: 400 2.5rem var(--app-font); color: var(--md-sys-color-on-surface-variant); padding-bottom: 20px; user-select: none; }
+.scc-tp-dial {
+    position: relative; width: 256px; height: 256px; margin: 2px auto 0; border-radius: 50%;
+    background: var(--md-sys-color-surface-container, var(--md-sys-color-surface));
+    touch-action: none; user-select: none; cursor: pointer;
+}
+.scc-tp-center {
+    position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--md-sys-color-primary); transform: translate(-50%, -50%); pointer-events: none;
+}
+.scc-tp-hand {
+    position: absolute; left: 50%; top: 50%; width: 2px; height: 88px;
+    background: var(--md-sys-color-primary); transform-origin: 50% 0%; pointer-events: none;
+    transition: transform .24s ease, height .24s ease;
+}
+.scc-tp-dial.dragging .scc-tp-hand, .scc-tp-dial.dragging .scc-tp-sel { transition: none; }
+.scc-tp-sel {
+    position: absolute; width: 42px; height: 42px; border-radius: 50%;
+    background: var(--md-sys-color-primary); transform: translate(-50%, -50%); pointer-events: none;
+    transition: left .24s ease, top .24s ease;
+}
+.scc-tp-num {
+    position: absolute; width: 40px; height: 40px; border-radius: 50%; transform: translate(-50%, -50%);
+    display: inline-flex; align-items: center; justify-content: center;
+    font: 500 .96rem var(--app-font); font-variation-settings: "ROND" 100; font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-on-surface); pointer-events: none; z-index: 1;
+}
+.scc-tp-num.inner { font-size: .82rem; color: var(--md-sys-color-on-surface-variant); }
+.scc-tp-num.selected { color: var(--md-sys-color-on-primary); font-weight: 600; }
+.scc-tp-actions { display: flex; align-items: center; gap: 8px; padding-top: 2px; }
+.scc-tp-mode-btn {
+    width: 44px; height: 44px; border: 0; border-radius: 50%;
+    background: transparent; color: var(--md-sys-color-on-surface-variant);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
 
 /* Chặn chạm xuyên xuống thanh seek và nền khi dialog / màn hình chọn báo thức mở */
-body:has(#ss-clock-alarm-screen.open, #ss-alarm-mode-dlg.open, #ss-clock-missing-dlg.open) :is(.app-container, .player-shell, .seek-container, #seek-slider, #m-lyric-panel, #m-lyric-seek, .mlp-seek) {
+body:has(#ss-clock-alarm-screen.open, #ss-clock-create-sheet.open, #ss-clock-tp-overlay.open, #ss-clock-sub-dlg.open, #ss-alarm-mode-dlg.open, #ss-clock-missing-dlg.open) :is(.app-container, .player-shell, .seek-container, #seek-slider, #m-lyric-panel, #m-lyric-seek, .mlp-seek) {
     pointer-events: none !important;
 }
