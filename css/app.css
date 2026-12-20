@@ -5895,6 +5895,12 @@ html.st-mui:not(.reduce-motion) #settings-overlay:not(.open) { transition: opaci
     font-variant-numeric: tabular-nums; letter-spacing: -.5px;
     color: var(--md-sys-color-primary);
 }
+#ss-clock-alarm-screen .sca-row.sca-off .sca-time {
+    font-weight: 200;
+    font-variation-settings: "ROND" 100, "wght" 200;
+    color: var(--md-sys-color-on-surface-variant);
+    opacity: .68;
+}
 #ss-clock-alarm-screen .ssp-list { -webkit-overflow-scrolling: touch; }
 #ss-clock-alarm-screen .ssp-actions { bottom: calc(18px + var(--sab, env(safe-area-inset-bottom, 0px))); }
 
