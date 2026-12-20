@@ -810,6 +810,7 @@
                 '<div class="sca-sub" id="sca-sub"></div>' +
                 '<div class="ssp-list" id="sca-list"></div>' +
                 '<div class="ssp-actions">' +
+                '<button type="button" class="sca-add" id="sca-add" aria-label="Thêm báo thức mới">' + icon('add') + '</button>' +
                 '<button type="button" class="ssp-cancel" id="sca-cancel">' + icon('close') + '<span></span></button>' +
                 '<button type="button" class="ssp-save" id="sca-done">' + icon('check', true) + '<span></span></button>' +
                 '</div>';
@@ -834,15 +835,20 @@
         scr.querySelector('#sca-sub').textContent = sourceLabel;
         scr.querySelector('#sca-cancel span:last-child').textContent = T('ss.cancel', 'Hủy');
         scr.querySelector('#sca-done span:last-child').textContent = T('ss.done', 'Xong');
+        const addBtn = scr.querySelector('#sca-add');
+        if (addBtn) addBtn.setAttribute('aria-label', T('ss.clock_add_alarm', 'Tạo báo thức mới'));
         scr.querySelector('#sca-cancel').onclick = () => closeClockAlarmPicker(scr);
 
         const picked = new Set();
         const list = scr.querySelector('#sca-list');
-        list.innerHTML = '';
-        if (!alarms.length) {
-            list.innerHTML = '<div class="ssp-empty">' + esc(T('ss.clock_pick_empty', 'Chưa có báo thức nào trong ứng dụng Đồng hồ.')) + '</div>';
-        } else {
-            alarms.forEach(a => {
+        function renderAlarmList(arr, scrollToId) {
+            list.innerHTML = '';
+            if (!arr.length) {
+                list.innerHTML = '<div class="ssp-empty">' + esc(T('ss.clock_pick_empty', 'Chưa có báo thức nào trong ứng dụng Đồng hồ.')) + '</div>';
+                return;
+            }
+            let targetEl = null;
+            arr.forEach(a => {
                 const aid = Number(a.id);
                 const hh = String(a.hour || 0).padStart(2, '0');
                 const mm = String(a.minute || 0).padStart(2, '0');
@@ -857,14 +863,414 @@
                     '<span class="ssp-check">' + icon('check', true) + '</span>';
                 row.querySelector('.ssp-name').textContent = lbl;
                 row.querySelector('.ssp-cnt').textContent = snd ? (daysStr + ' • ' + snd) : daysStr;
+                if (picked.has(aid)) row.querySelector('.ssp-check').classList.add('on');
                 row.addEventListener('click', () => {
                     if (picked.has(aid)) picked.delete(aid);
                     else picked.add(aid);
                     row.querySelector('.ssp-check').classList.toggle('on', picked.has(aid));
                 });
                 list.appendChild(row);
+                if (scrollToId && aid === Number(scrollToId)) targetEl = row;
             });
+            if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+                setTimeout(() => targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+            }
         }
+        renderAlarmList(alarms);
+
+        function openCreateClockAlarmSheet() {
+            const pad2 = n => String(n).padStart(2, '0');
+            const fmtHM = (h, m) => pad2(h) + ':' + pad2(m);
+            const isEn = (typeof currentLanguage === 'string' && currentLanguage.startsWith('en'));
+            const DAY_LABELS = isEn ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+
+            const oneShotText = (h, m) => {
+                const now = new Date();
+                return (h * 60 + m) > (now.getHours() * 60 + now.getMinutes())
+                    ? T('ss.clock_today', 'Hôm nay')
+                    : T('ss.clock_tomorrow', 'Ngày mai');
+            };
+            const maskText = (mask, h, m) => {
+                if (!mask) return oneShotText(h, m);
+                if (mask === 127) return T('ss.clock_everyday', 'Mỗi ngày');
+                if (mask === 31) return isEn ? 'Mon–Fri' : 'Thứ 2–Thứ 6';
+                return DAY_LABELS.filter((_, i) => (mask >> i) & 1).join(' ');
+            };
+
+            const dflt = new Date(Date.now() + 3600000);
+            let sHour = dflt.getHours();
+            let sMin = dflt.getMinutes();
+            let sMask = 0;
+            let sLabel = '';
+            let sVibrate = true;
+
+            let ov = document.getElementById('ss-clock-create-sheet');
+            if (!ov) {
+                ov = document.createElement('div');
+                ov.id = 'ss-clock-create-sheet';
+                ov.className = 'scc-overlay';
+                ov.innerHTML =
+                    '<div class="scc-sheet" role="dialog" aria-modal="true">' +
+                        '<div class="scc-handle"></div>' +
+                        '<div class="scc-time-row">' +
+                            '<span id="scc-time-display" class="scc-big-time">06:00</span>' +
+                            '<button type="button" id="scc-edit-time" class="scc-pill tonal"></button>' +
+                        '</div>' +
+                        '<div id="scc-days" class="scc-days-row" role="group"></div>' +
+                        '<div class="scc-status-row"><span id="scc-status-text"></span></div>' +
+                        '<div class="scc-stack">' +
+                            '<button type="button" class="scc-stack-row" id="scc-label-row">' +
+                                icon('label') +
+                                '<span class="scc-stack-label"></span>' +
+                                '<span class="scc-stack-val" id="scc-label-val"></span>' +
+                            '</button>' +
+                            '<div class="scc-stack-row scc-readonly" id="scc-sound-row">' +
+                                icon('notifications_active') +
+                                '<span class="scc-stack-label"></span>' +
+                                '<span class="scc-stack-val" id="scc-sound-val"></span>' +
+                            '</div>' +
+                            '<div class="scc-stack-row" id="scc-vibrate-row">' +
+                                icon('vibration') +
+                                '<span class="scc-stack-label"></span>' +
+                                '<label class="scc-switch"><input type="checkbox" id="scc-vibrate" checked><span class="scc-switch-track"><span class="scc-switch-thumb">' + icon('check', true) + icon('close') + '</span></span></label>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="scc-actions">' +
+                            '<div class="scc-spacer"></div>' +
+                            '<button type="button" id="scc-cancel" class="scc-pill tonal"></button>' +
+                            '<button type="button" id="scc-save" class="scc-pill primary"></button>' +
+                        '</div>' +
+                    '</div>';
+                document.body.appendChild(ov);
+            }
+
+            const closeSheet = () => {
+                ov.classList.remove('open');
+                setTimeout(() => { if (!ov.classList.contains('open')) ov.style.display = 'none'; }, 280);
+            };
+            ov.onclick = (e) => { if (e.target === ov) closeSheet(); };
+
+            function openLabelPrompt() {
+                let dlg = document.getElementById('ss-clock-sub-dlg');
+                if (!dlg) {
+                    dlg = document.createElement('div');
+                    dlg.id = 'ss-clock-sub-dlg';
+                    dlg.className = 'scc-sub-overlay';
+                    dlg.innerHTML =
+                        '<div class="scc-dialog" role="dialog" aria-modal="true">' +
+                            '<h3 id="scc-dlg-title"></h3>' +
+                            '<input type="text" id="scc-dlg-input" class="scc-text-input" maxlength="80">' +
+                            '<div class="scc-dlg-actions">' +
+                                '<button type="button" id="scc-dlg-cancel" class="scc-pill tonal"></button>' +
+                                '<button type="button" id="scc-dlg-ok" class="scc-pill primary"></button>' +
+                            '</div>' +
+                        '</div>';
+                    document.body.appendChild(dlg);
+                }
+                const inp = dlg.querySelector('#scc-dlg-input');
+                dlg.querySelector('#scc-dlg-title').textContent = T('ss.clock_label_title', 'Tên chuông báo');
+                inp.placeholder = T('ss.clock_label_ph', 'Nhập tên...');
+                inp.value = sLabel;
+                dlg.querySelector('#scc-dlg-cancel').textContent = T('ss.cancel', 'Hủy');
+                dlg.querySelector('#scc-dlg-ok').textContent = T('ss.save', 'Lưu');
+                const hideDlg = () => {
+                    dlg.classList.remove('open');
+                    setTimeout(() => { if (!dlg.classList.contains('open')) dlg.style.display = 'none'; }, 200);
+                };
+                dlg.onclick = (e) => { if (e.target === dlg) hideDlg(); };
+                dlg.querySelector('#scc-dlg-cancel').onclick = hideDlg;
+                dlg.querySelector('#scc-dlg-ok').onclick = () => {
+                    sLabel = inp.value.trim();
+                    ov.querySelector('#scc-label-val').textContent = sLabel || T('ss.clock_no_label', 'Báo thức');
+                    hideDlg();
+                };
+                dlg.style.display = 'flex';
+                void dlg.offsetWidth;
+                dlg.classList.add('open');
+                setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
+            }
+
+            function openTimePicker() {
+                let tpH = sHour, tpM = sMin, tpUnit = 'hour', tpKb = false, dragging = false;
+                let tpOv = document.getElementById('ss-clock-tp-overlay');
+                if (!tpOv) {
+                    tpOv = document.createElement('div');
+                    tpOv.id = 'ss-clock-tp-overlay';
+                    tpOv.className = 'scc-sub-overlay';
+                    tpOv.innerHTML =
+                        '<div class="scc-dialog scc-tp-dialog" role="dialog" aria-modal="true">' +
+                            '<div class="scc-tp-head"><span id="scc-tp-title" class="scc-tp-title"></span></div>' +
+                            '<div class="scc-tp-inputs">' +
+                                '<div class="scc-tp-unit">' +
+                                    '<button type="button" id="scc-tp-hbox" class="scc-tp-box active"></button>' +
+                                    '<input type="text" id="scc-tp-hin" class="scc-tp-box" inputmode="numeric" maxlength="2" hidden>' +
+                                    '<small id="scc-tp-hlbl"></small>' +
+                                '</div>' +
+                                '<span class="scc-tp-colon">:</span>' +
+                                '<div class="scc-tp-unit">' +
+                                    '<button type="button" id="scc-tp-mbox" class="scc-tp-box"></button>' +
+                                    '<input type="text" id="scc-tp-min" class="scc-tp-box" inputmode="numeric" maxlength="2" hidden>' +
+                                    '<small id="scc-tp-mlbl"></small>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div id="scc-tp-dial" class="scc-tp-dial">' +
+                                '<div class="scc-tp-center"></div>' +
+                                '<div id="scc-tp-hand" class="scc-tp-hand"></div>' +
+                                '<div id="scc-tp-sel" class="scc-tp-sel"></div>' +
+                            '</div>' +
+                            '<div class="scc-tp-actions">' +
+                                '<button type="button" id="scc-tp-mode" class="scc-tp-mode-btn" aria-label="Đổi kiểu nhập">' + icon('keyboard') + '</button>' +
+                                '<div class="scc-spacer"></div>' +
+                                '<button type="button" id="scc-tp-cancel" class="scc-pill tonal"></button>' +
+                                '<button type="button" id="scc-tp-ok" class="scc-pill primary"></button>' +
+                            '</div>' +
+                        '</div>';
+                    document.body.appendChild(tpOv);
+                }
+
+                const dial = tpOv.querySelector('#scc-tp-dial');
+                const hBox = tpOv.querySelector('#scc-tp-hbox');
+                const mBox = tpOv.querySelector('#scc-tp-mbox');
+                const hIn = tpOv.querySelector('#scc-tp-hin');
+                const mIn = tpOv.querySelector('#scc-tp-min');
+                const modeBtn = tpOv.querySelector('#scc-tp-mode');
+
+                tpOv.querySelector('#scc-tp-hlbl').textContent = isEn ? 'Hour' : 'Giờ';
+                tpOv.querySelector('#scc-tp-mlbl').textContent = isEn ? 'Minute' : 'Phút';
+                tpOv.querySelector('#scc-tp-cancel').textContent = T('ss.cancel', 'Hủy');
+                tpOv.querySelector('#scc-tp-ok').textContent = T('ss.done', 'Xong');
+
+                function buildDial() {
+                    dial.querySelectorAll('.scc-tp-num').forEach(el => el.remove());
+                    const cx = 128, cy = 128;
+                    const items = tpUnit === 'hour'
+                        ? [
+                            ...Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 12 : i, label: pad2(i === 0 ? 12 : i), idx: i, r: 96, inner: false })),
+                            ...Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 0 : i + 12, label: pad2(i === 0 ? 0 : i + 12), idx: i, r: 62, inner: true })),
+                          ]
+                        : Array.from({ length: 12 }, (_, i) => ({ val: i * 5, label: pad2(i * 5), idx: i, r: 96, inner: false }));
+                    items.forEach(it => {
+                        const ang = (it.idx * 30 - 90) * (Math.PI / 180);
+                        const sp = document.createElement('span');
+                        sp.className = 'scc-tp-num' + (it.inner ? ' inner' : '');
+                        sp.dataset.val = String(it.val);
+                        sp.textContent = it.label;
+                        sp.style.left = (cx + it.r * Math.cos(ang)).toFixed(1) + 'px';
+                        sp.style.top = (cy + it.r * Math.sin(ang)).toFixed(1) + 'px';
+                        dial.appendChild(sp);
+                    });
+                }
+
+                function paintTP(rebuild) {
+                    if (rebuild) buildDial();
+                    hBox.textContent = pad2(tpH);
+                    mBox.textContent = pad2(tpM);
+                    hIn.value = pad2(tpH);
+                    mIn.value = pad2(tpM);
+                    hBox.classList.toggle('active', tpUnit === 'hour');
+                    mBox.classList.toggle('active', tpUnit === 'minute');
+                    hBox.hidden = tpKb; mBox.hidden = tpKb;
+                    hIn.hidden = !tpKb; mIn.hidden = !tpKb;
+                    dial.hidden = tpKb;
+                    tpOv.querySelector('#scc-tp-title').textContent = tpKb ? (isEn ? 'Enter time' : 'Nhập thời gian') : (isEn ? 'Select time' : 'Chọn giờ');
+                    modeBtn.innerHTML = icon(tpKb ? 'schedule' : 'keyboard');
+                    if (tpKb) return;
+                    const cx = 128, cy = 128;
+                    const isHour = tpUnit === 'hour';
+                    const val = isHour ? tpH : tpM;
+                    const isInner = isHour && (val === 0 || val >= 13);
+                    const r = isInner ? 62 : 96;
+                    const deg = isHour ? ((val % 12) * 30) : (val * 6);
+                    const rad = (deg - 90) * (Math.PI / 180);
+                    const hand = tpOv.querySelector('#scc-tp-hand');
+                    hand.style.height = r + 'px';
+                    hand.style.transform = 'translateX(-50%) rotate(' + (deg - 180) + 'deg)';
+                    const sel = tpOv.querySelector('#scc-tp-sel');
+                    sel.style.left = (cx + r * Math.cos(rad)).toFixed(1) + 'px';
+                    sel.style.top = (cy + r * Math.sin(rad)).toFixed(1) + 'px';
+                    dial.querySelectorAll('.scc-tp-num').forEach(el => {
+                        el.classList.toggle('selected', Number(el.dataset.val) === val);
+                    });
+                }
+
+                function handleDial(clientX, clientY, isFinal) {
+                    const rect = dial.getBoundingClientRect();
+                    const dx = clientX - (rect.left + rect.width / 2);
+                    const dy = clientY - (rect.top + rect.height / 2);
+                    const dist = Math.hypot(dx, dy);
+                    let deg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+                    if (deg < 0) deg += 360;
+                    if (tpUnit === 'hour') {
+                        const idx = Math.round(deg / 30) % 12;
+                        const isInner = dist < rect.width * 0.31;
+                        const nextH = isInner ? (idx === 0 ? 0 : idx + 12) : (idx === 0 ? 12 : idx);
+                        if (nextH !== tpH) { tpH = nextH; paintTP(false); }
+                        if (isFinal) { tpUnit = 'minute'; paintTP(true); }
+                    } else {
+                        const nextM = Math.round(deg / 6) % 60;
+                        if (nextM !== tpM) { tpM = nextM; paintTP(false); }
+                    }
+                }
+
+                dial.onpointerdown = (e) => {
+                    e.preventDefault();
+                    dragging = true;
+                    dial.classList.add('dragging');
+                    try { dial.setPointerCapture(e.pointerId); } catch (er) {}
+                    handleDial(e.clientX, e.clientY, false);
+                };
+                dial.onpointermove = (e) => { if (dragging) handleDial(e.clientX, e.clientY, false); };
+                const endD = (e) => {
+                    if (!dragging) return;
+                    dragging = false;
+                    dial.classList.remove('dragging');
+                    handleDial(e.clientX, e.clientY, true);
+                };
+                dial.onpointerup = endD;
+                dial.onpointercancel = endD;
+
+                hBox.onclick = () => { tpUnit = 'hour'; paintTP(true); };
+                mBox.onclick = () => { tpUnit = 'minute'; paintTP(true); };
+                hIn.oninput = (e) => {
+                    const dg = e.target.value.replace(/\D/g, '').slice(0, 2);
+                    e.target.value = dg;
+                    if (dg !== '') tpH = Math.max(0, Math.min(23, parseInt(dg, 10) || 0));
+                    if (dg.length === 2) { e.target.value = pad2(tpH); mIn.focus(); mIn.select(); }
+                };
+                mIn.oninput = (e) => {
+                    const dg = e.target.value.replace(/\D/g, '').slice(0, 2);
+                    e.target.value = dg;
+                    if (dg !== '') tpM = Math.max(0, Math.min(59, parseInt(dg, 10) || 0));
+                    if (dg.length === 2) e.target.value = pad2(tpM);
+                };
+                modeBtn.onclick = () => {
+                    if (tpKb) {
+                        const rh = (hIn.value || '').replace(/\D/g, '');
+                        const rm = (mIn.value || '').replace(/\D/g, '');
+                        if (rh !== '') tpH = Math.max(0, Math.min(23, parseInt(rh, 10) || 0));
+                        if (rm !== '') tpM = Math.max(0, Math.min(59, parseInt(rm, 10) || 0));
+                    }
+                    tpKb = !tpKb;
+                    paintTP(!tpKb);
+                    if (tpKb) setTimeout(() => { const t = tpUnit === 'minute' ? mIn : hIn; t.focus(); t.select(); }, 40);
+                };
+
+                const hideTP = () => {
+                    dragging = false;
+                    dial.classList.remove('dragging');
+                    tpOv.classList.remove('open');
+                    setTimeout(() => { if (!tpOv.classList.contains('open')) tpOv.style.display = 'none'; }, 200);
+                };
+                tpOv.onclick = (e) => { if (e.target === tpOv) hideTP(); };
+                tpOv.querySelector('#scc-tp-cancel').onclick = hideTP;
+                tpOv.querySelector('#scc-tp-ok').onclick = () => {
+                    if (tpKb) {
+                        const rh = (hIn.value || '').replace(/\D/g, '');
+                        const rm = (mIn.value || '').replace(/\D/g, '');
+                        if (rh !== '') tpH = Math.max(0, Math.min(23, parseInt(rh, 10) || 0));
+                        if (rm !== '') tpM = Math.max(0, Math.min(59, parseInt(rm, 10) || 0));
+                    }
+                    sHour = tpH; sMin = tpM;
+                    ov.querySelector('#scc-time-display').textContent = fmtHM(sHour, sMin);
+                    ov.querySelector('#scc-status-text').textContent = maskText(sMask, sHour, sMin);
+                    hideTP();
+                };
+
+                paintTP(true);
+                tpOv.style.display = 'flex';
+                void tpOv.offsetWidth;
+                tpOv.classList.add('open');
+            }
+
+            // Gắn dữ liệu & sự kiện mỗi lần mở
+            ov.querySelector('#scc-time-display').textContent = fmtHM(sHour, sMin);
+            ov.querySelector('#scc-edit-time').textContent = T('ss.clock_edit_time', 'Chỉnh sửa');
+            ov.querySelector('#scc-label-row .scc-stack-label').textContent = T('ss.clock_label_title', 'Tên chuông báo');
+            ov.querySelector('#scc-label-val').textContent = sLabel || T('ss.clock_no_label', 'Báo thức');
+            ov.querySelector('#scc-sound-row .scc-stack-label').textContent = T('ss.clock_sound_title', 'Âm thanh');
+            ov.querySelector('#scc-sound-val').textContent = sourceLabel;
+            ov.querySelector('#scc-vibrate-row .scc-stack-label').textContent = T('ss.clock_vibrate', 'Rung');
+            const vibInput = ov.querySelector('#scc-vibrate');
+            vibInput.checked = sVibrate;
+            vibInput.onchange = () => { sVibrate = vibInput.checked; };
+            ov.querySelector('#scc-cancel').textContent = T('ss.cancel', 'Hủy');
+            ov.querySelector('#scc-save').textContent = T('ss.save', 'Lưu');
+
+            const daysWrap = ov.querySelector('#scc-days');
+            daysWrap.innerHTML = '';
+            DAY_LABELS.forEach((lbl, i) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = lbl;
+                b.setAttribute('aria-pressed', 'false');
+                b.onclick = () => {
+                    sMask ^= (1 << i);
+                    b.setAttribute('aria-pressed', String(!!((sMask >> i) & 1)));
+                    ov.querySelector('#scc-status-text').textContent = maskText(sMask, sHour, sMin);
+                };
+                daysWrap.appendChild(b);
+            });
+            ov.querySelector('#scc-status-text').textContent = maskText(sMask, sHour, sMin);
+
+            ov.querySelector('#scc-time-display').onclick = openTimePicker;
+            ov.querySelector('#scc-edit-time').onclick = openTimePicker;
+            ov.querySelector('#scc-label-row').onclick = openLabelPrompt;
+            ov.querySelector('#scc-cancel').onclick = closeSheet;
+            ov.querySelector('#scc-save').onclick = () => {
+                if (typeof ab.createClockAlarm !== 'function') {
+                    toast(T('ss.clock_create_need_update', 'Hãy cập nhật Media Player và Đồng hồ để tạo báo thức mới.'), 'error');
+                    return;
+                }
+                const payloadObj = {
+                    hour: sHour,
+                    minute: sMin,
+                    days: sMask,
+                    startDate: '',
+                    endDate: '',
+                    label: sLabel,
+                    vibrate: !!sVibrate,
+                    isWakeup: false,
+                    shuffle: false,
+                    enabled: true,
+                };
+                let createdRes = { ok: false };
+                try {
+                    createdRes = JSON.parse(ab.createClockAlarm(JSON.stringify(payloadObj), sourceId, JSON.stringify(sourceObj)) || '{}');
+                } catch (e) { createdRes = { ok: false, error: String(e) }; }
+                if (!createdRes || !createdRes.ok) {
+                    if (createdRes && createdRes.error === 'UNKNOWN_METHOD') {
+                        toast(T('ss.clock_update_required', 'Hãy cập nhật ứng dụng Đồng hồ để tạo báo thức mới từ đây.'), 'error');
+                    } else {
+                        toast(T('ss.clock_create_fail', 'Không tạo được báo thức mới trong Đồng hồ'), 'error');
+                    }
+                    return;
+                }
+                closeSheet();
+                const newId = Number(createdRes.id || (createdRes.alarm && createdRes.alarm.id) || 0);
+                if (newId > 0) picked.add(newId);
+                // Tải lại danh sách từ Đồng hồ để đồng bộ đầy đủ
+                let refreshed = null;
+                try {
+                    const rr = JSON.parse(ab.getClockAlarmsJson() || '{}');
+                    if (rr && rr.ok && Array.isArray(rr.alarms)) refreshed = rr.alarms;
+                } catch (e) {}
+                if (refreshed) {
+                    alarms.length = 0;
+                    refreshed.forEach(x => alarms.push(x));
+                } else if (createdRes.alarm) {
+                    alarms.push(createdRes.alarm);
+                }
+                alarms.sort((a, b) => ((a.hour || 0) * 60 + (a.minute || 0)) - ((b.hour || 0) * 60 + (b.minute || 0)));
+                renderAlarmList(alarms, newId);
+                toast(T('ss.clock_create_ok', 'Đã tạo báo thức mới {time}').replace('{time}', fmtHM(sHour, sMin)), 'check_circle');
+            };
+
+            ov.style.display = 'flex';
+            void ov.offsetWidth;
+            ov.classList.add('open');
+        }
+
+        if (addBtn) addBtn.onclick = openCreateClockAlarmSheet;
 
         scr.querySelector('#sca-done').onclick = () => {
             if (!picked.size) {
