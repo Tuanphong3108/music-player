@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Trong màn hình Chọn báo thức, giờ của các chuông báo đang tắt được làm mỏng tối đa và xám hơn để dễ phân biệt.",
+      "icon": "alarm_off"
+    },
+    {
       "content": "Tự động cuộn lên đầu danh sách mỗi khi mở màn hình Chọn danh sách phát hoặc Chọn báo thức.",
       "icon": "vertical_align_top"
     },
@@ -135,6 +139,10 @@
     }
   ],
   "en": [
+    {
+      "content": "In the Select Alarm screen, disabled alarm times are now ultra-thin and muted gray for clearer distinction.",
+      "icon": "alarm_off"
+    },
     {
       "content": "Automatically scroll to the top whenever the Select Playlist or Select Alarm screen opens.",
       "icon": "vertical_align_top"
