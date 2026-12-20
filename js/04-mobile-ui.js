@@ -2563,6 +2563,9 @@
                         if (!isShuffle) document.getElementById('shuffle-btn').click();
                         const pick = plTracks[Math.floor(Math.random() * plTracks.length)];
                         replaceQueueAndPlay(plTracks, pick);
+                        if (typeof generateShuffleOrder === 'function') generateShuffleOrder();
+                        if (typeof updatePlaylistUI === 'function') updatePlaylistUI();
+                        if (typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
                     };
                     document.getElementById('m-pl-detail-sort').onclick = () => {
                         if (pl.mode !== 'manual') return;
