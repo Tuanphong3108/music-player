@@ -6017,6 +6017,44 @@ public class MainActivity extends Activity {
             }
             return res.toString();
         }
+
+        @JavascriptInterface
+        public String createClockAlarm(String alarmJson, String sourceId, String sourceJson) {
+            JSONObject res = new JSONObject();
+            try {
+                if (!isClockAppInstalled()) {
+                    res.put("ok", false);
+                    res.put("error", "NOT_INSTALLED");
+                    return res.toString();
+                }
+                Uri u = Uri.parse("content://com.tuanphong.clock.medialink");
+                Bundle extras = new Bundle();
+                extras.putString("alarmJson", alarmJson == null ? "{}" : alarmJson);
+                extras.putString("sourceId", sourceId == null ? "" : sourceId);
+                extras.putString("sourceJson", sourceJson == null ? "" : sourceJson);
+                Bundle out = getContentResolver().call(u, "createAlarm", null, extras);
+                if (out == null) {
+                    res.put("ok", false);
+                    res.put("error", "PROVIDER_UNAVAILABLE");
+                    return res.toString();
+                }
+                res.put("ok", out.getBoolean("ok", false));
+                int newId = out.getInt("id", 0);
+                if (newId > 0) res.put("id", newId);
+                String createdRaw = out.getString("alarmJson", "");
+                if (createdRaw != null && !createdRaw.isEmpty()) {
+                    res.put("alarm", new JSONObject(createdRaw));
+                }
+                String err = out.getString("error", "");
+                if (err != null && !err.isEmpty()) res.put("error", err);
+            } catch (Throwable t) {
+                try {
+                    res.put("ok", false);
+                    res.put("error", String.valueOf(t.getMessage()));
+                } catch (Throwable ignored) {}
+            }
+            return res.toString();
+        }
     }
 
     /** Phát hiện máy đang dùng thanh điều hướng Cử chỉ ("gesture") hay 3/2 nút ("buttons"). */
