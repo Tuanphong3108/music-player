@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Sửa lỗi bấm Tiếp theo (Next) khi đang phát hàng đợi rút gọn bị nhảy sang bài ngoài hàng đợi và tự reset về toàn bộ thư viện.",
+      "icon": "bug_report"
+    },
+    {
       "content": "Trong màn hình Chọn báo thức, giờ của các chuông báo đang tắt được làm mỏng tối đa và xám hơn để dễ phân biệt.",
       "icon": "alarm_off"
     },
@@ -139,6 +143,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed pressing Next on a custom/short queue jumping to a track outside the queue and resetting the queue back to the full library.",
+      "icon": "bug_report"
+    },
     {
       "content": "In the Select Alarm screen, disabled alarm times are now ultra-thin and muted gray for clearer distinction.",
       "icon": "alarm_off"
