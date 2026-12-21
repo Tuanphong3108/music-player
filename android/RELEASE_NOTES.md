@@ -1,2 +1,1 @@
-- Dịch nốt các chuỗi còn sót sang **Tiếng Trung (zh-CN/zh-TW)** và English: menu bài hát, thống kê nghe nhạc, Daily Mix, hộp thoại thoát ứng dụng, màn hình báo lỗi, tooltip chỉnh lệch lời bài hát, trang giới thiệu bản Android.
-- Thêm sổ cụm từ trung tâm (`js/00-phrasebook.js`) làm dự phòng cho các chuỗi chỉ có Việt/Anh; sửa lỗi hiện tiếng Anh khi đang dùng Tiếng Trung.
+- Giờ 12-hour hiển thị CH/PM/下午 theo ngôn ngữ ứng dụng (bộ chọn giờ báo thức).

@@ -4,6 +4,7 @@
 (function () {
     'use strict';
     const T = (k, f) => { try { return (window.__tr && window.__tr(k)) || f; } catch (e) { return f; } };
+    const AMPM = (() => { const l = (localStorage.getItem('settings_language') || document.documentElement.lang || 'vi'); if (l === 'en' || /^en/i.test(l)) return ['AM', 'PM']; if (/^zh/i.test(l)) return ['上午', '下午']; return ['SA', 'CH']; })();
     const isM = () => document.documentElement.classList.contains('m-ui');
     const AB = () => window.AndroidBridge;
     const toast = (m, ic) => { try { showToast(m, ic || 'info'); } catch (e) {} };
@@ -811,13 +812,13 @@
         const alarms = Array.isArray(res.alarms) ? res.alarms.slice() : [];
         // Giờ theo chế độ 12/24 giờ của máy; 12 giờ thì buổi chiều thêm chữ PM nhỏ
         const is24H = () => { try { return window.AndroidBridge && AndroidBridge.is24Hour ? !!AndroidBridge.is24Hour() : !/AM|PM/i.test(new Intl.DateTimeFormat(navigator.language, { hour: 'numeric' }).format(new Date(2000, 0, 1, 15))); } catch (e) { return true; } };
-        const hmText = (h, m) => { const mm = String(m).padStart(2, '0'); return is24H() ? String(h).padStart(2, '0') + ':' + mm : ((h % 12) || 12) + ':' + mm + (h >= 12 ? ' PM' : ''); };
+        const hmText = (h, m) => { const mm = String(m).padStart(2, '0'); return is24H() ? String(h).padStart(2, '0') + ':' + mm : ((h % 12) || 12) + ':' + mm + (h >= 12 ? ' ' + AMPM[1] : ''); };
         const setHMEl = (el, h, m) => {
             if (!el) return;
             const mm = String(m).padStart(2, '0');
             if (is24H()) { el.textContent = String(h).padStart(2, '0') + ':' + mm; return; }
             el.textContent = ((h % 12) || 12) + ':' + mm;
-            if (h >= 12) { const s = document.createElement('small'); s.className = 'ampm-s'; s.textContent = 'PM'; el.append(s); }
+            if (h >= 12) { const s = document.createElement('small'); s.className = 'ampm-s'; s.textContent = AMPM[1]; el.append(s); }
         };
         alarms.sort((a, b) => ((a.hour || 0) * 60 + (a.minute || 0)) - ((b.hour || 0) * 60 + (b.minute || 0)));
 
@@ -1046,8 +1047,8 @@
                                     '<small id="scc-tp-mlbl"></small>' +
                                 '</div>' +
                                 '<div id="scc-tp-ampm" class="scc-tp-ampm" role="group" aria-label="AM/PM" hidden>' +
-                                    '<button type="button" id="scc-tp-am" class="scc-tp-ampm-btn">AM</button>' +
-                                    '<button type="button" id="scc-tp-pm" class="scc-tp-ampm-btn">PM</button>' +
+                                    '<button type="button" id="scc-tp-am" class="scc-tp-ampm-btn">' + AMPM[0] + '</button>' +
+                                    '<button type="button" id="scc-tp-pm" class="scc-tp-ampm-btn">' + AMPM[1] + '</button>' +
                                 '</div>' +
                             '</div>' +
                             '<div id="scc-tp-dial" class="scc-tp-dial">' +
