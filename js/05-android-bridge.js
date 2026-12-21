@@ -891,10 +891,10 @@
                     const bgEl = document.getElementById('exit-bg-label');
                     const fullEl = document.getElementById('exit-full-label');
                     const stayEl = document.getElementById('exit-stay-label');
-                    if (tEl) tEl.textContent = isEn ? 'Do you want to exit?' : 'Bạn muốn thoát?';
-                    if (bgEl) bgEl.textContent = isEn ? 'Run in background' : 'Chạy dưới nền';
-                    if (fullEl) fullEl.textContent = isEn ? 'Exit completely' : 'Thoát hẳn';
-                    if (stayEl) stayEl.textContent = isEn ? 'Stay' : 'Ở lại';
+                    if (tEl) tEl.textContent = window.__phrase('Bạn muốn thoát?', 'Do you want to exit?');
+                    if (bgEl) bgEl.textContent = window.__phrase('Chạy dưới nền', 'Run in background');
+                    if (fullEl) fullEl.textContent = window.__phrase('Thoát hẳn', 'Exit completely');
+                    if (stayEl) stayEl.textContent = window.__phrase('Ở lại', 'Stay');
                     ov.classList.add('open');
                 } catch (e) {}
             };
@@ -1060,7 +1060,7 @@
                             'Ứng dụng vừa bị đóng đột ngột ở nền và đã tự động dọn dẹp widget, khôi phục màu chủ đạo để khởi động lại sạch sẽ.',
                             'The app was unexpectedly closed in the background and automatically reset widgets and accent colors for a clean restart.'
                         ];
-                        const descText = isEn ? pair[1] : pair[0];
+                        const descText = window.__phrase(pair[0], pair[1]);
 
                         const ov = document.createElement('div');
                         ov.id = 'android-crash-overlay';
@@ -1081,10 +1081,10 @@
                         hTx.style.cssText = 'display:flex;flex-direction:column;gap:2px;min-width:0;';
                         const hTitle = document.createElement('h3');
                         hTitle.style.cssText = 'margin:0;font-size:18px;font-weight:800;line-height:1.25;';
-                        hTitle.textContent = isEn ? 'App recovered from an unexpected stop' : 'Ứng dụng vừa bị đóng đột ngột';
+                        hTitle.textContent = window.__phrase('Ứng dụng vừa bị đóng đột ngột', 'App recovered from an unexpected stop');
                         const hSub = document.createElement('div');
                         hSub.style.cssText = 'font-size:12px;opacity:.68;';
-                        hSub.textContent = timeText || (isEn ? 'Previous session' : 'Phiên chạy trước');
+                        hSub.textContent = timeText || (window.__phrase('Phiên chạy trước', 'Previous session'));
                         hTx.appendChild(hTitle);
                         hTx.appendChild(hSub);
                         head.appendChild(hTx);
@@ -1097,12 +1097,12 @@
                         detailCard.style.cssText = 'padding:12px 14px;border-radius:16px;background:color-mix(in srgb, var(--md-sys-color-surface-variant) 55%, var(--md-sys-color-surface));font-family:monospace;font-size:12px;line-height:1.5;word-break:break-word;display:flex;flex-direction:column;gap:4px;';
                         const codeLine = document.createElement('div');
                         codeLine.style.fontWeight = '700';
-                        codeLine.textContent = (isEn ? 'Error code: ' : 'Mã lỗi: ') + code;
+                        codeLine.textContent = (window.__phrase('Mã lỗi: ', 'Error code: ')) + code;
                         detailCard.appendChild(codeLine);
                         if (reason) {
                             const rLine = document.createElement('div');
                             rLine.style.opacity = '0.82';
-                            rLine.textContent = (isEn ? 'Details: ' : 'Chi tiết: ') + reason;
+                            rLine.textContent = (window.__phrase('Chi tiết: ', 'Details: ')) + reason;
                             detailCard.appendChild(rLine);
                         }
 
@@ -1113,18 +1113,18 @@
                         copyBtn.type = 'button';
                         copyBtn.className = 'btn-m3';
                         copyBtn.style.cssText = 'width:auto;height:42px;padding:0 16px;border-radius:999px;background:var(--md-sys-color-surface-variant);color:var(--md-sys-color-on-surface);font-weight:700;display:inline-flex;align-items:center;gap:6px;';
-                        copyBtn.innerHTML = '<span class="material-symbols-rounded" style="font-size:18px;">content_copy</span><span>' + (isEn ? 'Copy' : 'Sao chép') + '</span>';
+                        copyBtn.innerHTML = '<span class="material-symbols-rounded" style="font-size:18px;">content_copy</span><span>' + (window.__phrase('Sao chép', 'Copy')) + '</span>';
                         copyBtn.addEventListener('click', () => {
                             const payload = `Code: ${code}${timeText ? '\nTime: ' + timeText : ''}${reason ? '\nDetails: ' + reason : ''}`;
                             try { navigator.clipboard.writeText(payload); } catch (e) {}
-                            if (typeof showToast === 'function') showToast(isEn ? 'Copied error code' : 'Đã sao chép mã lỗi', 'content_copy', 2200);
+                            if (typeof showToast === 'function') showToast(window.__phrase('Đã sao chép mã lỗi', 'Copied error code'), 'content_copy', 2200);
                         });
 
                         const okBtn = document.createElement('button');
                         okBtn.type = 'button';
                         okBtn.className = 'btn-m3';
                         okBtn.style.cssText = 'width:auto;height:42px;padding:0 22px;border-radius:999px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);font-weight:700;';
-                        okBtn.textContent = isEn ? 'Got it' : 'Đã hiểu';
+                        okBtn.textContent = window.__phrase('Đã hiểu', 'Got it');
                         const closeOv = () => { ov.classList.remove('open'); setTimeout(() => ov.remove(), 220); };
                         okBtn.addEventListener('click', closeOv);
                         ov.addEventListener('click', (ev) => { if (ev.target === ov) closeOv(); });

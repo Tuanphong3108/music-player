@@ -349,8 +349,8 @@
     };
     const T = (vi, en, cn, tw) => {
         const l = curLang();
-        if (l === 'zh-TW') return tw !== undefined ? tw : (cn !== undefined ? cn : en);
-        if (l === 'zh-CN') return cn !== undefined ? cn : en;
+        if (l === 'zh-TW') return tw !== undefined ? tw : (cn !== undefined ? cn : (window.__phrase ? window.__phrase(vi, en) : en));
+        if (l === 'zh-CN') return cn !== undefined ? cn : (window.__phrase ? window.__phrase(vi, en) : en);
         return l === 'en' ? en : vi;
     };
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1345,7 +1345,7 @@
         }
         if (typeof window.showToast === 'function') {
             window.showToast(
-                T(`Đã tạo Daily Mix mới (${chosen.length} bài)!`, `Generated new Daily Mix (${chosen.length} songs)!`),
+                T(`Đã tạo Daily Mix mới (${chosen.length} bài)!`, `Generated new Daily Mix (${chosen.length} songs)!`, `已生成新的 Daily Mix（${chosen.length} 首）！`, `已產生新的 Daily Mix（${chosen.length} 首）！`),
                 'auto_awesome',
                 3000
             );
@@ -1731,7 +1731,7 @@
             }
         } catch (e) {}
         const now = new Date();
-        const periodLabel = range === 'year' ? String(now.getFullYear()) : T('Tháng ', 'Month ') + (now.getMonth() + 1) + '/' + now.getFullYear();
+        const periodLabel = range === 'year' ? String(now.getFullYear()) : (curLang() === 'zh-CN' || curLang() === 'zh-TW' ? (now.getFullYear() + '年' + (now.getMonth() + 1) + '月') : T('Tháng ', 'Month ') + (now.getMonth() + 1) + '/' + now.getFullYear());
         const pick = (arr) => arr[0] ? { name: arr[0].name, sub: arr[0].sub || '', sec: arr[0].sec, plays: arr[0].plays } : null;
         window.__openRecapCard && window.__openRecapCard({
             periodLabel, totalSec: st.totalSec, totalPlays: st.totalPlays, cover,
@@ -2108,7 +2108,7 @@
             if (typeof showToast === 'function') {
                 if (n > 0) {
                     showToast(
-                        T(`Đã tạo lại Daily Mix (${n} bài hát) dựa trên lịch sử nghe`, `Recreated Daily Mix (${n} tracks) from listening history`),
+                        T(`Đã tạo lại Daily Mix (${n} bài hát) dựa trên lịch sử nghe`, `Recreated Daily Mix (${n} tracks) from listening history`, `已根据听歌历史重新生成 Daily Mix（${n} 首）`, `已根據聽歌歷史重新產生 Daily Mix（${n} 首）`),
                         'refresh',
                         3200
                     );

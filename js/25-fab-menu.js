@@ -5,8 +5,8 @@
     'use strict';
     function T(vi, en, cn, tw) {
         const l = (localStorage.getItem('settings_language') || document.documentElement.lang || navigator.language || '');
-        if (l === 'zh-TW') return tw;
-        if (l === 'zh-CN' || /^zh/i.test(l)) return cn;
+        if (l === 'zh-TW') return tw !== undefined ? tw : (window.__phrase ? window.__phrase(vi, en) : en);
+        if (l === 'zh-CN' || /^zh/i.test(l)) return cn !== undefined ? cn : (window.__phrase ? window.__phrase(vi, en) : en);
         return /^vi/i.test(l) ? vi : en;
     }
     function build() {

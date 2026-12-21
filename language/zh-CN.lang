@@ -1088,3 +1088,22 @@ pl.tab_folders=文件夹
 pl.files_selected=已选择 {n} 个文件
 contextmenu.info=歌曲详情
 moreinfo.file_path=文件路径
+
+dev.need_native=需要更新 Android 应用才能使用原生开发者控制台
+
+android.card_title=Media Player for Android
+android.card_sub=官方 Android 应用 (APK) • 免费且开源
+android.desc=在 Android 手机上完整体验 Media Player：界面针对单手触控优化，自动跟随最新网页版更新，离线时同样流畅。
+android.f1_title=后台播放与锁屏控制
+android.f1_desc=关闭屏幕或切换应用时继续播放，可在通知栏快速控制。
+android.f2_title=直接打开与扫描文件夹
+android.f2_desc=支持从其他应用使用“打开方式”/“分享”音乐文件，并可添加大型文件夹。
+android.f3_title=Material You 动态配色
+android.f3_desc=自动从 Android 12+ 系统壁纸提取主色调，并自动更新新功能。
+android.no_video_note=注意：Android 版 Media Player 不支持播放视频（仅支持音频和歌词）。
+android.download_btn=下载
+android.github_note=打开官方 GitHub Releases 页面下载 MediaPlayer.apk
+sel.add_playlist=添加到播放列表
+lyric.off_early=歌词提前 0.5 秒
+lyric.off_reset=将偏移重置为 0 秒
+lyric.off_late=歌词延后 0.5 秒

@@ -168,6 +168,10 @@
     {
       "content": "Bảng Chia sẻ: trên máy tính mở hộp thoại ở giữa màn hình (Chia sẻ tệp và Lyric Card); trên điện thoại, tuỳ chọn thống kê chia sẻ thẻ thống kê của bài đang phát.",
       "icon": "share"
+    },
+    {
+      "content": "Dịch nốt các chuỗi còn sót sang Tiếng Trung và English: menu bài hát, thống kê nghe nhạc, Daily Mix, hộp thoại thoát app, báo lỗi, gợi ý lời bài hát…",
+      "icon": "translate"
     }
   ],
   "en": [
@@ -338,6 +342,10 @@
     {
       "content": "Share menu: desktop shows a centered dialog with File and Lyric Card options; mobile stats option shares the current track's listening stats card.",
       "icon": "share"
+    },
+    {
+      "content": "Translated the remaining untranslated strings: song menu, listening stats, Daily Mix, exit dialog, error screens, lyric offset tooltips and more.",
+      "icon": "translate"
     }
   ],
   "zh-CN": [
@@ -360,6 +368,10 @@
     {
       "content": "在“选择闹钟”屏幕取消按钮旁新增 + 按钮，可打开类似时钟应用的底部抽屉快速创建新闹钟。",
       "icon": "alarm_add"
+    },
+    {
+      "content": "补全剩余未翻译的文字：歌曲菜单、听歌统计、Daily Mix、退出对话框、错误提示、歌词偏移提示等。",
+      "icon": "translate"
     }
   ],
   "zh-TW": [
@@ -382,6 +394,10 @@
     {
       "content": "在「選擇鬧鐘」畫面取消按鈕旁新增 + 按鈕，可開啟類似時鐘應用的底部抽屜快速建立新鬧鐘。",
       "icon": "alarm_add"
+    },
+    {
+      "content": "補全剩餘未翻譯的文字：歌曲選單、聽歌統計、Daily Mix、退出對話框、錯誤提示、歌詞偏移提示等。",
+      "icon": "translate"
     }
   ]
 }

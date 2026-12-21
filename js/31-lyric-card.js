@@ -4,7 +4,9 @@
     const lcLang = () => localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
     const T = (vi, en, cn, tw) => {
         const l = lcLang();
-        return l === 'zh-TW' ? tw : (l === 'zh-CN' || /^zh/i.test(l)) ? cn : /^en/i.test(l) ? en : vi;
+        if (l === 'zh-TW') return tw !== undefined ? tw : (window.__phrase ? window.__phrase(vi, en) : en);
+        if (/^zh/i.test(l)) return cn !== undefined ? cn : (window.__phrase ? window.__phrase(vi, en) : en);
+        return /^en/i.test(l) ? en : vi;
     };
     let selectedIndices = [];
     let currentStyle = 'album'; // 'album' | 'dark' | 'light'

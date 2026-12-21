@@ -1,2 +1,2 @@
-- Thêm hỗ trợ ngôn ngữ **Tiếng Trung (Giản thể - zh-CN)** và **Tiếng Trung (Phồn thể - zh-TW)** cho giao diện web, màn hình Getting Started, About, What's New, Changelog, thông báo phát nhạc (`MediaService`) và mô tả widget Android (`values-zh-rCN` / `values-zh-rTW`).
-- Tự động nhận diện ngôn ngữ hệ thống tiếng Trung (`zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant` -> Phồn thể; còn lại `zh*` -> Giản thể).
+- Dịch nốt các chuỗi còn sót sang **Tiếng Trung (zh-CN/zh-TW)** và English: menu bài hát, thống kê nghe nhạc, Daily Mix, hộp thoại thoát ứng dụng, màn hình báo lỗi, tooltip chỉnh lệch lời bài hát, trang giới thiệu bản Android.
+- Thêm sổ cụm từ trung tâm (`js/00-phrasebook.js`) làm dự phòng cho các chuỗi chỉ có Việt/Anh; sửa lỗi hiện tiếng Anh khi đang dùng Tiếng Trung.

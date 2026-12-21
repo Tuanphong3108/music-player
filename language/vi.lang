@@ -1092,3 +1092,22 @@ pl.tab_folders=Thư mục
 pl.files_selected=Đã chọn {n} tệp
 contextmenu.info=Thông tin chi tiết
 moreinfo.file_path=Đường dẫn tệp
+
+dev.need_native=Cần cập nhật ứng dụng Android để dùng Developer Console gốc
+
+android.card_title=Media Player cho Android
+android.card_sub=Ứng dụng Android chính thức (APK) • Miễn phí & Mã nguồn mở
+android.desc=Trải nghiệm Media Player trọn vẹn ngay trên điện thoại Android với giao diện tối ưu cho thao tác cảm ứng một tay, tự động cập nhật theo phiên bản web mới nhất và hoạt động mượt mà kể cả khi ngoại tuyến.
+android.f1_title=Phát nhạc nền & Màn hình khoá
+android.f1_desc=Tiếp tục nghe nhạc khi tắt màn hình hoặc chuyển ứng dụng, điều khiển nhanh trên thanh thông báo.
+android.f2_title=Mở trực tiếp & Quét thư mục
+android.f2_desc=Hỗ trợ "Mở bằng" / "Chia sẻ" tệp nhạc từ các ứng dụng khác và thêm cả thư mục lớn.
+android.f3_title=Đồng bộ màu Material You
+android.f3_desc=Tự động lấy tông màu chủ đạo từ hình nền hệ thống Android 12+ và tự cập nhật tính năng mới.
+android.no_video_note=Lưu ý: Phiên bản Media Player trên Android không hỗ trợ phát video (chỉ hỗ trợ phát âm thanh và lời bài hát).
+android.download_btn=Tải xuống
+android.github_note=Mở trang GitHub Releases chính thức để tải tệp MediaPlayer.apk
+sel.add_playlist=Thêm vào danh sách phát
+lyric.off_early=Lời sớm hơn 0.5s
+lyric.off_reset=Đặt lại độ lệch về 0s
+lyric.off_late=Lời trễ hơn 0.5s

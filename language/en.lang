@@ -1093,3 +1093,22 @@ pl.tab_folders=Folders
 pl.files_selected={n} file(s) selected
 contextmenu.info=Track info
 moreinfo.file_path=File Path
+
+dev.need_native=Update the Android app to use the native Developer Console
+
+android.card_title=Media Player for Android
+android.card_sub=Official Android app (APK) • Free & open source
+android.desc=Enjoy the full Media Player on your Android phone with a UI tuned for one-handed touch, automatic updates with the latest web version, and smooth offline use.
+android.f1_title=Background playback & lock screen
+android.f1_desc=Keep listening with the screen off or in another app, and control playback from the notification shade.
+android.f2_title=Open directly & scan folders
+android.f2_desc=Supports "Open with" / "Share" for music files from other apps, and adding large folders.
+android.f3_title=Material You color sync
+android.f3_desc=Automatically picks the accent color from the Android 12+ system wallpaper and updates itself with new features.
+android.no_video_note=Note: The Android version of Media Player doesn't play video (audio and lyrics only).
+android.download_btn=Download
+android.github_note=Open the official GitHub Releases page to download MediaPlayer.apk
+sel.add_playlist=Add to playlist
+lyric.off_early=Lyrics earlier by 0.5s
+lyric.off_reset=Reset offset to 0s
+lyric.off_late=Lyrics later by 0.5s

@@ -1984,9 +1984,9 @@
                 </button>
                 <div class="lyric-bottom-left" id="lyric-bottom-left">
                     <div class="lyric-offset-bar" id="lyric-offset-bar" role="group" aria-label="Chỉnh lệch nhịp lời bài hát">
-                        <button type="button" class="lo-btn" id="lyric-offset-minus" title="Lời sớm hơn 0.5s">-0.5s</button>
-                        <button type="button" class="lo-val" id="lyric-offset-reset" title="Đặt lại độ lệch về 0s">0s</button>
-                        <button type="button" class="lo-btn" id="lyric-offset-plus" title="Lời trễ hơn 0.5s">+0.5s</button>
+                        <button type="button" class="lo-btn" id="lyric-offset-minus" title="Lời sớm hơn 0.5s" data-i18n-title="lyric.off_early">-0.5s</button>
+                        <button type="button" class="lo-val" id="lyric-offset-reset" title="Đặt lại độ lệch về 0s" data-i18n-title="lyric.off_reset">0s</button>
+                        <button type="button" class="lo-btn" id="lyric-offset-plus" title="Lời trễ hơn 0.5s" data-i18n-title="lyric.off_late">+0.5s</button>
                     </div>
                 </div>
                 <div class="lyric-credit" id="lyric-credit">Lyric powered by LRCLIB</div>
@@ -1998,9 +1998,9 @@
                     </div>
                     <div class="mlp-row mlp-offset-row" id="m-lyric-offset-bar" role="group" aria-label="Chỉnh lệch nhịp lời bài hát">
                         <span class="material-symbols-rounded mlp-offset-ico" aria-hidden="true">timer</span>
-                        <button type="button" class="mlp-off-btn" id="m-lyric-offset-minus" title="Lời sớm hơn 0.5s">-0.5s</button>
-                        <button type="button" class="mlp-off-val" id="m-lyric-offset-reset" title="Đặt lại độ lệch về 0s">0s</button>
-                        <button type="button" class="mlp-off-btn" id="m-lyric-offset-plus" title="Lời trễ hơn 0.5s">+0.5s</button>
+                        <button type="button" class="mlp-off-btn" id="m-lyric-offset-minus" title="Lời sớm hơn 0.5s" data-i18n-title="lyric.off_early">-0.5s</button>
+                        <button type="button" class="mlp-off-val" id="m-lyric-offset-reset" title="Đặt lại độ lệch về 0s" data-i18n-title="lyric.off_reset">0s</button>
+                        <button type="button" class="mlp-off-btn" id="m-lyric-offset-plus" title="Lời trễ hơn 0.5s" data-i18n-title="lyric.off_late">+0.5s</button>
                     </div>
                     <div class="mlp-row mlp-bottom">
                         <button id="m-lyric-back" class="mlp-round"><span class="material-symbols-rounded">arrow_back</span></button>
@@ -3013,6 +3013,7 @@
         </html>
     </template>
 
+    <script src="js/00-phrasebook.js"></script>
     <script src="js/01-theme-fonts.js"></script>
     <script src="js/02-player-core.js"></script>
     <script src="js/03-audio-engine.js"></script>

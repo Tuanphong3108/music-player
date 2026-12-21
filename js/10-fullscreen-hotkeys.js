@@ -283,7 +283,7 @@
                 const isEn = /^en/i.test(localStorage.getItem('settings_language') || '');
                 if (codeEl) {
                     const ct = (typeof currentLangDict !== 'undefined' && currentLangDict['player.error_code'])
-                        || (isEn ? 'Error code: {code}' : 'Mã lỗi: {code}');
+                        || (window.__phrase('Mã lỗi: {code}', 'Error code: {code}'));
                     codeEl.textContent = playbackErrorCode ? ct.replace('{code}', playbackErrorCode) : '';
                 }
                 syncGoogleBtnVisibility();
@@ -292,7 +292,7 @@
 
                 if (errTitleEl) {
                     errTitleEl.textContent = (typeof currentLangDict !== 'undefined' && currentLangDict['player.error_title'])
-                        || (isEn ? 'Playback error' : 'Lỗi khi phát');
+                        || (window.__phrase('Lỗi khi phát', 'Playback error'));
                 }
                 if (errDescEl) {
                     const tpl = (typeof currentLangDict !== 'undefined' && currentLangDict['player.error_desc'])
@@ -303,7 +303,7 @@
                 }
                 if (googleBtnText) {
                     googleBtnText.textContent = (typeof currentLangDict !== 'undefined' && currentLangDict['player.error_google'])
-                        || (isEn ? 'Learn more with Google' : 'Tìm hiểu thêm với Google');
+                        || (window.__phrase('Tìm hiểu thêm với Google', 'Learn more with Google'));
                 }
             }
 

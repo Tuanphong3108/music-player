@@ -10,7 +10,7 @@
     var data = null, style = 'accent', coverImg = null;
 
     function curLang() { return localStorage.getItem('settings_language') || document.documentElement.lang || 'vi'; }
-    function T(vi, en, cn, tw) { var l = curLang(); return l === 'zh-TW' ? tw : (l === 'zh-CN' || /^zh/i.test(l)) ? cn : /^en/i.test(l) ? en : vi; }
+    function T(vi, en, cn, tw) { var l = curLang(); if (l === 'zh-TW') return tw !== undefined ? tw : (window.__phrase ? window.__phrase(vi, en) : en); if (/^zh/i.test(l)) return cn !== undefined ? cn : (window.__phrase ? window.__phrase(vi, en) : en); return /^en/i.test(l) ? en : vi; }
     function cssVar(n, fb) { var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || fb; }
     function appFont() { return cssVar('--app-font', 'sans-serif'); }
     function fmtDur(sec) {
