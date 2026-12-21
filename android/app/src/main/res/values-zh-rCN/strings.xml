@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc">自适应尺寸小部件：封面、歌名、进度条和基础控制</string>
+    <string name="widget_square_desc">极简方形播放器</string>
+    <string name="widget_full_desc">完整控制按钮，支持随机播放和循环</string>
+    <string name="queue_widget_label">Media Player - 队列</string>
+    <string name="queue_widget_desc">在主屏幕快速查看下一首列表并点击播放</string>
+</resources>
