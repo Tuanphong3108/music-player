@@ -206,9 +206,11 @@ let lastPalette = null;
 
 const T = {
   vi: { kicker:'Nhật ký cập nhật', hero:'Có gì mới?', list:'Các phiên bản', detail:'Có gì mới', latest:'MỚI NHẤT', updates:n=>n+' cập nhật', loading:'Đang tải…', error:'Không tải được changelog. Vui lòng thử lại sau.', retry:'Thử lại', empty:'Phiên bản này chưa có nội dung.' },
-  en: { kicker:'Changelog', hero:"What's new", list:'Versions', detail:"What's new", latest:'LATEST', updates:n=>n+(n===1?' update':' updates'), loading:'Loading…', error:'Could not load the changelog. Please try again later.', retry:'Retry', empty:'This version has no notes.' }
+  en: { kicker:'Changelog', hero:"What's new", list:'Versions', detail:"What's new", latest:'LATEST', updates:n=>n+(n===1?' update':' updates'), loading:'Loading…', error:'Could not load the changelog. Please try again later.', retry:'Retry', empty:'This version has no notes.' },
+  'zh-CN': { kicker:'更新日志', hero:'有什么新变化？', list:'版本列表', detail:'更新内容', latest:'最新', updates:n=>n+' 项更新', loading:'加载中…', error:'无法加载更新日志，请稍后重试。', retry:'重试', empty:'此版本暂无更新说明。' },
+  'zh-TW': { kicker:'更新日誌', hero:'有什麼新變化？', list:'版本清單', detail:'更新內容', latest:'最新', updates:n=>n+' 項更新', loading:'載入中…', error:'無法載入更新日誌，請稍後重試。', retry:'重試', empty:'此版本暫無更新說明。' }
 };
-const L = () => T[currentLang];
+const L = () => T[currentLang] || T.vi;
 
 // 2026_10_11_075756 -> { version:'2026.10.11', build:'build075756' }
 function parseId(id) {
@@ -219,7 +221,8 @@ function parseId(id) {
 function fmtDate(iso) {
   if (!iso) return '';
   const d = new Date(iso + 'T00:00:00'); if (isNaN(d)) return iso;
-  return d.toLocaleDateString(currentLang === 'en' ? 'en-US' : 'vi-VN', { day:'numeric', month:'long', year:'numeric' });
+  const loc = currentLang === 'en' ? 'en-US' : currentLang === 'zh-CN' ? 'zh-CN' : currentLang === 'zh-TW' ? 'zh-TW' : 'vi-VN';
+  return d.toLocaleDateString(loc, { day:'numeric', month:'long', year:'numeric' });
 }
 
 const ICON_RULES = [
@@ -352,7 +355,8 @@ function applyThemeStyles(name) {
   document.documentElement.classList.toggle('light', name === 'light');
   applyPalette(lastPalette);
 }
-function setLang(l) { currentLang = l === 'en' ? 'en' : 'vi'; renderStatic(); if (versionIds.length) renderList(); }
+const VALID_LANGS = ['vi', 'en', 'zh-CN', 'zh-TW'];
+function setLang(l) { currentLang = VALID_LANGS.indexOf(l) >= 0 ? l : 'vi'; renderStatic(); if (versionIds.length) renderList(); }
 
 // postMessage từ trang cha: "dark"/"light", "vi"/"en", hoặc { palette: {...} }
 
@@ -381,7 +385,8 @@ window.addEventListener('message', ev => {
   if (typeof d === 'object' && d.font) applyAppFont(d.font);
   if (d.palette && typeof d.palette === 'object') { lastPalette = d.palette; applyPalette(lastPalette); }
   if (d === 'dark' || d.theme === 'dark') applyThemeStyles('dark'); else if (d === 'light' || d.theme === 'light') applyThemeStyles('light');
-  if (d === 'vi' || d.lang === 'vi' || d.language === 'vi') setLang('vi'); else if (d === 'en' || d.lang === 'en' || d.language === 'en') setLang('en');
+  const lMsg = typeof d === 'string' ? d : (d.lang || d.language);
+  if (VALID_LANGS.indexOf(lMsg) >= 0) setLang(lMsg);
 });
 
 applyThemeStyles(EMBED_CONFIG.defaultTheme);
