@@ -1,8 +1,8 @@
 /* Menu Chia sẻ (bottom sheet): chia sẻ tệp này / thống kê nghe nhạc / Lyric Card. */
 (function () {
     'use strict';
-    function isVi() { return (document.documentElement.lang || 'vi').toLowerCase().indexOf('vi') === 0; }
-    function T(vi, en) { return isVi() ? vi : en; }
+    function curLang() { return localStorage.getItem('settings_language') || document.documentElement.lang || 'vi'; }
+    function T(vi, en, cn, tw) { var l = curLang(); return l === 'zh-TW' ? tw : (l === 'zh-CN' || /^zh/i.test(l)) ? cn : /^en/i.test(l) ? en : vi; }
 
     function closeMenu() {
         var o = document.getElementById('sm-overlay'); if (!o) return false;
@@ -14,13 +14,13 @@
         closeMenu();
         var pc = !document.documentElement.classList.contains('m-ui');
         var items = [
-            { id: 'file', icon: 'audio_file', t: T('Chia sẻ tệp này', 'Share this file'), d: T('Gửi tệp nhạc đang phát', 'Send the current audio file'), ok: true },
-            pc ? null : { id: 'stats', icon: 'insights', t: T('Chia sẻ thống kê nghe nhạc', 'Share listening stats'), d: T('Thẻ thống kê của bài đang phát', 'Stats card for the current track'), ok: true },
-            { id: 'lyric', icon: 'style', t: T('Chia sẻ Lyric Card', 'Share Lyric Card'), d: hasLyrics() ? T('Chọn câu hát để tạo thẻ', 'Pick lines to make a card') : T('Bài này chưa có lời', 'This track has no lyrics'), ok: hasLyrics() }
+            { id: 'file', icon: 'audio_file', t: T('Chia sẻ tệp này', 'Share this file', '分享此文件', '分享此檔案'), d: T('Gửi tệp nhạc đang phát', 'Send the current audio file', '发送当前播放的音频文件', '傳送目前播放的音訊檔案'), ok: true },
+            pc ? null : { id: 'stats', icon: 'insights', t: T('Chia sẻ thống kê nghe nhạc', 'Share listening stats', '分享听歌统计', '分享聽歌統計'), d: T('Thẻ thống kê của bài đang phát', 'Stats card for the current track', '当前歌曲的统计卡片', '目前歌曲的統計卡片'), ok: true },
+            { id: 'lyric', icon: 'style', t: T('Chia sẻ Lyric Card', 'Share Lyric Card', '分享歌词卡片', '分享歌詞卡片'), d: hasLyrics() ? T('Chọn câu hát để tạo thẻ', 'Pick lines to make a card', '选择歌词制作卡片', '選擇歌詞製作卡片') : T('Bài này chưa có lời', 'This track has no lyrics', '这首歌暂无歌词', '這首歌尚無歌詞'), ok: hasLyrics() }
         ].filter(Boolean);
         var o = document.createElement('div'); o.id = 'sm-overlay';
         if (pc) o.classList.add('pc');
-        o.innerHTML = '<div class="sm-sheet" role="dialog" aria-modal="true">' + (pc ? '' : '<div class="sm-grab"></div>') + '<h2>' + T('Chia sẻ', 'Share') + '</h2>' +
+        o.innerHTML = '<div class="sm-sheet" role="dialog" aria-modal="true">' + (pc ? '' : '<div class="sm-grab"></div>') + '<h2>' + T('Chia sẻ', 'Share', '分享', '分享') + '</h2>' +
             items.map(function (it) {
                 return '<button type="button" class="sm-item" data-sm="' + it.id + '"' + (it.ok ? '' : ' disabled') + '><span class="sm-ic material-symbols-rounded">' + it.icon + '</span><span class="sm-tx"><b>' + it.t + '</b><small>' + it.d + '</small></span></button>';
             }).join('') + '</div>';
