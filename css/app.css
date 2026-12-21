@@ -5967,6 +5967,120 @@ html.st-mui:not(.reduce-motion) #settings-overlay:not(.open) { transition: opaci
     font-variation-settings: "ROND" 100; cursor: pointer;
     color: var(--md-sys-color-on-surface);
 }
+.scc-sheet.scc-alarm-editor-sheet {
+    gap: 12px;
+    padding: 12px 18px calc(20px + var(--sab, env(safe-area-inset-bottom, 0px)));
+}
+.scc-sheet [hidden], .scc-bs-tp-box[hidden], .scc-bs-tp-dial-wrap[hidden], .scc-bs-tp-dial[hidden], .scc-bs-tp-ampm[hidden] { display: none !important; }
+.scc-bs-tp-row {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.scc-bs-tp-box {
+    min-width: 96px; height: 64px; padding: 0 12px;
+    border: 2px solid transparent; border-radius: 999px;
+    background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface-variant));
+    color: var(--md-sys-color-on-surface);
+    font: 500 2.45rem var(--app-font); font-variation-settings: "ROND" 100; font-variant-numeric: tabular-nums;
+    text-align: center; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; box-sizing: border-box;
+    transition: background .2s, color .2s, border-color .2s, transform .25s var(--mp-spring-spatial, cubic-bezier(.2,.9,.25,1));
+}
+.scc-bs-tp-box.active, input.scc-bs-tp-box:focus {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    border-color: var(--md-sys-color-primary);
+    outline: 0;
+}
+.scc-bs-tp-box:active { transform: scale(.95); }
+input.scc-bs-tp-box { width: 96px; cursor: text; }
+.scc-bs-tp-colon {
+    font: 500 2.2rem var(--app-font);
+    color: var(--md-sys-color-on-surface-variant);
+    user-select: none;
+}
+.scc-bs-tp-ampm {
+    display: flex; flex-direction: column; gap: 4px; margin-left: 4px;
+}
+.scc-bs-tp-ampm-btn {
+    min-width: 48px; height: 30px; padding: 0 10px;
+    border: 0; border-radius: 999px;
+    background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface-variant));
+    color: var(--md-sys-color-on-surface-variant);
+    font: 600 .78rem var(--app-font); cursor: pointer;
+}
+.scc-bs-tp-ampm-btn.on {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+}
+.scc-bs-tp-dial-wrap {
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    padding: 6px 0 2px; min-height: 44px;
+}
+.scc-bs-tp-dial {
+    width: 240px; height: 240px; margin: 0 auto; border-radius: 50%;
+    background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface-variant));
+}
+.scc-bs-tp-mode-btn {
+    position: absolute; right: 4px; bottom: 0;
+    width: 40px; height: 40px; border: 0; border-radius: 50%;
+    background: transparent; color: var(--md-sys-color-on-surface-variant);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.scc-bs-tp-mode-btn:active { background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface-variant)); }
+.scc-pill.outlined {
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    border: 1.5px solid var(--md-sys-color-outline-variant, var(--playlist-border));
+}
+.scc-name-input {
+    width: 100%; height: 52px; padding: 0 16px; box-sizing: border-box;
+    border-radius: 16px;
+    border: 1.5px solid var(--md-sys-color-outline-variant, var(--playlist-border));
+    background: transparent; color: var(--md-sys-color-on-surface);
+    font: 500 .98rem var(--app-font); font-variation-settings: "ROND" 100;
+    transition: border-color .2s;
+}
+.scc-name-input:focus { border-color: var(--md-sys-color-primary); outline: 0; }
+.scc-sound-row {
+    display: flex; align-items: center; gap: 8px;
+}
+.scc-sound-pill {
+    flex: 1; min-width: 0; height: 52px; padding: 0 16px;
+    border: 0; border-radius: 999px;
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font: 560 .94rem var(--app-font); font-variation-settings: "ROND" 100;
+}
+.scc-sound-pill.scc-readonly { cursor: default; }
+.scc-sound-pill .material-symbols-rounded { font-size: 20px; flex: none; }
+.scc-sound-val {
+    color: inherit; font-size: .94rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.scc-vibrate-btn {
+    width: 52px; height: 52px; border: 0; border-radius: 26px; flex: none;
+    background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface-variant));
+    color: var(--md-sys-color-on-surface-variant);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: border-radius .35s var(--mp-spring-spatial, cubic-bezier(.2,.9,.25,1)), background .22s ease, color .22s ease, transform .3s var(--mp-spring-spatial, cubic-bezier(.2,.9,.25,1));
+}
+.scc-vibrate-btn.on {
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    border-radius: 14px;
+}
+.scc-vibrate-btn:active { transform: scale(.92); }
+.scc-bs-actions {
+    display: flex; align-items: center; gap: 8px; padding-top: 2px;
+}
+.scc-cancel-btn { flex: 0.85; height: 52px; border-radius: 999px; }
+.scc-save-btn {
+    flex: 1.5; height: 52px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.scc-save-btn .material-symbols-rounded { font-size: 20px; }
+
 .scc-pill {
     border: 0; border-radius: 28px; min-height: 46px; padding: 0 22px;
     font: 600 .94rem var(--app-font); cursor: pointer;
