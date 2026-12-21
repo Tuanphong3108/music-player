@@ -82,6 +82,7 @@ public class QuickPlayActivity extends Activity {
     private ScrollView infoScroll;
     private long fallbackDur = 0;
     private boolean mainChecked = false, mainWasPlaying = false, mainResumed = false;
+    private String lang = "vi";
     private boolean vi, dark, handedOff = false, ended = false, closing = false, cueRebuilt = false, infoOpen = false, detailsShowInfo = true, loopOne = false;
     private String metaTitle = "", metaArtist = "", metaAlbum = "", metaComposer = "", metaYear = "";
     private String metaMime = "", metaExt = "", metaPath = "", metaRealFmt = "", metaFmtShort = "";
@@ -106,11 +107,8 @@ public class QuickPlayActivity extends Activity {
         super.onCreate(b);
         SharedPreferences appSp = getSharedPreferences("app", MODE_PRIVATE);
         String savedLang = appSp.getString("lang", "");
-        if (!savedLang.isEmpty()) {
-            vi = "vi".equalsIgnoreCase(savedLang);
-        } else {
-            vi = Locale.getDefault().getLanguage().equals("vi");
-        }
+        lang = resolveLang(savedLang);
+        vi = "vi".equals(lang);
         dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         pickColors(appSp);
         loadGoogleSansFlexSync();
@@ -480,7 +478,7 @@ public class QuickPlayActivity extends Activity {
         handleBox.addView(handle, new FrameLayout.LayoutParams(dp(36), dp(4), Gravity.CENTER));
         FrameLayout infoBtnWrap = new FrameLayout(this);
         infoBtnWrap.setClickable(true);
-        infoBtnWrap.setContentDescription(vi ? "Thông tin" : "Info");
+        infoBtnWrap.setContentDescription(tr("Thông tin", "Info", "信息", "資訊"));
         btnInfoIcon = new ImageView(this);
         btnInfoIcon.setImageResource(R.drawable.ic_qp_info);
         infoBtnWrap.addView(btnInfoIcon, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
@@ -598,7 +596,7 @@ public class QuickPlayActivity extends Activity {
 
         // Nút mở app chính (Google Sans Flex bo tròn trục ROND)
         btnOpen = text(17, cOnOpenBtn, true, true);
-        btnOpen.setText(vi ? "Mở trình phát đầy đủ" : "Open full player");
+        btnOpen.setText(tr("Mở trình phát đầy đủ", "Open full player", "打开完整播放器", "開啟完整播放器"));
         btnOpen.setGravity(Gravity.CENTER);
         btnOpen.setBackground(round(cOpenBtn, 28));
         btnOpen.setOnClickListener(v -> openFullPlayer());
@@ -622,7 +620,7 @@ public class QuickPlayActivity extends Activity {
 
         LinearLayout optRow1 = new LinearLayout(this);
         optRow1.setOrientation(LinearLayout.HORIZONTAL);
-        optPlayBtn = makeOptionPill(vi ? "Tạm dừng" : "Pause", 74, true);
+        optPlayBtn = makeOptionPill(tr("Tạm dừng", "Pause", "暂停", "暫停"), 74, true);
         setPillIcon(optPlayBtn, R.drawable.ic_opt_pause, cOnPlayBtn);
         optPlayBtn.setOnClickListener(v -> {
             if (player == null) return;
@@ -632,7 +630,7 @@ public class QuickPlayActivity extends Activity {
         // Nút chỉ có icon giống hàng Phát / Chia sẻ trong menu Options của app: Phát lại từ đầu + Chia sẻ
         optRestartBtn = makeOptionPill("", 74, false);
         optRestartBtn.setPadding(0, 0, 0, 0);
-        optRestartBtn.setContentDescription(vi ? "Phát lại từ đầu" : "Restart");
+        optRestartBtn.setContentDescription(tr("Phát lại từ đầu", "Restart", "从头播放", "從頭播放"));
         setPillIcon(optRestartBtn, R.drawable.ic_opt_restart, cOnSecBtn);
         optRestartBtn.setOnClickListener(v -> {
             if (player == null) return;
@@ -642,7 +640,7 @@ public class QuickPlayActivity extends Activity {
         });
         optShareBtn = makeOptionPill("", 74, false);
         optShareBtn.setPadding(0, 0, 0, 0);
-        optShareBtn.setContentDescription(vi ? "Chia sẻ" : "Share");
+        optShareBtn.setContentDescription(tr("Chia sẻ", "Share", "分享", "分享"));
         setPillIcon(optShareBtn, R.drawable.ic_opt_share, cOnSecBtn);
         optShareBtn.setOnClickListener(v -> shareCurrentUri());
         LinearLayout.LayoutParams or1a = new LinearLayout.LayoutParams(0, dp(74), 1f);
@@ -657,7 +655,7 @@ public class QuickPlayActivity extends Activity {
 
         LinearLayout optRow2 = new LinearLayout(this);
         optRow2.setOrientation(LinearLayout.HORIZONTAL);
-        optLoopBtn = makeOptionPill(vi ? "Lặp 1 bài: Tắt" : "Loop one: Off", 64, false);
+        optLoopBtn = makeOptionPill(tr("Lặp 1 bài: Tắt", "Loop one: Off", "单曲循环：关", "單曲循環：關"), 64, false);
         setPillIcon(optLoopBtn, R.drawable.ic_opt_loop, cOnSecBtn);
         optLoopBtn.setOnClickListener(v -> {
             loopOne = !loopOne;
@@ -672,10 +670,10 @@ public class QuickPlayActivity extends Activity {
         // Hàng Đặt làm âm thanh / Xóa (giống menu Options của app chính)
         LinearLayout optRowX = new LinearLayout(this);
         optRowX.setOrientation(LinearLayout.HORIZONTAL);
-        optSoundBtn = makeOptionPill(vi ? "Đặt làm âm thanh" : "Set as sound", 64, false);
+        optSoundBtn = makeOptionPill(tr("Đặt làm âm thanh", "Set as sound", "设为声音", "設為聲音"), 64, false);
         setPillIcon(optSoundBtn, R.drawable.ic_opt_sound, cOnSecBtn);
         optSoundBtn.setOnClickListener(v -> showSoundDialog());
-        optDeleteBtn = makeOptionPill(vi ? "Xóa" : "Delete", 64, false);
+        optDeleteBtn = makeOptionPill(tr("Xóa", "Delete", "删除", "刪除"), 64, false);
         setPillIcon(optDeleteBtn, R.drawable.ic_opt_delete, cOnSecBtn);
         optDeleteBtn.setOnClickListener(v -> confirmDelete());
         optRowX.addView(optSoundBtn, new LinearLayout.LayoutParams(0, dp(64), 1.5f));
@@ -686,7 +684,7 @@ public class QuickPlayActivity extends Activity {
         rowXLp.topMargin = dp(8);
         optionsPane.addView(optRowX, rowXLp);
 
-        optOpenFullBtn = makeOptionPill(vi ? "Mở trình phát đầy đủ" : "Open full player", 64, true);
+        optOpenFullBtn = makeOptionPill(tr("Mở trình phát đầy đủ", "Open full player", "打开完整播放器", "開啟完整播放器"), 64, true);
         setPillIcon(optOpenFullBtn, R.drawable.ic_opt_open_full, cOnOpenBtn);
         optOpenFullBtn.setOnClickListener(v -> openFullPlayer());
         LinearLayout.LayoutParams or3Lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64));
@@ -708,12 +706,12 @@ public class QuickPlayActivity extends Activity {
         detailsTabBar.setOrientation(LinearLayout.HORIZONTAL);
         detailsTabBar.setPadding(dp(5), dp(5), dp(5), dp(5));
         tabOptionsBtn = text(13, cOnSurface, true, false);
-        tabOptionsBtn.setText(vi ? "TÙY CHỌN" : "OPTIONS");
+        tabOptionsBtn.setText(tr("TÙY CHỌN", "OPTIONS", "选项", "選項"));
         tabOptionsBtn.setGravity(Gravity.CENTER);
         tabOptionsBtn.setClickable(true);
         tabOptionsBtn.setOnClickListener(v -> setDetailsTab(false));
         tabInfoBtn = text(13, cOnPlayBtn, true, false);
-        tabInfoBtn.setText(vi ? "THÔNG TIN" : "INFO");
+        tabInfoBtn.setText(tr("THÔNG TIN", "INFO", "信息", "資訊"));
         tabInfoBtn.setGravity(Gravity.CENTER);
         tabInfoBtn.setClickable(true);
         tabInfoBtn.setOnClickListener(v -> setDetailsTab(true));
@@ -989,9 +987,38 @@ public class QuickPlayActivity extends Activity {
         // Đang phát: ô vuông bo tròn; tạm dừng: viên thuốc (đúng tinh thần MD3E)
         btnPlay.setBackground(round(cPlayBtn, playing ? 26 : 38));
         if (optPlayBtn != null) {
-            optPlayBtn.setText(playing ? (vi ? "Tạm dừng" : "Pause") : (vi ? "Phát" : "Play"));
+            optPlayBtn.setText(playing ? tr("Tạm dừng", "Pause", "暂停", "暫停") : tr("Phát", "Play", "播放", "播放"));
             setPillIcon(optPlayBtn, playing ? R.drawable.ic_opt_pause : R.drawable.ic_opt_play, cOnPlayBtn);
         }
+    }
+
+    private static String resolveLang(String raw) {
+        String s = raw == null ? "" : raw.trim().toLowerCase(Locale.US);
+        if (s.isEmpty()) {
+            Locale d = Locale.getDefault();
+            String tag = d.toLanguageTag().toLowerCase(Locale.US);
+            if (tag.startsWith("zh-tw") || tag.startsWith("zh-hk") || tag.startsWith("zh-mo") || tag.contains("hant")) return "zh-TW";
+            if (tag.startsWith("zh")) return "zh-CN";
+            return "vi".equals(d.getLanguage()) ? "vi" : "en";
+        }
+        if (s.startsWith("zh-tw") || s.startsWith("zh-hk") || s.startsWith("zh-mo") || s.contains("hant")) return "zh-TW";
+        if (s.startsWith("zh")) return "zh-CN";
+        if (s.startsWith("en")) return "en";
+        return "vi";
+    }
+
+    private String tr(String viS, String enS, String cnS, String twS) {
+        if ("zh-TW".equals(lang)) return twS;
+        if ("zh-CN".equals(lang)) return cnS;
+        if ("en".equals(lang)) return enS;
+        return viS;
+    }
+
+    private Locale fmtLocale() {
+        if ("zh-TW".equals(lang)) return Locale.TRADITIONAL_CHINESE;
+        if ("zh-CN".equals(lang)) return Locale.SIMPLIFIED_CHINESE;
+        if ("en".equals(lang)) return Locale.US;
+        return new Locale("vi", "VN");
     }
 
     private static String fmt(long ms) {
@@ -1081,7 +1108,7 @@ public class QuickPlayActivity extends Activity {
             setPillIcon(optRestartBtn, R.drawable.ic_opt_restart, cOnSecBtn);
         }
         if (optLoopBtn != null) {
-            optLoopBtn.setText(loopOne ? (vi ? "Lặp 1 bài: Bật" : "Loop one: On") : (vi ? "Lặp 1 bài: Tắt" : "Loop one: Off"));
+            optLoopBtn.setText(loopOne ? tr("Lặp 1 bài: Bật", "Loop one: On", "单曲循环：开", "單曲循環：開") : tr("Lặp 1 bài: Tắt", "Loop one: Off", "单曲循环：关", "單曲循環：關"));
             optLoopBtn.setBackground(round(loopOne ? cPlayBtn : cSecBtn, loopOne ? 30 : 26));
             optLoopBtn.setTextColor(loopOne ? cOnPlayBtn : cOnSecBtn);
             setPillIcon(optLoopBtn, R.drawable.ic_opt_loop, loopOne ? cOnPlayBtn : cOnSecBtn);
@@ -1173,7 +1200,7 @@ public class QuickPlayActivity extends Activity {
         btns.setOrientation(LinearLayout.HORIZONTAL);
         btns.setGravity(Gravity.END);
         TextView cancel = text(15, cPrimary, true, true);
-        cancel.setText(vi ? "Hủy" : "Cancel");
+        cancel.setText(tr("Hủy", "Cancel", "取消", "取消"));
         cancel.setPadding(dp(16), dp(10), dp(16), dp(10));
         cancel.setOnClickListener(v -> dlg.dismiss());
         btns.addView(cancel);
@@ -1211,7 +1238,11 @@ public class QuickPlayActivity extends Activity {
     private void showSoundDialog() {
         if (uri == null) return;
         if (!android.provider.Settings.System.canWrite(this)) {
-            toastMsg(vi ? "Hãy bật \"Sửa đổi cài đặt hệ thống\" cho Media Player rồi bấm lại" : "Allow \"Modify system settings\" for Media Player, then tap again");
+            toastMsg(tr(
+                    "Hãy bật \"Sửa đổi cài đặt hệ thống\" cho Media Player rồi bấm lại",
+                    "Allow \"Modify system settings\" for Media Player, then tap again",
+                    "请为 Media Player 开启“修改系统设置”，然后重试",
+                    "請為 Media Player 開啟「修改系統設定」，然後重試"));
             try {
                 startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName())));
             } catch (Throwable t) {
@@ -1221,16 +1252,32 @@ public class QuickPlayActivity extends Activity {
         }
         final String[] types = {"ringtone", "notification", "alarm"};
         final int[] icons = {R.drawable.ic_opt_ringtone, R.drawable.ic_opt_sound, R.drawable.ic_opt_alarm};
-        final String[] names = vi
+        final String[] names = "zh-TW".equals(lang)
+                ? new String[]{"手機鈴聲", "通知音效", "鬧鐘音效"}
+                : "zh-CN".equals(lang)
+                ? new String[]{"手机铃声", "通知音效", "闹钟音效"}
+                : vi
                 ? new String[]{"Nhạc chuông điện thoại", "Âm thông báo", "Âm báo thức"}
                 : new String[]{"Phone ringtone", "Notification sound", "Alarm sound"};
-        final String[] descs = vi
+        final String[] descs = "zh-TW".equals(lang)
+                ? new String[]{"來電提示", "訊息與應用程式通知", "時鐘鬧鐘"}
+                : "zh-CN".equals(lang)
+                ? new String[]{"来电提示", "消息与应用通知", "时钟闹钟"}
+                : vi
                 ? new String[]{"Cuộc gọi đến", "Tin nhắn và thông báo ứng dụng", "Báo thức đồng hồ"}
                 : new String[]{"Incoming calls", "Messages and app alerts", "Clock alarms"};
-        final String[] titleTypes = vi
+        final String[] titleTypes = "zh-TW".equals(lang)
+                ? new String[]{"鈴聲", "通知音效", "鬧鐘音效"}
+                : "zh-CN".equals(lang)
+                ? new String[]{"铃声", "通知音效", "闹钟音效"}
+                : vi
                 ? new String[]{"Nhạc chuông", "Âm thông báo", "Âm báo thức"}
                 : new String[]{"Ringtone", "Notification", "Alarm"};
-        final String[] lowerTypes = vi
+        final String[] lowerTypes = "zh-TW".equals(lang)
+                ? new String[]{"鈴聲", "通知音效", "鬧鐘音效"}
+                : "zh-CN".equals(lang)
+                ? new String[]{"铃声", "通知音效", "闹钟音效"}
+                : vi
                 ? new String[]{"nhạc chuông", "âm thông báo", "âm báo thức"}
                 : new String[]{"ringtone", "notification sound", "alarm sound"};
 
@@ -1251,7 +1298,7 @@ public class QuickPlayActivity extends Activity {
             head.setGravity(Gravity.CENTER_VERTICAL);
             head.addView(buildDialogIconCircle(R.drawable.ic_opt_sound, 52, 24, circleBg, cOnSurface));
             TextView tt = text(22, cOnSurface, true, true);
-            tt.setText(vi ? "Dùng bài này làm" : "Use this song as");
+            tt.setText(tr("Dùng bài này làm", "Use this song as", "将此歌曲用作", "將此歌曲用作"));
             LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             tlp.leftMargin = dp(16);
             head.addView(tt, tlp);
@@ -1259,7 +1306,11 @@ public class QuickPlayActivity extends Activity {
 
             // Mô tả
             TextView descTv = text(14.5f, cOnVariant, false, false);
-            descTv.setText(vi ? "Chọn nơi Media Player sẽ cài âm thanh này." : "Choose where Media Player should install this sound.");
+            descTv.setText(tr(
+                    "Chọn nơi Media Player sẽ cài âm thanh này.",
+                    "Choose where Media Player should install this sound.",
+                    "选择 Media Player 安装此音频的位置。",
+                    "選擇 Media Player 安裝此音訊的位置。"));
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             dlp.topMargin = dp(14);
             dlp.bottomMargin = dp(14);
@@ -1305,7 +1356,7 @@ public class QuickPlayActivity extends Activity {
             foot.setOrientation(LinearLayout.HORIZONTAL);
             foot.setGravity(Gravity.END);
             TextView cancel = text(15.5f, cPrimary, true, true);
-            cancel.setText(vi ? "Hủy" : "Cancel");
+            cancel.setText(tr("Hủy", "Cancel", "取消", "取消"));
             cancel.setPadding(dp(16), dp(10), dp(16), dp(10));
             cancel.setOnClickListener(v -> dlg.dismiss());
             foot.addView(cancel);
@@ -1327,10 +1378,12 @@ public class QuickPlayActivity extends Activity {
         String fileName = rawDisplayName(uri);
         if (fileName == null || fileName.trim().isEmpty()) fileName = "sound.mp3";
         else if (fileName.lastIndexOf('.') < 1) fileName = fileName + ".mp3";
-        String title = vi ? ("Đặt làm " + titleType) : ("Set as " + titleType);
-        String msg = vi
-                ? ("Bạn có muốn đặt \"" + fileName + "\" làm " + lowerType + " không?")
-                : ("Do you want to set \"" + fileName + "\" as your " + lowerType + "?");
+        String title = tr("Đặt làm " + titleType, "Set as " + titleType, "设为" + titleType, "設為" + titleType);
+        String msg = tr(
+                "Bạn có muốn đặt \"" + fileName + "\" làm " + lowerType + " không?",
+                "Do you want to set \"" + fileName + "\" as your " + lowerType + "?",
+                "是否将“" + fileName + "”设为" + lowerType + "？",
+                "是否將「" + fileName + "」設為" + lowerType + "？");
         try {
             final android.app.Dialog dlg = new android.app.Dialog(this);
             dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
@@ -1367,18 +1420,18 @@ public class QuickPlayActivity extends Activity {
             btns.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
 
             TextView cancel = text(15.5f, cPrimary, true, true);
-            cancel.setText(vi ? "Hủy" : "Cancel");
+            cancel.setText(tr("Hủy", "Cancel", "取消", "取消"));
             cancel.setPadding(dp(16), dp(10), dp(16), dp(10));
             cancel.setOnClickListener(v -> dlg.dismiss());
             btns.addView(cancel);
 
             TextView ok = text(15.5f, cOnPlayBtn, true, true);
-            ok.setText(vi ? "Đặt" : "Set");
+            ok.setText(tr("Đặt", "Set", "设置", "設定"));
             ok.setBackground(round(cPlayBtn, 20));
             ok.setPadding(dp(22), dp(10), dp(22), dp(10));
             ok.setOnClickListener(v -> {
                 dlg.dismiss();
-                toastMsg(vi ? "Đang cài đặt âm thanh..." : "Installing sound...");
+                toastMsg(tr("Đang cài đặt âm thanh...", "Installing sound...", "正在设置音频...", "正在設定音訊..."));
                 setSoundImpl(type, label);
             });
             LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -1505,17 +1558,21 @@ public class QuickPlayActivity extends Activity {
             }
             final String fe = err;
             runOnUiThread(() -> toastMsg(fe == null
-                    ? (vi ? "Đã đặt làm " : "Set as ") + label.toLowerCase(Locale.ROOT)
-                    : (vi ? "Không đặt được âm thanh: " : "Could not set sound: ") + fe));
+                    ? tr("Đã đặt làm " + label.toLowerCase(Locale.ROOT), "Set as " + label.toLowerCase(Locale.ROOT), "已设为" + label, "已設為" + label)
+                    : tr("Không đặt được âm thanh: ", "Could not set sound: ", "无法设置音频：", "無法設定音訊：") + fe));
         }, "qp-set-sound").start();
     }
 
     private void confirmDelete() {
         if (uri == null) return;
         try {
-            showQpDialog(vi ? "Xóa tệp này?" : "Delete this file?",
-                    vi ? "Tệp sẽ bị xóa khỏi thiết bị và không thể khôi phục." : "The file will be deleted from your device and cannot be restored.",
-                    null, null, vi ? "Xóa" : "Delete", this::deleteCurrent);
+            showQpDialog(
+                    tr("Xóa tệp này?", "Delete this file?", "删除此文件？", "刪除此檔案？"),
+                    tr("Tệp sẽ bị xóa khỏi thiết bị và không thể khôi phục.",
+                            "The file will be deleted from your device and cannot be restored.",
+                            "文件将从设备中删除且无法恢复。",
+                            "檔案將從裝置中刪除且無法復原。"),
+                    null, null, tr("Xóa", "Delete", "删除", "刪除"), this::deleteCurrent);
         } catch (Throwable ignored) {}
     }
 
@@ -1582,10 +1639,14 @@ public class QuickPlayActivity extends Activity {
     private void onDeleteDone(boolean ok) {
         if (isDestroyed()) return;
         if (ok) {
-            toastMsg(vi ? "Đã xóa tệp" : "File deleted");
+            toastMsg(tr("Đã xóa tệp", "File deleted", "已删除文件", "已刪除檔案"));
             dismissSheet();
         } else {
-            toastMsg(vi ? "Không xóa được tệp này từ đây (ứng dụng mở tệp không cấp quyền xóa)" : "Couldn't delete this file from here (the app that opened it didn't grant delete access)");
+            toastMsg(tr(
+                    "Không xóa được tệp này từ đây (ứng dụng mở tệp không cấp quyền xóa)",
+                    "Couldn't delete this file from here (the app that opened it didn't grant delete access)",
+                    "无法从此处删除此文件（打开文件的应用未授予删除权限）",
+                    "無法從此處刪除此檔案（開啟檔案的應用程式未授予刪除權限）"));
         }
     }
 
@@ -1603,7 +1664,7 @@ public class QuickPlayActivity extends Activity {
             s.putExtra(Intent.EXTRA_STREAM, uri);
             s.setClipData(ClipData.newRawUri("", uri));
             s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(Intent.createChooser(s, vi ? "Chia sẻ tệp âm thanh" : "Share audio file"));
+            startActivity(Intent.createChooser(s, tr("Chia sẻ tệp âm thanh", "Share audio file", "分享音频文件", "分享音訊檔案")));
         } catch (Throwable ignored) {}
     }
 
@@ -1631,25 +1692,25 @@ public class QuickPlayActivity extends Activity {
     private void renderInfoCards() {
         if (infoList == null) return;
         infoList.removeAllViews();
-        String unknown = vi ? "Không rõ" : "Unknown";
+        String unknown = tr("Không rõ", "Unknown", "未知", "未知");
         List<String[]> rows = new ArrayList<>();
 
         // 1. Định dạng tệp & dung lượng
-        String fileLabel = !empty(metaMime) ? metaMime : ((vi ? "Tệp" : "File") + (empty(metaExt) ? "" : " ." + metaExt.toUpperCase(Locale.US)));
+        String fileLabel = !empty(metaMime) ? metaMime : (tr("Tệp", "File", "文件", "檔案") + (empty(metaExt) ? "" : " ." + metaExt.toUpperCase(Locale.US)));
         String sizeVal = metaSize >= 0
-                ? String.format(vi ? new Locale("vi", "VN") : Locale.US, "%.2f MB", metaSize / (1024.0 * 1024.0))
+                ? String.format(fmtLocale(), "%.2f MB", metaSize / (1024.0 * 1024.0))
                 : unknown;
         rows.add(new String[]{fileLabel, sizeVal});
 
         // 2. Định dạng theo cấu trúc tệp
         StringBuilder structSb = new StringBuilder(!empty(metaRealFmt) ? metaRealFmt : unknown);
         if (metaExtMismatch && !empty(metaExt)) {
-            structSb.append(" • ").append(vi ? ("khác đuôi ." + metaExt) : ("differs from ." + metaExt));
+            structSb.append(" • ").append(tr("khác đuôi ." + metaExt, "differs from ." + metaExt, "与扩展名 ." + metaExt + " 不符", "與副檔名 ." + metaExt + " 不符"));
         }
         if (player != null && !player.isCurrentMediaItemSeekable()) {
-            structSb.append(" • ").append(vi ? "Không hỗ trợ tua" : "Unseekable");
+            structSb.append(" • ").append(tr("Không hỗ trợ tua", "Unseekable", "不支持拖动进度", "不支援拖動進度"));
         }
-        rows.add(new String[]{vi ? "Định dạng theo cấu trúc tệp" : "Format by file structure", structSb.toString()});
+        rows.add(new String[]{tr("Định dạng theo cấu trúc tệp", "Format by file structure", "按文件结构识别的格式", "依檔案結構識別的格式"), structSb.toString()});
 
         // 3. Chất lượng âm thanh
         if (metaSampleRate > 0 || metaBitrateKbps > 0) {
@@ -1660,26 +1721,26 @@ public class QuickPlayActivity extends Activity {
             }
             if (metaBitrateKbps > 0) qParts.add(metaBitrateKbps + " kbps");
             if (!empty(metaFmtShort)) qParts.add(metaFmtShort);
-            rows.add(new String[]{vi ? "Chất lượng âm thanh" : "Audio quality", TextUtils.join(" • ", qParts)});
+            rows.add(new String[]{tr("Chất lượng âm thanh", "Audio quality", "音质", "音質"), TextUtils.join(" • ", qParts)});
         }
 
         // 5. Ngày sửa đổi
         if (metaModified > 0) {
             String modStr = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT,
-                    vi ? new Locale("vi", "VN") : Locale.US).format(new Date(metaModified));
-            rows.add(new String[]{vi ? "Ngày sửa đổi" : "Date modified", modStr});
+                    fmtLocale()).format(new Date(metaModified));
+            rows.add(new String[]{tr("Ngày sửa đổi", "Date modified", "修改日期", "修改日期"), modStr});
         }
 
         // 6. Thời lượng
-        rows.add(new String[]{vi ? "Thời lượng" : "Duration", fmt(durationMs())});
+        rows.add(new String[]{tr("Thời lượng", "Duration", "时长", "時長"), fmt(durationMs())});
 
         // 7. Metadata bài hát
-        rows.add(new String[]{vi ? "Tên bài hát" : "Title", !empty(metaTitle) ? metaTitle : unknown});
-        rows.add(new String[]{vi ? "Nghệ sĩ" : "Artist", !empty(metaArtist) ? metaArtist : unknown});
-        rows.add(new String[]{vi ? "Đĩa nhạc" : "Album", !empty(metaAlbum) ? metaAlbum : unknown});
-        rows.add(new String[]{vi ? "Nhà soạn nhạc" : "Composer", !empty(metaComposer) ? metaComposer : unknown});
+        rows.add(new String[]{tr("Tên bài hát", "Title", "标题", "標題"), !empty(metaTitle) ? metaTitle : unknown});
+        rows.add(new String[]{tr("Nghệ sĩ", "Artist", "艺术家", "演出者"), !empty(metaArtist) ? metaArtist : unknown});
+        rows.add(new String[]{tr("Đĩa nhạc", "Album", "专辑", "專輯"), !empty(metaAlbum) ? metaAlbum : unknown});
+        rows.add(new String[]{tr("Nhà soạn nhạc", "Composer", "作曲", "作曲"), !empty(metaComposer) ? metaComposer : unknown});
         if (!empty(metaYear)) {
-            rows.add(new String[]{vi ? "Năm" : "Year", metaYear});
+            rows.add(new String[]{tr("Năm", "Year", "年份", "年份"), metaYear});
         }
 
         int cardBg = blendColors(cSurface, cTrack, 0.42f);
@@ -1715,8 +1776,8 @@ public class QuickPlayActivity extends Activity {
         final Context ctx = getApplicationContext();
         final String fallbackTitle = displayName(u);
         tvTitle.setText(fallbackTitle);
-        tvArtist.setText(vi ? "Không rõ nghệ sĩ" : "Unknown Artist");
-        tvAlbum.setText(vi ? "Không rõ album" : "Unknown Album");
+        tvArtist.setText(tr("Không rõ nghệ sĩ", "Unknown Artist", "未知艺术家", "未知演出者"));
+        tvAlbum.setText(tr("Không rõ album", "Unknown Album", "未知专辑", "未知專輯"));
         metaTitle = fallbackTitle; metaArtist = ""; metaAlbum = ""; metaComposer = ""; metaYear = "";
         metaMime = ""; metaExt = ""; metaPath = ""; metaRealFmt = ""; metaFmtShort = "";
         metaExtMismatch = false; metaSize = -1L; metaModified = 0L; metaSampleRate = 0; metaBitrateKbps = 0;
