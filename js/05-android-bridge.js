@@ -930,7 +930,11 @@
             window.__androidPing = function () {
                 try {
                     const lang = localStorage.getItem('settings_language') || 'vi';
-                    if (AB && AB.setLanguage) AB.setLanguage(lang);
+                    if (typeof window.__syncSettingsToNative === 'function') window.__syncSettingsToNative(lang);
+                    else {
+                        if (AB && AB.setAppLanguage) AB.setAppLanguage(lang);
+                        if (AB && AB.setLanguage) AB.setLanguage(lang);
+                    }
                     if (AB && AB.pongReady) AB.pongReady();
                     // Mỗi lần app ping trang (mở app, quay lại từ nền) thì kiểm tra bản cập nhật luôn; giãn tối thiểu 30 giây để khỏi chạm giới hạn API của GitHub
                     const now = Date.now();
@@ -943,16 +947,25 @@
                 } catch (e) {}
             };
             try {
-                const syncNativeLang = () => {
+                const syncNativeLang = (overrideLang) => {
                     try {
-                        const lang = localStorage.getItem('settings_language') || 'vi';
+                        const lang = overrideLang || localStorage.getItem('settings_language') || 'vi';
+                        if (AB && AB.setAppLanguage) AB.setAppLanguage(lang);
                         if (AB && AB.setLanguage) AB.setLanguage(lang);
                     } catch (e) {}
                 };
+                window.__syncNativeLang = syncNativeLang;
                 const langSel = document.getElementById('setting-language');
-                if (langSel) langSel.addEventListener('change', () => setTimeout(syncNativeLang, 50));
+                if (langSel) langSel.addEventListener('change', () => {
+                    const v = langSel.value || localStorage.getItem('settings_language') || 'vi';
+                    if (typeof window.__syncSettingsToNative === 'function') window.__syncSettingsToNative(v);
+                    else syncNativeLang(v);
+                });
                 window.addEventListener('storage', (ev) => {
-                    if (ev && ev.key === 'settings_language') syncNativeLang();
+                    if (ev && ev.key === 'settings_language') {
+                        if (typeof window.__syncSettingsToNative === 'function') window.__syncSettingsToNative(ev.newValue || undefined);
+                        else syncNativeLang(ev.newValue || undefined);
+                    }
                 });
                 syncNativeLang();
                 if (AB && AB.pongReady) AB.pongReady();
@@ -1302,14 +1315,15 @@
 
             // Sheet mini khi mở nhạc từ app khác: gửi cài đặt Blur / màu theo Album Art + bảng màu accent tĩnh (khi không dùng màu ảnh bìa)
             let lastQuickPrefs = '', quickPrefsTimer = null;
-            const sendQuickPrefs = () => {
+            const sendQuickPrefs = (overrideLang) => {
                 try {
                     if (!AB.setQuickPlayPrefs || typeof settings === 'undefined') return;
                     const mode = resolveThemeMode(settings.theme);
                     const pal = (settings.accent === 'system' && typeof systemAccentHex !== 'undefined' && systemAccentHex)
                         ? buildPaletteFromHex(systemAccentHex, mode)
                         : ((accents[settings.accent] || accents.purple)[mode]);
-                    const o = { dyn: !!settings.dynamicAccent, glass: !!(settings.perf && settings.perf.glass), mode, pal: {} };
+                    const lang = overrideLang || localStorage.getItem('settings_language') || 'vi';
+                    const o = { dyn: !!settings.dynamicAccent, glass: !!(settings.perf && settings.perf.glass), mode, lang, pal: {} };
                     ['primary', 'onPrimary', 'primaryContainer', 'onPrimaryContainer', 'secondaryContainer', 'surface', 'onSurface', 'surfaceVariant', 'onSurfaceVariant']
                         .forEach(k => { o.pal[k] = pal[k]; });
                     const js = JSON.stringify(o);
@@ -1318,10 +1332,21 @@
                     AB.setQuickPlayPrefs(js);
                 } catch (e) {}
             };
-            const queueQuickPrefs = () => { clearTimeout(quickPrefsTimer); quickPrefsTimer = setTimeout(sendQuickPrefs, 500); };
+            const queueQuickPrefs = () => { clearTimeout(quickPrefsTimer); quickPrefsTimer = setTimeout(() => sendQuickPrefs(), 500); };
+            window.__syncSettingsToNative = (overrideLang) => {
+                try {
+                    const lang = overrideLang || localStorage.getItem('settings_language') || 'vi';
+                    if (AB && AB.setAppLanguage) AB.setAppLanguage(lang);
+                    if (AB && AB.setLanguage) AB.setLanguage(lang);
+                    clearTimeout(quickPrefsTimer);
+                    clearTimeout(widgetColorTimer);
+                    sendQuickPrefs(lang);
+                    sendWidgetColors();
+                } catch (e) {}
+            };
             new MutationObserver(queueQuickPrefs).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
-            document.addEventListener('change', queueQuickPrefs, true);
-            setTimeout(sendQuickPrefs, 1800);
+            document.addEventListener('change', () => { clearTimeout(quickPrefsTimer); sendQuickPrefs(); }, true);
+            setTimeout(() => sendQuickPrefs(), 1800);
 
             // Công tắc "Tắt tối ưu hóa pin" (chỉ hiện trên Android app)
             (function () {
