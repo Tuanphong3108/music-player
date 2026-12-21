@@ -366,8 +366,13 @@ public class MediaWidgetProvider extends AppWidgetProvider {
         int theme = widgetBg(context, sp.getInt("theme", 0xFF1E1B24));
         boolean idle = title.isEmpty();
 
-        String lang = context.getSharedPreferences("app", Context.MODE_PRIVATE).getString("lang", "vi");
-        boolean isEn = "en".equalsIgnoreCase(lang);
+        String rawLang = context.getSharedPreferences("app", Context.MODE_PRIVATE).getString("lang", "vi");
+        String lang = rawLang == null ? "vi" : rawLang.trim().toLowerCase(Locale.US);
+        String tapOpenText = (lang.startsWith("zh-tw") || lang.startsWith("zh-hk") || lang.startsWith("zh-mo") || lang.contains("hant"))
+                ? "輕觸以開啟播放器"
+                : lang.startsWith("zh") ? "轻触以打开播放器"
+                : lang.startsWith("en") ? "Tap to open player"
+                : "Chạm để mở trình phát";
 
         RemoteViews views = new RemoteViews(context.getPackageName(),
                 square ? R.layout.media_widget_square
@@ -376,9 +381,7 @@ public class MediaWidgetProvider extends AppWidgetProvider {
 
         if (hasText) {
             views.setTextViewText(R.id.widget_title, title.isEmpty() ? "Media Player" : title);
-            views.setTextViewText(R.id.widget_artist, artist.isEmpty()
-                    ? (isEn ? "Tap to open player" : "Chạm để mở trình phát")
-                    : artist);
+            views.setTextViewText(R.id.widget_artist, artist.isEmpty() ? tapOpenText : artist);
         }
 
         Palette pal = palette(context, theme);
