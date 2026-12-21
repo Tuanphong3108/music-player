@@ -1,6 +1,11 @@
 // --- LYRIC CARD GENERATOR (PC & MOBILE, M3 EXPRESSIVE) ---
 (function () {
     const MAX_LINES = 4;
+    const lcLang = () => localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
+    const T = (vi, en, cn, tw) => {
+        const l = lcLang();
+        return l === 'zh-TW' ? tw : (l === 'zh-CN' || /^zh/i.test(l)) ? cn : /^en/i.test(l) ? en : vi;
+    };
     let selectedIndices = [];
     let currentStyle = 'album'; // 'album' | 'dark' | 'light'
     let includeTrans = true;
@@ -85,29 +90,29 @@
             <div class="lc-head">
               <span class="material-symbols-rounded" style="color:var(--md-sys-color-primary);">style</span>
               <h3>Lyric Card</h3>
-              <button type="button" class="lc-close" id="lc-close-btn" aria-label="Đóng"><span class="material-symbols-rounded">close</span></button>
+              <button type="button" class="lc-close" id="lc-close-btn" aria-label="${T('Đóng', 'Close', '关闭', '關閉')}"><span class="material-symbols-rounded">close</span></button>
             </div>
             <div class="lc-body">
               <div class="lc-preview-col">
                 <div class="lc-canvas-wrap"><canvas id="lc-canvas" width="1080" height="1350"></canvas></div>
                 <div class="lc-chips" id="lc-style-chips">
-                  <button type="button" class="lc-chip active" data-lc-style="album">Album</button>
-                  <button type="button" class="lc-chip" data-lc-style="dark">Tối</button>
-                  <button type="button" class="lc-chip" data-lc-style="light">Sáng</button>
-                  <button type="button" class="lc-chip" id="lc-trans-chip" style="display:none;"><span class="material-symbols-rounded" style="font-size:16px;">translate</span>Kèm dịch</button>
+                  <button type="button" class="lc-chip active" data-lc-style="album">${T('Album', 'Album', '专辑', '專輯')}</button>
+                  <button type="button" class="lc-chip" data-lc-style="dark">${T('Tối', 'Dark', '深色', '深色')}</button>
+                  <button type="button" class="lc-chip" data-lc-style="light">${T('Sáng', 'Light', '浅色', '淺色')}</button>
+                  <button type="button" class="lc-chip" id="lc-trans-chip" style="display:none;"><span class="material-symbols-rounded" style="font-size:16px;">translate</span><span id="lc-trans-label">${T('Kèm dịch', 'With translation', '附带翻译', '附帶翻譯')}</span></button>
                 </div>
               </div>
               <div class="lc-lines-col">
                 <div class="lc-lines-hint">
-                  <span>Chọn tối đa 4 câu lời bài hát</span>
+                  <span id="lc-hint-text">${T('Chọn tối đa 4 câu lời bài hát', 'Pick up to 4 lyric lines', '最多选择 4 句歌词', '最多選擇 4 句歌詞')}</span>
                   <span id="lc-sel-count">0/4</span>
                 </div>
                 <div class="lc-lines-list" id="lc-lines-list"></div>
               </div>
             </div>
             <div class="lc-foot">
-              <button type="button" class="lc-btn-sec" id="lc-download-btn"><span class="material-symbols-rounded" style="font-size:19px;">download</span>Tải PNG</button>
-              <button type="button" class="lc-btn-pri" id="lc-share-btn"><span class="material-symbols-rounded" style="font-size:19px;">share</span>Chia sẻ</button>
+              <button type="button" class="lc-btn-sec" id="lc-download-btn"><span class="material-symbols-rounded" style="font-size:19px;">download</span><span id="lc-dl-label">${T('Tải PNG', 'Save PNG', '保存 PNG', '儲存 PNG')}</span></button>
+              <button type="button" class="lc-btn-pri" id="lc-share-btn"><span class="material-symbols-rounded" style="font-size:19px;">share</span><span id="lc-share-label">${T('Chia sẻ', 'Share', '分享', '分享')}</span></button>
             </div>
           </div>
         `;
@@ -392,11 +397,21 @@
     async function openModal() {
         const track = getTrack();
         if (!track || !Array.isArray(track.lyrics) || !track.lyrics.length) {
-            if (typeof showToast === 'function') showToast('Bài hát chưa có lời để tạo Lyric Card', 'info', 2400);
+            if (typeof showToast === 'function') showToast(T('Bài hát chưa có lời để tạo Lyric Card', 'No lyrics available to create a Lyric Card', '这首歌暂无歌词，无法创建歌词卡片', '這首歌尚無歌詞，無法建立歌詞卡片'), 'info', 2400);
             return;
         }
         currentTrackRef = track;
         const modal = ensureModal();
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        const closeBtn = document.getElementById('lc-close-btn');
+        if (closeBtn) closeBtn.setAttribute('aria-label', T('Đóng', 'Close', '关闭', '關閉'));
+        const stAlbum = modal.querySelector('[data-lc-style="album"]'); if (stAlbum) stAlbum.textContent = T('Album', 'Album', '专辑', '專輯');
+        const stDark = modal.querySelector('[data-lc-style="dark"]'); if (stDark) stDark.textContent = T('Tối', 'Dark', '深色', '深色');
+        const stLight = modal.querySelector('[data-lc-style="light"]'); if (stLight) stLight.textContent = T('Sáng', 'Light', '浅色', '淺色');
+        setTxt('lc-trans-label', T('Kèm dịch', 'With translation', '附带翻译', '附帶翻譯'));
+        setTxt('lc-hint-text', T('Chọn tối đa 4 câu lời bài hát', 'Pick up to 4 lyric lines', '最多选择 4 句歌词', '最多選擇 4 句歌詞'));
+        setTxt('lc-dl-label', T('Tải PNG', 'Save PNG', '保存 PNG', '儲存 PNG'));
+        setTxt('lc-share-label', T('Chia sẻ', 'Share', '分享', '分享'));
 
         // Preselect active line + next line (or first 2 non-empty lines)
         const nonEmpty = track.lyrics.map((l, i) => ({ i, txt: String(l.text || '').trim() })).filter(x => x.txt);
