@@ -33,8 +33,9 @@
             const t = playlist[currentIndex];
             if (!t) return;
             const on = window.__toggleLiked(t);
-            const isEn = /^en/i.test(localStorage.getItem('settings_language') || '');
-            try { showToast(on ? (isEn ? 'Added to Liked' : 'Đã thêm vào Yêu thích') : (isEn ? 'Removed from Liked' : 'Đã bỏ khỏi Yêu thích'), on ? 'favorite' : 'heart_minus', 1800); } catch (e) {}
+            const curL = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
+            const pickL = (vi, en, cn, tw) => curL === 'zh-TW' ? tw : (curL === 'zh-CN' || /^zh/i.test(curL)) ? cn : /^en/i.test(curL) ? en : vi;
+            try { showToast(on ? pickL('Đã thêm vào Yêu thích', 'Added to Liked', '已添加到喜欢', '已新增至喜歡') : pickL('Đã bỏ khỏi Yêu thích', 'Removed from Liked', '已从喜欢中移除', '已從喜歡中移除'), on ? 'favorite' : 'heart_minus', 1800); } catch (e) {}
         });
     }
     ['loadedmetadata', 'play', 'emptied'].forEach(ev => { try { audio.addEventListener(ev, syncBtn); } catch (e) {} });
