@@ -314,7 +314,7 @@
         function formatFileSizeVi(bytes) {
             if (!bytes && bytes !== 0) return currentLangDict['moreinfo.unknown'] || 'Không rõ';
             const mb = bytes / (1024 * 1024);
-            const locale = savedLanguage === 'en' ? 'en-US' : 'vi-VN';
+            const locale = savedLanguage === 'zh-TW' ? 'zh-TW' : (savedLanguage === 'zh-CN' || /^zh/i.test(savedLanguage || '')) ? 'zh-CN' : savedLanguage === 'en' ? 'en-US' : 'vi-VN';
             return mb.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MB';
         }
 
@@ -324,7 +324,7 @@
             const now = new Date();
             const isSameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
             const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
-            const locale = savedLanguage === 'en' ? 'en-US' : 'vi-VN';
+            const locale = savedLanguage === 'zh-TW' ? 'zh-TW' : (savedLanguage === 'zh-CN' || /^zh/i.test(savedLanguage || '')) ? 'zh-CN' : savedLanguage === 'en' ? 'en-US' : 'vi-VN';
             const timeStr = d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
             if (isSameDay(d, now)) return `${currentLangDict['moreinfo.today_at'] || 'Hôm nay lúc'} ${timeStr}`;
             if (isSameDay(d, yesterday)) return `${currentLangDict['moreinfo.yesterday_at'] || 'Hôm qua lúc'} ${timeStr}`;
