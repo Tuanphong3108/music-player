@@ -132,8 +132,10 @@
             var id = (tr.nativeId || tr.name || '') + '|' + currentIndex;
             if (id === lastTrack) return;
             lastTrack = id;
-            var vi = /^vi/i.test(root.lang || '');
-            announce((vi ? 'Đang phát: ' : 'Now playing: ') + (tr.name || '') + (tr.artist ? (vi ? ' — ' : ' by ') + tr.artist : ''));
+            var curL = localStorage.getItem('settings_language') || root.lang || 'vi';
+            var pfx = curL === 'zh-TW' ? '正在播放：' : (curL === 'zh-CN' || /^zh/i.test(curL)) ? '正在播放：' : /^en/i.test(curL) ? 'Now playing: ' : 'Đang phát: ';
+            var sep = (curL === 'zh-TW' || curL === 'zh-CN' || /^zh/i.test(curL) || /^vi/i.test(curL)) ? ' — ' : ' by ';
+            announce(pfx + (tr.name || '') + (tr.artist ? sep + tr.artist : ''));
         } catch (e) {}
     }
     function bindAudio() {
@@ -142,17 +144,21 @@
 
     // ---- Tên truy cập cho nút chỉ có biểu tượng + ẩn chữ ligature của icon khỏi trình đọc màn hình ----
     var NAMES = {
-        play_arrow: ['Phát', 'Play'], pause: ['Tạm dừng', 'Pause'], skip_next: ['Bài tiếp theo', 'Next'], skip_previous: ['Bài trước', 'Previous'],
-        shuffle: ['Phát ngẫu nhiên', 'Shuffle'], repeat: ['Lặp lại', 'Repeat'], repeat_one: ['Lặp một bài', 'Repeat one'], close: ['Đóng', 'Close'],
-        arrow_back: ['Quay lại', 'Back'], more_vert: ['Tuỳ chọn khác', 'More options'], more_horiz: ['Tuỳ chọn khác', 'More options'], queue_music: ['Danh sách phát', 'Queue'],
-        expand_more: ['Thu gọn', 'Collapse'], keyboard_arrow_down: ['Thu gọn', 'Collapse'], expand_less: ['Mở rộng', 'Expand'], favorite: ['Yêu thích', 'Like'], favorite_border: ['Yêu thích', 'Like'],
-        search: ['Tìm kiếm', 'Search'], add: ['Thêm', 'Add'], delete: ['Xoá', 'Delete'], edit: ['Sửa', 'Edit'], settings: ['Cài đặt', 'Settings'], lyrics: ['Lời bài hát', 'Lyrics'],
-        volume_up: ['Âm lượng', 'Volume'], volume_off: ['Bật tiếng', 'Unmute'], check: ['Xong', 'Done'], refresh: ['Làm mới', 'Refresh'], share: ['Chia sẻ', 'Share'],
-        fullscreen: ['Toàn màn hình', 'Fullscreen'], fullscreen_exit: ['Thoát toàn màn hình', 'Exit fullscreen'], headphones: ['Thiết bị phát', 'Output device'],
-        sort: ['Sắp xếp', 'Sort'], remove: ['Bớt', 'Decrease'], restart_alt: ['Đặt lại', 'Reset'], download: ['Tải xuống', 'Download'], info: ['Thông tin', 'Info'],
-        bedtime: ['Hẹn giờ ngủ', 'Sleep timer'], speed: ['Tốc độ', 'Speed'], menu: ['Menu', 'Menu'], home: ['Trang chủ', 'Home'], clear: ['Xoá', 'Clear']
+        play_arrow: ['Phát', 'Play', '播放', '播放'], pause: ['Tạm dừng', 'Pause', '暂停', '暫停'], skip_next: ['Bài tiếp theo', 'Next', '下一首', '下一首'], skip_previous: ['Bài trước', 'Previous', '上一首', '上一首'],
+        shuffle: ['Phát ngẫu nhiên', 'Shuffle', '随机播放', '隨機播放'], repeat: ['Lặp lại', 'Repeat', '循环播放', '循環播放'], repeat_one: ['Lặp một bài', 'Repeat one', '单曲循环', '單曲循環'], close: ['Đóng', 'Close', '关闭', '關閉'],
+        arrow_back: ['Quay lại', 'Back', '返回', '返回'], more_vert: ['Tuỳ chọn khác', 'More options', '更多选项', '更多選項'], more_horiz: ['Tuỳ chọn khác', 'More options', '更多选项', '更多選項'], queue_music: ['Danh sách phát', 'Queue', '播放队列', '播放佇列'],
+        expand_more: ['Thu gọn', 'Collapse', '收起', '收合'], keyboard_arrow_down: ['Thu gọn', 'Collapse', '收起', '收合'], expand_less: ['Mở rộng', 'Expand', '展开', '展開'], favorite: ['Yêu thích', 'Like', '喜欢', '喜歡'], favorite_border: ['Yêu thích', 'Like', '喜欢', '喜歡'],
+        search: ['Tìm kiếm', 'Search', '搜索', '搜尋'], add: ['Thêm', 'Add', '添加', '新增'], delete: ['Xoá', 'Delete', '删除', '刪除'], edit: ['Sửa', 'Edit', '编辑', '編輯'], settings: ['Cài đặt', 'Settings', '设置', '設定'], lyrics: ['Lời bài hát', 'Lyrics', '歌词', '歌詞'],
+        volume_up: ['Âm lượng', 'Volume', '音量', '音量'], volume_off: ['Bật tiếng', 'Unmute', '取消静音', '取消靜音'], check: ['Xong', 'Done', '完成', '完成'], refresh: ['Làm mới', 'Refresh', '刷新', '重新整理'], share: ['Chia sẻ', 'Share', '分享', '分享'],
+        fullscreen: ['Toàn màn hình', 'Fullscreen', '全屏', '全螢幕'], fullscreen_exit: ['Thoát toàn màn hình', 'Exit fullscreen', '退出全屏', '退出全螢幕'], headphones: ['Thiết bị phát', 'Output device', '输出设备', '輸出裝置'],
+        sort: ['Sắp xếp', 'Sort', '排序', '排序'], remove: ['Bớt', 'Decrease', '减少', '減少'], restart_alt: ['Đặt lại', 'Reset', '重置', '重設'], download: ['Tải xuống', 'Download', '下载', '下載'], info: ['Thông tin', 'Info', '信息', '資訊'],
+        bedtime: ['Hẹn giờ ngủ', 'Sleep timer', '睡眠定时', '睡眠定時'], speed: ['Tốc độ', 'Speed', '播放速度', '播放速度'], menu: ['Menu', 'Menu', '菜单', '選單'], home: ['Trang chủ', 'Home', '首页', '首頁'], clear: ['Xoá', 'Clear', '清除', '清除']
     };
-    function nameFor(icon) { var n = NAMES[icon]; if (!n) return ''; return /^vi/i.test(root.lang || '') ? n[0] : n[1]; }
+    function nameFor(icon) {
+        var n = NAMES[icon]; if (!n) return '';
+        var l = localStorage.getItem('settings_language') || root.lang || 'vi';
+        return l === 'zh-TW' ? n[3] : (l === 'zh-CN' || /^zh/i.test(l)) ? n[2] : /^en/i.test(l) ? n[1] : n[0];
+    }
     var ICON_SEL = '.material-symbols-rounded, .ms, [class*="material-symbols"]';
     function labelOne(btn) {
         if (btn.__a11yDone) return;
