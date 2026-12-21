@@ -48,9 +48,12 @@
                 rec.p.push(p);
             });
         });
+        const curL = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
+        const curLoc = curL === 'zh-TW' ? 'zh-TW' : (curL === 'zh-CN' || /^zh/i.test(curL)) ? 'zh-CN' : /^en/i.test(curL) ? 'en' : 'vi';
+        const variousArtists = curLoc === 'zh-TW' ? '群星' : curLoc === 'zh-CN' ? '群星' : curLoc === 'en' ? 'Various Artists' : 'Nhiều nghệ sĩ';
         albumMap.forEach(rec => {
             const one = rec._who.size === 1;
-            const who = one ? rec._first : 'Nhiều nghệ sĩ';
+            const who = one ? rec._first : variousArtists;
             rec.a = /^unknown artist$/i.test(who) ? '' : who;
             delete rec._who; delete rec._first;
         });
@@ -76,7 +79,7 @@
         const liked = (Array.isArray(likedRaw) ? likedRaw : [])
             .map(k => byKey.get(String(k).toLowerCase()))
             .filter(Boolean);
-        const byName = (x, y) => x.n.localeCompare(y.n, 'vi', { sensitivity: 'base' });
+        const byName = (x, y) => x.n.localeCompare(y.n, curLoc, { sensitivity: 'base' });
         const albums = Array.from(albumMap.values()).sort(byName);
         const artists = Array.from(artistMap.values()).sort(byName);
         return { v: 2, tracks: tracks, playlists: playlists, liked: liked, albums: albums, artists: artists };
