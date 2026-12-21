@@ -2563,11 +2563,11 @@
           </div>
           <div class="field-row">
             <div class="field-label" data-i18n="metaeditor.field_artist">Nghệ sĩ</div>
-            <input class="ore-input" type="text" id="fieldArtist" placeholder="Unknown" name="fieldArtist-nofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other">
+            <input class="ore-input" type="text" id="fieldArtist" placeholder="Unknown" data-i18n-placeholder="moreinfo.unknown" name="fieldArtist-nofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other">
           </div>
           <div class="field-row">
             <div class="field-label" data-i18n="metaeditor.field_album">Album</div>
-            <input class="ore-input" type="text" id="fieldAlbum" placeholder="Unknown" name="fieldAlbum-nofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other">
+            <input class="ore-input" type="text" id="fieldAlbum" placeholder="Unknown" data-i18n-placeholder="moreinfo.unknown" name="fieldAlbum-nofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other">
           </div>
           <div class="field-row">
             <div class="field-label" data-i18n="metaeditor.field_genre">Thể loại (Genre)</div>
@@ -2773,6 +2773,8 @@
             document.getElementById('mainContent').style.display = '';
             document.getElementById('actionBar').style.display = '';
             document.getElementById('topbarEl').style.display = '';
+            const mc = document.getElementById('mainContent');
+            if (mc) mc.scrollTop = 0;
             window.scrollTo(0, 0);
           }
 
@@ -2833,7 +2835,13 @@
               subMode = !!d.video;
               applySubMode();
               ORDER.forEach(k => { fields[k].value = d[k] ?? ''; original[k] = fields[k].value; });
+              fields.artist.placeholder = T('moreinfo.unknown', 'Unknown');
+              fields.album.placeholder = T('moreinfo.unknown', 'Unknown');
               coverDirty = false; setArt(d.cover || ''); document.getElementById('artNote').classList.add('hidden');
+              const mc = document.getElementById('mainContent');
+              if (mc) mc.scrollTop = 0;
+              window.scrollTo(0, 0);
+              requestAnimationFrame(() => { if (mc) mc.scrollTop = 0; window.scrollTo(0, 0); });
               postMsg('load_success');
             }
           });
