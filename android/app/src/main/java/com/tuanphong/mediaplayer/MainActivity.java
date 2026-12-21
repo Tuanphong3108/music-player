@@ -701,6 +701,21 @@ public class MainActivity extends Activity {
         handleIntent(getIntent());
     }
 
+    private static String normalizeLangCode(String raw) {
+        if (raw == null) return "en";
+        String s = raw.trim().toLowerCase(java.util.Locale.US);
+        if (s.isEmpty()) return "en";
+        if (s.startsWith("vi")) return "vi";
+        if (s.startsWith("zh")) {
+            if (s.contains("-tw") || s.contains("_tw") || s.contains("-hk") || s.contains("_hk")
+                    || s.contains("-mo") || s.contains("_mo") || s.contains("hant")) {
+                return "zh-TW";
+            }
+            return "zh-CN";
+        }
+        return "en";
+    }
+
     private String getSystemLangCode() {
         try {
             java.util.Locale loc = null;
@@ -709,7 +724,11 @@ public class MainActivity extends Activity {
                 loc = sysCfg.getLocales().get(0);
             }
             if (loc == null) loc = java.util.Locale.getDefault();
-            if (loc != null && "vi".equalsIgnoreCase(loc.getLanguage())) return "vi";
+            if (loc != null) {
+                String tag = loc.toLanguageTag();
+                if (tag != null && !tag.isEmpty()) return normalizeLangCode(tag);
+                return normalizeLangCode(loc.getLanguage());
+            }
         } catch (Throwable ignored) {}
         return "en";
     }
@@ -4628,17 +4647,23 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setAppLanguage(String lang) {
             if (lang == null || lang.trim().isEmpty()) return;
-            appLang = lang.trim().toLowerCase();
-            getSharedPreferences("app", MODE_PRIVATE).edit().putString("lang", appLang).apply();
+            String norm = normalizeLangCode(lang);
+            appLang = norm;
+            getSharedPreferences("app", MODE_PRIVATE).edit().putString("lang", norm).commit();
+            try { MediaWidgetProvider.updateAllWidgets(MainActivity.this); } catch (Throwable ignored) {}
+            try { QueueWidgetProvider.updateAllWidgets(MainActivity.this); } catch (Throwable ignored) {}
         }
 
         @JavascriptInterface
         public void setLanguage(String lang) {
-            if (lang == null) return;
-            String norm = lang.trim().toLowerCase().startsWith("en") ? "en" : "vi";
-            if (!norm.equals(appLang)) {
+            if (lang == null || lang.trim().isEmpty()) return;
+            String norm = normalizeLangCode(lang);
+            String saved = getSharedPreferences("app", MODE_PRIVATE).getString("lang", "");
+            if (!norm.equals(appLang) || !norm.equals(saved)) {
                 appLang = norm;
-                getSharedPreferences("app", MODE_PRIVATE).edit().putString("lang", norm).apply();
+                getSharedPreferences("app", MODE_PRIVATE).edit().putString("lang", norm).commit();
+                try { MediaWidgetProvider.updateAllWidgets(MainActivity.this); } catch (Throwable ignored) {}
+                try { QueueWidgetProvider.updateAllWidgets(MainActivity.this); } catch (Throwable ignored) {}
             }
         }
 
