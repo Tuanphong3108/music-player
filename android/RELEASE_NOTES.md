@@ -1,4 +1,2 @@
-- Thêm hộp thoại chọn cách đặt âm báo thức: **Đặt làm âm thanh mặc định** hoặc **Đặt trong ứng dụng Đồng hồ** (`com.tuanphong.clock`).
-- Nếu chưa cài đặt ứng dụng Đồng hồ bởi Phong VN, hiển thị thông báo kèm nút **Tải xuống** mở trang release của Clock.
-- Nếu đã cài, mở màn hình chọn nhiều báo thức (giống màn hình chọn danh sách phát), hỗ trợ tránh thanh trạng thái/điều hướng, chặn bấm xuyên vào thanh seek và Predictive Back.
-- Thêm tuỳ chọn **Đặt playlist làm âm thanh báo thức** trong menu 3 chấm của danh sách phát.
+- Thêm hỗ trợ ngôn ngữ **Tiếng Trung (Giản thể - zh-CN)** và **Tiếng Trung (Phồn thể - zh-TW)** cho giao diện web, màn hình Getting Started, About, What's New, Changelog, thông báo phát nhạc (`MediaService`) và mô tả widget Android (`values-zh-rCN` / `values-zh-rTW`).
+- Tự động nhận diện ngôn ngữ hệ thống tiếng Trung (`zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant` -> Phồn thể; còn lại `zh*` -> Giản thể).
