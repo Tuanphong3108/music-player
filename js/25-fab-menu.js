@@ -3,7 +3,12 @@
    nút chính biến đổi hình dạng (tròn ↔ bo vuông) và đổi icon thành dấu đóng. Dùng lại các nút sẵn có nên không đổi logic. */
 (function () {
     'use strict';
-    function T(vi, en) { return /^vi/i.test(document.documentElement.lang || navigator.language || '') ? vi : en; }
+    function T(vi, en, cn, tw) {
+        const l = (localStorage.getItem('settings_language') || document.documentElement.lang || navigator.language || '');
+        if (l === 'zh-TW') return tw;
+        if (l === 'zh-CN' || /^zh/i.test(l)) return cn;
+        return /^vi/i.test(l) ? vi : en;
+    }
     function build() {
         if (document.getElementById('mp-fab-menu')) return;
         const wrap = document.createElement('div');
@@ -17,10 +22,19 @@
             '</div>' +
             '<button type="button" class="mfm-fab" aria-haspopup="menu" aria-expanded="false"><span class="material-symbols-rounded mfm-ic">add</span></button>';
         document.body.appendChild(wrap);
-        const labs = { shuffle: T('Phát ngẫu nhiên', 'Shuffle'), folder: T('Thêm thư mục', 'Add folder'), files: T('Thêm tệp', 'Add files') };
-        wrap.querySelectorAll('.mfm-item').forEach(b => { b.querySelector('.mfm-lab').textContent = labs[b.dataset.act]; });
+        const updateLabs = () => {
+            const labs = {
+                shuffle: T('Phát ngẫu nhiên', 'Shuffle', '随机播放', '隨機播放'),
+                folder: T('Thêm thư mục', 'Add folder', '添加文件夹', '新增資料夾'),
+                files: T('Thêm tệp', 'Add files', '添加文件', '新增檔案')
+            };
+            wrap.querySelectorAll('.mfm-item').forEach(b => { b.querySelector('.mfm-lab').textContent = labs[b.dataset.act]; });
+        };
+        updateLabs();
+        window.addEventListener('mp-language-changed', updateLabs);
         const fab = wrap.querySelector('.mfm-fab'), ic = wrap.querySelector('.mfm-ic');
         const set = open => {
+            if (open) updateLabs();
             wrap.classList.toggle('open', open);
             fab.setAttribute('aria-expanded', String(open));
             ic.textContent = open ? 'close' : 'add';
