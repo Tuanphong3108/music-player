@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Thêm hỗ trợ ngôn ngữ Tiếng Trung (Giản thể - 简体中文) và Tiếng Trung (Phồn thể - 繁體中文) cho giao diện web, Getting Started, About, What's New, thông báo phát nhạc và widget Android, kèm tự động nhận diện ngôn ngữ hệ thống tiếng Trung.",
+      "icon": "translate"
+    },
+    {
       "content": "Bộ chọn giờ báo thức theo chế độ 12/24 giờ của máy: chế độ 12 giờ dùng mặt đồng hồ 1–12 kèm nút AM/PM.",
       "icon": "schedule"
     },
@@ -168,6 +172,10 @@
   ],
   "en": [
     {
+      "content": "Added Simplified Chinese (简体中文) and Traditional Chinese (繁體中文) support across the web UI, Getting Started, About, What's New, playback notification controls, and Android widget strings, with automatic Chinese system language detection.",
+      "icon": "translate"
+    },
+    {
       "content": "The alarm time picker follows the device's 12/24-hour setting: 12-hour mode uses a 1–12 dial with AM/PM buttons.",
       "icon": "schedule"
     },
@@ -330,6 +338,50 @@
     {
       "content": "Share menu: desktop shows a centered dialog with File and Lyric Card options; mobile stats option shares the current track's listening stats card.",
       "icon": "share"
+    }
+  ],
+  "zh-CN": [
+    {
+      "content": "新增简体中文 (zh-CN) 与繁体中文 (zh-TW) 支持，覆盖网页界面、新手引导 (Getting Started)、关于、更新日志、播放通知栏与 Android 小部件文案，并支持自动识别系统中文语言。",
+      "icon": "translate"
+    },
+    {
+      "content": "闹钟时间选择器现在会跟随设备的 12/24 小时制设置：12 小时制下使用 1–12 表盘并显示 AM/PM 按钮。",
+      "icon": "schedule"
+    },
+    {
+      "content": "修复时间选择器中时/分输入框重复显示的问题，并补全创建新闹钟与时间选择器的多语言文案。",
+      "icon": "bug_report"
+    },
+    {
+      "content": "在创建新闹钟底部抽屉中将振动开关切换为应用标准 <md-switch>，并优化“选择闹钟”底部按钮布局。",
+      "icon": "tune"
+    },
+    {
+      "content": "在“选择闹钟”屏幕取消按钮旁新增 + 按钮，可打开类似时钟应用的底部抽屉快速创建新闹钟。",
+      "icon": "alarm_add"
+    }
+  ],
+  "zh-TW": [
+    {
+      "content": "新增簡體中文 (zh-CN) 與繁體中文 (zh-TW) 支援，涵蓋網頁介面、新手引導 (Getting Started)、關於、更新日誌、播放通知列與 Android 小工具文案，並支援自動識別系統中文語言。",
+      "icon": "translate"
+    },
+    {
+      "content": "鬧鐘時間選擇器現在會跟隨裝置的 12/24 小時制設定：12 小時制下使用 1–12 錶盤並顯示 AM/PM 按鈕。",
+      "icon": "schedule"
+    },
+    {
+      "content": "修復時間選擇器中時/分輸入框重複顯示的問題，並補全建立新鬧鐘與時間選擇器的多語言文案。",
+      "icon": "bug_report"
+    },
+    {
+      "content": "在建立新鬧鐘底部抽屜中將震動開關切換為應用程式標準 <md-switch>，並最佳化「選擇鬧鐘」底部按鈕版面。",
+      "icon": "tune"
+    },
+    {
+      "content": "在「選擇鬧鐘」畫面取消按鈕旁新增 + 按鈕，可開啟類似時鐘應用的底部抽屜快速建立新鬧鐘。",
+      "icon": "alarm_add"
     }
   ]
 }
