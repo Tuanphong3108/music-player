@@ -428,7 +428,12 @@
             id: String(t.nativeId || ''), loc: String(t.nativeLocation || ''),
             name: String(t.nativeName || ((t.name || 'media') + '.' + (t.ext || 'mp3').toLowerCase())), mime: String((t.file && t.file.type) || '')
         }]));
-        if (err) { try { closeShareSheet(); } catch (e) {} toast('Chia sẻ lỗi: ' + err, 'error'); }
+        if (err) {
+            try { closeShareSheet(); } catch (e) {}
+            const curL = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
+            const msg = curL === 'zh-TW' ? '分享錯誤: ' : (curL === 'zh-CN' || /^zh/i.test(curL)) ? '分享错误: ' : /^en/i.test(curL) ? 'Share error: ' : 'Chia sẻ lỗi: ';
+            toast(msg + err, 'error');
+        }
     }
 
     // Bút chì: mở Metadata Editor của bài (editor làm việc trên bài đang chọn nên nếu chưa phải bài hiện tại thì chuyển sang bài đó trước)
@@ -725,8 +730,14 @@
         const d = Number(daysMask) || 0;
         if (d === 0) return T('ss.clock_once', 'Một lần');
         if ((d & 127) === 127) return T('ss.clock_every_day', 'Hàng ngày');
-        const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en') || (localStorage.getItem('lang') || '') === 'en';
-        const labels = isEn ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+        const curL = (document.documentElement.lang || localStorage.getItem('settings_language') || localStorage.getItem('lang') || 'vi');
+        const labels = curL === 'zh-TW'
+            ? ['週一', '週二', '週三', '週四', '週五', '週六', '週日']
+            : (curL === 'zh-CN' || /^zh/i.test(curL))
+                ? ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+                : /^en/i.test(curL)
+                    ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+                    : ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
         const out = [];
         for (let i = 0; i < 7; i++) if (d & (1 << i)) out.push(labels[i]);
         return out.join(', ');
