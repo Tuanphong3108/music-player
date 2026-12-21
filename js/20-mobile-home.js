@@ -334,13 +334,25 @@
     let sessionListenedSec = 0;
     let lastTickMs = 0;
 
-    const isEn = () => {
+    const curLang = () => {
         try {
             const l = localStorage.getItem('settings_language') || document.documentElement.lang || '';
-            return /^en/i.test(l);
-        } catch (e) { return false; }
+            if (l === 'zh-TW') return 'zh-TW';
+            if (l === 'zh-CN' || /^zh/i.test(l)) return 'zh-CN';
+            return /^en/i.test(l) ? 'en' : 'vi';
+        } catch (e) { return 'vi'; }
     };
-    const T = (vi, en) => (isEn() ? en : vi);
+    const isEn = () => curLang() === 'en';
+    const curLocale = () => {
+        const l = curLang();
+        return l === 'zh-TW' ? 'zh-TW' : l === 'zh-CN' ? 'zh-CN' : l === 'en' ? 'en-US' : 'vi-VN';
+    };
+    const T = (vi, en, cn, tw) => {
+        const l = curLang();
+        if (l === 'zh-TW') return tw !== undefined ? tw : (cn !== undefined ? cn : en);
+        if (l === 'zh-CN') return cn !== undefined ? cn : en;
+        return l === 'en' ? en : vi;
+    };
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
     const keyOf = (t) => {
@@ -829,7 +841,7 @@
         const curKey = todayKey(now);
         if (!pool.length) {
             try { localStorage.removeItem(DAILY_MIX_KEY); } catch (e) {}
-            return { tracks: [], subtitle: T('Dựa trên lịch sử nghe', 'Based on History'), isAi: false, prompt: '' };
+            return { tracks: [], subtitle: T('Dựa trên lịch sử nghe', 'Based on History', '基于听歌历史', '依據聽歌記錄'), isAi: false, prompt: '' };
         }
 
         // Aggregate listening history (mp_listening_history_v1 + legacy mp_mobile_play_stats_v1)
@@ -879,8 +891,8 @@
         const picked = scored.slice(0, Math.min(30, pool.length));
         const hasLiked = picked.some(x => isTrackLiked(x.t));
         const sub = hasLiked
-            ? T('Ưu tiên bài đã thích & lịch sử nghe', 'Prioritizing Liked & History')
-            : T('Dựa trên lịch sử nghe', 'Based on History');
+            ? T('Ưu tiên bài đã thích & lịch sử nghe', 'Prioritizing Liked & History', '优先喜欢的歌曲与听歌历史', '優先喜歡的歌曲與聽歌記錄')
+            : T('Dựa trên lịch sử nghe', 'Based on History', '基于听歌历史', '依據聽歌記錄');
 
         try {
             localStorage.setItem(DAILY_MIX_KEY, JSON.stringify({
@@ -907,7 +919,7 @@
 
     function getDailyMix() {
         const pool = getPool();
-        if (!pool.length) return { tracks: [], subtitle: T('Dựa trên lịch sử nghe', 'Based on History'), isAi: false, prompt: '' };
+        if (!pool.length) return { tracks: [], subtitle: T('Dựa trên lịch sử nghe', 'Based on History', '基于听歌历史', '依據聽歌記錄'), isAi: false, prompt: '' };
 
         const byKey = new Map();
         pool.forEach(t => { if (t) byKey.set(keyOf(t), t); });
@@ -922,10 +934,10 @@
                     const dynSub = cached.prompt
                         ? String(cached.prompt).slice(0, 38)
                         : (cached.isAi
-                            ? T('Tạo bởi AI hôm nay', 'AI Curated Today')
+                            ? T('Tạo bởi AI hôm nay', 'AI Curated Today', '今日由 AI 精选', '今日由 AI 精選')
                             : (hasLikedCached
-                                ? T('Ưu tiên bài đã thích & lịch sử nghe', 'Prioritizing Liked & History')
-                                : T('Dựa trên lịch sử nghe', 'Based on History')));
+                                ? T('Ưu tiên bài đã thích & lịch sử nghe', 'Prioritizing Liked & History', '优先喜欢的歌曲与听歌历史', '優先喜歡的歌曲與聽歌記錄')
+                                : T('Dựa trên lịch sử nghe', 'Based on History', '基于听歌历史', '依據聽歌記錄')));
                     return {
                         tracks: resolved,
                         subtitle: dynSub,
@@ -990,7 +1002,7 @@
                 keys: tracks.map(t => keyOf(t)),
                 isAi: !!isAi,
                 prompt: prompt || '',
-                subtitle: prompt ? prompt.slice(0, 38) : (isAi ? T('Tạo bởi AI hôm nay', 'AI Curated Today') : T('Dựa trên lịch sử nghe', 'Based on History'))
+                subtitle: prompt ? prompt.slice(0, 38) : (isAi ? T('Tạo bởi AI hôm nay', 'AI Curated Today', '今日由 AI 精选', '今日由 AI 精選') : T('Dựa trên lịch sử nghe', 'Based on History', '基于听歌历史', '依據聽歌記錄'))
             }));
         } catch (e) {}
     }
@@ -1152,9 +1164,11 @@
             const d = new Date(nowD.getFullYear(), nowD.getMonth() - i, 1);
             const mIdx = d.getMonth();
             const yr = d.getFullYear();
-            const label = isEn()
+            const label = curLang() === 'en'
                 ? d.toLocaleString('en', { month: 'short' })
-                : `thg ${mIdx + 1}`;
+                : (curLang() === 'zh-CN' || curLang() === 'zh-TW')
+                    ? `${mIdx + 1}月`
+                    : `thg ${mIdx + 1}`;
             let sec = 0, plays = 0;
             all.forEach(ev => {
                 const ed = new Date(ev.ts || 0);
@@ -1179,7 +1193,10 @@
                 buckets.push({ label, sec, plays, avg: plays ? Math.round(sec / plays) : 0 });
             }
         } else if (range === 'week') {
-            const labels = isEn() ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+            const labels = curLang() === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+                : curLang() === 'zh-TW' ? ['週一', '週二', '週三', '週四', '週五', '週六', '週日']
+                : curLang() === 'zh-CN' ? ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+                : ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
             for (let i = 0; i < 7; i++) {
                 const d = new Date(start + i * 86400000);
                 let sec = 0, plays = 0;
@@ -1193,7 +1210,7 @@
             }
         } else if (range === 'month') {
             for (let w = 0; w < 4; w++) {
-                const label = isEn() ? `W${w + 1}` : `Tuần ${w + 1}`;
+                const label = curLang() === 'en' ? `W${w + 1}` : (curLang() === 'zh-TW' ? `第${w + 1}週` : (curLang() === 'zh-CN' ? `第${w + 1}周` : `Tuần ${w + 1}`));
                 let sec = 0, plays = 0;
                 events.forEach(ev => {
                     const day = new Date(ev.ts || 0).getDate();
@@ -1353,10 +1370,10 @@
             <section class="mh-hero">
                 <div class="mh-hero-row">
                     <div class="mh-hero-text">
-                        <h1 class="mh-display">${esc(T('Mix của\nbạn', 'Your\nMix')).replace('\n', '<br>')}</h1>
-                        <p class="mh-sub">${esc(T('Mix hôm nay dành cho bạn', "Today's Mix for you"))}</p>
+                        <h1 class="mh-display">${esc(T('Mix của\nbạn', 'Your\nMix', '你的\n精选', '你的\n精選')).replace('\n', '<br>')}</h1>
+                        <p class="mh-sub">${esc(T('Mix hôm nay dành cho bạn', "Today's Mix for you", '今日为你定制的精选', '今日為你打造的精選'))}</p>
                     </div>
-                    <button type="button" class="mh-shuffle-fab" id="mh-hero-shuffle" title="${esc(T('Phát ngẫu nhiên', 'Shuffle'))}" aria-label="${esc(T('Phát ngẫu nhiên', 'Shuffle'))}">
+                    <button type="button" class="mh-shuffle-fab" id="mh-hero-shuffle" title="${esc(T('Phát ngẫu nhiên', 'Shuffle', '随机播放', '隨機播放'))}" aria-label="${esc(T('Phát ngẫu nhiên', 'Shuffle', '随机播放', '隨機播放'))}">
                         <span class="material-symbols-rounded">shuffle</span>
                     </button>
                 </div>
@@ -1400,12 +1417,12 @@
                     </div>`).join('') : `
                     <div class="mh-empty-inline">
                         <span class="material-symbols-rounded">library_music</span>
-                        <span>${esc(T('Chưa có bài hát nào trong thư viện', 'No songs in your library yet'))}</span>
+                        <span>${esc(T('Chưa có bài hát nào trong thư viện', 'No songs in your library yet', '音乐库中暂无歌曲', '音樂庫中尚無歌曲'))}</span>
                     </div>`}
                 </div>
 
                 <button type="button" class="mh-daily-foot" id="mh-open-daily-mix">
-                    <span>${esc(T('Xem toàn bộ Daily Mix', 'Check all of Daily Mix'))}</span>
+                    <span>${esc(T('Xem toàn bộ Daily Mix', 'Check all of Daily Mix', '查看全部 Daily Mix', '查看全部 Daily Mix'))}</span>
                     <span class="material-symbols-rounded">arrow_forward</span>
                 </button>
             </section>
@@ -1413,10 +1430,10 @@
             <section class="mh-card mh-stats-card" id="mh-open-stats-card">
                 <div class="mh-stats-head">
                     <div>
-                        <h3>${esc(T('Thống kê nghe nhạc', 'Listening stats'))}</h3>
-                        <p>${esc(T('Từ đầu năm', 'Year to Date'))}</p>
+                        <h3>${esc(T('Thống kê nghe nhạc', 'Listening stats', '听歌统计', '聽歌統計'))}</h3>
+                        <p>${esc(T('Từ đầu năm', 'Year to Date', '年初至今', '年初至今'))}</p>
                     </div>
-                    <button type="button" class="mh-round-arrow" id="mh-open-stats-btn" aria-label="${esc(T('Mở thống kê', 'Open stats'))}">
+                    <button type="button" class="mh-round-arrow" id="mh-open-stats-btn" aria-label="${esc(T('Mở thống kê', 'Open stats', '打开统计', '開啟統計'))}">
                         <span class="material-symbols-rounded">arrow_forward</span>
                     </button>
                 </div>
@@ -1425,21 +1442,21 @@
                     <div class="mh-stats-big">${esc(fmtDurationHM(stats.totalSec))}</div>
                     <div class="mh-stats-grid2">
                         <div>
-                            <div class="mh-st-lbl">${esc(T('Tổng lượt phát', 'Total plays'))}</div>
+                            <div class="mh-st-lbl">${esc(T('Tổng lượt phát', 'Total plays', '总播放次数', '總播放次數'))}</div>
                             <div class="mh-st-val">${stats.totalPlays}</div>
                         </div>
                         <div>
-                            <div class="mh-st-lbl">${esc(T('Trung bình/ngày', 'Avg per day'))}</div>
+                            <div class="mh-st-lbl">${esc(T('Trung bình/ngày', 'Avg per day', '日均时长', '日均時長'))}</div>
                             <div class="mh-st-val">${esc(fmtDurationHM(stats.avgPerDaySec))}</div>
                         </div>
                     </div>
 
                     <div class="mh-st-top">
-                        <div class="mh-st-lbl">${esc(T('Bài nghe nhiều nhất', 'Top track'))}</div>
+                        <div class="mh-st-lbl">${esc(T('Bài nghe nhiều nhất', 'Top track', '最常听歌曲', '最常聽歌曲'))}</div>
                         ${topTrack ? `
                         <div class="mh-st-top-t">${esc(topTrack.name)}</div>
-                        <div class="mh-st-top-s">${esc(topTrack.sub)} • ${esc(fmtDurationHM(topTrack.sec))} • ${topTrack.plays} ${esc(T('lượt phát', 'plays'))}</div>
-                        ` : `<div class="mh-st-top-s">${esc(T('Chưa có dữ liệu nghe', 'No playback data yet'))}</div>`}
+                        <div class="mh-st-top-s">${esc(topTrack.sub)} • ${esc(fmtDurationHM(topTrack.sec))} • ${topTrack.plays} ${esc(T('lượt phát', 'plays', '次播放', '次播放'))}</div>
+                        ` : `<div class="mh-st-top-s">${esc(T('Chưa có dữ liệu nghe', 'No playback data yet', '暂无听歌数据', '尚無聽歌資料'))}</div>`}
                     </div>
 
                     <div class="mh-mini-bars" aria-hidden="true">
@@ -1551,9 +1568,9 @@
             <div class="mh-dm-title-row">
                 <div>
                     <h2 class="mh-dm-title">Daily Mix</h2>
-                    <p class="mh-dm-meta">${mix.tracks.length} ${esc(T('bài hát', 'songs'))}${totalDur > 0 ? ` • ${esc(fmtClockHMS(totalDur))}` : ''}</p>
+                    <p class="mh-dm-meta">${mix.tracks.length} ${esc(T('bài hát', 'songs', '首歌曲', '首歌曲'))}${totalDur > 0 ? ` • ${esc(fmtClockHMS(totalDur))}` : ''}</p>
                 </div>
-                <button type="button" class="mh-ai-star-btn" id="mh-dm-ai-btn" title="${esc(T('Tạo Daily Mix bằng AI', 'AI Playlist Generator'))}">
+                <button type="button" class="mh-ai-star-btn" id="mh-dm-ai-btn" title="${esc(T('Tạo Daily Mix bằng AI', 'AI Playlist Generator', '使用 AI 生成 Daily Mix', '使用 AI 產生 Daily Mix'))}">
                     ${scallopedBadgeSvg('auto_awesome', 'var(--md-sys-color-primary-container)')}
                 </button>
             </div>
@@ -1561,11 +1578,11 @@
             <div class="mh-dm-actions">
                 <button type="button" class="mh-big-pill primary" id="mh-dm-play">
                     <span class="material-symbols-rounded">play_arrow</span>
-                    <span>${esc(T('Phát ngay', 'Play it'))}</span>
+                    <span>${esc(T('Phát ngay', 'Play it', '立即播放', '立即播放'))}</span>
                 </button>
                 <button type="button" class="mh-big-pill tonal" id="mh-dm-shuffle">
                     <span class="material-symbols-rounded">shuffle</span>
-                    <span>${esc(T('Trộn bài', 'Shuffle'))}</span>
+                    <span>${esc(T('Trộn bài', 'Shuffle', '随机播放', '隨機播放'))}</span>
                 </button>
             </div>
 
@@ -1621,27 +1638,27 @@
                 <div class="mh-ai-drop"><span class="material-symbols-rounded">auto_awesome</span></div>
                 <div>
                     <h3>Daily Mix</h3>
-                    <p>${esc(T('Trình tạo Playlist AI', 'AI Playlist Generator'))}</p>
+                    <p>${esc(T('Trình tạo Playlist AI', 'AI Playlist Generator', 'AI 播放列表生成器', 'AI 播放清單產生器'))}</p>
                 </div>
             </div>
-            <p class="mh-ai-desc">${esc(T('Mô tả tâm trạng, khung cảnh hoặc hoạt động để AI chọn lọc danh sách phát phù hợp từ thư viện của bạn.', 'Describe the vibe, mood, or activity and let AI curate the perfect playlist from your library.'))}</p>
+            <p class="mh-ai-desc">${esc(T('Mô tả tâm trạng, khung cảnh hoặc hoạt động để AI chọn lọc danh sách phát phù hợp từ thư viện của bạn.', 'Describe the vibe, mood, or activity and let AI curate the perfect playlist from your library.', '描述心情、场景或活动，让 AI 从您的音乐库中精选歌单。', '描述心情、場景或活動，讓 AI 從您的音樂庫中精選清單。'))}</p>
             <div class="mh-ai-size-card">
-                <div class="mh-ai-size-t">${esc(T('Số lượng bài hát', 'Playlist size'))}</div>
+                <div class="mh-ai-size-t">${esc(T('Số lượng bài hát', 'Playlist size', '歌曲数量', '歌曲數量'))}</div>
                 <div class="mh-ai-size-grid">
                     <label class="mh-ai-field">
-                        <span>${esc(T('Tối thiểu', 'Min songs'))}</span>
+                        <span>${esc(T('Tối thiểu', 'Min songs', '最少', '最少'))}</span>
                         <input type="number" id="mh-ai-min" min="3" max="50" value="5">
                     </label>
                     <label class="mh-ai-field">
-                        <span>${esc(T('Tối đa', 'Max songs'))}</span>
+                        <span>${esc(T('Tối đa', 'Max songs', '最多', '最多'))}</span>
                         <input type="number" id="mh-ai-max" min="5" max="50" value="15">
                     </label>
                 </div>
             </div>
-            <textarea id="mh-ai-prompt" class="mh-ai-textarea" rows="3" placeholder="${esc(T('VD: Nhạc chill buổi tối, tập trung học bài, năng lượng chạy bộ...', 'e.g. Chill evening vibes, upbeat workout energy...'))}"></textarea>
+            <textarea id="mh-ai-prompt" class="mh-ai-textarea" rows="3" placeholder="${esc(T('VD: Nhạc chill buổi tối, tập trung học bài, năng lượng chạy bộ...', 'e.g. Chill evening vibes, upbeat workout energy...', '例如：夜晚放松、专注学习、跑步活力...', '例如：夜晚放鬆、專注學習、跑步活力...'))}"></textarea>
             <button type="button" class="mh-ai-gen-btn" id="mh-ai-go" ${aiGenerating ? 'disabled' : ''}>
                 <span class="material-symbols-rounded">${aiGenerating ? 'hourglass_top' : 'auto_awesome'}</span>
-                <span>${esc(aiGenerating ? T('Đang tạo danh sách...', 'Generating...') : T('Tạo Playlist', 'Generate Playlist'))}</span>
+                <span>${esc(aiGenerating ? T('Đang tạo danh sách...', 'Generating...', '正在生成...', '正在產生...') : T('Tạo Playlist', 'Generate Playlist', '生成歌单', '產生清單'))}</span>
             </button>
         </div>`;
     }
@@ -1726,22 +1743,22 @@
     function renderListeningStats(host) {
         const st = computeStats(statsRange);
         const ranges = [
-            { id: 'today', vi: 'Hôm nay', en: 'Today' },
-            { id: 'week', vi: 'Tuần này', en: 'Week to Date' },
-            { id: 'month', vi: 'Tháng này', en: 'Month to Date' },
-            { id: 'year', vi: 'Năm nay', en: 'Year to Date' },
-            { id: 'all', vi: 'Tất cả', en: 'All Time' }
+            { id: 'today', vi: 'Hôm nay', en: 'Today', cn: '今天', tw: '今天' },
+            { id: 'week', vi: 'Tuần này', en: 'Week to Date', cn: '本周', tw: '本週' },
+            { id: 'month', vi: 'Tháng này', en: 'Month to Date', cn: '本月', tw: '本月' },
+            { id: 'year', vi: 'Năm nay', en: 'Year to Date', cn: '今年', tw: '今年' },
+            { id: 'all', vi: 'Tất cả', en: 'All Time', cn: '全部时间', tw: '全部時間' }
         ];
         const metrics = [
-            { id: 'time', vi: 'Thời gian nghe', en: 'Listening time' },
-            { id: 'plays', vi: 'Lượt phát', en: 'Play count' },
-            { id: 'avg', vi: 'TB phiên nghe', en: 'Avg. session' }
+            { id: 'time', vi: 'Thời gian nghe', en: 'Listening time', cn: '收听时长', tw: '聆聽時長' },
+            { id: 'plays', vi: 'Lượt phát', en: 'Play count', cn: '播放次数', tw: '播放次數' },
+            { id: 'avg', vi: 'TB phiên nghe', en: 'Avg. session', cn: '平均会话', tw: '平均會話' }
         ];
         const cats = [
-            { id: 'song', vi: 'Bài hát', en: 'Song' },
-            { id: 'album', vi: 'Album', en: 'Album' },
-            { id: 'artist', vi: 'Nghệ sĩ', en: 'Artist' },
-            { id: 'genre', vi: 'Thể loại', en: 'Genre' }
+            { id: 'song', vi: 'Bài hát', en: 'Song', cn: '歌曲', tw: '歌曲' },
+            { id: 'album', vi: 'Album', en: 'Album', cn: '专辑', tw: '專輯' },
+            { id: 'artist', vi: 'Nghệ sĩ', en: 'Artist', cn: '歌手', tw: '歌手' },
+            { id: 'genre', vi: 'Thể loại', en: 'Genre', cn: '流派', tw: '類型' }
         ];
 
         const hasTimelineData = st.totalPlays > 0;
@@ -1777,11 +1794,11 @@
         };
 
         const activeDayLabel = st.mostActiveDay
-            ? st.mostActiveDay.date.toLocaleDateString(isEn() ? 'en-US' : 'vi-VN', { weekday: 'short', month: 'short', day: 'numeric' })
+            ? st.mostActiveDay.date.toLocaleDateString(curLocale(), { weekday: 'short', month: 'short', day: 'numeric' })
             : '—';
         const activeDaySub = st.mostActiveDay
-            ? `${fmtDurationHM(st.mostActiveDay.sec)} • ${st.mostActiveDay.plays} ${T('lượt phát', 'plays')}`
-            : T('Chưa có lượt phát nào', 'No playback yet');
+            ? `${fmtDurationHM(st.mostActiveDay.sec)} • ${st.mostActiveDay.plays} ${T('lượt phát', 'plays', '次播放', '次播放')}`
+            : T('Chưa có lượt phát nào', 'No playback yet', '暂无播放记录', '尚無播放記錄');
 
         host.innerHTML = `
         <div class="mh-scroll mh-subview mh-stats-page">
@@ -1794,31 +1811,31 @@
                 </button>
             </div>
 
-            <h1 class="mh-page-title">${esc(T('Thống kê nghe nhạc', 'Listening Stats'))}</h1>
+            <h1 class="mh-page-title">${esc(T('Thống kê nghe nhạc', 'Listening Stats', '听歌统计', '聽歌統計'))}</h1>
 
             <div class="mh-chip-scroll" role="tablist">
-                ${ranges.map(r => `<button type="button" class="mh-pill-chip ${statsRange === r.id ? 'on' : ''}" data-st-range="${r.id}">${esc(T(r.vi, r.en))}</button>`).join('')}
+                ${ranges.map(r => `<button type="button" class="mh-pill-chip ${statsRange === r.id ? 'on' : ''}" data-st-range="${r.id}">${esc(T(r.vi, r.en, r.cn, r.tw))}</button>`).join('')}
             </div>
 
             <div class="mh-stat-tiles">
                 <div class="mh-stat-tile primary">
-                    <span>${esc(T('Thời gian nghe', 'Listening'))}</span>
+                    <span>${esc(T('Thời gian nghe', 'Listening', '收听时长', '聆聽時長'))}</span>
                     <strong>${st.totalSec > 0 ? esc(fmtDurationHM(st.totalSec)) : '--'}</strong>
                 </div>
                 <div class="mh-stat-tile tertiary">
-                    <span>${esc(T('Lượt phát', 'Plays'))}</span>
+                    <span>${esc(T('Lượt phát', 'Plays', '播放次数', '播放次數'))}</span>
                     <strong>${st.totalPlays > 0 ? st.totalPlays : '--'}</strong>
                 </div>
             </div>
 
-            ${(statsRange === 'month' || statsRange === 'year') && st.totalPlays > 0 ? `<button type="button" class="mh-recap-btn" id="mh-st-recap"><span class="material-symbols-rounded">auto_awesome</span>${esc(T('Tạo thẻ Recap', 'Create Recap card'))}</button>` : ''}
+            ${(statsRange === 'month' || statsRange === 'year') && st.totalPlays > 0 ? `<button type="button" class="mh-recap-btn" id="mh-st-recap"><span class="material-symbols-rounded">auto_awesome</span>${esc(T('Tạo thẻ Recap', 'Create Recap card', '生成 Recap 卡片', '產生 Recap 卡片'))}</button>` : ''}
 
             <div class="mh-sec-head">
-                <h2>${esc(T('Dòng thời gian nghe', 'Listening timeline'))}</h2>
-                <p>${esc(T('Tổng thời lượng nghe trong khoảng thời gian đã chọn. Các cột giúp bạn dễ so sánh thói quen nghe nhạc.', 'Total listening captured in the selected range. Daily bars make week-to-week habits easy to compare.'))}</p>
+                <h2>${esc(T('Dòng thời gian nghe', 'Listening timeline', '听歌时间线', '聽歌時間線'))}</h2>
+                <p>${esc(T('Tổng thời lượng nghe trong khoảng thời gian đã chọn. Các cột giúp bạn dễ so sánh thói quen nghe nhạc.', 'Total listening captured in the selected range. Daily bars make week-to-week habits easy to compare.', '所选时间范围内的总收听时长，柱状图方便对比听歌习惯。', '所選時間範圍內的總聆聽時長，長條圖方便對比聽歌習慣。'))}</p>
             </div>
             <div class="mh-chip-wrap">
-                ${metrics.map(m => `<button type="button" class="mh-sm-chip ${timelineMetric === m.id ? 'on' : ''}" data-st-metric="${m.id}">${esc(T(m.vi, m.en))}</button>`).join('')}
+                ${metrics.map(m => `<button type="button" class="mh-sm-chip ${timelineMetric === m.id ? 'on' : ''}" data-st-metric="${m.id}">${esc(T(m.vi, m.en, m.cn, m.tw))}</button>`).join('')}
             </div>
 
             <div class="mh-panel-card">
@@ -1843,11 +1860,11 @@
             </div>
 
             <div class="mh-sec-head">
-                <h2>${esc(T('Danh mục hàng đầu', 'Top categories'))}</h2>
-                <p>${esc(T('So sánh cách bạn nghe theo thể loại, nghệ sĩ, album và bài hát.', 'Compare how you listen across genres, artists, albums, and songs.'))}</p>
+                <h2>${esc(T('Danh mục hàng đầu', 'Top categories', '热门分类', '熱門分類'))}</h2>
+                <p>${esc(T('So sánh cách bạn nghe theo thể loại, nghệ sĩ, album và bài hát.', 'Compare how you listen across genres, artists, albums, and songs.', '按流派、歌手、专辑和歌曲对比您的收听偏好。', '依類型、歌手、專輯與歌曲對比您的聆聽偏好。'))}</p>
             </div>
             <div class="mh-chip-wrap">
-                ${cats.map(c => `<button type="button" class="mh-sm-chip ${topCategory === c.id ? 'on' : ''}" data-st-cat="${c.id}">${esc(T(c.vi, c.en))}</button>`).join('')}
+                ${cats.map(c => `<button type="button" class="mh-sm-chip ${topCategory === c.id ? 'on' : ''}" data-st-cat="${c.id}">${esc(T(c.vi, c.en, c.cn, c.tw))}</button>`).join('')}
             </div>
 
             <div class="mh-panel-card">
