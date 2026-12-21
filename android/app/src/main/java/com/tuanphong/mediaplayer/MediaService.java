@@ -129,7 +129,9 @@ public class MediaService extends Service {
                 : (pwr ? ("buffering".equals(st) ? "buffering" : "playing") : "paused");
         String t = o.optString("title"), ar = o.optString("artist"), incomingId = o.optString("id");
         long d = o.optLong("dur", 0);
-        boolean trackChanged = (!incomingId.isEmpty() && !incomingId.equals(curTrackId)) || (!t.isEmpty() && !t.equals(title));
+        boolean idChanged = !incomingId.isEmpty() && !incomingId.equals(curTrackId);
+        boolean titleChanged = !t.isEmpty() && !t.equals(title);
+        boolean trackChanged = idChanged || (incomingId.isEmpty() && curTrackId.isEmpty() && titleChanged);
         // Chuyển bài: khoảnh khắc hết bài / nạp bài kế có thể báo "paused/ended" ngắn -> giữ trạng thái đang phát (foreground + wakelock) tối đa ~4s
         // để Android không coi service là nhàn rỗi và kill trong lúc chuyển. Người dùng chủ động tạm dừng (không đổi bài, không hết bài) thì không bị ảnh hưởng.
         long nowRt = SystemClock.elapsedRealtime();
@@ -144,15 +146,20 @@ public class MediaService extends Service {
             fgHandler.postDelayed(graceRecheck, TRANSITION_GRACE_MS + 250);
         }
         boolean sk = o.optBoolean("seekable", true);
-        boolean metaChanged = trackChanged || !ns.equals(state) || (d > 0 && d != dur) || (sk != seekable);
+        boolean metaChanged = trackChanged || titleChanged || !ns.equals(state) || (d > 0 && d != dur) || (sk != seekable);
         seekable = sk;
-        if (trackChanged) {
+        if (idChanged) {
             curTrackId = incomingId;
+            loadingArtForId = "";
             artRetries = 0;
             art = null;
             artDirty = true;
             loadNativeArtworkForId(incomingId, t);
-        } else if (!incomingId.isEmpty() && art == null && !incomingId.equals(loadingArtForId)) {
+        } else if (trackChanged) {
+            artRetries = 0;
+            art = null;
+            artDirty = true;
+        } else if (!incomingId.isEmpty() && (art == null || art.isRecycled()) && !incomingId.equals(loadingArtForId)) {
             loadNativeArtworkForId(incomingId, t);
         }
         if (!t.isEmpty()) { title = t; artist = ar; }
@@ -177,6 +184,7 @@ public class MediaService extends Service {
         loadingArtForId = nativeId;
         Bitmap cached = artMemCache.get(nativeId);
         if (cached != null && !cached.isRecycled()) {
+            loadingArtForId = "";
             art = cached;
             artDirty = false;
             publish();
@@ -184,21 +192,34 @@ public class MediaService extends Service {
         }
         new Thread(() -> {
             android.media.MediaMetadataRetriever mmr = null;
+            boolean loaded = false;
             try {
                 mmr = new android.media.MediaMetadataRetriever();
                 String directPath = MainActivity.resolveLocation(nativeId);
                 if (directPath == null) directPath = NativeAudio.locForId(nativeId);   // thư viện chưa quét lại: lấy đường dẫn từ hàng đợi native đã lưu
                 android.net.Uri src = MainActivity.resolveServed(nativeId);
+                boolean dsSet = false;
                 if (directPath != null && new java.io.File(directPath).canRead()) {
-                    mmr.setDataSource(directPath);
-                } else if (src != null) {
-                    mmr.setDataSource(this, src);
-                } else {
+                    try {
+                        mmr.setDataSource(directPath);
+                        dsSet = true;
+                    } catch (Throwable ignored) {}
+                }
+                if (!dsSet && src != null) {
+                    try {
+                        mmr.setDataSource(this, src);
+                        dsSet = true;
+                    } catch (Throwable ignored) {}
+                }
+                byte[] pic = null;
+                if (dsSet) {
+                    try { pic = mmr.getEmbeddedPicture(); } catch (Throwable ignored) {}
+                }
+                if ((pic == null || pic.length == 0) && directPath != null) pic = folderCoverBytes(directPath);   // không có ảnh nhúng: thử cover.jpg/folder.jpg cùng thư mục
+                if (!dsSet && (pic == null || pic.length == 0)) {
                     scheduleArtRetry(nativeId, expectedTitle);
                     return;
                 }
-                byte[] pic = mmr.getEmbeddedPicture();
-                if ((pic == null || pic.length == 0) && directPath != null) pic = folderCoverBytes(directPath);   // không có ảnh nhúng: thử cover.jpg/folder.jpg cùng thư mục
                 if (pic == null || pic.length == 0) return;
                 BitmapFactory.Options bounds = new BitmapFactory.Options();
                 bounds.inJustDecodeBounds = true;
@@ -221,8 +242,10 @@ public class MediaService extends Service {
                 if (scaled != cropped) cropped.recycle();
                 if (cropped != decoded) decoded.recycle();
                 artMemCache.put(nativeId, scaled);
+                loaded = true;
                 final Bitmap finalBmp = scaled;
                 fgHandler.post(() -> {
+                    if (nativeId.equals(loadingArtForId)) loadingArtForId = "";
                     if (!nativeId.equals(curTrackId) && (expectedTitle == null || !expectedTitle.equals(title))) {
                         return;
                     }
@@ -231,8 +254,10 @@ public class MediaService extends Service {
                     publish();
                 });
             } catch (Throwable ignored) {
+                scheduleArtRetry(nativeId, expectedTitle);
             } finally {
                 if (mmr != null) { try { mmr.release(); } catch (Throwable ignored) {} }
+                if (!loaded && nativeId.equals(loadingArtForId)) loadingArtForId = "";
             }
         }, "media-service-art").start();
     }
@@ -246,7 +271,8 @@ public class MediaService extends Service {
                 Bitmap b = BitmapFactory.decodeByteArray(raw, 0, raw.length);
                 if (b == null) return;
                 s.artMemCache.put(id, b);
-                if (id.equals(s.curTrackId) && s.art == null) {
+                if (id.equals(s.loadingArtForId)) s.loadingArtForId = "";
+                if (id.equals(s.curTrackId) && (s.art == null || s.art.isRecycled())) {
                     s.art = b;
                     s.artDirty = false;
                     s.publish();
@@ -286,6 +312,18 @@ public class MediaService extends Service {
     private void cmd(String c) { if (MainActivity.instance != null) MainActivity.instance.sendCmd(c); }
 
     private String resolveLang() {
+        try {
+            String saved = getSharedPreferences("app", MODE_PRIVATE).getString("lang", "");
+            if (saved != null && !saved.isEmpty()) {
+                String s = saved.toLowerCase(java.util.Locale.ROOT);
+                if (s.startsWith("vi")) return "vi";
+                if (s.startsWith("zh")) {
+                    if (s.contains("tw") || s.contains("hk") || s.contains("mo") || s.contains("hant")) return "zh-TW";
+                    return "zh-CN";
+                }
+                if (s.startsWith("en")) return "en";
+            }
+        } catch (Throwable ignored) {}
         String tag = "";
         try {
             java.util.Locale loc = getResources().getConfiguration().getLocales().get(0);
@@ -463,7 +501,9 @@ public class MediaService extends Service {
         try {
             android.media.session.MediaController c = s.session.getController();
             MediaMetadata md = c == null ? null : c.getMetadata();
-            return md == null ? null : md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+            if (md == null) return null;
+            Bitmap b = md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+            return b != null ? b : md.getBitmap(MediaMetadata.METADATA_KEY_ART);
         } catch (Throwable ignored) { return null; }
     }
 
@@ -541,7 +581,10 @@ public class MediaService extends Service {
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
                 .putLong(MediaMetadata.METADATA_KEY_DURATION, dur);
-        if (art != null) mb.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art);
+        if (art != null && !art.isRecycled()) {
+            mb.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art);
+            mb.putBitmap(MediaMetadata.METADATA_KEY_ART, art);
+        }
         session.setMetadata(mb.build());
         syncWidgetArt();
         publishPlaybackOnly();
@@ -565,7 +608,7 @@ public class MediaService extends Service {
                 .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
                         playing ? tr("Dừng", "Pause", "暂停", "暫停") : tr("Phát", "Play", "播放", "播放"), act("toggle"))
                 .addAction(android.R.drawable.ic_media_next, tr("Sau", "Next", "下一首", "下一首"), act("next"));
-        if (art != null) b.setLargeIcon(art);
+        if (art != null && !art.isRecycled()) b.setLargeIcon(art);
         Notification n = b.build();
         // Android 12+ có thể từ chối startForeground khi app đang ở nền (ForegroundServiceStartNotAllowedException) -> không để làm sập app
         try {
