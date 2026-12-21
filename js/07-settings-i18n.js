@@ -222,6 +222,12 @@
                 applyTranslationsEverywhere();
                 const langSelectEl = document.getElementById('setting-language');
                 if (langSelectEl) langSelectEl.value = lang;
+                // Đồng bộ ngay sang Android native (QuickPlayActivity, widgets, thông báo)
+                if (typeof window.__syncSettingsToNative === 'function') window.__syncSettingsToNative(lang);
+                else if (window.AndroidBridge) {
+                    try { if (window.AndroidBridge.setAppLanguage) window.AndroidBridge.setAppLanguage(lang); } catch (e) {}
+                    try { if (window.AndroidBridge.setLanguage) window.AndroidBridge.setLanguage(lang); } catch (e) {}
+                }
                 // Đồng bộ luôn mã ngôn ngữ cho About/What's New/More apps nếu đang mở
                 if (typeof sendThemeToChangelog === 'function') sendThemeToChangelog();
             } catch (err) {
