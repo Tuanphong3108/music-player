@@ -94,47 +94,51 @@
         return a <= b ? (v >= a && v <= b) : (v >= a || v <= b);
     };
     const THEMES = [
-        { id: 'tet', vi: 'Tết Nguyên Đán', en: 'Lunar New Year (Tết)', seed: '#D32F2F', fx: ['🌸', '🏵️', '🧧', '🏮'], dir: 'down', n: 16,
+        { id: 'tet', vi: 'Tết Nguyên Đán', en: 'Lunar New Year (Tết)', cn: '春节（越南新年）', tw: '春節（越南新年）', seed: '#D32F2F', fx: ['🌸', '🏵️', '🧧', '🏮'], dir: 'down', n: 16,
           test: (s, l) => !l.leap && l.m === 1 && l.d >= 1 && l.d <= 3 },   // mùng 1, 2, 3 tháng Giêng
-        { id: 'hung_kings', vi: 'Giỗ Tổ Hùng Vương', en: 'Hung Kings Festival', seed: '#C62828', fx: ['⭐', '🏵️'], dir: 'down', n: 12,
+        { id: 'hung_kings', vi: 'Giỗ Tổ Hùng Vương', en: 'Hung Kings Festival', cn: '雄王祭祖节', tw: '雄王祭祖節', seed: '#C62828', fx: ['⭐', '🏵️'], dir: 'down', n: 12,
           test: (s, l) => !l.leap && l.m === 3 && l.d >= 9 && l.d <= 11 },
-        { id: 'mid_autumn', vi: 'Tết Trung Thu', en: 'Mid-Autumn Festival', seed: '#F9A825', fx: ['🏮', '🥮', '🌕', '✨'], dir: 'up', n: 14,
+        { id: 'mid_autumn', vi: 'Tết Trung Thu', en: 'Mid-Autumn Festival', cn: '中秋节', tw: '中秋節', seed: '#F9A825', fx: ['🏮', '🥮', '🌕', '✨'], dir: 'up', n: 14,
           test: (s, l) => !l.leap && l.m === 8 && l.d >= 13 && l.d <= 16 },
-        { id: 'christmas', vi: 'Giáng Sinh', en: 'Christmas', seed: '#2E7D32', fx: ['❄️', '❄️', '🎄', '⭐'], dir: 'down', n: 22,
+        { id: 'christmas', vi: 'Giáng Sinh', en: 'Christmas', cn: '圣诞节', tw: '聖誕節', seed: '#2E7D32', fx: ['❄️', '❄️', '🎄', '⭐'], dir: 'down', n: 22,
           test: (s) => inRange(s, 12, 20, 12, 26) },
-        { id: 'new_year', vi: 'Năm mới (Dương lịch)', en: "New Year's", seed: '#5C6BC0', fx: ['🎆', '✨', '🎉', '⭐'], dir: 'up', n: 16,
+        { id: 'new_year', vi: 'Năm mới (Dương lịch)', en: "New Year's", cn: '元旦', tw: '元旦', seed: '#5C6BC0', fx: ['🎆', '✨', '🎉', '⭐'], dir: 'up', n: 16,
           test: (s) => inRange(s, 12, 31, 1, 2) },
-        { id: 'valentine', vi: 'Valentine', en: "Valentine's Day", seed: '#D81B60', fx: ['💖', '💗', '🌹'], dir: 'up', n: 14,
+        { id: 'valentine', vi: 'Valentine', en: "Valentine's Day", cn: '情人节', tw: '情人節', seed: '#D81B60', fx: ['💖', '💗', '🌹'], dir: 'up', n: 14,
           test: (s) => inRange(s, 2, 13, 2, 14) },
-        { id: 'womens_day', vi: 'Ngày Quốc tế Phụ nữ / Phụ nữ Việt Nam', en: "Women's Day", seed: '#EC407A', fx: ['🌷', '🌸', '💐'], dir: 'down', n: 12,
+        { id: 'womens_day', vi: 'Ngày Quốc tế Phụ nữ / Phụ nữ Việt Nam', en: "Women's Day", cn: '国际妇女节 / 越南妇女节', tw: '國際婦女節 / 越南婦女節', seed: '#EC407A', fx: ['🌷', '🌸', '💐'], dir: 'down', n: 12,
           test: (s) => inRange(s, 3, 8, 3, 8) || inRange(s, 10, 20, 10, 20) },
-        { id: 'liberation', vi: 'Ngày Giải phóng miền Nam 30/4', en: 'Reunification Day (Apr 30)', seed: '#D32F2F', fx: ['⭐'], dir: 'down', n: 12,
+        { id: 'liberation', vi: 'Ngày Giải phóng miền Nam 30/4', en: 'Reunification Day (Apr 30)', cn: '越南南方解放日（4月30日）', tw: '越南南方解放日（4月30日）', seed: '#D32F2F', fx: ['⭐'], dir: 'down', n: 12,
           test: (s) => inRange(s, 4, 30, 4, 30) },
-        { id: 'labour_day', vi: 'Quốc tế Lao động 1/5', en: 'International Labour Day (May 1)', seed: '#C62828', fx: ['⭐'], dir: 'down', n: 12,
+        { id: 'labour_day', vi: 'Quốc tế Lao động 1/5', en: 'International Labour Day (May 1)', cn: '国际劳动节（5月1日）', tw: '國際勞動節（5月1日）', seed: '#C62828', fx: ['⭐'], dir: 'down', n: 12,
           test: (s) => inRange(s, 5, 1, 5, 1) },
-        { id: 'childrens_day', vi: 'Quốc tế Thiếu nhi', en: "Children's Day", seed: '#039BE5', fx: ['🎈', '🌈', '⭐'], dir: 'up', n: 12,
+        { id: 'childrens_day', vi: 'Quốc tế Thiếu nhi', en: "Children's Day", cn: '国际儿童节', tw: '國際兒童節', seed: '#039BE5', fx: ['🎈', '🌈', '⭐'], dir: 'up', n: 12,
           test: (s) => inRange(s, 6, 1, 6, 1) },
-        { id: 'national_day', vi: 'Quốc khánh 2/9', en: 'National Day (Sep 2)', seed: '#C62828', fx: ['⭐', '🇻🇳', '🎆'], dir: 'down', n: 12,
+        { id: 'national_day', vi: 'Quốc khánh 2/9', en: 'National Day (Sep 2)', cn: '越南国庆节（9月2日）', tw: '越南國慶節（9月2日）', seed: '#C62828', fx: ['⭐', '🇻🇳', '🎆'], dir: 'down', n: 12,
           test: (s) => inRange(s, 9, 1, 9, 3) },
-        { id: 'halloween', vi: 'Halloween', en: 'Halloween', seed: '#EF6C00', fx: ['🎃', '🦇', '👻'], dir: 'down', n: 14,
+        { id: 'halloween', vi: 'Halloween', en: 'Halloween', cn: '万圣节', tw: '萬聖節', seed: '#EF6C00', fx: ['🎃', '🦇', '👻'], dir: 'down', n: 14,
           test: (s) => inRange(s, 10, 28, 10, 31) },
-        { id: 'teachers_day', vi: 'Ngày Nhà giáo Việt Nam', en: "Teachers' Day (Vietnam)", seed: '#F9A825', fx: ['🌻', '📚', '🌼'], dir: 'down', n: 10,
+        { id: 'teachers_day', vi: 'Ngày Nhà giáo Việt Nam', en: "Teachers' Day (Vietnam)", cn: '越南教师节', tw: '越南教師節', seed: '#F9A825', fx: ['🌻', '📚', '🌼'], dir: 'down', n: 10,
           test: (s) => inRange(s, 11, 20, 11, 20) },
         // Theo mùa (khí hậu miền Bắc): Xuân 2-4, Hè 5-7 (không đổi màu, chỉ có hiệu ứng splash + mặt trời), Thu 8-10, Đông 11-1
-        { id: 'spring', season: true, vi: 'Mùa xuân', en: 'Spring', seed: '#43A047', fx: ['🌸', '🌼', '🍃'], dir: 'down', n: 9,
+        { id: 'spring', season: true, vi: 'Mùa xuân', en: 'Spring', cn: '春季', tw: '春季', seed: '#43A047', fx: ['🌸', '🌼', '🍃'], dir: 'down', n: 9,
           test: (s) => s.m >= 2 && s.m <= 4 },
-        { id: 'summer', season: true, vi: 'Mùa hè', en: 'Summer', seed: '#F9A825', fx: ['☀️'], dir: 'down', n: 0,
+        { id: 'summer', season: true, vi: 'Mùa hè', en: 'Summer', cn: '夏季', tw: '夏季', seed: '#F9A825', fx: ['☀️'], dir: 'down', n: 0,
           test: (s) => s.m >= 5 && s.m <= 7 },
-        { id: 'autumn', season: true, vi: 'Mùa thu', en: 'Autumn', seed: '#E65100', fx: ['🍂', '🍁'], dir: 'down', n: 9,
+        { id: 'autumn', season: true, vi: 'Mùa thu', en: 'Autumn', cn: '秋季', tw: '秋季', seed: '#E65100', fx: ['🍂', '🍁'], dir: 'down', n: 9,
           test: (s) => s.m >= 8 && s.m <= 10 },
-        { id: 'winter', season: true, vi: 'Mùa đông', en: 'Winter', seed: '#0288D1', fx: ['❄️'], dir: 'down', n: 9,
+        { id: 'winter', season: true, vi: 'Mùa đông', en: 'Winter', cn: '冬季', tw: '冬季', seed: '#0288D1', fx: ['❄️'], dir: 'down', n: 9,
           test: (s) => s.m === 11 || s.m === 12 || s.m === 1 }
     ];
     const byId = (id) => THEMES.find(t => t.id === id) || null;
-    const isEn = () => {
-        try { const l = (localStorage.getItem('settings_language') || document.documentElement.lang || '').toLowerCase(); return l.startsWith('en'); } catch (e) { return false; }
+    const curLang = () => {
+        try { return localStorage.getItem('settings_language') || document.documentElement.lang || 'vi'; } catch (e) { return 'vi'; }
     };
-    const nameOf = (t) => (isEn() ? t.en : t.vi);
+    const pick = (vi, en, cn, tw) => {
+        const l = curLang();
+        return l === 'zh-TW' ? tw : (l === 'zh-CN' || /^zh/i.test(l)) ? cn : /^en/i.test(l) ? en : vi;
+    };
+    const nameOf = (t) => pick(t.vi, t.en, t.cn || t.en, t.tw || t.cn || t.en);
 
     function detect(date, filtered) {
         const d = date || new Date();
@@ -394,7 +398,7 @@
             o.appendChild(h);
             return o;
         };
-        const auto = mk('auto', isEn() ? 'Seasonal (default)' : 'Theo mùa (mặc định)');
+        const auto = mk('auto', pick('Theo mùa (mặc định)', 'Seasonal (default)', '跟随季节（默认）', '跟隨季節（預設）'));
         auto.dataset.seasonalAuto = '1';
         sel.appendChild(auto);
         THEMES.forEach(t => { const o = mk(t.id, nameOf(t)); o.dataset.seasonalId = t.id; sel.appendChild(o); });
@@ -405,12 +409,12 @@
             if (t && h) h.textContent = nameOf(t);
         });
         document.querySelectorAll('[data-seasonal-auto]').forEach(o => {
-            const h = o.querySelector('[slot=headline]'); if (h) h.textContent = isEn() ? 'Seasonal (default)' : 'Theo mùa (mặc định)';
+            const h = o.querySelector('[slot=headline]'); if (h) h.textContent = pick('Theo mùa (mặc định)', 'Seasonal (default)', '跟随季节（默认）', '跟隨季節（預設）');
         });
         const cur = document.getElementById('seasonal-current');
         if (cur) {
             const t = current;
-            cur.textContent = t ? ((isEn() ? 'Now: ' : 'Đang áp dụng: ') + nameOf(t)) : (isEn() ? 'No seasonal theme right now' : 'Hiện chưa có giao diện theo mùa');
+            cur.textContent = t ? (pick('Đang áp dụng: ', 'Now: ', '当前应用：', '目前套用：') + nameOf(t)) : pick('Hiện chưa có giao diện theo mùa', 'No seasonal theme right now', '当前无季节主题', '目前無季節主題');
         }
     }
     function bindUi() {
@@ -436,13 +440,13 @@
                 pill.style.display = m ? 'inline-flex' : 'none';
                 flagSel.style.display = m ? 'none' : '';
                 const opt = forced() === 'auto' ? null : byId(forced());
-                pill.querySelector('.st-pill-t').textContent = opt ? nameOf(opt) : (isEn() ? 'Seasonal (default)' : 'Theo mùa (mặc định)');
+                pill.querySelector('.st-pill-t').textContent = opt ? nameOf(opt) : pick('Theo mùa (mặc định)', 'Seasonal (default)', '跟随季节（默认）', '跟隨季節（預設）');
             };
             pill.addEventListener('click', () => {
                 const cur = forced();
-                const items = [{ label: isEn() ? 'Seasonal (default)' : 'Theo mùa (mặc định)', selected: cur === 'auto', pick: () => choose('auto') }]
+                const items = [{ label: pick('Theo mùa (mặc định)', 'Seasonal (default)', '跟随季节（默认）', '跟隨季節（預設）'), selected: cur === 'auto', pick: () => choose('auto') }]
                     .concat(THEMES.map(t => ({ label: nameOf(t), selected: cur === t.id, pick: () => choose(t.id) })));
-                window.__openSheetItems(isEn() ? 'Seasonal & event theme' : 'Giao diện theo mùa & sự kiện', items);
+                window.__openSheetItems(pick('Giao diện theo mùa & sự kiện', 'Seasonal & event theme', '季节与节日主题', '季節與節日主題'), items);
             });
             function choose(v) {
                 try { localStorage.setItem(KEY_FORCE, v); } catch (e) {}
@@ -461,7 +465,7 @@
             const sync = () => {
                 try { sel.value = forced(); } catch (e) {}
                 // pill của Cài đặt (giao diện điện thoại) được tạo trước khi danh sách mục có mặt: cập nhật chữ cho nó
-                if (sel._pill) { const f = forced(), t = f === 'auto' ? null : byId(f); const el = sel._pill.querySelector('.st-pill-t'); if (el) el.textContent = t ? nameOf(t) : (isEn() ? 'Seasonal (default)' : 'Theo mùa (mặc định)'); }
+                if (sel._pill) { const f = forced(), t = f === 'auto' ? null : byId(f); const el = sel._pill.querySelector('.st-pill-t'); if (el) el.textContent = t ? nameOf(t) : pick('Theo mùa (mặc định)', 'Seasonal (default)', '跟随季节（默认）', '跟隨季節（預設）'); }
             };
             setTimeout(sync, 0); setTimeout(sync, 800);
             sel.addEventListener('change', () => {
