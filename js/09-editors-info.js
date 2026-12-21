@@ -650,10 +650,11 @@
                 label: currentLangDict['moreinfo.duration'] || 'Thời lượng',
                 value: formatDurationVi(knownDur)
             });
+            const isUnknownMeta = (v) => !v || /^(<unknown>|unknown(\s+(artist|album))?|không\s+rõ(\s+(nghệ\s+sĩ|album))?)$/i.test(String(v).trim());
             items.push({ icon: 'edit', label: currentLangDict['moreinfo.title_label'] || 'Tên bài hát', value: track.name || unknownStr });
-            items.push({ icon: 'person', label: currentLangDict['moreinfo.artist_label'] || 'Nghệ sĩ', value: track.artist || unknownStr });
-            items.push({ icon: 'album', label: currentLangDict['moreinfo.album_label'] || 'Đĩa nhạc', value: track.album || unknownStr });
-            items.push({ icon: 'edit_note', label: currentLangDict['moreinfo.composer_label'] || 'Nhà soạn nhạc', value: track.composer || unknownStr });
+            items.push({ icon: 'person', label: currentLangDict['moreinfo.artist_label'] || 'Nghệ sĩ', value: isUnknownMeta(track.artist) ? unknownStr : track.artist });
+            items.push({ icon: 'album', label: currentLangDict['moreinfo.album_label'] || 'Đĩa nhạc', value: isUnknownMeta(track.album) ? unknownStr : track.album });
+            items.push({ icon: 'edit_note', label: currentLangDict['moreinfo.composer_label'] || 'Nhà soạn nhạc', value: isUnknownMeta(track.composer) ? unknownStr : track.composer });
             if (track.year) items.push({ icon: 'calendar_today', label: currentLangDict['moreinfo.year_label'] || 'Năm', value: String(track.year) });
 
             const lyInfo = lyricInfoList(track);
@@ -784,8 +785,8 @@
             metadataIframe.contentWindow.postMessage({
                 type: 'load',
                 title: track.name || '',
-                artist: /^unknown( artist)?$/i.test(track.artist || '') ? '' : (track.artist || ''),
-                album: /^unknown( album)?$/i.test(track.album || '') ? '' : (track.album || ''),
+                artist: /^(<unknown>|unknown( artist)?)$/i.test(String(track.artist || '').trim()) ? '' : (track.artist || ''),
+                album: /^(<unknown>|unknown( album)?)$/i.test(String(track.album || '').trim()) ? '' : (track.album || ''),
                 genre: track.genre || '',
                 composer: track.composer || '',
                 lyric: track.lyricsRaw || '',
@@ -887,8 +888,8 @@
                 const untitledStr = currentLangDict['moreinfo.untitled'] || "Chưa đặt tên";
                 const unknownStr = currentLangDict['moreinfo.unknown'] || "Chưa rõ";
                 document.getElementById('overwrite-details-title').innerText = titlePrefix + (d.title || (playlist[currentIndex] && playlist[currentIndex].file ? playlist[currentIndex].file.name.replace(/\.[^/.]+$/, '') : untitledStr));
-                document.getElementById('overwrite-details-artist').innerText = artistPrefix + (d.artist || 'Unknown');
-                document.getElementById('overwrite-details-album').innerText = albumPrefix + (d.album || 'Unknown');
+                document.getElementById('overwrite-details-artist').innerText = artistPrefix + (d.artist || unknownStr);
+                document.getElementById('overwrite-details-album').innerText = albumPrefix + (d.album || unknownStr);
                 document.getElementById('overwrite-details-genre').innerText = (currentLangDict['confirmoverwrite.field_genre'] || 'Thể loại: ') + (d.genre || '-');
                 document.getElementById('overwrite-details-composer').innerText = (currentLangDict['confirmoverwrite.field_composer'] || 'Nhà soạn nhạc: ') + (d.composer || '-');
                 {
