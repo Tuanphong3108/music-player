@@ -657,6 +657,178 @@
                         isLicense: true
                     }
                 ]
+            },
+            'zh-CN': {
+                whatsNew: "更新日志",
+                featuresLabel: "功能特性",
+                exploreMore: "探索更多",
+                loadingReadme: "正在从 GitHub 加载 README_en.md...",
+                readmeError: "加载 README.md 失败：",
+                imageTooltip: "点击放大图片",
+                licenseCopySuccess: "已复制 LICENSE 文本！",
+                copyBtn: "复制 LICENSE",
+                summaryRightsTitle: "权限",
+                summaryRightsDesc: "可自由商用、修改、分发和私人使用。",
+                summaryCondTitle: "条件",
+                summaryCondDesc: "必须在所有副本中保留 MIT 版权声明。",
+                summaryWarnTitle: "免责",
+                summaryWarnDesc: "软件按“原样”提供，不附带任何形式的担保。",
+                thirdPartyTitle: "第三方许可证",
+                thirdPartyNote: "Media Player 使用以下组件，各组件归各自作者所有并遵循其独立许可证，不包含在上述 MIT License © 2026 Phong VN 中。",
+                features: [
+                    {
+                        title: "Android 应用与手机界面",
+                        icon: "phone_android",
+                        badge: "Android",
+                        badgeColor: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+                        summary: "Android (WebView) 应用随仓库自动更新，支持离线使用，配备专为手机优化的播放界面。",
+                        description: "Media Player 提供 Android 版本和专为小屏设计的界面（PC 端保持不变）：\n\n• **自动更新**：应用加载项目网页内容，每次仓库更新后无需重新安装 APK 即可同步更新。\n• **离线使用**：首次联网打开后，无网络环境也可正常运行。\n• **打开方式 / 分享**：在其他应用中选择“用 Media Player 打开”或分享音频；应用内分享按钮可发送当前播放文件。\n• **文件与文件夹**：点击添加音乐打开 Android 系统选择器，支持选择单个文件或整个文件夹（自动扫描子目录并匹配 .lrc 歌词）。\n• **后台播放**：退回桌面后音乐继续播放，支持在锁屏、快捷设置和耳机上控制上一首/播放/下一首/进度。\n• **播放界面**：大封面、胶囊形控制按钮及随机/循环/倍速行；队列从顶部全屏展开，设置/定时/分享/反馈位于 ⋮ 菜单中。\n• **系统配色**：Android 端主题色新增“跟随系统”（默认），自动提取设备 Material You 配色。\n• **系统信息**：更多信息中显示采样率、比特率和格式。\n\n注：Android 版专注于纯音频播放（不支持视频播放及画中画）。"
+                    },
+                    {
+                        title: "便捷键盘快捷键",
+                        icon: "keyboard",
+                        badge: "快捷键",
+                        badgeColor: "bg-[var(--m3-primary)]/15 text-[var(--m3-primary)]",
+                        summary: "Space、方向键、Ctrl+O、Ctrl+F、Alt+F、M、F11、Ctrl+方向键 — 快速控制播放。",
+                        description: "无需鼠标即可通过丰富的快捷键快速控制播放：\n\n• **Space（空格）**：暂停 / 继续播放。\n• **左 / 右方向键 (← / →)**：后退 / 快进 5 秒。\n• **上 / 下方向键 (↑ / ↓)**：增加 / 降低音量。\n• **Ctrl + O**：在鼠标位置打开添加音乐菜单。\n• **Alt + F**：打开设置。\n• **Ctrl + F**：定位至播放列表搜索框；排序模式下高亮匹配结果。\n• **M 键**：静音 / 取消静音。\n• **F11 键**：切换全屏模式。\n• **Ctrl + ← / →**：切换上一首 / 下一首。"
+                    },
+                    {
+                        title: "本地音乐播放器与 PWA",
+                        icon: "laptop_chromebook",
+                        badge: "离线",
+                        badgeColor: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+                        summary: "100% 浏览器本地运行，支持拖放文件和安装为 PWA 直接打开。",
+                        description: "Media Player 是完全运行在浏览器中的本地音频播放器（100% 客户端处理，不依赖外部服务器）。\n\n• 支持选择本地文件或直接拖入界面快速播放。\n• 支持安装为 PWA（渐进式网页应用），可直接从系统文件管理器双击打开音乐。\n• 内置完整播放模式：随机播放、循环播放（单曲/列表）、快速拖动进度及快捷键控制。"
+                    },
+                    {
+                        title: "直接编辑 MP3 标签与元数据",
+                        icon: "edit_note",
+                        badge: "特色",
+                        badgeColor: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+                        summary: "修改歌名、歌手、歌词、封面并通过 File System Access API 直接写回原文件。",
+                        description: "Media Player 最强大的功能是直接编辑 MP3 原文件的元数据：\n\n• 完整编辑 ID3 标签：歌名、歌手、专辑、流派、作曲。\n• 内嵌并实时同步 LRC 歌词。\n• 内置封面裁剪与旋转工具。\n• 通过 File System Access API 直接覆盖写回磁盘原文件。"
+                    },
+                    {
+                        title: "同步歌词与多种视图模式",
+                        icon: "lyrics",
+                        summary: "实时同步歌词、画中画 (PiP) 与沉浸式全屏模式。",
+                        description: "享受灵活多变的歌词与视觉体验：\n\n• 主界面实时逐行同步显示歌词。\n• 画中画 (PiP) 模式：边工作边让控制器和歌词置顶显示。\n• 独立全屏模式：专注欣赏专辑封面与音乐氛围。"
+                    },
+                    {
+                        title: "MD3 界面与性能优化",
+                        icon: "palette",
+                        summary: "多种配色主题（浅色/深色/跟随系统），为低配设备提供降效选项。",
+                        description: "现代 Material Design 3 Expressive 设计与流畅性能兼得：\n\n• 支持浅色 / 深色 / 跟随系统主题及自定义主题色。\n• 提供深度性能优化选项：可关闭动效、毛玻璃模糊和波形动画，在低配设备上同样流畅。"
+                    },
+                    {
+                        title: "智能搜索与反馈渠道",
+                        icon: "manage_search",
+                        summary: "快速检索歌曲信息，内置问题反馈与建议入口。",
+                        description: "完善的搜索与互动体验：\n\n• 智能队列搜索：忽略越南语声调，深度匹配流派和作曲等信息。\n• 内置反馈表单：可在应用内直接向开发者报告问题或提出建议。"
+                    },
+                    {
+                        title: "README.md 文档",
+                        icon: "description",
+                        badge: "GitHub",
+                        badgeColor: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
+                        summary: "直接从 GitHub 查看完整项目说明文档。",
+                        isReadme: true
+                    },
+                    {
+                        title: "版权与许可证 (LICENSE)",
+                        icon: "gavel",
+                        badge: "MIT",
+                        badgeColor: "bg-purple-500/15 text-purple-600 dark:text-purple-400",
+                        summary: "开源摘要与 MIT License © 2026 Phong VN。",
+                        isLicense: true
+                    }
+                ]
+            },
+            'zh-TW': {
+                whatsNew: "更新日誌",
+                featuresLabel: "功能特色",
+                exploreMore: "探索更多",
+                loadingReadme: "正在從 GitHub 載入 README_en.md...",
+                readmeError: "載入 README.md 失敗：",
+                imageTooltip: "點擊放大圖片",
+                licenseCopySuccess: "已複製 LICENSE 文字！",
+                copyBtn: "複製 LICENSE",
+                summaryRightsTitle: "權限",
+                summaryRightsDesc: "可自由商用、修改、散佈與私人使用。",
+                summaryCondTitle: "條件",
+                summaryCondDesc: "必須在所有副本中保留 MIT 版權聲明。",
+                summaryWarnTitle: "免責",
+                summaryWarnDesc: "軟體依「原樣」提供，不附帶任何形式的擔保。",
+                thirdPartyTitle: "第三方授權",
+                thirdPartyNote: "Media Player 使用以下元件，各元件歸各自作者所有並遵循其獨立授權條款，不包含在上述 MIT License © 2026 Phong VN 中。",
+                features: [
+                    {
+                        title: "Android 應用程式與手機介面",
+                        icon: "phone_android",
+                        badge: "Android",
+                        badgeColor: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+                        summary: "Android (WebView) 應用程式隨倉庫自動更新，支援離線使用，配備專為手機最佳化的播放介面。",
+                        description: "Media Player 提供 Android 版本與專為小螢幕設計的介面（PC 端保持不變）：\n\n• **自動更新**：應用程式載入專案網頁內容，每次倉庫更新後無需重新安裝 APK 即可同步更新。\n• **離線使用**：首次連網開啟後，無網路環境也可正常執行。\n• **開啟方式 / 分享**：在其他應用程式中選擇「用 Media Player 開啟」或分享音訊；應用內分享按鈕可傳送目前播放檔案。\n• **檔案與資料夾**：點擊新增音樂開啟 Android 系統選擇器，支援選擇單一檔案或整個資料夾（自動掃描子目錄並配對 .lrc 歌詞）。\n• **背景播放**：退回桌面後音樂繼續播放，支援在鎖定畫面、快速設定與耳機上控制上一首/播放/下一首/進度。\n• **播放介面**：大封面、膠囊形控制按鈕及隨機/重複/倍速列；佇列從頂部全螢幕展開，設定/定時/分享/回饋位於 ⋮ 選單中。\n• **系統配色**：Android 端主題色新增「跟隨系統」（預設），自動擷取裝置 Material You 配色。\n• **系統資訊**：更多資訊中顯示取樣率、位元率與格式。\n\n註：Android 版專注於純音訊播放（不支援影片播放及子母畫面）。"
+                    },
+                    {
+                        title: "便捷鍵盤快速鍵",
+                        icon: "keyboard",
+                        badge: "快速鍵",
+                        badgeColor: "bg-[var(--m3-primary)]/15 text-[var(--m3-primary)]",
+                        summary: "Space、方向鍵、Ctrl+O、Ctrl+F、Alt+F、M、F11、Ctrl+方向鍵 — 快速控制播放。",
+                        description: "無需滑鼠即可透過豐富的快速鍵快速控制播放：\n\n• **Space（空白鍵）**：暫停 / 繼續播放。\n• **左 / 右方向鍵 (← / →)**：倒退 / 快進 5 秒。\n• **上 / 下方向鍵 (↑ / ↓)**：增加 / 降低音量。\n• **Ctrl + O**：在滑鼠位置開啟新增音樂選單。\n• **Alt + F**：開啟設定。\n• **Ctrl + F**：定位至播放清單搜尋框；排序模式下醒目提示相符結果。\n• **M 鍵**：靜音 / 取消靜音。\n• **F11 鍵**：切換全螢幕模式。\n• **Ctrl + ← / →**：切換上一首 / 下一首。"
+                    },
+                    {
+                        title: "本機音樂播放器與 PWA",
+                        icon: "laptop_chromebook",
+                        badge: "離線",
+                        badgeColor: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+                        summary: "100% 瀏覽器本機執行，支援拖放檔案與安裝為 PWA 直接開啟。",
+                        description: "Media Player 是完全執行在瀏覽器中的本機音訊播放器（100% 用戶端處理，不依賴外部伺服器）。\n\n• 支援選擇本機檔案或直接拖入介面快速播放。\n• 支援安裝為 PWA（漸進式網頁應用程式），可直接從系統檔案管理員雙擊開啟音樂。\n• 內建完整播放模式：隨機播放、重複播放（單曲/清單）、快速拖曳進度與快速鍵控制。"
+                    },
+                    {
+                        title: "直接編輯 MP3 標籤與中繼資料",
+                        icon: "edit_note",
+                        badge: "特色",
+                        badgeColor: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+                        summary: "修改歌名、歌手、歌詞、封面並透過 File System Access API 直接寫回原檔案。",
+                        description: "Media Player 最強大的功能是直接編輯 MP3 原檔案的中繼資料：\n\n• 完整編輯 ID3 標籤：歌名、歌手、專輯、曲風、作曲。\n• 內嵌並即時同步 LRC 歌詞。\n• 內建封面裁切與旋轉工具。\n• 透過 File System Access API 直接覆蓋寫回磁碟原檔案。"
+                    },
+                    {
+                        title: "同步歌詞與多種檢視模式",
+                        icon: "lyrics",
+                        summary: "即時同步歌詞、子母畫面 (PiP) 與沉浸式全螢幕模式。",
+                        description: "享受靈活多變的歌詞與視覺體驗：\n\n• 主介面即時逐行同步顯示歌詞。\n• 子母畫面 (PiP) 模式：邊工作邊讓控制器與歌詞置頂顯示。\n• 獨立全螢幕模式：專注欣賞專輯封面與音樂氛圍。"
+                    },
+                    {
+                        title: "MD3 介面與效能最佳化",
+                        icon: "palette",
+                        summary: "多種配色主題（淺色/深色/跟隨系統），為低階裝置提供降效選項。",
+                        description: "現代 Material Design 3 Expressive 設計與流暢效能兼得：\n\n• 支援淺色 / 深色 / 跟隨系統主題與自訂主題色。\n• 提供深度效能最佳化選項：可關閉動效、毛玻璃模糊與波形動畫，在低階裝置上同樣流暢。"
+                    },
+                    {
+                        title: "智慧搜尋與意見回饋管道",
+                        icon: "manage_search",
+                        summary: "快速檢索歌曲資訊，內建問題回報與建議入口。",
+                        description: "完善的搜尋與互動體驗：\n\n• 智慧佇列搜尋：忽略越南語聲調，深度比對曲風與作曲等資訊。\n• 內建回饋表單：可在應用程式內直接向開發者回報問題或提出建議。"
+                    },
+                    {
+                        title: "README.md 文件",
+                        icon: "description",
+                        badge: "GitHub",
+                        badgeColor: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
+                        summary: "直接從 GitHub 檢視完整專案說明文件。",
+                        isReadme: true
+                    },
+                    {
+                        title: "版權與授權 (LICENSE)",
+                        icon: "gavel",
+                        badge: "MIT",
+                        badgeColor: "bg-purple-500/15 text-purple-600 dark:text-purple-400",
+                        summary: "開源摘要與 MIT License © 2026 Phong VN。",
+                        isLicense: true
+                    }
+                ]
             }
         };
 
@@ -721,7 +893,7 @@
                     </div>
                 `;
 
-                const readmeFile = currentLang === 'en' ? 'README_en.md' : 'README.md';
+                const readmeFile = currentLang === 'vi' ? 'README.md' : 'README_en.md';
                 fetch('https://tuanphong3108.github.io/music-player/' + readmeFile)
                     .then(res => {
                         if (!res.ok) throw new Error('Cannot fetch ' + readmeFile);
@@ -919,7 +1091,7 @@ SOFTWARE.</pre>
                 }
             }
             if (closeBtn) {
-                const label = currentLang === 'en' ? 'Close' : 'Đóng';
+                const label = currentLang === 'en' ? 'Close' : currentLang === 'zh-CN' ? '关闭' : currentLang === 'zh-TW' ? '關閉' : 'Đóng';
                 closeBtn.title = label;
                 closeBtn.setAttribute('aria-label', label);
             }
@@ -1046,7 +1218,7 @@ SOFTWARE.</pre>
                 document.getElementById('hljs-light').disabled = true;
                 document.getElementById('hljs-dark').disabled = false;
                 applyPalette();
-            } else if (msg === 'vi' || msg === 'en') {
+            } else if (msg === 'vi' || msg === 'en' || msg === 'zh-CN' || msg === 'zh-TW') {
                 currentLang = msg;
                 document.documentElement.lang = msg;
                 renderFeatureList();
