@@ -285,12 +285,38 @@ public class MediaService extends Service {
 
     private void cmd(String c) { if (MainActivity.instance != null) MainActivity.instance.sendCmd(c); }
 
+    private String resolveLang() {
+        String tag = "";
+        try {
+            java.util.Locale loc = getResources().getConfiguration().getLocales().get(0);
+            if (loc != null) tag = loc.toLanguageTag();
+        } catch (Throwable ignored) {}
+        if (tag == null || tag.isEmpty()) {
+            try { tag = java.util.Locale.getDefault().toLanguageTag(); } catch (Throwable ignored) {}
+        }
+        String lower = tag == null ? "" : tag.toLowerCase(java.util.Locale.ROOT);
+        if (lower.startsWith("vi")) return "vi";
+        if (lower.startsWith("zh")) {
+            if (lower.contains("-tw") || lower.contains("-hk") || lower.contains("-mo") || lower.contains("-hant")) return "zh-TW";
+            return "zh-CN";
+        }
+        return "en";
+    }
+
+    private String tr(String vi, String en, String zhCn, String zhTw) {
+        String l = resolveLang();
+        if ("zh-TW".equals(l)) return zhTw;
+        if ("zh-CN".equals(l)) return zhCn;
+        if ("en".equals(l)) return en;
+        return vi;
+    }
+
     private void ensureChannel(NotificationManager nm) {
         if (nm == null) return;
         try { nm.deleteNotificationChannel("playback"); } catch (Throwable ignored) {}   // kênh cũ "Phát nhạc"
         // Danh mục "Keep in Background": im lặng (không âm thanh/rung/popup), chỉ để giữ app chạy nền
         NotificationChannel ch = new NotificationChannel(CH, "Keep in Background", NotificationManager.IMPORTANCE_LOW);
-        ch.setDescription("Giữ trình phát chạy dưới nền");
+        ch.setDescription(tr("Giữ trình phát chạy dưới nền", "Keep the player running in the background", "保持播放器在后台运行", "保持播放器在背景執行"));
         ch.setSound(null, null);
         ch.enableVibration(false);
         ch.enableLights(false);
@@ -500,7 +526,7 @@ public class MediaService extends Service {
                 .setActions(actions)
                 .setState(st, p, sp, when);
         if (buffered > 0) pb.setBufferedPosition(Math.max(p, buffered));
-        if (st == PlaybackState.STATE_ERROR) pb.setErrorMessage("Không phát được tệp này");
+        if (st == PlaybackState.STATE_ERROR) pb.setErrorMessage(tr("Không phát được tệp này", "Unable to play this file", "无法播放此文件", "無法播放此檔案"));
         session.setPlaybackState(pb.build());
         MediaWidgetProvider.saveProgress(this, p, dur);
     }
@@ -535,9 +561,10 @@ public class MediaService extends Service {
                 .setOnlyAlertOnce(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2))
-                .addAction(android.R.drawable.ic_media_previous, "Trước", act("prev"))
-                .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "Dừng" : "Phát", act("toggle"))
-                .addAction(android.R.drawable.ic_media_next, "Sau", act("next"));
+                .addAction(android.R.drawable.ic_media_previous, tr("Trước", "Previous", "上一首", "上一首"), act("prev"))
+                .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
+                        playing ? tr("Dừng", "Pause", "暂停", "暫停") : tr("Phát", "Play", "播放", "播放"), act("toggle"))
+                .addAction(android.R.drawable.ic_media_next, tr("Sau", "Next", "下一首", "下一首"), act("next"));
         if (art != null) b.setLargeIcon(art);
         Notification n = b.build();
         // Android 12+ có thể từ chối startForeground khi app đang ở nền (ForegroundServiceStartNotAllowedException) -> không để làm sập app
