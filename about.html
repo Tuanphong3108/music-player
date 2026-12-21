@@ -662,7 +662,7 @@
                 whatsNew: "更新日志",
                 featuresLabel: "功能特性",
                 exploreMore: "探索更多",
-                loadingReadme: "正在从 GitHub 加载 README_en.md...",
+                loadingReadme: "正在从 GitHub 加载 README_zh-CN.md...",
                 readmeError: "加载 README.md 失败：",
                 imageTooltip: "点击放大图片",
                 licenseCopySuccess: "已复制 LICENSE 文本！",
@@ -748,7 +748,7 @@
                 whatsNew: "更新日誌",
                 featuresLabel: "功能特色",
                 exploreMore: "探索更多",
-                loadingReadme: "正在從 GitHub 載入 README_en.md...",
+                loadingReadme: "正在從 GitHub 載入 README_zh-TW.md...",
                 readmeError: "載入 README.md 失敗：",
                 imageTooltip: "點擊放大圖片",
                 licenseCopySuccess: "已複製 LICENSE 文字！",
@@ -893,7 +893,9 @@
                     </div>
                 `;
 
-                const readmeFile = currentLang === 'vi' ? 'README.md' : 'README_en.md';
+                const readmeFile = currentLang === 'vi'
+                    ? 'README.md'
+                    : (currentLang === 'zh-CN' ? 'README_zh-CN.md' : (currentLang === 'zh-TW' ? 'README_zh-TW.md' : 'README_en.md'));
                 fetch('https://tuanphong3108.github.io/music-player/' + readmeFile)
                     .then(res => {
                         if (!res.ok) throw new Error('Cannot fetch ' + readmeFile);
