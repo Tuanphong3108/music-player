@@ -7,14 +7,15 @@
             document.documentElement.classList.toggle('is-android-audio-only', isAndroidAudioOnly);
             if (isAndroidAudioOnly) {
                 const applyAndroidAudioLabels = () => {
-                    const en = /^en/i.test(localStorage.getItem('settings_language') || '');
+                    const curL = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
+                    const pickL = (vi, en, cn, tw) => curL === 'zh-TW' ? tw : curL === 'zh-CN' ? cn : /^en/i.test(curL) ? en : vi;
                     const fHead = document.querySelector('#btn-fs-pick-files [slot="headline"]');
                     const dHead = document.querySelector('#btn-fs-pick-directory [slot="headline"]');
                     const trig = document.getElementById('add-music-trigger');
                     const finp = document.getElementById('file-input');
-                    if (fHead) fHead.textContent = en ? 'Choose music files' : 'Chọn tệp nhạc';
-                    if (dHead) dHead.textContent = en ? 'Choose music folder' : 'Chọn thư mục nhạc';
-                    if (trig) trig.title = en ? 'Add music' : 'Thêm nhạc';
+                    if (fHead) fHead.textContent = pickL('Chọn tệp nhạc', 'Choose music files', '选择音乐文件', '選擇音樂檔案');
+                    if (dHead) dHead.textContent = pickL('Chọn thư mục nhạc', 'Choose music folder', '选择音乐文件夹', '選擇音樂資料夾');
+                    if (trig) trig.title = pickL('Thêm nhạc', 'Add music', '添加音乐', '新增音樂');
                     if (finp) finp.setAttribute('accept', 'audio/*,.lrc');
                 };
                 applyAndroidAudioLabels();
@@ -1462,13 +1463,14 @@
 
             // Popup 3 chấm của Playlist Sheet (Locate current song / Clear queue / Save as playlist)
             const syncPlMoreLabels = () => {
-                const isEn = /^en/i.test(localStorage.getItem('settings_language') || '');
+                const curL = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
+                const pickL = (vi, en, cn, tw) => curL === 'zh-TW' ? tw : curL === 'zh-CN' ? cn : /^en/i.test(curL) ? en : vi;
                 const loc = document.getElementById('m-pl-opt-locate-txt');
                 const clr = document.getElementById('m-pl-opt-clear-txt');
                 const sav = document.getElementById('m-pl-opt-save-txt');
-                if (loc) loc.textContent = isEn ? 'Locate current song' : 'Định vị bài đang phát';
-                if (clr) clr.textContent = isEn ? 'Clear queue' : 'Xóa hàng đợi';
-                if (sav) sav.textContent = isEn ? 'Save as playlist' : 'Lưu thành danh sách phát';
+                if (loc) loc.textContent = pickL('Định vị bài đang phát', 'Locate current song', '定位当前播放歌曲', '定位目前播放歌曲');
+                if (clr) clr.textContent = pickL('Xóa hàng đợi', 'Clear queue', '清空播放队列', '清空播放佇列');
+                if (sav) sav.textContent = pickL('Lưu thành danh sách phát', 'Save as playlist', '保存为播放列表', '儲存為播放清單');
             };
             if (mPlMoreBtn && mPlMorePopup) {
                 mPlMoreBtn.addEventListener('click', (e) => {
@@ -1887,13 +1889,14 @@
                     const sheetTitle = sheet.querySelector('.st-sheet-title');
                     const sheetList = sheet.querySelector('.st-sheet-list');
                     if (!sheetList) return;
-                    const isEn = /^en/i.test(localStorage.getItem('settings_language') || '');
-                    if (sheetTitle) sheetTitle.textContent = isEn ? 'Folder path' : 'Đường dẫn thư mục';
+                    const curL = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
+                    const pickL = (vi, en, cn, tw) => curL === 'zh-TW' ? tw : curL === 'zh-CN' ? cn : /^en/i.test(curL) ? en : vi;
+                    if (sheetTitle) sheetTitle.textContent = pickL('Đường dẫn thư mục', 'Folder path', '文件夹路径', '資料夾路徑');
                     sheetList.innerHTML = '';
 
                     const tree = document.createElement('div');
                     tree.className = 'm-ftree';
-                    const nodes = [{ name: isEn ? 'Home' : 'Trang chủ', depth: 0, total: root ? root.total : 0, isRoot: true }];
+                    const nodes = [{ name: pickL('Trang chủ', 'Home', '主目录', '主目錄'), depth: 0, total: root ? root.total : 0, isRoot: true }];
                     let cur = root;
                     for (let i = 0; i < pathSegs.length; i++) {
                         cur = cur && cur.children ? cur.children.get(pathSegs[i]) : null;
@@ -2472,15 +2475,16 @@
                         tabsEl?.style.setProperty('display', 'none');
                     }
                     if (plDetailTitle) setPlTitle(plDetailTitle, pl);
-                    const isEn = /^en/i.test(localStorage.getItem('settings_language') || '');
+                    const curL = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
+                    const pickL = (vi, en, cn, tw) => curL === 'zh-TW' ? tw : curL === 'zh-CN' ? cn : /^en/i.test(curL) ? en : vi;
                     const playTxt = document.getElementById('m-pl-detail-play-txt');
                     const addTxt = document.getElementById('m-pl-detail-add-txt');
                     const remTxt = document.getElementById('m-pl-detail-rem-txt');
                     const reordTxt = document.getElementById('m-pl-detail-reord-txt');
-                    if (playTxt) playTxt.textContent = isEn ? 'Play it' : 'Phát ngay';
-                    if (addTxt) addTxt.textContent = isEn ? 'Add' : 'Thêm';
-                    if (remTxt) remTxt.textContent = isEn ? 'Remove' : 'Xóa bài';
-                    if (reordTxt) reordTxt.textContent = isEn ? 'Reorder' : 'Sắp xếp';
+                    if (playTxt) playTxt.textContent = pickL('Phát ngay', 'Play it', '立即播放', '立即播放');
+                    if (addTxt) addTxt.textContent = pickL('Thêm', 'Add', '添加', '新增');
+                    if (remTxt) remTxt.textContent = pickL('Xóa bài', 'Remove', '移除', '移除');
+                    if (reordTxt) reordTxt.textContent = pickL('Sắp xếp', 'Reorder', '排序', '排序');
 
                     const chipsRow = document.getElementById('m-pl-detail-chips');
                     if (chipsRow) chipsRow.style.display = (pl.mode === 'smart' || pl.mode === 'virtual') ? 'none' : 'flex';
@@ -2495,7 +2499,7 @@
                     if (alarmBtn) {
                         alarmBtn.style.display = showAlarmBtn ? 'inline-flex' : 'none';
                         if (primaryRow) primaryRow.classList.toggle('has-alarm', showAlarmBtn);
-                        const alarmLbl = tr2('pl.set_alarm_sound', isEn ? 'Set as alarm sound' : 'Đặt làm âm thanh báo thức');
+                        const alarmLbl = tr2('pl.set_alarm_sound', pickL('Đặt làm âm thanh báo thức', 'Set as alarm sound', '设为闹钟铃声', '設為鬧鐘鈴聲'));
                         alarmBtn.title = alarmLbl;
                         alarmBtn.setAttribute('aria-label', alarmLbl);
                         alarmBtn.onclick = showAlarmBtn ? () => {
@@ -2603,9 +2607,9 @@
                     };
                     document.getElementById('m-pl-detail-more').onclick = () => {
                         if (typeof window.__openSheetItems !== 'function') return;
-                        window.__openSheetItems((isEn ? 'Playlist options' : 'Tùy chọn danh sách phát') + ' • ' + pl.name, [
+                        window.__openSheetItems(pickL('Tùy chọn danh sách phát', 'Playlist options', '播放列表选项', '播放清單選項') + ' • ' + pl.name, [
                             {
-                                label: tr2('pl.set_alarm_sound', isEn ? 'Set playlist as alarm sound' : 'Đặt playlist làm âm thanh báo thức'),
+                                label: tr2('pl.set_alarm_sound', pickL('Đặt playlist làm âm thanh báo thức', 'Set playlist as alarm sound', '将播放列表设为闹钟铃声', '將播放清單設為鬧鐘鈴聲')),
                                 icon: 'alarm',
                                 pick: () => {
                                     if (typeof window.__openClockAlarmFlow === 'function') {
@@ -2620,14 +2624,14 @@
                                 }
                             },
                             {
-                                label: isEn ? 'Edit playlist' : 'Chỉnh sửa danh sách phát',
+                                label: pickL('Chỉnh sửa danh sách phát', 'Edit playlist', '编辑播放列表', '編輯播放清單'),
                                 icon: 'edit',
                                 pick: () => {
                                     openEditPlaylistModal(pl);
                                 }
                             },
                             {
-                                label: isEn ? 'Delete playlist' : 'Xóa danh sách phát',
+                                label: pickL('Xóa danh sách phát', 'Delete playlist', '删除播放列表', '刪除播放清單'),
                                 icon: 'delete',
                                 pick: async () => {
                                     const ok = await confirmDialog(tr2('pl.delete_confirm', 'Bạn có chắc muốn xóa danh sách phát "{name}"?').replace('{name}', pl.name), tr2('misc.confirm', 'Xác nhận'));
