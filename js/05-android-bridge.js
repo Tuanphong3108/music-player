@@ -1480,7 +1480,8 @@
                     const displayVer = /^latest$/i.test(tag) ? (rel.name || 'latest') : tag;
                     const apkAsset = rel.assets.find(a => /\.apk$/i.test(a.name || ''));
                     const dlUrl = (apkAsset && apkAsset.browser_download_url) || rel.html_url || 'https://github.com/Tuanphong3108/music-player/releases';
-                    const isEn = /^en/i.test(localStorage.getItem('settings_language') || '');
+                    const curL = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
+                    const pick = (vi, en, cn, tw) => curL === 'zh-TW' ? tw : (curL === 'zh-CN' || /^zh/i.test(curL)) ? cn : /^en/i.test(curL) ? en : vi;
                     const requiresCleanReinstall = compareVerParts(remoteParts, [1, 3, 49]) >= 0
                         && (Number(curVerCode) > 0 ? Number(curVerCode) <= 348 : compareVerParts(localParts, [1, 3, 48]) <= 0);
                     const progWrap = document.getElementById('android-update-progress-wrap');
@@ -1490,34 +1491,46 @@
                     const fromVer = curVerName || String(curVerCode);
                     const toVer = displayVer;
                     const releaseNotes = (rel.body && String(rel.body).trim())
-                        || (isEn
-                            ? 'Includes improvements, bug fixes, and smoother Android experience.'
-                            : 'Bản cập nhật mới cải thiện hiệu năng, sửa lỗi và tối ưu trải nghiệm trên Android.');
+                        || pick(
+                            'Bản cập nhật mới cải thiện hiệu năng, sửa lỗi và tối ưu trải nghiệm trên Android.',
+                            'Includes improvements, bug fixes, and smoother Android experience.',
+                            '包含性能改进、问题修复以及更流畅的 Android 体验。',
+                            '包含效能改進、問題修正以及更流暢的 Android 體驗。'
+                        );
 
                     if (iconEl) iconEl.style.fontSize = '36px';
-                    if (titleEl) titleEl.textContent = isEn ? 'Android app update available' : 'Đã có bản cập nhật cho ứng dụng Android';
-                    if (subEl) subEl.textContent = isEn
-                        ? `Version ${fromVer} → ${toVer}`
-                        : `Phiên bản ${fromVer} → ${toVer}`;
+                    if (titleEl) titleEl.textContent = pick('Đã có bản cập nhật cho ứng dụng Android', 'Android app update available', '有可用的 Android 应用更新', '有可用的 Android 應用程式更新');
+                    if (subEl) subEl.textContent = pick(
+                        `Phiên bản ${fromVer} → ${toVer}`,
+                        `Version ${fromVer} → ${toVer}`,
+                        `版本 ${fromVer} → ${toVer}`,
+                        `版本 ${fromVer} → ${toVer}`
+                    );
                     if (descEl) {
                         const cleanReinstallNotice = requiresCleanReinstall
                             ? `<div style="margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--md-sys-color-error-container,#93000a);color:var(--md-sys-color-on-error-container,#ffdad6);font-size:13px;line-height:1.45;">
                                 <div style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:4px;">
                                     <span class="material-symbols-rounded" style="font-size:18px;">warning</span>
-                                    <span>${escHtml(isEn ? 'Uninstall old version required' : 'Cần gỡ bản cũ trước khi cài bản mới')}</span>
+                                    <span>${escHtml(pick('Cần gỡ bản cũ trước khi cài bản mới', 'Uninstall old version required', '需要先卸载旧版本', '需要先解除安裝舊版本'))}</span>
                                 </div>
-                                <div>${escHtml(isEn
-                                    ? 'This release uses a new signing key for security. Android cannot install it over older versions (v1.3.48 and earlier). Download the APK via your browser first, uninstall the current app, then install the downloaded APK. Your music files on the device are not affected.'
-                                    : 'Từ phiên bản này, ứng dụng sử dụng chữ ký bảo mật mới nên Android không cho cài đè lên bản cũ (v1.3.48 trở xuống). Hãy tải tệp APK bằng trình duyệt về thư mục Tải xuống, gỡ cài đặt ứng dụng hiện tại rồi cài bản mới. Tệp nhạc trên máy sẽ không bị ảnh hưởng.')}</div>
+                                <div>${escHtml(pick(
+                                    'Từ phiên bản này, ứng dụng sử dụng chữ ký bảo mật mới nên Android không cho cài đè lên bản cũ (v1.3.48 trở xuống). Hãy tải tệp APK bằng trình duyệt về thư mục Tải xuống, gỡ cài đặt ứng dụng hiện tại rồi cài bản mới. Tệp nhạc trên máy sẽ không bị ảnh hưởng.',
+                                    'This release uses a new signing key for security. Android cannot install it over older versions (v1.3.48 and earlier). Download the APK via your browser first, uninstall the current app, then install the downloaded APK. Your music files on the device are not affected.',
+                                    '此版本使用了新的安全签名密钥，Android 无法覆盖安装旧版本（v1.3.48 及更早版本）。请先通过浏览器下载 APK 到下载文件夹，卸载当前应用后再安装新 APK。设备上的音乐文件不受影响。',
+                                    '此版本使用了新的安全簽章金鑰，Android 無法覆蓋安裝舊版本（v1.3.48 及更早版本）。請先透過瀏覽器下載 APK 至下載資料夾，解除安裝目前應用程式後再安裝新 APK。裝置上的音樂檔案不受影響。'
+                                ))}</div>
                             </div>`
                             : '';
-                        descEl.innerHTML = cleanReinstallNotice + '<p>' + escHtml(isEn
-                            ? `Upgrade from ${fromVer} to ${toVer}.`
-                            : `Nâng cấp từ phiên bản ${fromVer} lên ${toVer}.`) + '</p>' + renderReleaseMarkdown(releaseNotes);
+                        descEl.innerHTML = cleanReinstallNotice + '<p>' + escHtml(pick(
+                            `Nâng cấp từ phiên bản ${fromVer} lên ${toVer}.`,
+                            `Upgrade from ${fromVer} to ${toVer}.`,
+                            `从版本 ${fromVer} 升级至 ${toVer}。`,
+                            `從版本 ${fromVer} 升級至 ${toVer}。`
+                        )) + '</p>' + renderReleaseMarkdown(releaseNotes);
                         setupUpdateDescScrollHint(descEl);
                     }
-                    if (dismissEl) dismissEl.textContent = isEn ? 'Cancel' : 'Hủy';
-                    if (btnInner) { btnInner.textContent = isEn ? 'Update' : 'Cập nhật'; btnInner.disabled = false; }
+                    if (dismissEl) dismissEl.textContent = pick('Hủy', 'Cancel', '取消', '取消');
+                    if (btnInner) { btnInner.textContent = pick('Cập nhật', 'Update', '更新', '更新'); btnInner.disabled = false; }
                     if (progWrap) progWrap.classList.remove('show');
 
                     let updateConfirmed = false;
@@ -1529,12 +1542,12 @@
                         }
                         if (dismissEl) {
                             dismissEl.style.display = '';
-                            dismissEl.textContent = isEn ? 'Cancel' : 'Hủy';
+                            dismissEl.textContent = pick('Hủy', 'Cancel', '取消', '取消');
                         }
                         if (btnInner) {
                             btnInner.textContent = requiresCleanReinstall
-                                ? (isEn ? 'Download APK (browser)' : 'Tải APK (trình duyệt)')
-                                : (isEn ? 'Update' : 'Cập nhật');
+                                ? pick('Tải APK (trình duyệt)', 'Download APK (browser)', '下载 APK（浏览器）', '下載 APK（瀏覽器）')
+                                : pick('Cập nhật', 'Update', '更新', '更新');
                             btnInner.disabled = false;
                         }
                         if (progWrap) progWrap.classList.remove('show');
@@ -1545,9 +1558,12 @@
                             if (progWrap) progWrap.classList.add('show');
                             if (progFill) progFill.setAttribute('value', '1');
                             if (progText) {
-                                progText.textContent = isEn
-                                    ? 'Opening browser to save APK to Downloads. Uninstall the old app, then install the new APK.'
-                                    : 'Đang mở trình duyệt để lưu APK vào Tải xuống. Hãy gỡ bản cũ rồi cài tệp vừa tải.';
+                                progText.textContent = pick(
+                                    'Đang mở trình duyệt để lưu APK vào Tải xuống. Hãy gỡ bản cũ rồi cài tệp vừa tải.',
+                                    'Opening browser to save APK to Downloads. Uninstall the old app, then install the new APK.',
+                                    '正在打开浏览器将 APK 保存到下载文件夹。请卸载旧应用后再安装新 APK。',
+                                    '正在開啟瀏覽器將 APK 儲存至下載資料夾。請解除安裝舊應用程式後再安裝新 APK。'
+                                );
                             }
                             const w = window.open(dlUrl, '_blank', 'noopener');
                             if (!w) window.location.href = dlUrl;
@@ -1555,15 +1571,15 @@
                         }
                         if (dismissEl) {
                             dismissEl.style.display = '';
-                            dismissEl.textContent = isEn ? 'Cancel' : 'Hủy';
+                            dismissEl.textContent = pick('Hủy', 'Cancel', '取消', '取消');
                         }
                         if (btnInner) {
                             btnInner.disabled = true;
-                            btnInner.textContent = isEn ? 'Update' : 'Cập nhật';
+                            btnInner.textContent = pick('Cập nhật', 'Update', '更新', '更新');
                         }
                         if (progWrap) progWrap.classList.add('show');
                         if (progFill) progFill.setAttribute('value', '0');
-                        if (progText) progText.textContent = isEn ? 'Downloading update... 0%' : 'Đang tải bản cập nhật... 0%';
+                        if (progText) progText.textContent = pick('Đang tải bản cập nhật... 0%', 'Downloading update... 0%', '正在下载更新... 0%', '正在下載更新... 0%');
                         const apkUrl = (apkAsset && apkAsset.browser_download_url) || '';
                         if (AB && AB.startUpdateDownload && apkUrl) {
                             AB.startUpdateDownload(apkUrl);
@@ -1621,14 +1637,14 @@
                         if (progWrap) progWrap.classList.add('show');
                         if (pct >= 0) {
                             if (progFill) progFill.setAttribute('value', String(Math.min(1, pct / 100)));
-                            if (progText) progText.textContent = (isEn ? 'Downloading update... ' : 'Đang tải bản cập nhật... ') + pct + '%';
+                            if (progText) progText.textContent = pick('Đang tải bản cập nhật... ', 'Downloading update... ', '正在下载更新... ', '正在下載更新... ') + pct + '%';
                         } else {
                             const mb = (doneBytes / (1024 * 1024)).toFixed(2);
                             if (progFill) progFill.removeAttribute('value');
-                            if (progText) progText.textContent = (isEn ? `Downloading... ${mb} MB` : `Đang tải... ${mb} MB`);
+                            if (progText) progText.textContent = pick(`Đang tải... ${mb} MB`, `Downloading... ${mb} MB`, `正在下载... ${mb} MB`, `正在下載... ${mb} MB`);
                         }
                         if (pct >= 100 && progText) {
-                            progText.textContent = isEn ? 'Opening installer...' : 'Đang mở trình cài đặt...';
+                            progText.textContent = pick('Đang mở trình cài đặt...', 'Opening installer...', '正在打开安装程序...', '正在開啟安裝程式...');
                         }
                     };
                     window.__onAndroidUpdateInstalled = function () {
@@ -1644,19 +1660,19 @@
                         }
                         if (progWrap) progWrap.classList.add('show');
                         if (progText) {
-                            progText.textContent = (isEn ? 'Update failed: ' : 'Lỗi cập nhật: ') + errMsg;
+                            progText.textContent = pick('Lỗi cập nhật: ', 'Update failed: ', '更新失败：', '更新失敗：') + errMsg;
                         }
                         if (dismissEl) {
                             dismissEl.style.display = '';
-                            dismissEl.textContent = isEn ? 'Cancel' : 'Hủy';
+                            dismissEl.textContent = pick('Hủy', 'Cancel', '取消', '取消');
                         }
                         if (btnInner) {
                             btnInner.disabled = false;
-                            btnInner.textContent = isEn ? 'Retry' : 'Thử lại';
+                            btnInner.textContent = pick('Thử lại', 'Retry', '重试', '重試');
                         }
                     };
-                    if (dismissEl) dismissEl.textContent = isEn ? 'Later' : 'Để sau';
-                    if (btnInner) btnInner.textContent = isEn ? 'Update' : 'Cập nhật';
+                    if (dismissEl) dismissEl.textContent = pick('Để sau', 'Later', '稍后', '稍後');
+                    if (btnInner) btnInner.textContent = pick('Cập nhật', 'Update', '更新', '更新');
                     banner.classList.add('show');
                 } catch (e) {}
             };
