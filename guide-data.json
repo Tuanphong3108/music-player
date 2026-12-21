@@ -1347,6 +1347,16 @@
           "title": "Backup & Restore",
           "subtitle": "Export and import app settings (.mepl)",
           "intro": "Keep your theme, custom fonts, Audio Mixer presets, lyrics settings and preferences safe when switching browsers or computers."
+        },
+        "zh-CN": {
+          "title": "备份与恢复",
+          "subtitle": "导出与导入应用设置（.mepl）",
+          "intro": "更换浏览器或新电脑时，安全保留您的主题外观、自定义字体、音频混音器预设、歌词设置及各项偏好。"
+        },
+        "zh-TW": {
+          "title": "備份與還原",
+          "subtitle": "匯出與匯入應用程式設定（.mepl）",
+          "intro": "更換瀏覽器或新電腦時，安全保留您的主題外觀、自訂字型、音訊混音器預設、歌詞設定及各項偏好。"
         }
       },
       "vi": {
@@ -1419,11 +1429,83 @@
           }
         ]
       },
+      "zh-CN": {
+        "title": "备份与恢复",
+        "subtitle": "导出与导入应用数据（.mepl）",
+        "intro": "更换设备或重装应用时，安全保留您的所有设置、播放列表、喜欢的歌曲、EQ 预设与排除文件夹。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "导出备份文件（.mepl）",
+            "desc": "前往 设置 → 通用 → 导出数据。应用会将 .mepl（Media Player）备份文件直接保存到手机的 Downloads/MediaPlayer/ 目录。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "导出备份文件（.mepl）",
+            "desc": "前往 设置 → 通用 → 导出数据，将 mediaplayer-backup-*.mepl 文件下载到电脑。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "全新安装时或设置中随时恢复",
+            "desc": "在手机上全新安装时，可在入门向导的“导入备份数据”步骤（授予权限后）直接选择 .mepl 文件（仍兼容旧版 .json）并跳转到电池优化步骤；也可随时在 设置 → 通用 → 导入数据 中恢复。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "在另一浏览器或新电脑上快速恢复",
+            "desc": "前往 设置 → 通用 → 导入数据，选择已保存的 .mepl（或旧版 .json）文件并确认。应用会自动重新加载并应用全部设置。"
+          }
+        ]
+      },
+      "zh-TW": {
+        "title": "備份與還原",
+        "subtitle": "匯出與匯入應用程式資料（.mepl）",
+        "intro": "更換裝置或重裝應用程式時，安全保留您的所有設定、播放清單、喜歡的歌曲、EQ 預設與排除資料夾。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "匯出備份檔案（.mepl）",
+            "desc": "前往 設定 → 一般 → 匯出資料。應用程式會將 .mepl（Media Player）備份檔案直接儲存至手機的 Downloads/MediaPlayer/ 目錄。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "匯出備份檔案（.mepl）",
+            "desc": "前往 設定 → 一般 → 匯出資料，將 mediaplayer-backup-*.mepl 檔案下載至電腦。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "全新安裝時或設定中隨時還原",
+            "desc": "在手機上全新安裝時，可在入門精靈的「匯入備份資料」步驟（授予權限後）直接選擇 .mepl 檔案（仍相容舊版 .json）並跳轉至電池最佳化步驟；也可隨時在 設定 → 一般 → 匯入資料 中還原。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "在另一瀏覽器或新電腦上快速還原",
+            "desc": "前往 設定 → 一般 → 匯入資料，選擇已儲存的 .mepl（或舊版 .json）檔案並確認。應用程式會自動重新載入並套用全部設定。"
+          }
+        ]
+      },
       "tryAction": {
         "id": "open_backup",
         "icon": "settings_backup_restore",
         "label_vi": "Mở Sao lưu & khôi phục",
-        "label_en": "Open Backup & restore"
+        "label_en": "Open Backup & restore",
+        "label_zh_cn": "打开备份与恢复",
+        "label_zh_tw": "開啟備份與還原"
       }
     },
     {
@@ -1555,11 +1637,133 @@
           }
         ]
       },
+      "zh-CN": {
+        "title": "设置与自定义",
+        "subtitle": "主题外观、动态配色、自定义字体与性能预设",
+        "intro": "按 Material 3 Expressive 风格个性化您的 Media Player：随封面变色、导入专属字体并针对设备优化流畅度。",
+        "steps": [
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "浅色/深色模式与动态主题色",
+            "desc": "前往 设置 → 外观 选择浅色、深色或跟随系统。开启“根据当前播放歌曲更改主题色”，整个界面会自动随封面图片变色。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "自定义壁纸",
+            "desc": "前往 设置 → 外观 → 自定义壁纸，点击上传图片。随后可更换或删除壁纸、调节不透明度（默认 60%）与模糊度，并可开启“设为强调色”从壁纸取色。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "拖放图片设为壁纸",
+            "desc": "点击上传图片或更换打开对话框，然后直接将图片拖入框内或点击上传选择图片。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "同步 Android 12+ Material You",
+            "desc": "选择“系统”主题色，让应用自动适配您手机壁纸的配色方案。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "界面缩放、字号与自定义字体",
+            "desc": "可在 50% 至 200% 之间调整界面与字体大小，也可导入 Google Fonts 链接或本地 .ttf / .woff2 字体文件。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "性能与动画效果优化",
+            "desc": "在“性能与效果”中可快速选择完整、均衡、省电预设，或保持“跟随系统设置”以同步减少动态效果选项。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "在实验性功能中体验新布局",
+            "desc": "在电脑端打开设置中的 Experimental 标签页，可尝鲜双栏 Material 3 Expressive 设置界面或底部表单式的歌曲信息菜单。"
+          }
+        ]
+      },
+      "zh-TW": {
+        "title": "設定與自訂",
+        "subtitle": "主題外觀、動態配色、自訂字型與效能預設",
+        "intro": "依 Material 3 Expressive 風格個人化您的 Media Player：隨封面變色、匯入專屬字型並針對裝置最佳化流暢度。",
+        "steps": [
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "淺色/深色模式與動態主題色",
+            "desc": "前往 設定 → 外觀 選擇淺色、深色或跟隨系統。開啟「根據目前播放歌曲變更主題色」，整個介面會自動隨封面圖片變色。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "自訂桌布",
+            "desc": "前往 設定 → 外觀 → 自訂桌布，點擊上傳圖片。隨後可更換或刪除桌布、調整不透明度（預設 60%）與模糊度，並可開啟「設為強調色」從桌布取色。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "拖放圖片設為桌布",
+            "desc": "點擊上傳圖片或更換開啟對話框，然後直接將圖片拖入框內或點擊上傳選擇圖片。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "同步 Android 12+ Material You",
+            "desc": "選擇「系統」主題色，讓應用程式自動配合您手機桌布的配色方案。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "介面縮放、字級與自訂字型",
+            "desc": "可在 50% 至 200% 之間調整介面與字型大小，也可匯入 Google Fonts 連結或本機 .ttf / .woff2 字型檔案。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "效能與動畫效果最佳化",
+            "desc": "在「效能與效果」中可快速選擇完整、均衡、省電預設，或保持「跟隨系統設定」以同步減少動態效果選項。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "在實驗性功能中體驗新配置",
+            "desc": "在電腦端開啟設定中的 Experimental 分頁，可搶先體驗雙欄 Material 3 Expressive 設定介面或底部工作表式的歌曲資訊選單。"
+          }
+        ]
+      },
       "tryAction": {
         "id": "open_appearance",
         "icon": "palette",
         "label_vi": "Mở Cài đặt giao diện",
-        "label_en": "Open Appearance"
+        "label_en": "Open Appearance",
+        "label_zh_cn": "打开外观设置",
+        "label_zh_tw": "開啟外觀設定"
       }
     },
     {
@@ -1652,11 +1856,95 @@
           }
         ]
       },
+      "zh-CN": {
+        "title": "快捷键与画中画（PiP）",
+        "subtitle": "高速键盘控制与屏幕角落悬浮迷你播放器",
+        "intro": "掌握电脑端全套快捷键与始终置顶的画中画（Picture-in-Picture）窗口，工作听歌两不误。",
+        "steps": [
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "播放与音量快捷键",
+            "desc": "按 Space 播放/暂停，← / → 快退/快进 5 秒，Ctrl + ← / → 切换上一首/下一首，↑ / ↓ 调节音量，M 快速静音/取消静音。",
+            "kbd": [
+              "Space",
+              "← / →",
+              "Ctrl + ← / →",
+              "↑ / ↓",
+              "M"
+            ]
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "快速打开文件、搜索与全屏",
+            "desc": "按 Ctrl + O 打开音乐/视频，Ctrl + F 在队列中搜索，F11 进入沉浸全屏，Alt + F 打开设置。",
+            "kbd": [
+              "Ctrl + O",
+              "Ctrl + F",
+              "F11",
+              "Alt + F"
+            ]
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "开启画中画（PiP）悬浮窗口",
+            "desc": "点击底栏的 PiP 图标，弹出始终置顶的迷你播放器，实时同步主题配色、专辑封面与同步歌词。"
+          }
+        ]
+      },
+      "zh-TW": {
+        "title": "快捷鍵與子母畫面（PiP）",
+        "subtitle": "高速鍵盤控制與螢幕角落懸浮迷你播放器",
+        "intro": "掌握電腦端全套快捷鍵與始終置頂的子母畫面（Picture-in-Picture）視窗，工作聽歌兩不誤。",
+        "steps": [
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "播放與音量快捷鍵",
+            "desc": "按 Space 播放/暫停，← / → 快退/快進 5 秒，Ctrl + ← / → 切換上一首/下一首，↑ / ↓ 調整音量，M 快速靜音/取消靜音。",
+            "kbd": [
+              "Space",
+              "← / →",
+              "Ctrl + ← / →",
+              "↑ / ↓",
+              "M"
+            ]
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "快速開啟檔案、搜尋與全螢幕",
+            "desc": "按 Ctrl + O 開啟音樂/影片，Ctrl + F 在佇列中搜尋，F11 進入沉浸全螢幕，Alt + F 開啟設定。",
+            "kbd": [
+              "Ctrl + O",
+              "Ctrl + F",
+              "F11",
+              "Alt + F"
+            ]
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "開啟子母畫面（PiP）懸浮視窗",
+            "desc": "點擊底列的 PiP 圖示，彈出始終置頂的迷你播放器，即時同步主題配色、專輯封面與同步歌詞。"
+          }
+        ]
+      },
       "tryAction": {
         "id": "open_pip_pc",
         "icon": "picture_in_picture_alt",
         "label_vi": "Mở cửa sổ PiP ngay",
-        "label_en": "Open PiP window"
+        "label_en": "Open PiP window",
+        "label_zh_cn": "立即打开 PiP 窗口",
+        "label_zh_tw": "立即開啟 PiP 視窗"
       }
     },
     {
@@ -1720,6 +2008,62 @@
             ],
             "title": "Set as ringtone, notification or alarm",
             "desc": "Tap the 3-dot menu on any track → Set as sound → pick Phone ringtone, Notification sound or Alarm sound (requires Modify system settings permission)."
+          }
+        ]
+      },
+      "zh-CN": {
+        "title": "小组件与快速播放",
+        "subtitle": "3 款桌面小组件、Quick Play 与设为铃声",
+        "intro": "直接在主屏幕控制音乐，从其他应用快速预览音频文件，并将喜爱的歌曲设为系统音效。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "添加 3 款主屏幕小组件",
+            "desc": "长按 Android 主屏幕空白处 → 小组件 → 选择 Media Player，提供 3 种带封面与播放控制的 Material You 布局。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "从其他应用使用 Quick Play 快速播放",
+            "desc": "在文件管理器、聊天应用或浏览器中点击音频文件并选择用 Media Player 打开，会弹出轻量 Quick Play 面板试听，不会打断主播放队列。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "设为铃声、通知音或闹钟音",
+            "desc": "点击任意歌曲旁的三个点 → 设为音效 → 选择手机铃声、通知音效或闹钟音效（需授予修改系统设置权限一次）。"
+          }
+        ]
+      },
+      "zh-TW": {
+        "title": "小工具與快速播放",
+        "subtitle": "3 款桌面小工具、Quick Play 與設為鈴聲",
+        "intro": "直接在主畫面控制音樂，從其他應用程式快速預覽音訊檔案，並將喜愛的歌曲設為系統音效。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "新增 3 款主畫面小工具",
+            "desc": "長按 Android 主畫面空白處 → 小工具 → 選擇 Media Player，提供 3 種含封面與播放控制的 Material You 版面。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "從其他應用程式使用 Quick Play 快速播放",
+            "desc": "在檔案管理員、通訊軟體或瀏覽器中點擊音訊檔案並選擇以 Media Player 開啟，會彈出輕量 Quick Play 面板試聽，不會中斷主播放佇列。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "設為鈴聲、通知音或鬧鐘音",
+            "desc": "點擊任意歌曲旁的三個點 → 設為音效 → 選擇手機鈴聲、通知音效或鬧鐘音效（需授予修改系統設定權限一次）。"
           }
         ]
       }
@@ -1833,11 +2177,113 @@
           }
         ]
       },
+      "zh-CN": {
+        "title": "故障排除",
+        "subtitle": "常见错误解决方法与直接反馈",
+        "intro": "汇总 Media Player 最常见问题的快速解决方法。如仍未解决，请点击页面底部的“发送反馈”。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "熄屏后播放自动停止",
+            "desc": "前往手机 设置 → 应用 → Media Player → 电池，切换为“无限制”，避免系统关闭后台播放服务。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "找不到新歌曲或缺少文件夹",
+            "desc": "在歌曲标签页下拉重新扫描曲库，同时检查 设置 → 音乐管理 中的“排除文件夹”和“最短曲目时长”。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "无法覆盖安装新版 APK（签名冲突）",
+            "desc": "跨签名密钥升级时，请先前往 设置 → 通用 → 导出数据（.mepl），卸载旧版后再安装新版 APK 并导入备份（本地音乐不受影响）。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "浏览器中无法切换扬声器/耳机",
+            "desc": "切换音频输出设备需要 Chromium 内核浏览器（Chrome、Edge、Brave）。若新插入耳机未出现，请重新打开输出设备菜单。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "修改 MP3 元数据无法直接覆盖原文件",
+            "desc": "若浏览器没有直接写入权限，Media Player 会自动下载一份更新标签后的 MP3 副本，供您手动替换原文件。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "仍有问题？直接在应用内发送反馈",
+            "desc": "点击下方“发送反馈”打开反馈对话框，附带版本与环境信息（Android 端可按需附加诊断信息）。"
+          }
+        ]
+      },
+      "zh-TW": {
+        "title": "疑難排解",
+        "subtitle": "常見錯誤解決方法與直接意見回饋",
+        "intro": "彙整 Media Player 最常見問題的快速解決方法。如仍未解決，請點擊頁面底部的「傳送意見回饋」。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "關閉螢幕後播放自動停止",
+            "desc": "前往手機 設定 → 應用程式 → Media Player → 電池，切換為「無限制」，避免系統關閉背景播放服務。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "找不到新歌曲或缺少資料夾",
+            "desc": "在歌曲分頁下拉重新掃描曲庫，同時檢查 設定 → 音樂管理 中的「排除資料夾」和「最短曲目時長」。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "無法覆蓋安裝新版 APK（簽章衝突）",
+            "desc": "跨簽章金鑰升級時，請先前往 設定 → 一般 → 匯出資料（.mepl），解除安裝舊版後再安裝新版 APK 並匯入備份（本機音樂不受影響）。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "瀏覽器中無法切換喇叭/耳機",
+            "desc": "切換音訊輸出裝置需要 Chromium 核心瀏覽器（Chrome、Edge、Brave）。若新插入耳機未出現，請重新開啟輸出裝置選單。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "修改 MP3 中繼資料無法直接覆蓋原檔案",
+            "desc": "若瀏覽器沒有直接寫入權限，Media Player 會自動下載一份更新標籤後的 MP3 副本，供您手動取代原檔案。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "仍有問題？直接在應用程式內傳送回饋",
+            "desc": "點擊下方「傳送意見回饋」開啟對話框，隨附版本與環境資訊（Android 端可依需求附加診斷資訊）。"
+          }
+        ]
+      },
       "tryAction": {
         "id": "open_feedback_dialog",
         "icon": "feedback",
         "label_vi": "Gửi phản hồi",
-        "label_en": "Send feedback"
+        "label_en": "Send feedback",
+        "label_zh_cn": "发送反馈",
+        "label_zh_tw": "傳送意見回饋"
       }
     },
     {
@@ -1852,7 +2298,9 @@
         "id": "open_gemini_settings",
         "icon": "hub",
         "label_vi": "Mở Kết nối với Gemini & ChatGPT",
-        "label_en": "Open Gemini & ChatGPT connection"
+        "label_en": "Open Gemini & ChatGPT connection",
+        "label_zh_cn": "打开 Gemini & ChatGPT 连接",
+        "label_zh_tw": "開啟 Gemini & ChatGPT 連線"
       },
       "vi": {
         "title": "Kết nối với Gemini & ChatGPT",
@@ -1994,6 +2442,150 @@
             ],
             "title": "Tap Connect to save & finish",
             "desc": "Back on \"Save custom app\" showing Media Player Android and its 24 tools, tap \"Connect\" (Kết nối). Once the \"connected and ready to use\" banner appears, you're all set!",
+            "mockup": "gem_step_done"
+          }
+        ]
+      },
+      "zh-CN": {
+        "title": "连接 Gemini & ChatGPT",
+        "subtitle": "Custom Connector（MCP）分步配置详解",
+        "intro": "按照以下 8 个步骤，通过 Custom Connector（MCP）将 Media Player 连接到 Gemini（或 ChatGPT），每步均附示意图。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "开启连接并复制应用内的 3 项信息",
+            "desc": "前往 设置 → 连接 Gemini & ChatGPT，开启连接开关并复制全部 3 项：MCP URL（服务器链接）、客户端名称（Client ID）和 OAuth 客户端密钥。",
+            "mockup": "gem_step_copy"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "打开 Gemini 连接器页面并点击 +",
+            "desc": "在浏览器访问 https://gemini.google.com/customize/connectors，然后点击右上角的 + 图标添加新的 MCP 服务器。",
+            "link": "https://gemini.google.com/customize/connectors",
+            "mockup": "gem_step_plus"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "将 MCP URL 粘贴到服务器 URL 输入框",
+            "desc": "在“连接到 MCP 服务器”对话框中，将复制的 MCP URL 粘贴到“MCP 服务器 URL”输入框中。",
+            "mockup": "gem_step_url"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "点击显示更多，粘贴剩余 2 项并点击下一步",
+            "desc": "点击其他设置下的“显示更多”，将客户端 ID 粘贴到 Client ID、将 OAuth 密钥粘贴到 Client secret，然后点击“下一步”。",
+            "mockup": "gem_step_creds"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "滚动到底部，勾选风险确认并点击连接",
+            "desc": "在“连接此 MCP 服务器”界面滚动到底部，勾选“我理解并接受安全与隐私风险...”复选框，然后点击“连接”。",
+            "mockup": "gem_step_risk"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "滚动到底部并点击同意并继续",
+            "desc": "出现“将您的 Google 账号关联至...”画面时，滚动至页面底部并点击“同意并继续”。",
+            "mockup": "gem_step_google"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "跳转后点击关联并允许连接",
+            "desc": "浏览器会跳转至 Media Player Android 授权确认页。核对 Client ID 后点击“关联并允许连接”。",
+            "mockup": "gem_step_link"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "点击连接完成保存",
+            "desc": "返回显示 Media Player Android 及工具列表的“保存自定义应用”对话框，点击“连接”。看到“已连接并可立即使用”提示即大功告成！",
+            "mockup": "gem_step_done"
+          }
+        ]
+      },
+      "zh-TW": {
+        "title": "連線 Gemini & ChatGPT",
+        "subtitle": "Custom Connector（MCP）分步設定詳解",
+        "intro": "按照以下 8 個步驟，透過 Custom Connector（MCP）將 Media Player 連線至 Gemini（或 ChatGPT），每步均附示意圖。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "開啟連線並複製應用程式內的 3 項資訊",
+            "desc": "前往 設定 → 連線 Gemini & ChatGPT，開啟連線開關並複製全部 3 項：MCP URL（伺服器連結）、用戶端名稱（Client ID）和 OAuth 用戶端密鑰。",
+            "mockup": "gem_step_copy"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "開啟 Gemini 連接器頁面並點擊 +",
+            "desc": "在瀏覽器造訪 https://gemini.google.com/customize/connectors，然後點擊右上角的 + 圖示新增 MCP 伺服器。",
+            "link": "https://gemini.google.com/customize/connectors",
+            "mockup": "gem_step_plus"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "將 MCP URL 貼到伺服器 URL 輸入框",
+            "desc": "在「連線至 MCP 伺服器」對話框中，將複製的 MCP URL 貼到「MCP 伺服器 URL」輸入框中。",
+            "mockup": "gem_step_url"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "點擊顯示更多，貼上剩餘 2 項並點擊下一步",
+            "desc": "點擊其他設定下的「顯示更多」，將用戶端 ID 貼到 Client ID、將 OAuth 密鑰貼到 Client secret，然後點擊「下一步」。",
+            "mockup": "gem_step_creds"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "捲動至底部，勾選風險確認並點擊連線",
+            "desc": "在「連線此 MCP 伺服器」畫面捲動至底部，勾選「我瞭解並接受安全性與隱私權風險...」核取方塊，然後點擊「連線」。",
+            "mockup": "gem_step_risk"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "捲動至底部並點擊同意並繼續",
+            "desc": "出現「將您的 Google 帳戶連結至...」畫面時，捲動至頁面底部並點擊「同意並繼續」。",
+            "mockup": "gem_step_google"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "跳轉後點擊連結並允許連線",
+            "desc": "瀏覽器會跳轉至 Media Player Android 授權確認頁。核對 Client ID 後點擊「連結並允許連線」。",
+            "mockup": "gem_step_link"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "點擊連線完成儲存",
+            "desc": "返回顯示 Media Player Android 及工具清單的「儲存自訂應用程式」對話框，點擊「連線」。看到「已連線並可立即使用」提示即大功告成！",
             "mockup": "gem_step_done"
           }
         ]
