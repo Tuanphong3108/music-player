@@ -210,7 +210,9 @@
                     // Bản Android không hỗ trợ video -> bỏ chữ "video" ở các chỗ liên quan tới thêm nhạc
                     ['topbar.addmusic', 'topbar.addmusic_file', 'topbar.addmusic_folder', 'contextmenu.add_media', 'player.load_first_prompt', 'mobile.empty_desc'].forEach(k => {
                         if (typeof currentLangDict[k] === 'string') currentLangDict[k] = currentLangDict[k]
-                            .replace(/ \/ video/gi, '').replace(/ hoặc video/gi, '').replace(/ or videos?/gi, '').replace(/ and videos?/gi, '');
+                            .replace(/ \/ video/gi, '').replace(/ hoặc video/gi, '').replace(/ or videos?/gi, '').replace(/ and videos?/gi, '')
+                            .replace(/ \/ 视频/g, '').replace(/或视频/g, '').replace(/与视频/g, '')
+                            .replace(/ \/ 影片/g, '').replace(/或影片/g, '').replace(/與影片/g, '');
                     });
                 }
                 // Phòng khi file .lang cũ còn nằm trong cache/chưa được thay: bổ sung sẵn các chữ mới (tiếng Anh)
@@ -232,20 +234,32 @@
         const gettingStartedIframe = document.getElementById('getting-started-iframe');
 
         const savedLanguage = localStorage.getItem('settings_language');
+        const SUPPORTED_LANGS = ['vi', 'en', 'zh-CN', 'zh-TW'];
+        function isSupportedLang(l) { return SUPPORTED_LANGS.indexOf(l) >= 0; }
+        function normalizeLangCode(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return 'en';
+            if (/^vi/i.test(s)) return 'vi';
+            if (/^zh/i.test(s)) {
+                if (/(?:^|[-_])(tw|hk|mo|hant)(?:$|[-_])/i.test(s)) return 'zh-TW';
+                return 'zh-CN';
+            }
+            return 'en';
+        }
         function detectDefaultLanguage() {
             try {
                 if (window.IS_ANDROID_APP && window.AndroidBridge && typeof window.AndroidBridge.getSystemLanguage === 'function') {
                     const sysLang = String(window.AndroidBridge.getSystemLanguage() || '').trim();
-                    if (sysLang) return /^vi/i.test(sysLang) ? 'vi' : 'en';
+                    if (sysLang) return normalizeLangCode(sysLang);
                 }
             } catch (e) {}
             try {
                 const navLang = (Array.isArray(navigator.languages) && navigator.languages.length && navigator.languages[0]) || navigator.language || '';
-                if (navLang) return /^vi/i.test(String(navLang)) ? 'vi' : 'en';
+                if (navLang) return normalizeLangCode(navLang);
             } catch (e) {}
             return 'en';
         }
-        const initialLanguage = (savedLanguage === 'vi' || savedLanguage === 'en') ? savedLanguage : detectDefaultLanguage();
+        const initialLanguage = isSupportedLang(savedLanguage) ? savedLanguage : detectDefaultLanguage();
 
         // --- Màn hình bắt đầu (Getting Started) ---
         // Hiện lại khi F5 nếu chưa hoàn tất: cờ "pending" được đặt ngay khi hiện lần đầu.
@@ -334,7 +348,7 @@
         }
         function applyGsSettings(cfg) {
             if (!cfg || typeof cfg !== 'object') return;
-            if (cfg.lang === 'vi' || cfg.lang === 'en') {
+            if (isSupportedLang(cfg.lang)) {
                 settingLanguage.value = cfg.lang;
                 loadLanguage(cfg.lang);
             }
@@ -419,7 +433,7 @@
                     if (typeof window.__hideLoadingImmediate === 'function') window.__hideLoadingImmediate();
                     sendGsInit();
                 }
-                else if (d.type === 'gs-lang' && (d.lang === 'vi' || d.lang === 'en')) loadLanguage(d.lang);
+                else if (d.type === 'gs-lang' && isSupportedLang(d.lang)) loadLanguage(d.lang);
                 else if (d.type === 'gs-perm-gate-done') {
                     closeGettingStarted(() => {
                         if (window.AndroidBridge && typeof window.AndroidBridge.scanAllDeviceAudio === 'function') {
@@ -457,7 +471,7 @@
                 }
                 return;
             }
-            if (d === 'en' || d === 'vi') {
+            if (isSupportedLang(d)) {
                 loadLanguage(d);
             } else if (d === 'tutorial done' && fromGs) {
                 gsStore.set('getting_started_done', 'true');
@@ -667,7 +681,7 @@
             update: (patch) => {
                 if (!patch || typeof patch !== 'object') return window.__mcpSettingsApi.get();
                 const isMobile = !!(window.IS_ANDROID_APP || document.documentElement.classList.contains('m-ui'));
-                if (patch.language === 'vi' || patch.language === 'en') {
+                if (isSupportedLang(patch.language)) {
                     settingLanguage.value = patch.language;
                     loadLanguage(patch.language);
                 }
@@ -1899,16 +1913,28 @@
             let outFlowSeq = 0;
             function runOutputDeviceFlow() {
                 const AB = window.AndroidBridge;
-                const isEn = /^en/i.test(localStorage.getItem('settings_language') || '');
-                const title = (document.getElementById('output-device-btn') || {}).title || (isEn ? 'Choose audio output device' : 'Chọn thiết bị phát âm thanh');
+                const curL = localStorage.getItem('settings_language') || 'vi';
+                const isEn = /^en/i.test(curL), isZhCN = curL === 'zh-CN', isZhTW = curL === 'zh-TW';
+                const pick = (vi, en, cn, tw) => isZhTW ? tw : isZhCN ? cn : isEn ? en : vi;
+                const title = (document.getElementById('output-device-btn') || {}).title || pick('Chọn thiết bị phát âm thanh', 'Choose audio output device', '选择音频输出设备', '選擇音訊輸出裝置');
                 const seq = ++outFlowSeq;
                 const S = {
-                    permMsg: isEn ? 'To list Bluetooth devices (such as your earbuds), Media Player needs the "Nearby devices" permission.' : 'Để liệt kê thiết bị Bluetooth (như tai nghe của bạn), Media Player cần quyền "Thiết bị ở gần".',
-                    permBtn: isEn ? 'Open permission settings' : 'Mở trang cấp quyền',
-                    speaker: isEn ? 'Speaker' : 'Loa ngoài', wired: isEn ? 'Wired headphones' : 'Tai nghe có dây', usb: 'USB', hdmi: 'HDMI', hearing: isEn ? 'Hearing aid' : 'Máy trợ thính',
-                    bt: 'Bluetooth', active: isEn ? 'Currently playing' : 'Đang phát ở đây', switchTo: isEn ? 'Tap to switch in system output picker' : 'Chạm để chuyển trong bảng chọn đầu ra của hệ thống',
-                    auto: isEn ? 'System default (automatic)' : 'Mặc định hệ thống (tự động)',
-                    none: isEn ? 'No output devices found' : 'Không tìm thấy thiết bị đầu ra nào'
+                    permMsg: pick(
+                        'Để liệt kê thiết bị Bluetooth (như tai nghe của bạn), Media Player cần quyền "Thiết bị ở gần".',
+                        'To list Bluetooth devices (such as your earbuds), Media Player needs the "Nearby devices" permission.',
+                        '要列出蓝牙设备（例如耳机），Media Player 需要“附近设备”权限。',
+                        '要列出藍牙裝置（例如耳機），Media Player 需要「附近裝置」權限。'
+                    ),
+                    permBtn: pick('Mở trang cấp quyền', 'Open permission settings', '打开权限设置', '開啟權限設定'),
+                    speaker: pick('Loa ngoài', 'Speaker', '扬声器', '揚聲器'),
+                    wired: pick('Tai nghe có dây', 'Wired headphones', '有线耳机', '有線耳機'),
+                    usb: 'USB', hdmi: 'HDMI',
+                    hearing: pick('Máy trợ thính', 'Hearing aid', '助听器', '助聽器'),
+                    bt: 'Bluetooth',
+                    active: pick('Đang phát ở đây', 'Currently playing', '正在此处播放', '正在此處播放'),
+                    switchTo: pick('Chạm để chuyển trong bảng chọn đầu ra của hệ thống', 'Tap to switch in system output picker', '点击在系统输出选择器中切换', '點擊在系統輸出選擇器中切換'),
+                    auto: pick('Mặc định hệ thống (tự động)', 'System default (automatic)', '系统默认（自动）', '系統預設（自動）'),
+                    none: pick('Không tìm thấy thiết bị đầu ra nào', 'No output devices found', '未找到输出设备', '找不到輸出裝置')
                 };
                 openSheetLoading(title);
                 const showList = () => {
