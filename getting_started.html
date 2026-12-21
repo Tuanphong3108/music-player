@@ -788,7 +788,9 @@
         <div class="lang-label" data-i="s1_pick">Chọn ngôn ngữ</div>
         <div class="lang-grid">
           <button class="lang-card" data-lang="vi"><span class="ms tick">check_circle</span>Tiếng Việt<small>Vietnamese</small></button>
-          <button class="lang-card" data-lang="en"><span class="ms tick">check_circle</span>English<small>Tiếng Anh</small></button>
+          <button class="lang-card" data-lang="en"><span class="ms tick">check_circle</span>English<small>English</small></button>
+          <button class="lang-card" data-lang="zh-CN"><span class="ms tick">check_circle</span>简体中文<small>Simplified Chinese</small></button>
+          <button class="lang-card" data-lang="zh-TW"><span class="ms tick">check_circle</span>繁體中文<small>Traditional Chinese</small></button>
         </div>
       </div>
     </div></section>
@@ -920,6 +922,8 @@
         <div class="lang-grid" style="margin-bottom:10px;">
           <button class="lang-card" data-lang="vi" style="padding:12px;"><span class="ms tick" style="font-size:18px;height:18px;">check_circle</span>Tiếng Việt</button>
           <button class="lang-card" data-lang="en" style="padding:12px;"><span class="ms tick" style="font-size:18px;height:18px;">check_circle</span>English</button>
+          <button class="lang-card" data-lang="zh-CN" style="padding:12px;"><span class="ms tick" style="font-size:18px;height:18px;">check_circle</span>简体中文</button>
+          <button class="lang-card" data-lang="zh-TW" style="padding:12px;"><span class="ms tick" style="font-size:18px;height:18px;">check_circle</span>繁體中文</button>
         </div>
         <p class="lead" style="text-align:center;" data-i="and_w_body">Hãy thiết lập nhanh để quét toàn bộ nhạc trên máy và nghe mượt mà hơn.</p>
       </div>
@@ -1441,25 +1445,246 @@
       guide_dlg_desc:'Take a quick step-by-step tour of Media Player features. You can also open it anytime in Settings → How to use.',
       guide_dlg_open:'Open',
       guide_dlg_skip:'Skip'
+    },
+    'zh-CN': {
+      hdr_sub:'新手引导', skip:'跳过', back:'返回', next:'下一步', finish:'开始听歌',
+      step:'第 {n} / {t} 步',
+      names:['欢迎','添加音乐 / 视频','功能','快捷键','快速设置'],
+      s1_title:'欢迎使用 Media Player',
+      s1_desc:'直接在本地运行的音乐与视频播放器：同步歌词、ID3 标签编辑、Material 3 设计以及完整的离线支持。',
+      s1_pick:'选择语言',
+      s2_chip:'开始', s2_title:'向播放器添加音乐或视频', s2_desc:'音乐和视频直接从设备读取，不会上传到任何服务器。',
+      s2_c1t:'添加音乐 / 视频按钮', s2_c1d:'点击顶部加号按钮选择文件或整个音乐/视频文件夹（mp4、webm、mkv、mov...）。',
+      s2_c2t:'拖放', s2_c2d:'直接将音乐或视频文件（及 .lrc 歌词文件）拖入应用窗口。',
+      s2_c3t:'播放列表', s2_c3d:'搜索列表中的歌曲，开启随机播放和循环播放持续聆听。',
+      s2_note:'安装应用（顶部安装按钮）即可直接从电脑打开文件并离线使用。',
+      s3_chip:'功能', s3_title:'自带实用功能',
+      s3_c1t:'同步歌词', s3_c1d:'自动识别同名 .lrc 文件或内嵌歌词。点击任意一行即可跳转。',
+      s3_c2t:'编辑标签与封面', s3_c2d:'在应用内直接编辑 ID3 标签、封面并在 lrclib 搜索歌词。',
+      s3_c3t:'画中画 (PiP)', s3_c3d:'工作时将迷你播放器（含进度条和视频画面）置顶显示。',
+      s3_c4t:'全屏模式', s3_c4d:'在沉浸模式下查看封面、歌词和波形（或视频）。快捷键：<kbd>F11</kbd>。',
+      s3_c5t:'睡眠定时器', s3_c5d:'在设定时间或播放指定曲目数后自动暂停。',
+      s3_c7t:'视频播放', s3_c7d:'支持 mp4、webm、mkv、mov 等格式，可在主界面、全屏及 PiP 中显示。',
+      s3_c8t:'音频混音器', s3_c8d:'在设置中调节 5 段均衡器、前置放大、声道平衡与单声道。',
+      s3_c10t:'Android 应用', s3_c10d:'Android 版随网页自动更新，支持离线、自动扫描本地音乐、与其他应用分享及锁屏后台控制。',
+      s3_c9t:'视频字幕', s3_c9d:'观看视频时点击编辑按钮添加歌词/字幕（.lrc），保存在应用内。',
+      s3_c6t:'音频输出', s3_c6d:'从顶部栏直接选择扬声器或耳机。',
+      s4_chip:'快捷键', s4_title:'无需鼠标即可控制',
+      k_play:'播放 / 暂停', k_mute:'静音 / 取消静音', k_seek:'快退 / 快进 5 秒', k_vol:'增加 / 降低音量', k_track:'上一首 / 下一首', k_open:'添加音乐 / 视频（在鼠标处打开）', k_settings:'打开设置', k_find:'搜索列表（排序模式下高亮显示）', k_full:'全屏',
+      s5_chip:'快速设置', s5_title:'选择您的风格',
+      s5_desc:'在此实时预览。点击开始后将应用到 Media Player，之后也可在设置中随时更改。',
+      t_title:'浅色 / 深色模式', t_desc:'选择界面背景色调', t_system:'跟随系统', t_light:'浅色', t_dark:'深色',
+      a_title:'主题色 (Accent Color)', a_desc:'整个应用的强调色',
+      z_title:'界面与字体大小', z_desc:'50% 至 200%（100% 为默认）',
+      acc:{system:'跟随系统',purple:'紫色',lime:'青柠',cyan:'青色',white:'白色',green:'绿色',blue:'蓝色',yellow:'黄色',orange:'橙色',red:'红色',pink:'粉色'},
+      and_w_prefix:'欢迎使用',
+      and_w_body:'快速完成设置，扫描设备上的全部音乐并流畅播放。',
+      and_lets_go:'开始吧！',
+      and_step_fmt:'第 {n} / {t} 步',
+      and_granted:'已授予权限',
+      and_skip_now:'暂时跳过',
+      and_done_btn:'完成',
+      and_recommended:'推荐',
+      and_feat_t:'了解 Media Player',
+      and_feat_d:'在授予权限和扫描音乐前，快速了解核心亮点功能。',
+      and_f1_t:'整洁音乐库与全盘扫描',
+      and_f1_d:'按歌曲、播放列表、歌手、专辑、文件夹和喜欢轻松管理音乐。',
+      and_f2_t:'流畅后台播放与 5 段 EQ',
+      and_f2_d:'熄屏稳定播放，配有 5 段均衡器、睡眠定时器和桌面小部件。',
+      and_f3_t:'同步歌词与 AI 工具',
+      and_f3_d:'自动识别内嵌或 .lrc 歌词，点击跳转，支持双语翻译和 Gemini AI 创建歌单。',
+      and_f4_t:'ID3 标签编辑与快速播放',
+      and_f4_d:'直接修改文件信息和封面，设为铃声，并快速预览其他应用的音频。',
+      and_f5_t:'Material 3 Expressive 与离线',
+      and_f5_d:'随封面或系统壁纸动态取色，完全在本地离线运行。',
+      and_media_t:'音乐、图片与文件权限',
+      and_media_d:'Media Player 需要以下 3 项权限来扫描音乐库、自由选择封面并直接写入 ID3 标签。需全部授予后方可继续。',
+      and_media_btn:'授予缺失的权限',
+      and_perm_audio_t:'音乐与音频访问权限',
+      and_perm_audio_d:'读取并扫描设备上的所有音频文件。',
+      and_perm_images_t:'所有照片与图片权限',
+      and_perm_images_d:'请选择“全部允许”以便自由更换歌曲和播放列表封面。',
+      and_perm_allfiles_t:'所有文件访问权限',
+      and_perm_allfiles_d:'允许元数据编辑器直接覆盖写入 ID3 标签和封面。',
+      and_perm_open_settings:'打开应用权限设置',
+      and_perm_gate_label:'请先授予权限以继续',
+      and_notif_t:'通知权限',
+      and_notif_d:'开启通知以便在锁屏和通知栏直接控制音乐播放。',
+      and_notif_btn:'开启通知',
+      and_imp_t:'恢复备份数据',
+      and_imp_d:'如果您之前导出过备份文件（.mepl 或旧版 .json），可在此选择以恢复设置、播放列表、喜欢歌曲和排除文件夹。',
+      and_imp_btn:'选择备份文件 (.mepl)',
+      and_imp_done:'已导入数据（{n} 项）',
+      and_imp_err:'备份文件无效或无法读取。',
+      and_dir_t:'排除文件夹',
+      and_dir_d:'默认扫描所有包含音乐的文件夹。您可选择忽略不想显示的文件夹（如录音、铃声等）。',
+      and_dir_btn:'选择要忽略的文件夹',
+      and_dir_modal_sub:'默认允许所有文件夹。点击文件夹即可将其排除在扫描之外。',
+      and_dir_empty:'未在设备上找到包含音乐的文件夹。',
+      and_dir_tracks:'{n} 首歌曲',
+      seas_ev_t:'根据节日切换主题',
+      seas_ev_d:'在春节、越南节日及国际节日切换配色并装饰页面。',
+      seas_se_t:'根据季节切换主题',
+      seas_se_d:'按春、夏、秋、冬装饰页面（不改变应用颜色）。',
+      seas_sp_t:'季节启动画面',
+      seas_sp_d:'各季节专属启动动画（桃花、落叶、飘雪、阳光等）。',
+      acc_group_t:'无障碍辅助',
+      acc_group_d:'让应用更清晰易用，之后可在设置中更改。',
+      acc_motion_t:'减少动态效果', acc_motion_d:'减少动画与弹性效果。',
+      acc_contrast_t:'提高对比度', acc_contrast_d:'文字和边框更清晰。',
+      acc_cues_t:'增强视觉提示', acc_cues_d:'加粗焦点框与链接下划线。',
+      acc_targets_t:'更大的触控区域', acc_targets_d:'放大较小按钮便于点击。',
+      and_a11y_t:'无障碍辅助',
+      and_a11y_d:'快速开启更易看易点的选项，之后可在 设置 → 无障碍辅助 中调整。',
+      and_theme_t:'应用主题',
+      and_theme_d:'在探索音乐库前选择您喜欢的背景色调。',
+      and_theme_dark_d:'Material 3 默认深色模式，护眼且省电。',
+      and_theme_light_d:'清爽明亮的 Material 3 浅色模式。',
+      and_theme_sys_d:'自动跟随手机的深浅色外观设置。',
+      and_bat_t:'电池优化',
+      and_bat_d:'部分 Android 手机会自动关闭后台应用。请关闭 Media Player 的电池优化以防播放意外中断。',
+      and_bat_btn:'关闭电池优化',
+      and_done_t:'一切准备就绪！',
+      and_done_d:'点击下方按钮扫描设备上的全部音乐并开始欣赏。',
+      guide_dlg_title:'要打开使用指南吗？',
+      guide_dlg_desc:'分步快速了解 Media Player 的特色功能。您也可以随时在 设置 → 使用指南 中打开。',
+      guide_dlg_open:'打开',
+      guide_dlg_skip:'跳过'
+    },
+    'zh-TW': {
+      hdr_sub:'新手引導', skip:'略過', back:'返回', next:'下一步', finish:'開始聽歌',
+      step:'第 {n} / {t} 步',
+      names:['歡迎','新增音樂 / 影片','功能','快速鍵','快速設定'],
+      s1_title:'歡迎使用 Media Player',
+      s1_desc:'直接在本機執行的音樂與影片播放器：同步歌詞、ID3 標籤編輯、Material 3 設計以及完整的離線支援。',
+      s1_pick:'選擇語言',
+      s2_chip:'開始', s2_title:'向播放器新增音樂或影片', s2_desc:'音樂和影片直接從裝置讀取，不會上傳到任何伺服器。',
+      s2_c1t:'新增音樂 / 影片按鈕', s2_c1d:'點擊頂部加號按鈕選擇檔案或整個音樂/影片資料夾（mp4、webm、mkv、mov...）。',
+      s2_c2t:'拖放', s2_c2d:'直接將音樂或影片檔案（及 .lrc 歌詞檔案）拖入應用程式視窗。',
+      s2_c3t:'播放清單', s2_c3d:'搜尋清單中的歌曲，開啟隨機播放和重複播放持續聆聽。',
+      s2_note:'安裝應用程式（頂部安裝按鈕）即可直接從電腦開啟檔案並離線使用。',
+      s3_chip:'功能', s3_title:'內建實用功能',
+      s3_c1t:'同步歌詞', s3_c1d:'自動識別同名 .lrc 檔案或內嵌歌詞。點擊任意一行即可跳轉。',
+      s3_c2t:'編輯標籤與封面', s3_c2d:'在應用程式內直接編輯 ID3 標籤、封面並在 lrclib 搜尋歌詞。',
+      s3_c3t:'子母畫面 (PiP)', s3_c3d:'工作時將迷你播放器（含進度條和影片畫面）置頂顯示。',
+      s3_c4t:'全螢幕模式', s3_c4d:'在沉浸模式下檢視封面、歌詞和波形（或影片）。快速鍵：<kbd>F11</kbd>。',
+      s3_c5t:'睡眠定時器', s3_c5d:'在設定時間或播放指定曲目數後自動暫停。',
+      s3_c7t:'影片播放', s3_c7d:'支援 mp4、webm、mkv、mov 等格式，可在主介面、全螢幕及 PiP 中顯示。',
+      s3_c8t:'音訊混音器', s3_c8d:'在設定中調整 5 段等化器、前置放大、聲道平衡與單聲道。',
+      s3_c10t:'Android 應用程式', s3_c10d:'Android 版隨網頁自動更新，支援離線、自動掃描本機音樂、與其他應用程式分享及鎖定畫面背景控制。',
+      s3_c9t:'影片字幕', s3_c9d:'觀看影片時點擊編輯按鈕新增歌詞/字幕（.lrc），儲存在應用程式內。',
+      s3_c6t:'音訊輸出', s3_c6d:'從頂部列直接選擇喇叭或耳機。',
+      s4_chip:'快速鍵', s4_title:'無需滑鼠即可控制',
+      k_play:'播放 / 暫停', k_mute:'靜音 / 取消靜音', k_seek:'倒退 / 快進 5 秒', k_vol:'增加 / 降低音量', k_track:'上一首 / 下一首', k_open:'新增音樂 / 影片（在滑鼠處開啟）', k_settings:'開啟設定', k_find:'搜尋清單（排序模式下醒目提示）', k_full:'全螢幕',
+      s5_chip:'快速設定', s5_title:'選擇您的風格',
+      s5_desc:'在此即時預覽。點擊開始後將套用到 Media Player，之後也可在設定中隨時變更。',
+      t_title:'淺色 / 深色模式', t_desc:'選擇介面背景色調', t_system:'跟隨系統', t_light:'淺色', t_dark:'深色',
+      a_title:'主題色 (Accent Color)', a_desc:'整個應用程式的強調色',
+      z_title:'介面與字體大小', z_desc:'50% 至 200%（100% 為預設）',
+      acc:{system:'跟隨系統',purple:'紫色',lime:'萊姆',cyan:'青色',white:'白色',green:'綠色',blue:'藍色',yellow:'黃色',orange:'橘色',red:'紅色',pink:'粉紅色'},
+      and_w_prefix:'歡迎使用',
+      and_w_body:'快速完成設定，掃描裝置上的全部音樂並流暢播放。',
+      and_lets_go:'開始吧！',
+      and_step_fmt:'第 {n} / {t} 步',
+      and_granted:'已授予權限',
+      and_skip_now:'暫時略過',
+      and_done_btn:'完成',
+      and_recommended:'推薦',
+      and_feat_t:'瞭解 Media Player',
+      and_feat_d:'在授予權限和掃描音樂前，快速瞭解核心亮點功能。',
+      and_f1_t:'整潔音樂庫與全機掃描',
+      and_f1_d:'依歌曲、播放清單、歌手、專輯、資料夾和喜歡輕鬆管理音樂。',
+      and_f2_t:'流暢背景播放與 5 段 EQ',
+      and_f2_d:'關閉螢幕穩定播放，配有 5 段等化器、睡眠定時器和桌面小工具。',
+      and_f3_t:'同步歌詞與 AI 工具',
+      and_f3_d:'自動識別內嵌或 .lrc 歌詞，點擊跳轉，支援雙語翻譯和 Gemini AI 建立歌單。',
+      and_f4_t:'ID3 標籤編輯與快速播放',
+      and_f4_d:'直接修改檔案資訊和封面，設為鈴聲，並快速預覽其他應用程式的音訊。',
+      and_f5_t:'Material 3 Expressive 與離線',
+      and_f5_d:'隨封面或系統桌布動態取色，完全在本機離線執行。',
+      and_media_t:'音樂、圖片與檔案權限',
+      and_media_d:'Media Player 需要以下 3 項權限來掃描音樂庫、自由選擇封面並直接寫入 ID3 標籤。需全部授予後方可繼續。',
+      and_media_btn:'授予缺少的權限',
+      and_perm_audio_t:'音樂與音訊存取權限',
+      and_perm_audio_d:'讀取並掃描裝置上的所有音訊檔案。',
+      and_perm_images_t:'所有相片與圖片權限',
+      and_perm_images_d:'請選擇「全部允許」以便自由更換歌曲和播放清單封面。',
+      and_perm_allfiles_t:'所有檔案存取權限',
+      and_perm_allfiles_d:'允許中繼資料編輯器直接覆蓋寫入 ID3 標籤和封面。',
+      and_perm_open_settings:'開啟應用程式權限設定',
+      and_perm_gate_label:'請先授予權限以繼續',
+      and_notif_t:'通知權限',
+      and_notif_d:'開啟通知以便在鎖定畫面和通知列直接控制音樂播放。',
+      and_notif_btn:'開啟通知',
+      and_imp_t:'還原備份資料',
+      and_imp_d:'如果您之前匯出過備份檔案（.mepl 或舊版 .json），可在此選擇以還原設定、播放清單、喜歡歌曲和排除資料夾。',
+      and_imp_btn:'選擇備份檔案 (.mepl)',
+      and_imp_done:'已匯入資料（{n} 項）',
+      and_imp_err:'備份檔案無效或無法讀取。',
+      and_dir_t:'排除資料夾',
+      and_dir_d:'預設掃描所有包含音樂的資料夾。您可選擇忽略不想顯示的資料夾（如錄音、鈴聲等）。',
+      and_dir_btn:'選擇要忽略的資料夾',
+      and_dir_modal_sub:'預設允許所有資料夾。點擊資料夾即可將其排除在掃描之外。',
+      and_dir_empty:'未在裝置上找到包含音樂的資料夾。',
+      and_dir_tracks:'{n} 首歌曲',
+      seas_ev_t:'根據節日切換主題',
+      seas_ev_d:'在農曆春節、越南節日及國際節日切換配色並裝飾頁面。',
+      seas_se_t:'根據季節切換主題',
+      seas_se_d:'依春、夏、秋、冬裝飾頁面（不改變應用程式顏色）。',
+      seas_sp_t:'季節啟動畫面',
+      seas_sp_d:'各季節專屬啟動動畫（桃花、落葉、飄雪、陽光等）。',
+      acc_group_t:'無障礙輔助',
+      acc_group_d:'讓應用程式更清晰易用，之後可在設定中變更。',
+      acc_motion_t:'減少動態效果', acc_motion_d:'減少動畫與彈性效果。',
+      acc_contrast_t:'提高對比度', acc_contrast_d:'文字和邊框更清晰。',
+      acc_cues_t:'增強視覺提示', acc_cues_d:'加粗焦點框與連結底線。',
+      acc_targets_t:'更大的觸控區域', acc_targets_d:'放大較小按鈕便於點擊。',
+      and_a11y_t:'無障礙輔助',
+      and_a11y_d:'快速開啟更易看易點的選項，之後可在 設定 → 無障礙輔助 中調整。',
+      and_theme_t:'應用程式主題',
+      and_theme_d:'在探索音樂庫前選擇您喜歡的背景色調。',
+      and_theme_dark_d:'Material 3 預設深色模式，護眼且省電。',
+      and_theme_light_d:'清爽明亮的 Material 3 淺色模式。',
+      and_theme_sys_d:'自動跟隨手機的深淺色外觀設定。',
+      and_bat_t:'電池最佳化',
+      and_bat_d:'部分 Android 手機會自動關閉背景應用程式。請關閉 Media Player 的電池最佳化以防播放意外中斷。',
+      and_bat_btn:'關閉電池最佳化',
+      and_done_t:'一切準備就緒！',
+      and_done_d:'點擊下方按鈕掃描裝置上的全部音樂並開始欣賞。',
+      guide_dlg_title:'要開啟使用指南嗎？',
+      guide_dlg_desc:'分步快速瞭解 Media Player 的特色功能。您也可以隨時在 設定 → 使用指南 中開啟。',
+      guide_dlg_open:'開啟',
+      guide_dlg_skip:'略過'
     }
   };
 
   var DRAFT_KEY = 'getting_started_draft';
+  var VALID_LANGS = ['vi', 'en', 'zh-CN', 'zh-TW'];
+  function normalizeLangCode(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return 'en';
+    if (/^vi/i.test(s)) return 'vi';
+    if (/^zh/i.test(s)) {
+      if (/(?:^|[-_])(tw|hk|mo|hant)(?:$|[-_])/i.test(s)) return 'zh-TW';
+      return 'zh-CN';
+    }
+    return 'en';
+  }
   function detectDefaultLang() {
     try {
       var saved = localStorage.getItem('settings_language');
-      if (saved === 'vi' || saved === 'en') return saved;
+      if (VALID_LANGS.indexOf(saved) >= 0) return saved;
     } catch (e) {}
     try {
       var ab = getAB();
       if (isAndroidApp && ab && typeof ab.getSystemLanguage === 'function') {
         var sl = String(ab.getSystemLanguage() || '').trim();
-        if (sl) return /^vi/i.test(sl) ? 'vi' : 'en';
+        if (sl) return normalizeLangCode(sl);
       }
     } catch (e) {}
     try {
       var nl = (Array.isArray(navigator.languages) && navigator.languages.length && navigator.languages[0]) || navigator.language || '';
-      if (nl) return /^vi/i.test(String(nl)) ? 'vi' : 'en';
+      if (nl) return normalizeLangCode(nl);
     } catch (e) {}
     return 'en';
   }
@@ -1903,7 +2128,7 @@
               }
             }
           }
-          if (lsMap.settings_language === 'vi' || lsMap.settings_language === 'en') st.lang = lsMap.settings_language;
+          if (VALID_LANGS.indexOf(lsMap.settings_language) >= 0) st.lang = lsMap.settings_language;
           if (lsMap.settings_theme === 'dark' || lsMap.settings_theme === 'light' || lsMap.settings_theme === 'system') st.theme = lsMap.settings_theme;
           if (lsMap.settings_accent) st.accent = lsMap.settings_accent;
           var sc = parseInt(lsMap.settings_ui_scale, 10);
