@@ -3,14 +3,14 @@
     'use strict';
     var W = 1080, H = 1350;
     var STYLES = [
-        { id: 'accent', vi: 'Màu nhấn', en: 'Accent' },
-        { id: 'dark', vi: 'Tối', en: 'Dark' },
-        { id: 'soft', vi: 'Dịu', en: 'Soft' }
+        { id: 'accent', vi: 'Màu nhấn', en: 'Accent', cn: '强调色', tw: '強調色' },
+        { id: 'dark', vi: 'Tối', en: 'Dark', cn: '深色', tw: '深色' },
+        { id: 'soft', vi: 'Dịu', en: 'Soft', cn: '柔和', tw: '柔和' }
     ];
     var data = null, style = 'accent', coverImg = null;
 
-    function isVi() { return (document.documentElement.lang || 'vi').toLowerCase().indexOf('vi') === 0; }
-    function T(vi, en) { return isVi() ? vi : en; }
+    function curLang() { return localStorage.getItem('settings_language') || document.documentElement.lang || 'vi'; }
+    function T(vi, en, cn, tw) { var l = curLang(); return l === 'zh-TW' ? tw : (l === 'zh-CN' || /^zh/i.test(l)) ? cn : /^en/i.test(l) ? en : vi; }
     function cssVar(n, fb) { var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || fb; }
     function appFont() { return cssVar('--app-font', 'sans-serif'); }
     function fmtDur(sec) {
@@ -48,7 +48,7 @@
         ctx.beginPath(); ctx.arc(W - 90, 150, 300, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(60, H - 120, 220, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = P.sub; ctx.font = '700 38px ' + F; ctx.fillText(T('THỐNG KÊ BÀI HÁT', 'TRACK STATS'), 80, 120);
+        ctx.fillStyle = P.sub; ctx.font = '700 38px ' + F; ctx.fillText(T('THỐNG KÊ BÀI HÁT', 'TRACK STATS', '歌曲统计', '歌曲統計'), 80, 120);
         var cs = 440, cx = (W - cs) / 2, cy = 170;
         ctx.save(); rr(ctx, cx, cy, cs, cs, 72); ctx.clip();
         if (coverImg) ctx.drawImage(coverImg, cx, cy, cs, cs);
@@ -59,7 +59,7 @@
         ctx.fillStyle = P.sub; ctx.fillText(fit(ctx, d.trackArtist || '', W - 160, 38, 600), W / 2, 746);
         ctx.textAlign = 'left';
         var bw = (W - 160 - 24) / 2;
-        var boxes = [[T('LƯỢT PHÁT', 'PLAYS'), String(d.totalPlays)], [T('THỜI GIAN NGHE', 'LISTENING TIME'), fmtDur(d.totalSec)]];
+        var boxes = [[T('LƯỢT PHÁT', 'PLAYS', '播放次数', '播放次數'), String(d.totalPlays)], [T('THỜI GIAN NGHE', 'LISTENING TIME', '收听时长', '收聽時長'), fmtDur(d.totalSec)]];
         boxes.forEach(function (it, i) {
             var x = 80 + i * (bw + 24);
             rr(ctx, x, 800, bw, 220, 56); ctx.fillStyle = P.chip; ctx.fill();
@@ -67,9 +67,9 @@
             ctx.fillStyle = P.fg; ctx.font = '800 84px ' + F; ctx.fillText(it[1], x + 40, 968);
         });
         var rows = [];
-        if (d.rank) rows.push([T('Xếp hạng', 'Rank'), '#' + d.rank + (d.ranked ? ' / ' + d.ranked : '')]);
-        if (d.firstTs) rows.push([T('Nghe lần đầu', 'First played'), d.firstTs]);
-        if (d.lastTs) rows.push([T('Nghe gần nhất', 'Last played'), d.lastTs]);
+        if (d.rank) rows.push([T('Xếp hạng', 'Rank', '排名', '排名'), '#' + d.rank + (d.ranked ? ' / ' + d.ranked : '')]);
+        if (d.firstTs) rows.push([T('Nghe lần đầu', 'First played', '首次播放', '首次播放'), d.firstTs]);
+        if (d.lastTs) rows.push([T('Nghe gần nhất', 'Last played', '最近播放', '最近播放'), d.lastTs]);
         rr(ctx, 80, 1050, W - 160, 200, 56); ctx.fillStyle = P.chip; ctx.fill();
         var cw = (W - 160) / Math.max(1, rows.length);
         rows.forEach(function (r, i) {
@@ -94,15 +94,15 @@
         ctx.beginPath(); ctx.arc(60, H - 120, 220, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 
         ctx.fillStyle = P.sub; ctx.font = '700 38px ' + F; ctx.textBaseline = 'alphabetic';
-        ctx.fillText(T('NGHE NHẠC', 'LISTENING') + ' · ' + d.periodLabel.toUpperCase(), 80, 120);
+        ctx.fillText(T('NGHE NHẠC', 'LISTENING', '听歌', '聽歌') + ' · ' + d.periodLabel.toUpperCase(), 80, 120);
         ctx.fillStyle = P.fg; ctx.font = '800 92px ' + F; ctx.fillText('Recap', 80, 220);
 
         // thời gian nghe
         rr(ctx, 80, 270, W - 160, 230, 56); ctx.fillStyle = P.chip; ctx.fill();
-        ctx.fillStyle = P.sub; ctx.font = '600 34px ' + F; ctx.fillText(T('Tổng thời gian nghe', 'Total listening time'), 124, 336);
+        ctx.fillStyle = P.sub; ctx.font = '600 34px ' + F; ctx.fillText(T('Tổng thời gian nghe', 'Total listening time', '总收听时长', '總收聽時長'), 124, 336);
         ctx.fillStyle = P.fg; ctx.font = '800 120px ' + F; ctx.fillText(fmtDur(d.totalSec), 124, 458);
         ctx.fillStyle = P.sub; ctx.font = '600 34px ' + F; ctx.textAlign = 'right';
-        ctx.fillText(d.totalPlays + ' ' + T('lượt phát', 'plays'), W - 124, 458); ctx.textAlign = 'left';
+        ctx.fillText(d.totalPlays + ' ' + T('lượt phát', 'plays', '次播放', '次播放'), W - 124, 458); ctx.textAlign = 'left';
 
         // top bài hát
         rr(ctx, 80, 530, W - 160, 380, 56); ctx.fillStyle = P.chip; ctx.fill();
@@ -112,15 +112,15 @@
         else { ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(cx, cy, cs, cs); ctx.fillStyle = P.fg; ctx.font = '400 150px "Material Symbols Rounded"'; ctx.textAlign = 'center'; ctx.fillText('music_note', cx + cs / 2, cy + cs / 2 + 40); ctx.textAlign = 'left'; }
         ctx.restore();
         var tx = cx + cs + 44, tw = W - 124 - tx;
-        ctx.fillStyle = P.sub; ctx.font = '700 32px ' + F; ctx.fillText(T('BÀI HÁT SỐ 1', 'TOP SONG'), tx, 650);
+        ctx.fillStyle = P.sub; ctx.font = '700 32px ' + F; ctx.fillText(T('BÀI HÁT SỐ 1', 'TOP SONG', '最常播放歌曲', '最常播放歌曲'), tx, 650);
         ctx.fillStyle = P.fg; ctx.fillText(fit(ctx, d.topSong ? d.topSong.name : '—', tw, 52, 800), tx, 724);
         ctx.fillStyle = P.sub; ctx.fillText(fit(ctx, d.topSong ? d.topSong.sub : '', tw, 36, 600), tx, 780);
         ctx.font = '700 32px ' + F; ctx.fillStyle = P.fg;
-        ctx.fillText(d.topSong ? d.topSong.plays + ' ' + T('lượt', 'plays') + ' · ' + fmtDur(d.topSong.sec) : '', tx, 850);
+        ctx.fillText(d.topSong ? d.topSong.plays + ' ' + T('lượt', 'plays', '次', '次') + ' · ' + fmtDur(d.topSong.sec) : '', tx, 850);
 
         // nghệ sĩ + thể loại
         var bw = (W - 160 - 24) / 2;
-        [[T('NGHỆ SĨ SỐ 1', 'TOP ARTIST'), d.topArtist], [T('THỂ LOẠI NHIỀU NHẤT', 'TOP GENRE'), d.topGenre]].forEach(function (it, i) {
+        [[T('NGHỆ SĨ SỐ 1', 'TOP ARTIST', '最常听歌手', '最常聽歌手'), d.topArtist], [T('THỂ LOẠI NHIỀU NHẤT', 'TOP GENRE', '最常听流派', '最常聽曲風'), d.topGenre]].forEach(function (it, i) {
             var x = 80 + i * (bw + 24);
             rr(ctx, x, 940, bw, 250, 56); ctx.fillStyle = P.chip; ctx.fill();
             ctx.fillStyle = P.sub; ctx.font = '700 28px ' + F; ctx.fillText(it[0], x + 40, 1004);
@@ -142,11 +142,11 @@
             var AB = window.AndroidBridge;
             if (AB && typeof AB.saveBackupBytes === 'function') {
                 var path = AB.saveBackupBytes(name, await blobToB64(blob));
-                if (path) { if (typeof showToast === 'function') showToast((isVi() ? 'Đã lưu vào ' : 'Saved to ') + path, 'download_done', 3500); return true; }
+                if (path) { if (typeof showToast === 'function') showToast(T('Đã lưu vào ', 'Saved to ', '已保存到 ', '已儲存至 ') + path, 'download_done', 3500); return true; }
             }
             var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
             document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-            if (typeof showToast === 'function') showToast(isVi() ? 'Đã lưu ảnh!' : 'Image saved!', 'download_done', 2200);
+            if (typeof showToast === 'function') showToast(T('Đã lưu ảnh!', 'Image saved!', '已保存图片！', '已儲存圖片！'), 'download_done', 2200);
             return true;
         },
         async share(blob, name, title) {
@@ -208,11 +208,11 @@
         setBackgroundBlocked(true);
         var o = document.createElement('div'); o.id = 'rc-overlay';
         o.innerHTML = '<div class="rc-sheet" role="dialog" aria-modal="true" aria-label="Recap" tabindex="-1">' +
-            '<div class="rc-head"><button type="button" class="rc-x" id="rc-close" aria-label="Close"><span class="material-symbols-rounded">close</span></button><h2>' + (payload.mode === 'track' ? T('Thống kê bài hát', 'Track stats') : T('Thẻ Recap', 'Recap card')) + '</h2></div>' +
+            '<div class="rc-head"><button type="button" class="rc-x" id="rc-close" aria-label="Close"><span class="material-symbols-rounded">close</span></button><h2>' + (payload.mode === 'track' ? T('Thống kê bài hát', 'Track stats', '歌曲统计', '歌曲統計') : T('Thẻ Recap', 'Recap card', '听歌回顾卡片', '聽歌回顧卡片')) + '</h2></div>' +
             '<div class="rc-stage"><canvas id="rc-canvas"></canvas></div>' +
-            '<div class="rc-styles">' + STYLES.map(function (s) { return '<button type="button" class="rc-chip" data-rc-style="' + s.id + '">' + T(s.vi, s.en) + '</button>'; }).join('') + '</div>' +
-            '<div class="rc-actions"><button type="button" class="rc-btn sec" id="rc-save"><span class="material-symbols-rounded">download</span>' + T('Tải PNG', 'Save PNG') + '</button>' +
-            '<button type="button" class="rc-btn pri" id="rc-share"><span class="material-symbols-rounded">share</span>' + T('Chia sẻ', 'Share') + '</button></div></div>';
+            '<div class="rc-styles">' + STYLES.map(function (s) { return '<button type="button" class="rc-chip" data-rc-style="' + s.id + '">' + T(s.vi, s.en, s.cn, s.tw) + '</button>'; }).join('') + '</div>' +
+            '<div class="rc-actions"><button type="button" class="rc-btn sec" id="rc-save"><span class="material-symbols-rounded">download</span>' + T('Tải PNG', 'Save PNG', '保存 PNG', '儲存 PNG') + '</button>' +
+            '<button type="button" class="rc-btn pri" id="rc-share"><span class="material-symbols-rounded">share</span>' + T('Chia sẻ', 'Share', '分享', '分享') + '</button></div></div>';
         document.body.appendChild(o);
         ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) {
             o.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
