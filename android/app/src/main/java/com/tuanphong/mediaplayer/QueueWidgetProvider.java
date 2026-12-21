@@ -17,6 +17,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.util.Locale;
 
 public class QueueWidgetProvider extends AppWidgetProvider {
     static final String PREFS = "media_queue_widget_state";
@@ -82,16 +83,25 @@ public class QueueWidgetProvider extends AppWidgetProvider {
         int theme = MediaWidgetProvider.widgetBg(context, queueSp.getInt("theme", mainSp.getInt("theme", 0xFF1E1B24)));
         String queueJson = queueSp.getString("queue_json", "");
 
-        String lang = context.getSharedPreferences("app", Context.MODE_PRIVATE).getString("lang", "vi");
-        boolean isEn = "en".equalsIgnoreCase(lang);
+        String rawLang = context.getSharedPreferences("app", Context.MODE_PRIVATE).getString("lang", "vi");
+        String lang = rawLang == null ? "vi" : rawLang.trim().toLowerCase(Locale.US);
+        boolean isTw = lang.startsWith("zh-tw") || lang.startsWith("zh-hk") || lang.startsWith("zh-mo") || lang.contains("hant");
+        boolean isCn = !isTw && lang.startsWith("zh");
+        boolean isEn = lang.startsWith("en");
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.queue_widget);
 
         views.setTextViewText(R.id.queue_widget_now_title, nowTitle.isEmpty() ? "Media Player" : nowTitle);
         views.setTextViewText(R.id.queue_widget_subtitle,
-                isEn ? "Up next in queue" : "Tiếp theo trong hàng đợi");
+                isTw ? "接下來播放"
+                        : isCn ? "接下来播放"
+                        : isEn ? "Up next in queue"
+                        : "Tiếp theo trong hàng đợi");
         views.setTextViewText(R.id.queue_widget_empty,
-                isEn ? "No upcoming tracks in queue" : "Chưa có bài hát nào trong hàng đợi");
+                isTw ? "佇列中尚無即將播放的歌曲"
+                        : isCn ? "队列中暂无即将播放的歌曲"
+                        : isEn ? "No upcoming tracks in queue"
+                        : "Chưa có bài hát nào trong hàng đợi");
 
         MediaWidgetProvider.Palette pal = MediaWidgetProvider.palette(context, theme);
         int primaryText = pal.primary, secondaryText = pal.secondary, accentText = pal.accent;
