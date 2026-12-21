@@ -131,11 +131,133 @@
           }
         ]
       },
+      "zh-CN": {
+        "title": "快速入门",
+        "subtitle": "打开音乐、播放控制、播放队列与基础操作",
+        "intro": "只需几步即可熟悉 Media Player 界面、添加媒体并掌控播放队列。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "自动扫描设备音乐",
+            "desc": "在入门界面授予存储权限后，Media Player 会自动扫描手机和 SD 卡中的音频文件。您可随时在歌曲列表下拉刷新曲库。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "打开文件、文件夹或直接拖放",
+            "desc": "点击顶栏的 +（添加音乐 / 视频）按钮或按 Ctrl + O，选择单个文件或整个音频、视频（.mp4、.mkv）及 .lrc 歌词文件夹。也可直接拖放到窗口中，或安装 PWA 直接从电脑打开文件。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "迷你播放器与全屏播放器",
+            "desc": "轻点底部的迷你播放器即可展开完整播放器。拖动波浪进度条精准跳转，轻点顶部队列图标管理即将播放的歌曲。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "键盘快捷键与画中画（PiP）",
+            "desc": "Space：播放/暂停 • ← / →：快退/快进 5 秒 • Ctrl + ← / →：上一首/下一首 • ↑ / ↓：音量 • M：静音 • F11：沉浸全屏 • Ctrl + F：搜索 • Alt + F：设置。点击 PiP 按钮开启悬浮迷你播放器。",
+            "kbd": [
+              "Space",
+              "← / →",
+              "Ctrl + ← / →",
+              "↑ / ↓",
+              "M",
+              "F11",
+              "Ctrl + O",
+              "Ctrl + F",
+              "Alt + F"
+            ]
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "管理播放队列与睡眠定时",
+            "desc": "拖动排序手柄调整即将播放的顺序，开启随机播放或循环模式（单曲 / 全部），或设置睡眠定时在睡前自动暂停。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "播放速度、全屏与睡眠定时",
+            "desc": "点击 1x 按钮可在 0.25x 到 2x 之间调节倍速，点击顶栏时钟图标设置睡眠定时（按分钟或按曲数），按 F11 进入全屏（5 秒无操作自动隐藏控制栏）。"
+          }
+        ]
+      },
+      "zh-TW": {
+        "title": "快速入門",
+        "subtitle": "開啟音樂、播放控制、播放佇列與基本操作",
+        "intro": "只需幾步即可熟悉 Media Player 介面、新增媒體並掌控播放佇列。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "自動掃描裝置音樂",
+            "desc": "在入門畫面授予儲存權限後，Media Player 會自動掃描手機和 SD 卡中的音訊檔案。您可隨時在歌曲清單下拉重新整理曲庫。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "開啟檔案、資料夾或直接拖放",
+            "desc": "點擊頂列的 +（新增音樂 / 影片）按鈕或按 Ctrl + O，選擇單個檔案或整個音訊、影片（.mp4、.mkv）及 .lrc 歌詞資料夾。也可直接拖放到視窗中，或安裝 PWA 直接從電腦開啟檔案。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "迷你播放器與全螢幕播放器",
+            "desc": "輕點底部的迷你播放器即可展開完整播放器。拖動波浪進度條精準跳轉，輕點頂部佇列圖示管理即將播放的歌曲。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "鍵盤快捷鍵與子母畫面（PiP）",
+            "desc": "Space：播放/暫停 • ← / →：快退/快進 5 秒 • Ctrl + ← / →：上一首/下一首 • ↑ / ↓：音量 • M：靜音 • F11：沉浸全螢幕 • Ctrl + F：搜尋 • Alt + F：設定。點擊 PiP 按鈕開啟懸浮迷你播放器。",
+            "kbd": [
+              "Space",
+              "← / →",
+              "Ctrl + ← / →",
+              "↑ / ↓",
+              "M",
+              "F11",
+              "Ctrl + O",
+              "Ctrl + F",
+              "Alt + F"
+            ]
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "管理播放佇列與睡眠定時",
+            "desc": "拖動排序手把調整即將播放的順序，開啟隨機播放或循環模式（單曲 / 全部），或設定睡眠定時在睡前自動暫停。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "播放速度、全螢幕與睡眠定時",
+            "desc": "點擊 1x 按鈕可在 0.25x 到 2x 之間調整倍速，點擊頂列時鐘圖示設定睡眠定時（依分鐘或依曲數），按 F11 進入全螢幕（5 秒無操作自動隱藏控制列）。"
+          }
+        ]
+      },
       "tryAction": {
         "id": "rerun_gs",
         "icon": "play_circle",
         "label_vi": "Mở lại Hướng dẫn bắt đầu",
-        "label_en": "Open Getting Started"
+        "label_en": "Open Getting Started",
+        "label_zh_cn": "重新打开入门指南",
+        "label_zh_tw": "重新開啟入門指南"
       }
     },
     {
@@ -160,11 +282,23 @@
           "subtitle": "Manage the queue, instant search (Ctrl + F), reorder & Shuffle tab",
           "intro": "On PC, Media Player works around a fast, lightweight Queue — open files or folders directly, filter instantly and drag to reorder tracks."
         },
+        "zh-CN": {
+          "title": "播放队列与搜索",
+          "subtitle": "管理队列、即时搜索（Ctrl + F）、排序与随机标签页",
+          "intro": "在电脑端，Media Player 围绕轻量快速的播放队列运作——直接打开文件或文件夹、即时筛选并拖放排序。"
+        },
+        "zh-TW": {
+          "title": "播放佇列與搜尋",
+          "subtitle": "管理佇列、即時搜尋（Ctrl + F）、排序與隨機分頁",
+          "intro": "在電腦端，Media Player 圍繞輕量快速的播放佇列運作——直接開啟檔案或資料夾、即時篩選並拖放排序。"
+        },
         "tryAction": {
           "id": "open_add_music_pc",
           "icon": "add_circle",
           "label_vi": "Thêm nhạc / video ngay",
-          "label_en": "Add music / video"
+          "label_en": "Add music / video",
+          "label_zh_cn": "立即添加音乐 / 视频",
+          "label_zh_tw": "立即新增音樂 / 影片"
         }
       },
       "vi": {
@@ -279,11 +413,125 @@
           }
         ]
       },
+      "zh-CN": {
+        "title": "曲库与播放列表",
+        "subtitle": "管理曲库、播放列表和喜欢的歌曲",
+        "intro": "按歌曲、播放列表、歌手、专辑、喜欢和文件夹井井有条地整理您的音乐。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "切换曲库标签页与歌曲操作",
+            "desc": "通过顶部标签在歌曲、播放列表、歌手、专辑、喜欢和文件夹间切换。轻点任意歌曲旁的三个点打开信息与选项（下一首播放、添加到队列、多选、设为系统音效）。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "创建手动、智能与 AI 播放列表",
+            "desc": "在播放列表标签页中，可手动选歌创建、使用智能规则（最常播放、最近播放、新添加），或让 AI 根据心情推荐歌单。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "排除文件夹与多歌手分隔符",
+            "desc": "前往 设置 → 音乐管理，可隐藏录音或铃声文件夹、设置最短曲目时长，并自定义多歌手分隔符。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "收藏喜欢的歌曲",
+            "desc": "轻点爱心图标将常听歌曲保存到“喜欢”，随时快速重温。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "即时搜索与定位当前播放",
+            "desc": "按 Ctrl + F 或在队列搜索框中输入歌名、歌手进行筛选。点击定位图标（准星）直接滚到当前播放歌曲，点击队列标题栏可折叠/展开面板。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "排序模式与独立随机标签页",
+            "desc": "点击排序图标进入拖放排序模式（可用 Enter / Shift + Enter 在搜索结果间跳转，完成后点击完成）。开启随机播放后，队列会显示独立的 Shuffle 标签页与重新打乱按钮。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "右键歌曲菜单",
+            "desc": "右键点击队列中的任意歌曲，可查看信息与选项、快速加载 .lrc 歌词文件或从队列移除。"
+          }
+        ]
+      },
+      "zh-TW": {
+        "title": "曲庫與播放清單",
+        "subtitle": "管理曲庫、播放清單和喜歡的歌曲",
+        "intro": "依歌曲、播放清單、歌手、專輯、喜歡和資料夾井井有條地整理您的音樂。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "切換曲庫分頁與歌曲操作",
+            "desc": "透過頂部分頁在歌曲、播放清單、歌手、專輯、喜歡和資料夾間切換。輕點任意歌曲旁的三個點開啟資訊與選項（下一首播放、新增至佇列、多選、設為系統音效）。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "建立手動、智慧與 AI 播放清單",
+            "desc": "在播放清單分頁中，可手動選歌建立、使用智慧規則（最常播放、最近播放、新加入），或讓 AI 根據心情推薦清單。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "排除資料夾與多歌手分隔符號",
+            "desc": "前往 設定 → 音樂管理，可隱藏錄音或鈴聲資料夾、設定最短曲目時長，並自訂多歌手分隔符號。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "收藏喜歡的歌曲",
+            "desc": "輕點愛心圖示將常聽歌曲儲存至「喜歡」，隨時快速重溫。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "即時搜尋與定位目前播放",
+            "desc": "按 Ctrl + F 或在佇列搜尋框中輸入歌名、歌手進行篩選。點擊定位圖示（準星）直接捲動至目前播放歌曲，點擊佇列標題列可摺疊/展開面板。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "排序模式與獨立隨機分頁",
+            "desc": "點擊排序圖示進入拖放排序模式（可用 Enter / Shift + Enter 在搜尋結果間跳轉，完成後點擊完成）。開啟隨機播放後，佇列會顯示獨立的 Shuffle 分頁與重新洗牌按鈕。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "右鍵歌曲選單",
+            "desc": "右鍵點擊佇列中的任意歌曲，可檢視資訊與選項、快速載入 .lrc 歌詞檔案或從佇列移除。"
+          }
+        ]
+      },
       "tryAction": {
         "id": "open_library_settings",
         "icon": "library_music",
         "label_vi": "Mở Quản lý nhạc",
-        "label_en": "Open Music Management"
+        "label_en": "Open Music Management",
+        "label_zh_cn": "打开音乐管理",
+        "label_zh_tw": "開啟音樂管理"
       }
     },
     {
@@ -308,11 +556,23 @@
           "subtitle": "Switch between speakers, headphones & monitors",
           "intro": "Route Media Player audio directly to your speakers, wired/Bluetooth headphones or monitor audio without changing your OS default device."
         },
+        "zh-CN": {
+          "title": "音频输出设备",
+          "subtitle": "在扬声器、耳机与显示器音频间切换",
+          "intro": "无需更改系统默认设备，即可将 Media Player 音频直接输出到扬声器、有线/蓝牙耳机或显示器。"
+        },
+        "zh-TW": {
+          "title": "音訊輸出裝置",
+          "subtitle": "在喇叭、耳機與螢幕音訊間切換",
+          "intro": "無需更改系統預設裝置，即可將 Media Player 音訊直接輸出至喇叭、有線/藍牙耳機或螢幕。"
+        },
         "tryAction": {
           "id": "open_output_device_pc",
           "icon": "headphones",
           "label_vi": "Chọn thiết bị phát",
-          "label_en": "Choose output device"
+          "label_en": "Choose output device",
+          "label_zh_cn": "选择输出设备",
+          "label_zh_tw": "選擇輸出裝置"
         }
       },
       "vi": {
@@ -399,11 +659,97 @@
           }
         ]
       },
+      "zh-CN": {
+        "title": "连接设备",
+        "subtitle": "Google Cast、电视、扬声器与蓝牙耳机",
+        "intro": "在手机扬声器、蓝牙耳机以及同一 Wi‑Fi 网络下的 Google Cast 电视或智能音箱之间即时切换音频。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "打开连接设备面板",
+            "desc": "轻点曲库或播放器顶栏的耳机 / 输出设备图标即可打开“连接设备”面板。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "授予附近设备权限",
+            "desc": "首次打开时，请允许访问“附近设备”权限，以便应用发现已配对的蓝牙耳机和局域网内的 Google Cast 设备。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "切换设备与同步音量",
+            "desc": "在“设备”标签页选择目标音箱/电视，然后在“控制”标签页拖动 Material 3 Expressive 粗滑块调节音量——使用电视遥控器调音时也会双向同步。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "打开音频输出菜单",
+            "desc": "点击顶栏带箭头的耳机图标，查看所有已连接到电脑的扬声器和耳机。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "即时切换输出设备",
+            "desc": "点击任意设备即可立即切换音频流（支持 Chrome、Edge、Brave 等 Chromium 内核浏览器）。新插入的设备会自动出现在列表中。"
+          }
+        ]
+      },
+      "zh-TW": {
+        "title": "連線裝置",
+        "subtitle": "Google Cast、電視、喇叭與藍牙耳機",
+        "intro": "在手機喇叭、藍牙耳機以及同一 Wi‑Fi 網路下的 Google Cast 電視或智慧音箱之間即時切換音訊。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "開啟連線裝置面板",
+            "desc": "輕點曲庫或播放器頂列的耳機 / 輸出裝置圖示即可開啟「連線裝置」面板。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "授予附近裝置權限",
+            "desc": "首次開啟時，請允許存取「附近裝置」權限，以便應用程式探索已配對的藍牙耳機和區網內的 Google Cast 裝置。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "切換裝置與同步音量",
+            "desc": "在「裝置」分頁選擇目標喇叭/電視，然後在「控制」分頁拖動 Material 3 Expressive 粗滑桿調整音量——使用電視遙控器調音時也會雙向同步。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "開啟音訊輸出選單",
+            "desc": "點擊頂列帶箭頭的耳機圖示，檢視所有已連線至電腦的喇叭和耳機。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "即時切換輸出裝置",
+            "desc": "點擊任意裝置即可立即切換音訊流（支援 Chrome、Edge、Brave 等 Chromium 核心瀏覽器）。新插入的裝置會自動出現在清單中。"
+          }
+        ]
+      },
       "tryAction": {
         "id": "open_connect_device",
         "icon": "headphones",
         "label_vi": "Mở Kết nối thiết bị",
-        "label_en": "Open Connect device"
+        "label_en": "Open Connect device",
+        "label_zh_cn": "打开连接设备",
+        "label_zh_tw": "開啟連線裝置"
       }
     },
     {
@@ -477,11 +823,75 @@
           }
         ]
       },
+      "zh-CN": {
+        "title": "音频设置",
+        "subtitle": "5 段均衡器、前级增益、声道平衡与音量标准化",
+        "intro": "使用内置音频混音器（Audio Mixer），根据您的听音偏好和耳机特性微调音色。",
+        "steps": [
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "开启均衡器与预设",
+            "desc": "打开均衡器（Equalizer）开关，快速选择平坦、重低音、高音明亮、人声增强、摇滚或流行预设，也可手动调节 60 Hz 到 14 kHz 的 5 个频段。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "前级增益与音量标准化",
+            "desc": "如果歌曲音量偏小，可调节前级增益（Preamp，-12 dB 至 +12 dB）。开启音量标准化（Normalize）可平衡轻柔与响亮段落，减少破音。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "左右声道平衡与单声道音频",
+            "desc": "当一侧耳机偏轻时可微调左右平衡；只戴单侧耳机时可开启单声道音频合并双声道。"
+          }
+        ]
+      },
+      "zh-TW": {
+        "title": "音訊設定",
+        "subtitle": "5 段等化器、前級增益、聲道平衡與音量標準化",
+        "intro": "使用內建音訊混音器（Audio Mixer），根據您的聽音偏好和耳機特性微調音色。",
+        "steps": [
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "開啟等化器與預設",
+            "desc": "開啟等化器（Equalizer）開關，快速選擇平坦、重低音、高音明亮、人聲增強、搖滾或流行預設，也可手動調整 60 Hz 到 14 kHz 的 5 個頻段。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "前級增益與音量標準化",
+            "desc": "如果歌曲音量偏小，可調整前級增益（Preamp，-12 dB 至 +12 dB）。開啟音量標準化（Normalize）可平衡輕柔與響亮段落，減少破音。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "左右聲道平衡與單聲道音訊",
+            "desc": "當一側耳機偏輕時可微調左右平衡；只戴單側耳機時可開啟單聲道音訊合併雙聲道。"
+          }
+        ]
+      },
       "tryAction": {
         "id": "open_mixer",
         "icon": "equalizer",
         "label_vi": "Mở Bộ trộn âm thanh",
-        "label_en": "Open Audio mixer"
+        "label_en": "Open Audio mixer",
+        "label_zh_cn": "打开音频混音器",
+        "label_zh_tw": "開啟音訊混音器"
       }
     },
     {
@@ -579,11 +989,99 @@
           }
         ]
       },
+      "zh-CN": {
+        "title": "元数据与歌词",
+        "subtitle": "编辑歌曲标签、封面图片与同步歌词（.lrc）",
+        "intro": "直接修改 MP3 文件的 ID3 标签、更换高清封面，并享受逐句同步歌词。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "打开元数据编辑器",
+            "desc": "轻点播放器或歌曲信息面板中的铅笔图标，编辑歌名、歌手、专辑、流派、作曲家和内嵌歌词。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "直接从播放器编辑元数据与封面",
+            "desc": "点击底栏歌名旁的铅笔图标，可选择编辑缩略图（上传、裁剪/旋转封面）或编辑歌曲信息（歌名、歌手、专辑、流派、作曲家、内嵌歌词）。点击旁边的 i 图标查看文件音质详情。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "在 LRCLIB 自动搜索并导入 .lrc 歌词",
+            "desc": "点击 LRCLIB 搜索栏或元数据编辑器中的搜索按钮一键获取同步歌词，或导入本地 .lrc 文件（也可使用 AI 翻译）。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "更换封面与自定义歌词显示",
+            "desc": "在信息面板中轻点封面即可裁剪并更换新图。前往 设置 → 歌词 可自定义歌词显示效果。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "多模式歌词显示与进度条预览",
+            "desc": "前往 设置 → 歌词 开关主播放器、全屏或画中画窗口的歌词。将鼠标悬停在带同步歌词歌曲的进度条上，会即时预览对应时间点的歌词。"
+          }
+        ]
+      },
+      "zh-TW": {
+        "title": "中繼資料與歌詞",
+        "subtitle": "編輯歌曲標籤、封面圖片與同步歌詞（.lrc）",
+        "intro": "直接修改 MP3 檔案的 ID3 標籤、更換高解析度封面，並享受逐句同步歌詞。",
+        "steps": [
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "開啟中繼資料編輯器",
+            "desc": "輕點播放器或歌曲資訊面板中的鉛筆圖示，編輯歌名、歌手、專輯、曲風、作曲家和內嵌歌詞。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "直接從播放器編輯中繼資料與封面",
+            "desc": "點擊底列歌名旁的鉛筆圖示，可選擇編輯縮圖（上傳、裁切/旋轉封面）或編輯歌曲資訊（歌名、歌手、專輯、曲風、作曲家、內嵌歌詞）。點擊旁邊的 i 圖示檢視檔案音質詳情。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "在 LRCLIB 自動搜尋並匯入 .lrc 歌詞",
+            "desc": "點擊 LRCLIB 搜尋列或中繼資料編輯器中的搜尋按鈕一鍵取得同步歌詞，或匯入本機 .lrc 檔案（也可使用 AI 翻譯）。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "更換封面與自訂歌詞顯示",
+            "desc": "在資訊面板中輕點封面即可裁切並更換新圖。前往 設定 → 歌詞 可自訂歌詞顯示效果。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "多模式歌詞顯示與進度條預覽",
+            "desc": "前往 設定 → 歌詞 開關主播放器、全螢幕或子母畫面視窗的歌詞。將滑鼠懸停在含同步歌詞歌曲的進度條上，會即時預覽對應時間點的歌詞。"
+          }
+        ]
+      },
       "tryAction": {
         "id": "open_lyrics_settings",
         "icon": "lyrics",
         "label_vi": "Mở cài đặt Lyric",
-        "label_en": "Open Lyrics settings"
+        "label_en": "Open Lyrics settings",
+        "label_zh_cn": "打开歌词设置",
+        "label_zh_tw": "開啟歌詞設定"
       }
     },
     {
@@ -605,6 +1103,16 @@
           "title": "AI Features (Google Gemini)",
           "subtitle": "Automatic bilingual lyric translation and Gemini model setup",
           "intro": "Connect your own Google Gemini API key to translate synced lyrics directly on PC, with bilingual display and local caching."
+        },
+        "zh-CN": {
+          "title": "AI 功能（Google Gemini）",
+          "subtitle": "自动双语歌词翻译与 Gemini 模型管理",
+          "intro": "连接您自己的 Google Gemini API Key，即可在电脑端直接翻译同步歌词，支持双语显示与本地缓存。"
+        },
+        "zh-TW": {
+          "title": "AI 功能（Google Gemini）",
+          "subtitle": "自動雙語歌詞翻譯與 Gemini 模型管理",
+          "intro": "連接您自己的 Google Gemini API Key，即可在電腦端直接翻譯同步歌詞，支援雙語顯示與本機快取。"
         }
       },
       "vi": {
@@ -709,11 +1217,115 @@
           }
         ]
       },
+      "zh-CN": {
+        "title": "AI 功能（Google Gemini）",
+        "subtitle": "AI 歌单实验室、双语歌词翻译与自定义提示词",
+        "intro": "连接 Google Gemini API Key，使用 AI 歌单实验室按心情自动生成播放列表，并翻译同步歌词。",
+        "steps": [
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "配置 Google Gemini API Key 并选择模型",
+            "desc": "前往 设置 → AI 集成，粘贴从 Google AI Studio（aistudio.google.com）免费获取的 API Key，点击“保存并获取模型”。应用会自动加载可用的 Gemini 模型供您选择。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "使用 AI 歌单实验室创建播放列表",
+            "desc": "打开播放列表标签页 → 轻点 AI 按钮进入 AI 歌单实验室。输入描述或选择心情、活动、年代、能量、探索度、曲目数量及偏好/排除流派——AI 将直接从您的本地曲库挑选歌曲生成歌单。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "双语歌词翻译与快速切换语言",
+            "desc": "查看歌词时轻点翻译按钮，AI 会逐句翻译（若已为目标语言会自动跳过）并支持切换双语显示。长按翻译按钮可快速切换目标语言。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "双语歌词翻译与快速切换语言",
+            "desc": "打开歌词面板后点击右上角翻译按钮，AI 会逐句翻译（若已为目标语言会自动跳过）并支持双语或仅译文显示。右键点击翻译按钮可快速切换目标语言。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "省 Token 模式与自定义 System Prompt",
+            "desc": "在 设置 → AI 集成 中，开启“安全省 Token 模式”仅发送精简元数据以加快生成并节省用量，也可在专业策展人 / 创意预设间切换并编辑 System Prompt。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "本地翻译缓存与用量查看",
+            "desc": "歌词翻译会保存在应用本地（最多约 80 首），反复开关不会重复消耗 Token。您可随时在 设置 → AI 集成 查看估算用量或清除缓存。"
+          }
+        ]
+      },
+      "zh-TW": {
+        "title": "AI 功能（Google Gemini）",
+        "subtitle": "AI 播放清單實驗室、雙語歌詞翻譯與自訂提示詞",
+        "intro": "連接 Google Gemini API Key，使用 AI 播放清單實驗室依心情自動建立播放清單，並翻譯同步歌詞。",
+        "steps": [
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "設定 Google Gemini API Key 並選擇模型",
+            "desc": "前往 設定 → AI 整合，貼上從 Google AI Studio（aistudio.google.com）免費取得的 API Key，點擊「儲存並取得模型」。應用程式會自動載入可用的 Gemini 模型供您選擇。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "使用 AI 播放清單實驗室建立清單",
+            "desc": "開啟播放清單分頁 → 輕點 AI 按鈕進入 AI 播放清單實驗室。輸入描述或選擇心情、活動、年代、能量、探索度、曲目數量及偏好/排除曲風——AI 將直接從您的本機曲庫挑選歌曲建立清單。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "雙語歌詞翻譯與快速切換語言",
+            "desc": "檢視歌詞時輕點翻譯按鈕，AI 會逐句翻譯（若已為目標語言會自動略過）並支援切換雙語顯示。長按翻譯按鈕可快速切換目標語言。"
+          },
+          {
+            "platforms": [
+              "desktop"
+            ],
+            "title": "雙語歌詞翻譯與快速切換語言",
+            "desc": "開啟歌詞面板後點擊右上角翻譯按鈕，AI 會逐句翻譯（若已為目標語言會自動略過）並支援雙語或僅譯文顯示。右鍵點擊翻譯按鈕可快速切換目標語言。"
+          },
+          {
+            "platforms": [
+              "android"
+            ],
+            "title": "省 Token 模式與自訂 System Prompt",
+            "desc": "在 設定 → AI 整合 中，開啟「安全省 Token 模式」僅傳送精簡中繼資料以加快生成並節省用量，也可在專業策展人 / 創意預設間切換並編輯 System Prompt。"
+          },
+          {
+            "platforms": [
+              "android",
+              "desktop"
+            ],
+            "title": "本機翻譯快取與用量檢視",
+            "desc": "歌詞翻譯會儲存在應用程式本機（最多約 80 首），反覆開關不會重複消耗 Token。您可隨時在 設定 → AI 整合 檢視估算用量或清除快取。"
+          }
+        ]
+      },
       "tryAction": {
         "id": "open_ai_settings",
         "icon": "auto_awesome",
         "label_vi": "Mở Tích hợp AI",
-        "label_en": "Open AI Integration"
+        "label_en": "Open AI Integration",
+        "label_zh_cn": "打开 AI 集成",
+        "label_zh_tw": "開啟 AI 整合"
       }
     },
     {
