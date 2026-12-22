@@ -2,6 +2,10 @@
 // vi -> vi, en -> en, zh-CN/zh-TW -> bản dịch trong sổ (không có thì dùng tiếng Anh).
 (function () {
     var B = {
+"Không biết tác giả": {
+"c": "未知作者",
+"t": "未知作者"
+},
 "Nắm để kéo thả": {
 "c": "长按拖动排序",
 "t": "長按拖動排序"
@@ -910,3 +914,11 @@
         return vi;
     };
 })();
+
+// Nhãn tác giả hiển thị: rỗng / "UNKNOWN ARTIST" -> "Không biết tác giả" theo ngôn ngữ app (dữ liệu gốc không đổi)
+window.__artistLabel = function (a) {
+    a = String(a == null ? '' : a).trim();
+    if (a && !/^(unknown artist|<unknown>)$/i.test(a)) return a;
+    var r = typeof window.__tr === 'function' ? window.__tr('artist.unknown') : undefined;
+    return r || window.__phrase('Không biết tác giả', 'Unknown artist');
+};

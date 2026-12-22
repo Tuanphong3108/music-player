@@ -273,7 +273,7 @@
             if (!card || !card.name || !document.documentElement.classList.contains('m-ui')) return;
             const t = document.getElementById('m-mini-title'), ar = document.getElementById('m-mini-artist'), art = document.getElementById('m-mini-art');
             if (t) t.textContent = card.name;
-            if (ar) ar.textContent = card.artist || '';
+            if (ar) ar.textContent = window.__artistLabel(card.artist);
             if (art) art.innerHTML = '<span class="material-symbols-rounded">music_note</span>' + (card.thumb ? '<img src="' + card.thumb + '" alt="" class="loaded">' : '');
             body.classList.add('m-early-card', 'm-mini-visible');
             // không tìm lại được bài trong thư viện sau một lúc -> gỡ thẻ tạm

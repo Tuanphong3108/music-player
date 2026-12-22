@@ -1112,3 +1112,4 @@ sel.add_playlist=Thêm vào danh sách phát
 lyric.off_early=Lời sớm hơn 0.5s
 lyric.off_reset=Đặt lại độ lệch về 0s
 lyric.off_late=Lời trễ hơn 0.5s
+artist.unknown=Không biết tác giả

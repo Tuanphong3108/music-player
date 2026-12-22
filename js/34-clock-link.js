@@ -23,7 +23,7 @@
             if (byKey.has(key)) return;
             byKey.set(key, p);
             const title = String(t.name || t.rawName || '');
-            const artist = String(t.artist || '').trim();
+            const artist = String(t.artist || '').trim().replace(/^(unknown artist|<unknown>)$/i, '');
             const album = String(t.album || '').trim();
             tracks.push({ p: p, t: title, a: artist, al: album });
 

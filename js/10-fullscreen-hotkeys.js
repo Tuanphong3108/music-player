@@ -135,7 +135,7 @@
             const track = playlist[currentIndex];
             if (track) {
                 fsTitle.innerText = track.name;
-                fsArtist.innerText = track.artist;
+                fsArtist.innerText = window.__artistLabel(track.artist);
                 if (track.cover) {
                     fsCoverImg.style.display = 'none';
                     fsCoverPlaceholder.style.display = 'flex';

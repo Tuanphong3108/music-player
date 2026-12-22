@@ -1113,3 +1113,4 @@ sel.add_playlist=Add to playlist
 lyric.off_early=Lyrics earlier by 0.5s
 lyric.off_reset=Reset offset to 0s
 lyric.off_late=Lyrics later by 0.5s
+artist.unknown=Unknown artist

@@ -172,6 +172,10 @@
     {
       "content": "Dịch nốt các chuỗi còn sót sang Tiếng Trung và English: menu bài hát, thống kê nghe nhạc, Daily Mix, hộp thoại thoát app, báo lỗi, gợi ý lời bài hát…",
       "icon": "translate"
+    },
+    {
+      "content": "Bài không có tác giả giờ hiển thị \"Không biết tác giả\" theo ngôn ngữ ứng dụng thay cho \"UNKNOWN ARTIST\", và khi gửi sang Clock thì Clock tự dùng ngôn ngữ của nó.",
+      "icon": "person"
     }
   ],
   "en": [
@@ -346,6 +350,10 @@
     {
       "content": "Translated the remaining untranslated strings: song menu, listening stats, Daily Mix, exit dialog, error screens, lyric offset tooltips and more.",
       "icon": "translate"
+    },
+    {
+      "content": "Songs without an artist now show \"Unknown artist\" in the app language instead of \"UNKNOWN ARTIST\", and Clock uses its own language when a song is shared to it.",
+      "icon": "person"
     }
   ],
   "zh-CN": [
@@ -372,6 +380,10 @@
     {
       "content": "补全剩余未翻译的文字：歌曲菜单、听歌统计、Daily Mix、退出对话框、错误提示、歌词偏移提示等。",
       "icon": "translate"
+    },
+    {
+      "content": "没有作者信息的歌曲现按应用语言显示“未知作者”，不再显示“UNKNOWN ARTIST”；分享给 Clock 时由 Clock 使用其自身语言显示。",
+      "icon": "person"
     }
   ],
   "zh-TW": [
@@ -398,6 +410,10 @@
     {
       "content": "補全剩餘未翻譯的文字：歌曲選單、聽歌統計、Daily Mix、退出對話框、錯誤提示、歌詞偏移提示等。",
       "icon": "translate"
+    },
+    {
+      "content": "沒有作者資訊的歌曲現依應用程式語言顯示「未知作者」，不再顯示「UNKNOWN ARTIST」；分享給 Clock 時由 Clock 使用其自身語言顯示。",
+      "icon": "person"
     }
   ]
 }

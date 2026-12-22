@@ -1108,3 +1108,4 @@ sel.add_playlist=添加到播放列表
 lyric.off_early=歌词提前 0.5 秒
 lyric.off_reset=将偏移重置为 0 秒
 lyric.off_late=歌词延后 0.5 秒
+artist.unknown=未知作者

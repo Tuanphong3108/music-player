@@ -933,7 +933,7 @@
                     pendingCover = undefined;
                 }
                 trackNameEl.innerText = track.name;
-                trackArtistEl.innerText = `${track.artist} | ${track.ext}`;
+                trackArtistEl.innerText = `${window.__artistLabel(track.artist)} | ${track.ext}`;
                 renderLyrics();
                 applyMarquee();
                 updatePlaylistUI();

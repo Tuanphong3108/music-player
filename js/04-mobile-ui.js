@@ -324,7 +324,7 @@
                 const tEl = row.querySelector('.m-lib-title');
                 const aEl = row.querySelector('.m-lib-artist');
                 if (tEl && tEl.textContent !== (tr.name || '')) tEl.textContent = tr.name || '';
-                if (aEl && aEl.textContent !== (tr.artist || '')) aEl.textContent = tr.artist || '';
+                if (aEl && aEl.textContent !== window.__artistLabel(tr.artist)) aEl.textContent = window.__artistLabel(tr.artist);
                 const artBox = row.querySelector('.m-lib-art');
                 if (artBox) {
                     const existingImg = artBox.querySelector('img');
@@ -365,7 +365,7 @@
                 }
                 try {
                     if (typeof trackNameEl !== 'undefined' && trackNameEl) trackNameEl.innerText = cur.name;
-                    if (typeof trackArtistEl !== 'undefined' && trackArtistEl) trackArtistEl.innerText = `${cur.artist} | ${cur.ext}`;
+                    if (typeof trackArtistEl !== 'undefined' && trackArtistEl) trackArtistEl.innerText = `${window.__artistLabel(cur.artist)} | ${cur.ext}`;
                     if (cur.cover) {
                         if (typeof artImg !== 'undefined' && artImg) {
                             if (artImg.getAttribute('src') !== cur.cover) artImg.src = cur.cover;
@@ -1111,7 +1111,7 @@
                 const tr = playlist[currentIndex];
                 if (tr) {
                     const nextTitle = tr.name || 'Media Player';
-                    const nextArtist = tr.artist || 'UNKNOWN ARTIST';
+                    const nextArtist = window.__artistLabel(tr.artist);
                     if (mMiniTitle && (mMiniCache.title !== nextTitle || mMiniTitle.textContent !== nextTitle)) {
                         mMiniCache.title = nextTitle;
                         mMiniTitle.textContent = nextTitle;
@@ -1843,11 +1843,11 @@
                         row.innerHTML = rowArtHtml(g.tracks.find(t => t.cover) || g.tracks[0]) +
                             '<div class="m-lib-meta"><div class="m-lib-title"></div><div class="m-lib-artist"></div></div>' +
                             '<span class="material-symbols-rounded" style="opacity:.5;">chevron_right</span>';
-                        row.querySelector('.m-lib-title').textContent = g.name;
+                        row.querySelector('.m-lib-title').textContent = window.__artistLabel(g.name);
                         row.querySelector('.m-lib-artist').textContent = tr2('pl.tracks_count', '{n} bài hát').replace('{n}', g.tracks.length);
                         row.addEventListener('click', () => {
                             const id = 'virt_artist_' + g.name.toLowerCase();
-                            virtualPls[id] = { id, name: g.name, mode: 'virtual', returnTab: 'artists', clockKind: 'artist', clockId: g.name.toLowerCase(),
+                            virtualPls[id] = { id, name: window.__artistLabel(g.name), mode: 'virtual', returnTab: 'artists', clockKind: 'artist', clockId: g.name.toLowerCase(),
                                 getTracks: () => getLibPool().filter(t => t && window.__artistsOfTrack(t).some(n => n.toLowerCase() === g.name.toLowerCase())) };
                             openPlaylistDetail(id);
                         });

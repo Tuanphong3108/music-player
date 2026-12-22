@@ -2066,7 +2066,7 @@
                 }
                 if (changed && playlist[currentIndex] === track) {
                     trackNameEl.innerText = track.name;
-                    trackArtistEl.innerText = `${track.artist} | ${track.ext}`;
+                    trackArtistEl.innerText = `${window.__artistLabel(track.artist)} | ${track.ext}`;
                     if (track.cover) {
                         artImg.src = track.cover;
                         artImg.classList.remove('hidden');
@@ -2298,7 +2298,7 @@
                 }, 0);
             }
             trackNameEl.innerText = track.name;
-            trackArtistEl.innerText = `${track.artist} | ${track.ext}`;
+            trackArtistEl.innerText = `${window.__artistLabel(track.artist)} | ${track.ext}`;
 
             // Chưa xác nhận bài mới có mở được không -> xám nút "Thông tin khác" cho tới
             // khi audio báo loadedmetadata (thành công) hoặc error (thất bại)
@@ -2378,7 +2378,7 @@
             if (currentIndex === -1) return;
             const track = playlist[currentIndex];
             trackNameEl.innerText = track.name;
-            trackArtistEl.innerText = `${track.artist} | ${track.ext}`;
+            trackArtistEl.innerText = `${window.__artistLabel(track.artist)} | ${track.ext}`;
             if (track.cover) {
                 if (artImg.getAttribute('src') !== track.cover) artImg.src = track.cover;
                 artImg.classList.remove('hidden');
