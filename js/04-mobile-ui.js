@@ -3202,6 +3202,78 @@
             })();
         })();
 
+        // Tự động blur ô nhập và hạ bàn phím mềm trên toàn app khi chạm ra ngoài (không làm gián đoạn cuộn) hoặc bấm Enter ở input 1 dòng
+        (function () {
+            if (window.__mpGlobalInputBlurInit) return;
+            window.__mpGlobalInputBlurInit = true;
+            const NON_TEXT_INPUT = /^(button|checkbox|color|file|hidden|image|radio|range|reset|submit)$/i;
+            const isTextEditable = (el) => {
+                if (!el || el.nodeType !== 1) return false;
+                const tag = el.tagName;
+                if (tag === 'TEXTAREA') return !el.disabled && !el.readOnly;
+                if (tag === 'INPUT') return !NON_TEXT_INPUT.test(el.type || 'text') && !el.disabled && !el.readOnly;
+                return !!el.isContentEditable;
+            };
+            const isTargetEditable = (target) => {
+                if (!target || target.nodeType !== 1) return false;
+                if (isTextEditable(target)) return true;
+                if (target.closest && target.closest('[contenteditable="true"], [contenteditable=""]')) return true;
+                const lbl = target.closest && target.closest('label');
+                if (lbl && lbl.control && isTextEditable(lbl.control)) return true;
+                return false;
+            };
+            const hideSoftKeyboard = (el) => {
+                try { if (el && typeof el.blur === 'function') el.blur(); } catch (e) {}
+                try {
+                    if (window.AndroidBridge && typeof window.AndroidBridge.hideKeyboard === 'function') {
+                        window.AndroidBridge.hideKeyboard();
+                    }
+                } catch (e) {}
+            };
+            let tapState = null;
+            document.addEventListener('pointerdown', (e) => {
+                const ae = document.activeElement;
+                if (!isTextEditable(ae)) { tapState = null; return; }
+                const target = e.target;
+                if (target === ae || (ae.contains && ae.contains(target)) || isTargetEditable(target)) {
+                    tapState = null;
+                    return;
+                }
+                tapState = { x: e.clientX, y: e.clientY, el: ae };
+            }, true);
+            document.addEventListener('pointerup', (e) => {
+                if (!tapState) return;
+                const st = tapState;
+                tapState = null;
+                const dx = Math.abs(e.clientX - st.x);
+                const dy = Math.abs(e.clientY - st.y);
+                if (dx > 10 || dy > 10) return; // đang cuộn/kéo thì không hạ bàn phím
+                if (document.activeElement === st.el) {
+                    hideSoftKeyboard(st.el);
+                }
+            }, true);
+            document.addEventListener('pointercancel', () => { tapState = null; }, true);
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter' || e.shiftKey) return;
+                const ae = document.activeElement;
+                if (!ae || ae.tagName !== 'INPUT' || !isTextEditable(ae)) return;
+                setTimeout(() => {
+                    if (document.activeElement === ae) hideSoftKeyboard(ae);
+                }, 0);
+            });
+            document.addEventListener('focusout', () => {
+                setTimeout(() => {
+                    if (!isTextEditable(document.activeElement)) {
+                        try {
+                            if (window.AndroidBridge && typeof window.AndroidBridge.hideKeyboard === 'function') {
+                                window.AndroidBridge.hideKeyboard();
+                            }
+                        } catch (e) {}
+                    }
+                }, 40);
+            }, true);
+        })();
+
         // Gọi pongReady sớm nhất có thể ngay khi có AndroidBridge để tránh bị báo "Trang không phản hồi" trên cả điện thoại và máy tính bảng
         try {
             if (window.AndroidBridge && typeof window.AndroidBridge.pongReady === 'function') {
