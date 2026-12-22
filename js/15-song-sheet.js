@@ -416,9 +416,17 @@
 
     function shareTrack() {
         if (!track) return;
+        const isCurrent = sameTrack(playlist[currentIndex], track);
+        if (isCurrent && typeof window.__openShareMenu === 'function') {
+            close();
+            setTimeout(() => {
+                try { window.__openShareMenu(); } catch (e) {}
+            }, 80);
+            return;
+        }
         const ab = AB();
         if (!ab || typeof ab.shareNativeFiles !== 'function') {
-            if (sameTrack(playlist[currentIndex], track) && typeof shareCurrentFile === 'function') { close(); shareCurrentFile(); }
+            if (isCurrent && typeof shareCurrentFile === 'function') { close(); shareCurrentFile(); }
             else toast(T('sel.unsupported', 'Chức năng này cần app Android'), 'info');
             return;
         }
