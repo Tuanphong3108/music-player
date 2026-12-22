@@ -416,33 +416,36 @@
 
     function shareTrack() {
         if (!track) return;
-        const isCurrent = sameTrack(playlist[currentIndex], track);
-        if (isCurrent && typeof window.__openShareMenu === 'function') {
+        const t = track;
+        const isCurrent = sameTrack(playlist[currentIndex], t);
+        const doShareFile = () => {
+            const ab = AB();
+            if (!ab || typeof ab.shareNativeFiles !== 'function') {
+                if (isCurrent && typeof shareCurrentFile === 'function') shareCurrentFile();
+                else toast(T('sel.unsupported', 'Chức năng này cần app Android'), 'info');
+                return;
+            }
+            try { if (typeof openShareSheet === 'function') openShareSheet('locating'); } catch (e) {}
+            const err = ab.shareNativeFiles(JSON.stringify([{
+                id: String(t.nativeId || ''), loc: String(t.nativeLocation || ''),
+                name: String(t.nativeName || ((t.name || 'media') + '.' + (t.ext || 'mp3').toLowerCase())), mime: String((t.file && t.file.type) || '')
+            }]));
+            if (err) {
+                try { closeShareSheet(); } catch (e) {}
+                const curL = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
+                const msg = curL === 'zh-TW' ? '分享錯誤: ' : (curL === 'zh-CN' || /^zh/i.test(curL)) ? '分享错误: ' : /^en/i.test(curL) ? 'Share error: ' : 'Chia sẻ lỗi: ';
+                toast(msg + err, 'error');
+            }
+        };
+        if (typeof window.__openShareMenu === 'function') {
             close();
             setTimeout(() => {
-                try { window.__openShareMenu(); } catch (e) {}
+                try { window.__openShareMenu({ track: t, isCurrent, onShareFile: doShareFile }); } catch (e) {}
             }, 80);
             return;
         }
-        const ab = AB();
-        if (!ab || typeof ab.shareNativeFiles !== 'function') {
-            if (isCurrent && typeof shareCurrentFile === 'function') { close(); shareCurrentFile(); }
-            else toast(T('sel.unsupported', 'Chức năng này cần app Android'), 'info');
-            return;
-        }
-        const t = track;
         close();
-        try { if (typeof openShareSheet === 'function') openShareSheet('locating'); } catch (e) {}
-        const err = ab.shareNativeFiles(JSON.stringify([{
-            id: String(t.nativeId || ''), loc: String(t.nativeLocation || ''),
-            name: String(t.nativeName || ((t.name || 'media') + '.' + (t.ext || 'mp3').toLowerCase())), mime: String((t.file && t.file.type) || '')
-        }]));
-        if (err) {
-            try { closeShareSheet(); } catch (e) {}
-            const curL = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
-            const msg = curL === 'zh-TW' ? '分享錯誤: ' : (curL === 'zh-CN' || /^zh/i.test(curL)) ? '分享错误: ' : /^en/i.test(curL) ? 'Share error: ' : 'Chia sẻ lỗi: ';
-            toast(msg + err, 'error');
-        }
+        doShareFile();
     }
 
     // Bút chì: mở Metadata Editor của bài (editor làm việc trên bài đang chọn nên nếu chưa phải bài hiện tại thì chuyển sang bài đó trước)
