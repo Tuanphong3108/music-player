@@ -652,8 +652,8 @@
             });
             const isUnknownMeta = (v) => !v || /^(<unknown>|unknown(\s+(artist|album))?|không\s+rõ(\s+(nghệ\s+sĩ|album))?)$/i.test(String(v).trim());
             items.push({ icon: 'edit', label: currentLangDict['moreinfo.title_label'] || 'Tên bài hát', value: track.name || unknownStr });
-            items.push({ icon: 'person', label: currentLangDict['moreinfo.artist_label'] || 'Nghệ sĩ', value: isUnknownMeta(track.artist) ? unknownStr : track.artist });
-            items.push({ icon: 'album', label: currentLangDict['moreinfo.album_label'] || 'Đĩa nhạc', value: isUnknownMeta(track.album) ? unknownStr : track.album });
+            items.push({ icon: 'person', label: currentLangDict['moreinfo.artist_label'] || 'Nghệ sĩ', value: window.__artistLabel(track.artist) });
+            items.push({ icon: 'album', label: currentLangDict['moreinfo.album_label'] || 'Đĩa nhạc', value: window.__albumLabel(track.album) });
             items.push({ icon: 'edit_note', label: currentLangDict['moreinfo.composer_label'] || 'Nhà soạn nhạc', value: isUnknownMeta(track.composer) ? unknownStr : track.composer });
             if (track.year) items.push({ icon: 'calendar_today', label: currentLangDict['moreinfo.year_label'] || 'Năm', value: String(track.year) });
 

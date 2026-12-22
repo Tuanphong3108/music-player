@@ -1148,9 +1148,9 @@
             return Array.from(m.values()).sort((a, b) => (b.sec - a.sec) || (b.plays - a.plays));
         };
 
-        const topSongs = agg(ev => ({ id: ev.k, name: ev.t || ev.k, sub: ev.ar || 'Unknown Artist' }));
-        const topArtists = agg(ev => ({ id: (ev.ar || 'Unknown Artist').toLowerCase(), name: ev.ar || 'Unknown Artist', sub: '' }));
-        const topAlbums = agg(ev => ({ id: (ev.al || 'Unknown Album').toLowerCase(), name: ev.al || 'Unknown Album', sub: ev.ar || '' }));
+        const topSongs = agg(ev => ({ id: ev.k, name: ev.t || ev.k, sub: window.__artistLabel(ev.ar) }));
+        const topArtists = agg(ev => ({ id: (ev.ar || 'Unknown Artist').toLowerCase(), name: window.__artistLabel(ev.ar), sub: '' }));
+        const topAlbums = agg(ev => ({ id: (ev.al || 'Unknown Album').toLowerCase(), name: window.__albumLabel(ev.al), sub: ev.ar ? window.__artistLabel(ev.ar) : '' }));
         const topGenres = agg(ev => ({ id: (ev.g || 'Unknown').toLowerCase(), name: ev.g || 'Unknown', sub: '' }));
 
         // Track concentration (top 3 tracks share of listening time)

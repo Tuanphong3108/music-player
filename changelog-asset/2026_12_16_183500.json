@@ -176,6 +176,10 @@
     {
       "content": "Bài không có tác giả giờ hiển thị \"Không biết tác giả\" theo ngôn ngữ ứng dụng thay cho \"UNKNOWN ARTIST\", và khi gửi sang Clock thì Clock tự dùng ngôn ngữ của nó.",
       "icon": "person"
+    },
+    {
+      "content": "Album không có tên giờ hiển thị \"Không biết album\" theo ngôn ngữ ứng dụng thay cho \"Unknown Album\".",
+      "icon": "album"
     }
   ],
   "en": [
@@ -354,6 +358,10 @@
     {
       "content": "Songs without an artist now show \"Unknown artist\" in the app language instead of \"UNKNOWN ARTIST\", and Clock uses its own language when a song is shared to it.",
       "icon": "person"
+    },
+    {
+      "content": "Songs without an album now show \"Unknown album\" in the app language instead of \"Unknown Album\".",
+      "icon": "album"
     }
   ],
   "zh-CN": [
@@ -384,6 +392,10 @@
     {
       "content": "没有作者信息的歌曲现按应用语言显示“未知作者”，不再显示“UNKNOWN ARTIST”；分享给 Clock 时由 Clock 使用其自身语言显示。",
       "icon": "person"
+    },
+    {
+      "content": "没有专辑信息的歌曲现按应用语言显示“未知专辑”，不再显示“Unknown Album”。",
+      "icon": "album"
     }
   ],
   "zh-TW": [
@@ -414,6 +426,10 @@
     {
       "content": "沒有作者資訊的歌曲現依應用程式語言顯示「未知作者」，不再顯示「UNKNOWN ARTIST」；分享給 Clock 時由 Clock 使用其自身語言顯示。",
       "icon": "person"
+    },
+    {
+      "content": "沒有專輯資訊的歌曲現依應用程式語言顯示「未知專輯」，不再顯示「Unknown Album」。",
+      "icon": "album"
     }
   ]
 }

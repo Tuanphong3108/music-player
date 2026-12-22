@@ -1787,7 +1787,7 @@
                 function renderMobileAlbums() {
                     if (!albumListEl) return;
                     const minTracks = Math.max(1, Number(libCfgNow().minTracks) || 1);
-                    const unknownLbl = tr2('pl.unknown_album', 'Album không rõ');
+                    const unknownLbl = tr2('pl.unknown_album', 'Không biết album');
                     const groups = new Map();
                     getLibPool().forEach(t => {
                         if (!t) return;

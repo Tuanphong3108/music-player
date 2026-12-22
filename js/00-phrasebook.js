@@ -2,6 +2,10 @@
 // vi -> vi, en -> en, zh-CN/zh-TW -> bản dịch trong sổ (không có thì dùng tiếng Anh).
 (function () {
     var B = {
+"Không biết album": {
+"c": "未知专辑",
+"t": "未知專輯"
+},
 "Không biết tác giả": {
 "c": "未知作者",
 "t": "未知作者"
@@ -921,4 +925,12 @@ window.__artistLabel = function (a) {
     if (a && !/^(unknown artist|<unknown>)$/i.test(a)) return a;
     var r = typeof window.__tr === 'function' ? window.__tr('artist.unknown') : undefined;
     return r || window.__phrase('Không biết tác giả', 'Unknown artist');
+};
+
+// Nhãn album hiển thị: rỗng / "Unknown Album" -> "Không biết album" theo ngôn ngữ app (dữ liệu gốc không đổi)
+window.__albumLabel = function (a) {
+    a = String(a == null ? '' : a).trim();
+    if (a && !/^unknown( album)?$/i.test(a)) return a;
+    var r = typeof window.__tr === 'function' ? window.__tr('pl.unknown_album') : undefined;
+    return r || window.__phrase('Không biết album', 'Unknown album');
 };
