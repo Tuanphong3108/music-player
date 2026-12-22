@@ -56,6 +56,7 @@ contextmenu.select_all=Chọn tất cả
 contextmenu.play_pause=Phát / Tạm dừng
 contextmenu.add_media=Thêm nhạc / video
 contextmenu.fullscreen=Toàn màn hình
+contextmenu.share=Chia sẻ
 contextmenu.share_current=Chia sẻ tệp đang phát
 contextmenu.quick_settings=Cài đặt nhanh
 topbar.share=Chia sẻ
