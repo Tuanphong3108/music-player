@@ -414,9 +414,8 @@
         }
     };
 
-    function shareTrack() {
-        if (!track) return;
-        const t = track;
+    function openShareForTrack(t, closeFirst) {
+        if (!t) return;
         const isCurrent = sameTrack(playlist[currentIndex], t);
         const doShareFile = () => {
             const ab = AB();
@@ -438,14 +437,23 @@
             }
         };
         if (typeof window.__openShareMenu === 'function') {
-            close();
-            setTimeout(() => {
+            if (closeFirst) {
+                close();
+                setTimeout(() => {
+                    try { window.__openShareMenu({ track: t, isCurrent, onShareFile: doShareFile }); } catch (e) {}
+                }, 80);
+            } else {
                 try { window.__openShareMenu({ track: t, isCurrent, onShareFile: doShareFile }); } catch (e) {}
-            }, 80);
+            }
             return;
         }
-        close();
+        if (closeFirst) close();
         doShareFile();
+    }
+
+    function shareTrack() {
+        if (!track) return;
+        openShareForTrack(track, true);
     }
 
     // Bút chì: mở Metadata Editor của bài (editor làm việc trên bài đang chọn nên nếu chưa phải bài hiện tại thì chuyển sang bài đó trước)
@@ -1354,16 +1362,28 @@
     if (document.readyState !== 'loading') hook();
     function hook() {
         const ci = document.getElementById('cm-info');
-        if (!ci || ci._ssHooked) return;
-        ci._ssHooked = true;
-        ci.addEventListener('click', () => {
-            const cm = document.getElementById('context-menu');
-            const tr = (typeof targetMenuIndex === 'number' && targetMenuIndex > -1 && playlist[targetMenuIndex]) || window.__lrcFallbackTrack || null;
-            if (cm) cm.style.display = 'none';
-            if (!tr) return;
-            if (window.__flags && !window.__flags.useSheet() && typeof window.__openMoreInfoModal === 'function') window.__openMoreInfoModal(tr);
-            else open(tr);
-        });
+        if (ci && !ci._ssHooked) {
+            ci._ssHooked = true;
+            ci.addEventListener('click', () => {
+                const cm = document.getElementById('context-menu');
+                const tr = (typeof targetMenuIndex === 'number' && targetMenuIndex > -1 && playlist[targetMenuIndex]) || window.__lrcFallbackTrack || null;
+                if (cm) cm.style.display = 'none';
+                if (!tr) return;
+                if (window.__flags && !window.__flags.useSheet() && typeof window.__openMoreInfoModal === 'function') window.__openMoreInfoModal(tr);
+                else open(tr);
+            });
+        }
+        const cs = document.getElementById('cm-share');
+        if (cs && !cs._ssHooked) {
+            cs._ssHooked = true;
+            cs.addEventListener('click', () => {
+                const cm = document.getElementById('context-menu');
+                const tr = (typeof targetMenuIndex === 'number' && targetMenuIndex > -1 && playlist[targetMenuIndex]) || window.__lrcFallbackTrack || null;
+                if (cm) cm.style.display = 'none';
+                if (!tr) return;
+                openShareForTrack(tr, false);
+            });
+        }
     }
     // Đồng bộ nút Play khi trạng thái phát thay đổi lúc sheet đang mở
     ['play', 'pause'].forEach(ev => audio.addEventListener(ev, () => { if (root && root.classList.contains('open')) syncPlayBtn(); }));
