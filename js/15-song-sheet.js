@@ -977,10 +977,10 @@
                             '</div>' +
                         '</div>' +
                         '<div id="scc-bs-dial-wrap" class="scc-bs-tp-dial-wrap">' +
-                            '<div id="scc-bs-dial" class="scc-tp-dial scc-bs-tp-dial" style="width:240px;height:240px;margin:0 auto;background:var(--md-sys-color-surface-container-high,var(--md-sys-color-surface-variant))">' +
-                                '<div class="scc-tp-center"></div>' +
-                                '<div id="scc-bs-hand" class="scc-tp-hand"></div>' +
-                                '<div id="scc-bs-sel" class="scc-tp-sel"></div>' +
+                            '<div id="scc-bs-dial" class="scc-tp-dial scc-bs-tp-dial" style="position:relative;width:240px;height:240px;margin:0 auto;padding:0;border:0;box-sizing:border-box;border-radius:50%;background:var(--md-sys-color-surface-container-high,var(--md-sys-color-surface-variant))">' +
+                                '<div class="scc-tp-center" style="position:absolute;left:120px;top:120px;margin:0;transform:translate(-50%,-50%)"></div>' +
+                                '<div id="scc-bs-hand" class="scc-tp-hand" style="position:absolute;left:120px;top:120px;margin:0;transform-origin:50% 0"></div>' +
+                                '<div id="scc-bs-sel" class="scc-tp-sel" style="position:absolute;left:120px;top:30px;margin:0;transform:translate(-50%,-50%)"></div>' +
                             '</div>' +
                             '<button type="button" id="scc-bs-mode-btn" class="scc-bs-tp-mode-btn" aria-label="Đổi kiểu nhập">' + icon('keyboard') + '</button>' +
                         '</div>' +
@@ -1021,7 +1021,18 @@
             const vibBtn = ov.querySelector('#scc-vibrate-btn');
             const statusEl = ov.querySelector('#scc-status-text');
 
+            const blurAllInputs = () => {
+                try { if (hIn) hIn.blur(); } catch (e) {}
+                try { if (mIn) mIn.blur(); } catch (e) {}
+                try { if (nameInput) nameInput.blur(); } catch (e) {}
+                try {
+                    const ae = document.activeElement;
+                    if (ae && typeof ae.blur === 'function' && ae !== document.body) ae.blur();
+                } catch (e) {}
+            };
+
             const closeSheet = () => {
+                blurAllInputs();
                 bsDragging = false;
                 if (dial) dial.classList.remove('dragging');
                 ov.classList.remove('open');
@@ -1047,8 +1058,18 @@
                     sp.className = 'scc-tp-num' + (it.inner ? ' inner' : '');
                     sp.dataset.val = String(it.val);
                     sp.textContent = it.label;
+                    sp.style.position = 'absolute';
                     sp.style.left = (cx + it.r * Math.cos(ang)).toFixed(1) + 'px';
                     sp.style.top = (cy + it.r * Math.sin(ang)).toFixed(1) + 'px';
+                    sp.style.width = '36px';
+                    sp.style.height = '36px';
+                    sp.style.margin = '0';
+                    sp.style.padding = '0';
+                    sp.style.transform = 'translate(-50%, -50%)';
+                    sp.style.display = 'flex';
+                    sp.style.alignItems = 'center';
+                    sp.style.justifyContent = 'center';
+                    sp.style.lineHeight = '1';
                     dial.appendChild(sp);
                 });
             }
@@ -1120,6 +1141,7 @@
 
             dial.onpointerdown = (e) => {
                 e.preventDefault();
+                blurAllInputs();
                 bsDragging = true;
                 dial.classList.add('dragging');
                 try { dial.setPointerCapture(e.pointerId); } catch (er) {}
@@ -1177,8 +1199,13 @@
                 if (dg.length === 2) e.target.value = pad2(sMin);
                 statusEl.textContent = maskText(sMask, sHour, sMin);
             };
+            hIn.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); mIn.focus(); mIn.select(); } };
+            mIn.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); syncKbInputs(); blurAllInputs(); } };
             modeBtn.onclick = () => {
-                if (bsKeyboard) syncKbInputs();
+                if (bsKeyboard) {
+                    syncKbInputs();
+                    blurAllInputs();
+                }
                 bsKeyboard = !bsKeyboard;
                 if (!bsKeyboard) bsDialOpen = true;
                 paintBsTimePicker(!bsKeyboard);
@@ -1198,6 +1225,7 @@
             nameInput.placeholder = T('ss.clock_label_ph', 'Nhập tên...');
             nameInput.setAttribute('aria-label', T('ss.clock_label_title', 'Tên chuông báo'));
             nameInput.oninput = (e) => { sLabel = e.target.value; };
+            nameInput.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); blurAllInputs(); } };
             ov.querySelector('#scc-sound-val').textContent = sourceLabel;
             syncVibBtn(sVibrate);
             ov.querySelector('#scc-cancel').textContent = T('ss.cancel', 'Hủy');
