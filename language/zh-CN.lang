@@ -56,6 +56,7 @@ contextmenu.select_all=全选
 contextmenu.play_pause=播放 / 暂停
 contextmenu.add_media=添加音乐 / 视频
 contextmenu.fullscreen=全屏
+contextmenu.share=分享
 contextmenu.share_current=分享当前播放文件
 contextmenu.quick_settings=快捷设置
 topbar.share=分享
