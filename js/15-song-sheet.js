@@ -955,18 +955,18 @@
                     '<div class="scc-sheet scc-alarm-editor-sheet" role="dialog" aria-modal="true">' +
                         '<div class="scc-handle"></div>' +
                         '<div class="scc-bs-tp-row">' +
-                            '<button type="button" id="scc-bs-hour" class="scc-bs-tp-box active">06</button>' +
-                            '<input type="text" id="scc-bs-hour-in" class="scc-bs-tp-box" inputmode="numeric" maxlength="2" hidden>' +
-                            '<span class="scc-bs-tp-colon">:</span>' +
-                            '<button type="button" id="scc-bs-min" class="scc-bs-tp-box">00</button>' +
-                            '<input type="text" id="scc-bs-min-in" class="scc-bs-tp-box" inputmode="numeric" maxlength="2" hidden>' +
+                            '<button type="button" id="scc-bs-hour" class="scc-bs-tp-box active" style="line-height:1">06</button>' +
+                            '<input type="text" id="scc-bs-hour-in" class="scc-bs-tp-box" inputmode="numeric" maxlength="2" style="line-height:1" hidden>' +
+                            '<span class="scc-bs-tp-colon" style="line-height:1">:</span>' +
+                            '<button type="button" id="scc-bs-min" class="scc-bs-tp-box" style="line-height:1">00</button>' +
+                            '<input type="text" id="scc-bs-min-in" class="scc-bs-tp-box" inputmode="numeric" maxlength="2" style="line-height:1" hidden>' +
                             '<div id="scc-bs-ampm" class="scc-bs-tp-ampm" role="group" aria-label="AM/PM" hidden>' +
                                 '<button type="button" id="scc-bs-am" class="scc-bs-tp-ampm-btn"></button>' +
                                 '<button type="button" id="scc-bs-pm" class="scc-bs-tp-ampm-btn"></button>' +
                             '</div>' +
                         '</div>' +
                         '<div id="scc-bs-dial-wrap" class="scc-bs-tp-dial-wrap">' +
-                            '<div id="scc-bs-dial" class="scc-tp-dial scc-bs-tp-dial">' +
+                            '<div id="scc-bs-dial" class="scc-tp-dial scc-bs-tp-dial" style="width:240px;height:240px;margin:0 auto;background:var(--md-sys-color-surface-container-high,var(--md-sys-color-surface-variant))">' +
                                 '<div class="scc-tp-center"></div>' +
                                 '<div id="scc-bs-hand" class="scc-tp-hand"></div>' +
                                 '<div id="scc-bs-sel" class="scc-tp-sel"></div>' +
