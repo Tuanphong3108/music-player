@@ -142,8 +142,14 @@
                 tracks.forEach(t => { if (t) playlist.push(t); });
                 const startIdx = Math.max(0, startTrack ? playlist.indexOf(startTrack) : 0);
                 currentIndex = -1;
-                if ((typeof isShuffle !== 'undefined' && isShuffle) || shuffleInitialized) generateShuffleOrder();
                 playTrack(startIdx);
+                if (typeof isShuffle !== 'undefined' && isShuffle) {
+                    generateShuffleOrder();
+                    try { if (typeof updatePlaylistUI === 'function') updatePlaylistUI(); } catch (e) {}
+                } else {
+                    shuffleInitialized = false;
+                    shuffleOrder = [];
+                }
                 if (typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
                 document.body.classList.add('m-mini-visible');
             }
