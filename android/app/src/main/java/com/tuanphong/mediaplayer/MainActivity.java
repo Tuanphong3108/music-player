@@ -4201,6 +4201,30 @@ public class MainActivity extends Activity {
     class Bridge {
         private FileOutputStream shareOut; private File shareFile; private String shareId;
 
+        // Ẩn bàn phím mềm triệt để ở tầng Android (tránh WebView chuyển sang bàn phím fallback/mật khẩu khi JS blur)
+        @JavascriptInterface
+        public void hideKeyboard() {
+            runOnUiThread(() -> {
+                try {
+                    View target = getCurrentFocus();
+                    if (target == null) target = web;
+                    if (target == null) target = root;
+                    if (target == null && getWindow() != null) target = getWindow().getDecorView();
+                    if (target != null) {
+                        android.view.inputmethod.InputMethodManager imm =
+                                (android.view.inputmethod.InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                        if (imm != null && target.getWindowToken() != null) {
+                            imm.hideSoftInputFromWindow(target.getWindowToken(), 0);
+                        }
+                        if (Build.VERSION.SDK_INT >= 30 && target.getWindowInsetsController() != null) {
+                            target.getWindowInsetsController().hide(android.view.WindowInsets.Type.ime());
+                        }
+                    }
+                    if (web != null) web.clearFocus();
+                } catch (Throwable ignored) {}
+            });
+        }
+
         // Phản hồi rung (haptic) theo cử chỉ, dùng API của View nên không cần quyền VIBRATE
         @JavascriptInterface
         public void haptic(final String kind) {
