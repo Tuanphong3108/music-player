@@ -43,6 +43,7 @@ public class DataSyncProvider extends ContentProvider {
     private static final String BACKUP_FILE = "sync_backup.json";
     static final String HISTORY_FILE = "listening_history.mepl";
     static final String HISTORY_BACKUP = "listening_history.mepl.bak";
+    static final String HISTORY_ORIG = "listening_history.mepl.orig";
     static final String WP_FILE = "sync_wallpaper.bin";
     static final String WP_META_KEY = "wp_meta_json";
     static final String PREFS = "mp_peer_sync";
