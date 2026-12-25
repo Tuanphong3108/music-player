@@ -13,7 +13,8 @@
         'mp_sync_enabled',
         'android_last_scan_ts',
         'gs_done',
-        'gs_done_md1'
+        'gs_done_md1',
+        'mp_listening_history_v1'
     ]);
     const SKIP_PREFIX = ['__mp_sync_', 'mp_peer_sync', 'mp_sw_', 'tmp_', 'debug_', 'mp_ui_restore_', 'mp_boot_', 'mp_sync_'];
 
