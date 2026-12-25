@@ -82,6 +82,282 @@ html.md1.theme-dark {
     --md-sys-color-outline: #757575 !important; --md-sys-color-outline-variant: #616161 !important;
   }
 }
-/* Đổ bóng kiểu MD1 cho thẻ nổi và hộp thoại */
-html.md1 md-dialog, html.md1 .sheet, html.md1 [role="dialog"] { box-shadow: 0 8px 10px rgba(0,0,0,.2), 0 16px 24px rgba(0,0,0,.14); }
-html.md1 md-fab, html.md1 .fab { box-shadow: 0 3px 5px rgba(0,0,0,.2), 0 6px 10px rgba(0,0,0,.14); }
+/* Đổ bóng kiểu MD1 cho thẻ nổi, app bar và hộp thoại */
+html.md1 md-dialog, html.md1 .sheet, html.md1 [role="dialog"] {
+  box-shadow: 0 8px 10px rgba(0,0,0,.2), 0 16px 24px rgba(0,0,0,.14);
+  border-radius: 2px !important;
+}
+html.md1 md-fab, html.md1 .fab {
+  box-shadow: 0 3px 5px rgba(0,0,0,.2), 0 6px 10px rgba(0,0,0,.14);
+}
+html.md1 .top-bar, html.md1 #settings-header {
+  background: #3F51B5 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,.2), 0 4px 5px rgba(0,0,0,.14) !important;
+}
+html.md1.theme-dark .top-bar, html.md1.theme-dark #settings-header {
+  background: #212121 !important;
+  color: #FFFFFF !important;
+}
+html.md1 #settings-header .material-symbols-rounded,
+html.md1 #settings-header button,
+html.md1 #settings-header .st-title-m {
+  color: #FFFFFF !important;
+}
+
+/* Chuyển động chuẩn MD1 (cubic-bezier, bỏ hiệu ứng nảy spring MD3E) */
+html.md1 * {
+  --md-sys-motion-easing-emphasized: cubic-bezier(0.4, 0, 0.2, 1);
+  --md-sys-motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===== MD1 Switch (track 36x14dp, thumb tròn 20dp nổi, không icon bên trong) ===== */
+html.md1 md-switch {
+  --md-switch-track-width: 36px;
+  --md-switch-track-height: 14px;
+  --md-switch-track-shape: 7px;
+  --md-switch-track-outline-width: 0px;
+  --md-switch-selected-track-color: rgba(255, 64, 129, 0.45);
+  --md-switch-selected-hover-track-color: rgba(255, 64, 129, 0.5);
+  --md-switch-selected-focus-track-color: rgba(255, 64, 129, 0.5);
+  --md-switch-selected-pressed-track-color: rgba(255, 64, 129, 0.5);
+  --md-switch-unselected-track-color: rgba(0, 0, 0, 0.26);
+  --md-switch-unselected-hover-track-color: rgba(0, 0, 0, 0.32);
+  --md-switch-handle-height: 20px;
+  --md-switch-handle-width: 20px;
+  --md-switch-selected-handle-height: 20px;
+  --md-switch-selected-handle-width: 20px;
+  --md-switch-pressed-handle-height: 20px;
+  --md-switch-pressed-handle-width: 20px;
+  --md-switch-with-icon-handle-height: 20px;
+  --md-switch-with-icon-handle-width: 20px;
+  --md-switch-selected-handle-color: #FF4081;
+  --md-switch-selected-hover-handle-color: #FF4081;
+  --md-switch-selected-focus-handle-color: #FF4081;
+  --md-switch-selected-pressed-handle-color: #F50057;
+  --md-switch-unselected-handle-color: #FAFAFA;
+  --md-switch-unselected-hover-handle-color: #FFFFFF;
+  --md-switch-unselected-focus-handle-color: #FFFFFF;
+  --md-switch-unselected-pressed-handle-color: #EEEEEE;
+  --md-switch-selected-icon-size: 0px;
+  --md-switch-unselected-icon-size: 0px;
+  --md-switch-selected-icon-color: transparent;
+  --md-switch-unselected-icon-color: transparent;
+  --md-switch-handle-shadow-color: rgba(0, 0, 0, 0.3);
+}
+html.md1.theme-dark md-switch {
+  --md-switch-selected-track-color: rgba(255, 128, 171, 0.45);
+  --md-switch-unselected-track-color: rgba(255, 255, 255, 0.3);
+  --md-switch-selected-handle-color: #FF80AB;
+  --md-switch-selected-hover-handle-color: #FF80AB;
+  --md-switch-selected-focus-handle-color: #FF80AB;
+  --md-switch-unselected-handle-color: #BDBDBD;
+}
+
+/* ===== MD1 Slider (track phẳng 2px, thumb tròn 12px, bỏ tick dot MD3E) ===== */
+html.md1 md-slider {
+  --md-slider-active-track-color: #FF4081;
+  --md-slider-active-track-height: 2px;
+  --md-slider-active-track-shape: 0px;
+  --md-slider-inactive-track-color: rgba(0, 0, 0, 0.26);
+  --md-slider-inactive-track-height: 2px;
+  --md-slider-inactive-track-shape: 0px;
+  --md-slider-handle-color: #FF4081;
+  --md-slider-handle-height: 12px;
+  --md-slider-handle-width: 12px;
+  --md-slider-handle-shape: 9999px;
+  --md-slider-handle-elevation: 0;
+  --md-slider-hover-handle-color: #FF4081;
+  --md-slider-focus-handle-color: #FF4081;
+  --md-slider-pressed-handle-color: #F50057;
+  --md-slider-with-tick-marks-container-size: 0px;
+}
+html.md1.theme-dark md-slider {
+  --md-slider-active-track-color: #FF80AB;
+  --md-slider-inactive-track-color: rgba(255, 255, 255, 0.26);
+  --md-slider-handle-color: #FF80AB;
+  --md-slider-hover-handle-color: #FF80AB;
+  --md-slider-focus-handle-color: #FF80AB;
+}
+html.md1 input[type="range"]:not(#seek-slider):not(#m-lyric-seek) {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+html.md1 input[type="range"]:not(#seek-slider):not(#m-lyric-seek)::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 0;
+  background: rgba(128, 128, 128, 0.35);
+}
+html.md1 input[type="range"]:not(#seek-slider):not(#m-lyric-seek)::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #FF4081;
+  border: none;
+}
+html.md1.theme-dark input[type="range"]:not(#seek-slider):not(#m-lyric-seek)::-webkit-slider-thumb {
+  background: #FF80AB;
+}
+/* Ẩn thumb M3E dọc trên seekbar khi canvas MD1 đã tự vẽ thumb tròn */
+html.md1 #seek-slider::-webkit-slider-thumb,
+html.md1 #m-lyric-seek::-webkit-slider-thumb { opacity: 0 !important; }
+html.md1 #seek-slider::-moz-range-thumb,
+html.md1 #m-lyric-seek::-moz-range-thumb { opacity: 0 !important; }
+html.md1 #seek-slider,
+html.md1 #m-lyric-seek { background: transparent !important; }
+
+/* ===== MD1 Buttons (2px corner, uppercase) ===== */
+html.md1 md-filled-button,
+html.md1 md-outlined-button,
+html.md1 md-text-button,
+html.md1 md-elevated-button,
+html.md1 md-filled-tonal-button {
+  --md-filled-button-container-shape: 2px;
+  --md-outlined-button-container-shape: 2px;
+  --md-text-button-container-shape: 2px;
+  --md-elevated-button-container-shape: 2px;
+  --md-filled-tonal-button-container-shape: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+html.md1 md-filled-button {
+  --md-filled-button-container-color: #FF4081;
+  --md-filled-button-label-text-color: #FFFFFF;
+}
+html.md1.theme-dark md-filled-button {
+  --md-filled-button-container-color: #FF80AB;
+  --md-filled-button-label-text-color: #212121;
+}
+
+/* ===== MD1 Settings (phẳng toàn màn hình, keyline 16dp/72dp, divider 1px, tiêu đề nhóm màu Indigo/Pink) ===== */
+html.md1 #settings-dialog {
+  background: #FAFAFA !important;
+  color: #212121 !important;
+  border-radius: 2px !important;
+}
+html.md1.theme-dark #settings-dialog {
+  background: #303030 !important;
+  color: #FFFFFF !important;
+}
+html.md1 #st-m-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  background: #FFFFFF !important;
+  border-top: 1px solid rgba(0,0,0,0.12);
+  border-bottom: 1px solid rgba(0,0,0,0.12);
+}
+html.md1.theme-dark #st-m-list {
+  background: #424242 !important;
+  border-color: rgba(255,255,255,0.12);
+}
+html.md1 .st-m-card {
+  width: 100% !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(0,0,0,0.12) !important;
+  padding: 14px 16px !important;
+  min-height: 64px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  gap: 16px !important;
+}
+html.md1.theme-dark .st-m-card {
+  border-bottom-color: rgba(255,255,255,0.12) !important;
+}
+html.md1 .st-m-card:last-child { border-bottom: none !important; }
+html.md1 .st-m-card:active { background: rgba(63,81,181,0.12) !important; }
+html.md1 .st-m-ic {
+  width: 40px !important;
+  height: 40px !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  color: #3F51B5 !important;
+}
+html.md1.theme-dark .st-m-ic { color: #9FA8DA !important; }
+html.md1 .st-m-t {
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  color: inherit !important;
+}
+html.md1 .st-m-d {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  opacity: 0.72 !important;
+}
+html.md1 .st-pane-title {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  color: #3F51B5 !important;
+  padding: 16px 16px 8px !important;
+}
+html.md1.theme-dark .st-pane-title { color: #FF80AB !important; }
+html.md1 .st-pane > div:not(.st-pane-title):not(.cl-iframe-wrap) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #FFFFFF !important;
+  border-bottom: 1px solid rgba(0,0,0,0.08) !important;
+  margin-bottom: 0 !important;
+}
+html.md1.theme-dark .st-pane > div:not(.st-pane-title):not(.cl-iframe-wrap) {
+  background: #424242 !important;
+  border-bottom-color: rgba(255,255,255,0.08) !important;
+}
+/* Desktop Settings tabs: gạch chân 2px Pink thay vì nền pill */
+html.md1 .st-tab {
+  border-radius: 0 !important;
+  border-left: 3px solid transparent !important;
+  background: transparent !important;
+}
+html.md1 .st-tab.active {
+  border-left-color: #FF4081 !important;
+  color: #3F51B5 !important;
+  background: rgba(63,81,181,0.08) !important;
+  font-weight: 500 !important;
+}
+html.md1.theme-dark .st-tab.active {
+  border-left-color: #FF80AB !important;
+  color: #FF80AB !important;
+  background: rgba(255,128,171,0.12) !important;
+}
+/* Nút chọn dropdown (pill) -> phẳng vuông 2px kiểu MD1 */
+html.md1 .st-pill {
+  border-radius: 2px !important;
+  background: transparent !important;
+  border: 1px solid rgba(0,0,0,0.23) !important;
+  padding: 6px 12px !important;
+}
+html.md1.theme-dark .st-pill {
+  border-color: rgba(255,255,255,0.23) !important;
+}
+/* Bottom sheet kiểu MD1 (cạnh vuông, bóng 16dp) */
+html.md1 #st-sheet .st-sheet-panel,
+html.md1 .st-sheet-panel {
+  border-radius: 2px 2px 0 0 !important;
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.24) !important;
+}
+html.md1 .st-sheet-opt {
+  border-radius: 0 !important;
+}
+/* Search box phẳng kiểu MD1 */
+html.md1 .st-search {
+  border-radius: 2px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.16) !important;
+}
+html.md1.theme-dark .st-search {
+  background: #424242 !important;
+}
+/* Mobile Bottom Nav: gạch chân chỉ báo, bỏ pill MD3E */
+html.md1 .m-nav-item .m-nav-ind,
+html.md1 .m-nav-btn.active {
+  border-radius: 2px !important;
+}
