@@ -1,13 +1,15 @@
-/* ===== Đồng bộ 2 chiều an toàn giữa Media Player và Media Player MD1 (Android) ===== */
+/* ===== Đồng bộ 2 chiều thực sự (Shared File + Tombstone) giữa Media Player và Media Player MD1 ===== */
 (function () {
     'use strict';
 
     const AB = () => window.AndroidBridge;
-    const META_KEY = 'mp_sync_meta_v1';
+    const META_KEY_V2 = 'mp_sync_meta_v2';
+    const META_KEY_V1 = 'mp_sync_meta_v1';
     const BACKUP_KEY = '__mp_sync_backup_v1';
     const LAST_SYNC_KEY = 'mp_last_sync_ts';
     const SKIP_EXACT = new Set([
-        META_KEY,
+        META_KEY_V2,
+        META_KEY_V1,
         BACKUP_KEY,
         LAST_SYNC_KEY,
         'mp_sync_enabled',
@@ -20,6 +22,8 @@
 
     let busy = false;
     let lastRunAt = 0;
+    let lastKnownLocal = null; // Map<key, value> đang theo dõi để phát hiện thêm/sửa/xóa ngay khi dùng app
+    let lastAppliedSharedTs = 0;
 
     function tr(key, fallback, vars) {
         let s = fallback;
@@ -89,37 +93,97 @@
         return data;
     }
 
-    function readLocalMeta() {
+    // metaV2: { [key]: { ts: number, del: boolean } }
+    function readLocalMetaV2() {
         try {
-            const raw = localStorage.getItem(META_KEY);
-            const obj = raw ? JSON.parse(raw) : {};
-            return (obj && typeof obj === 'object') ? obj : {};
-        } catch (e) {
-            return {};
-        }
+            const raw = localStorage.getItem(META_KEY_V2);
+            if (raw) {
+                const obj = JSON.parse(raw);
+                if (obj && typeof obj === 'object') return obj;
+            }
+            // Chuyển đổi từ meta v1 nếu có
+            const raw1 = localStorage.getItem(META_KEY_V1);
+            if (raw1) {
+                const o1 = JSON.parse(raw1);
+                const out = {};
+                if (o1 && typeof o1 === 'object') {
+                    Object.keys(o1).forEach(k => {
+                        const t = Number(o1[k]) || 0;
+                        if (t > 0) out[k] = { ts: t, del: false };
+                    });
+                }
+                return out;
+            }
+        } catch (e) {}
+        return {};
     }
 
-    function saveLocalMeta(meta) {
-        try { localStorage.setItem(META_KEY, JSON.stringify(meta || {})); } catch (e) {}
-    }
-
-    function parseSnap(raw) {
-        if (!raw || typeof raw !== 'string') return null;
-        try {
-            const o = JSON.parse(raw);
-            if (!o || typeof o !== 'object' || !o.data || typeof o.data !== 'object') return null;
-            return {
-                ts: Number(o.ts) || 0,
-                data: o.data,
-                meta: (o.meta && typeof o.meta === 'object') ? o.meta : {}
-            };
-        } catch (e) {
-            return null;
-        }
+    function saveLocalMetaV2(meta) {
+        try { localStorage.setItem(META_KEY_V2, JSON.stringify(meta || {})); } catch (e) {}
     }
 
     function safeJsonParse(raw) {
         try { return JSON.parse(raw); } catch (e) { return undefined; }
+    }
+
+    // Parse cả định dạng v2 ({ v: 2, updatedAt, keys: { k: { v, ts, del } } }) và v1 ({ v: 1, ts, data, meta })
+    function parseState(raw) {
+        if (!raw || typeof raw !== 'string') return null;
+        try {
+            const o = JSON.parse(raw);
+            if (!o || typeof o !== 'object') return null;
+            if (o.keys && typeof o.keys === 'object') {
+                const keys = {};
+                Object.keys(o.keys).forEach(k => {
+                    if (shouldSkipKey(k)) return;
+                    const e = o.keys[k];
+                    if (!e || typeof e !== 'object') return;
+                    keys[k] = {
+                        v: e.del ? undefined : e.v,
+                        ts: Number(e.ts) || Number(o.updatedAt) || 0,
+                        del: !!e.del
+                    };
+                });
+                return { updatedAt: Number(o.updatedAt) || 0, keys };
+            }
+            if (o.data && typeof o.data === 'object') {
+                const keys = {};
+                const tsDef = Number(o.ts) || 0;
+                const m = (o.meta && typeof o.meta === 'object') ? o.meta : {};
+                Object.keys(o.data).forEach(k => {
+                    if (shouldSkipKey(k)) return;
+                    const val = o.data[k];
+                    if (val == null) return;
+                    const kt = (m[k] && typeof m[k] === 'object') ? (Number(m[k].ts) || tsDef) : (Number(m[k]) || tsDef);
+                    keys[k] = { v: val, ts: kt, del: false };
+                });
+                return { updatedAt: tsDef, keys };
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    function buildStatePayload(keysMap, now) {
+        const clean = {};
+        const dataV1 = {};
+        const metaV1 = {};
+        Object.keys(keysMap).forEach(k => {
+            if (shouldSkipKey(k)) return;
+            const e = keysMap[k];
+            if (!e || typeof e !== 'object') return;
+            const ts = Number(e.ts) || now;
+            if (e.del) {
+                clean[k] = { ts, del: true };
+            } else if (e.v != null) {
+                clean[k] = { v: e.v, ts, del: false };
+                dataV1[k] = e.v;
+                metaV1[k] = ts;
+            }
+        });
+        return {
+            v2Json: JSON.stringify({ v: 2, updatedAt: now, keys: clean }),
+            v1Json: Object.keys(dataV1).length > 0 ? JSON.stringify({ v: 1, ts: now, data: dataV1, meta: metaV1 }) : ''
+        };
     }
 
     function mergeLikedArrays(aRaw, bRaw) {
@@ -181,43 +245,6 @@
         return JSON.stringify(Array.from(map.values()).map(v => v.pl));
     }
 
-    function mergeStatsValue(aRaw, bRaw) {
-        const a = safeJsonParse(aRaw);
-        const b = safeJsonParse(bRaw);
-        if (Array.isArray(a) && Array.isArray(b)) {
-            const seen = new Set();
-            const out = [];
-            const add = (it) => {
-                if (!it || typeof it !== 'object') {
-                    const key = JSON.stringify(it);
-                    if (!seen.has(key)) { seen.add(key); out.push(it); }
-                    return;
-                }
-                const key = (it.ts != null || it.k != null || it.t != null)
-                    ? String(it.ts || '') + '|' + String(it.k || '') + '|' + String(it.t || '')
-                    : JSON.stringify(it);
-                if (seen.has(key)) return;
-                seen.add(key);
-                out.push(it);
-            };
-            a.forEach(add);
-            b.forEach(add);
-            return JSON.stringify(out);
-        }
-        if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
-            const out = Object.assign({}, a);
-            Object.keys(b).forEach(k => {
-                if (typeof out[k] === 'number' && typeof b[k] === 'number') {
-                    out[k] = Math.max(out[k], b[k]);
-                } else if (out[k] === undefined || isEmptyValue(out[k])) {
-                    out[k] = b[k];
-                }
-            });
-            return JSON.stringify(out);
-        }
-        return null;
-    }
-
     function mergeAiConfig(aRaw, bRaw, tA, tB) {
         const a = safeJsonParse(aRaw);
         const b = safeJsonParse(bRaw);
@@ -225,7 +252,6 @@
         const newer = tB > tA ? b : a;
         const older = tB > tA ? a : b;
         const out = Object.assign({}, older, newer);
-        // Tuyệt đối không ghi đè API key đã có bằng chuỗi rỗng
         if (isEmptyValue(out.apiKey) && !isEmptyValue(older.apiKey)) {
             out.apiKey = older.apiKey;
         }
@@ -237,104 +263,161 @@
         const b = safeJsonParse(bRaw);
         if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) || Array.isArray(b)) return null;
         const out = tB > tA ? Object.assign({}, a, b) : Object.assign({}, b, a);
-        // Giữ lại mọi key không rỗng từ cả 2 bên (tránh mất bài đã dịch)
         Object.keys(a).forEach(k => { if (isEmptyValue(out[k]) && !isEmptyValue(a[k])) out[k] = a[k]; });
         Object.keys(b).forEach(k => { if (isEmptyValue(out[k]) && !isEmptyValue(b[k])) out[k] = b[k]; });
         return JSON.stringify(out);
     }
 
-    function mergePair(baseData, baseMeta, baseTs, incData, incMeta, incTs) {
-        const merged = Object.assign({}, baseData);
-        const meta = Object.assign({}, baseMeta);
-        let changedFromInc = 0;
-        const keys = new Set([...Object.keys(baseData), ...Object.keys(incData)]);
-        keys.forEach(k => {
-            if (shouldSkipKey(k)) return;
-            const hasA = Object.prototype.hasOwnProperty.call(baseData, k);
-            const hasB = Object.prototype.hasOwnProperty.call(incData, k);
-            if (!hasB) {
-                if (!meta[k]) meta[k] = baseTs || 0;
-                return;
-            }
-            const a = hasA ? baseData[k] : undefined;
-            const b = incData[k];
-            if (isEmptyValue(b)) return; // Tuyệt đối không ghi đè bằng giá trị rỗng
-            if (!hasA || isEmptyValue(a)) {
-                merged[k] = b;
-                meta[k] = Number(incMeta[k]) || incTs || Date.now();
-                changedFromInc++;
-                return;
-            }
-            if (a === b) {
-                meta[k] = Math.max(Number(baseMeta[k]) || 0, Number(incMeta[k]) || 0, baseTs || 0);
-                return;
-            }
-            // Gộp thông minh cho các dữ liệu quan trọng
+    // Gộp 2 bản ghi (aEntry là bản chuẩn hiện tại, bEntry là bản đến mới) có hỗ trợ tombstone (del: true)
+    function resolveEntry(k, aEntry, bEntry, allowSmartMerge) {
+        if (!aEntry && !bEntry) return null;
+        if (aEntry && !bEntry) return aEntry;
+        if (!aEntry && bEntry) return bEntry;
+
+        const tA = Number(aEntry.ts) || 0;
+        const tB = Number(bEntry.ts) || 0;
+        const delA = !!aEntry.del;
+        const delB = !!bEntry.del;
+
+        if (delA && delB) return { ts: Math.max(tA, tB), del: true };
+        if (delB && !delA) {
+            return tB > tA ? { ts: tB, del: true } : aEntry;
+        }
+        if (delA && !delB) {
+            return tA >= tB ? { ts: tA, del: true } : bEntry;
+        }
+
+        const a = aEntry.v;
+        const b = bEntry.v;
+        if (isEmptyValue(b) && !isEmptyValue(a)) return aEntry;
+        if (isEmptyValue(a) && !isEmptyValue(b)) return bEntry;
+        if (a === b) return { v: a, ts: Math.max(tA, tB), del: false };
+
+        if (allowSmartMerge) {
             if (k === 'mp_liked_v1') {
-                const m = mergeLikedArrays(a, b);
-                if (m !== null) {
-                    if (m !== a) changedFromInc++;
-                    merged[k] = m;
-                    meta[k] = Math.max(Number(baseMeta[k]) || baseTs || 0, Number(incMeta[k]) || incTs || 0, Date.now());
-                    return;
+                // Nếu chênh lệch thời gian nhỏ (2 bên cùng sửa gần nhau) thì union để khỏi mất bài
+                if (Math.abs(tA - tB) < 60000) {
+                    const m = mergeLikedArrays(a, b);
+                    if (m !== null) return { v: m, ts: Math.max(tA, tB), del: false };
                 }
             }
             if (k === 'mp_mobile_playlists_v1') {
-                const m = mergePlaylists(a, b, Number(baseMeta[k]) || baseTs || 0, Number(incMeta[k]) || incTs || 0);
-                if (m !== null) {
-                    if (m !== a) changedFromInc++;
-                    merged[k] = m;
-                    meta[k] = Math.max(Number(baseMeta[k]) || baseTs || 0, Number(incMeta[k]) || incTs || 0, Date.now());
-                    return;
+                if (Math.abs(tA - tB) < 60000) {
+                    const m = mergePlaylists(a, b, tA, tB);
+                    if (m !== null) return { v: m, ts: Math.max(tA, tB), del: false };
                 }
             }
             if (k === 'mp_ai_lyric_trans_v1' || k === 'mp_gemini_models_v1') {
-                const m = mergeObjectUnion(a, b, Number(baseMeta[k]) || baseTs || 0, Number(incMeta[k]) || incTs || 0);
-                if (m !== null) {
-                    if (m !== a) changedFromInc++;
-                    merged[k] = m;
-                    meta[k] = Math.max(Number(baseMeta[k]) || baseTs || 0, Number(incMeta[k]) || incTs || 0, Date.now());
-                    return;
-                }
+                const m = mergeObjectUnion(a, b, tA, tB);
+                if (m !== null) return { v: m, ts: Math.max(tA, tB), del: false };
             }
             if (k === 'mp_ai_integration_v1') {
-                const m = mergeAiConfig(a, b, Number(baseMeta[k]) || baseTs || 0, Number(incMeta[k]) || incTs || 0);
-                if (m !== null) {
-                    if (m !== a) changedFromInc++;
-                    merged[k] = m;
-                    meta[k] = Math.max(Number(baseMeta[k]) || baseTs || 0, Number(incMeta[k]) || incTs || 0, Date.now());
-                    return;
+                const m = mergeAiConfig(a, b, tA, tB);
+                if (m !== null) return { v: m, ts: Math.max(tA, tB), del: false };
+            }
+        }
+
+        if (!isEmptyCollectionJson(a) && isEmptyCollectionJson(b) && tB <= tA) return aEntry;
+        if (tB > tA) return { v: b, ts: tB, del: false };
+        return { v: a, ts: tA, del: false };
+    }
+
+    // Phát hiện mọi thay đổi cục bộ (thêm, sửa, xóa) kể từ lần theo dõi trước
+    function captureLocalDiff(localData, localMeta, now) {
+        let dirtyCount = 0;
+        const localEntries = {};
+        if (!lastKnownLocal) {
+            // Lần đầu boot: giữ nguyên timestamp cũ từ localMeta (không đè timestamp mới giả tạo lên dữ liệu cũ)
+            Object.keys(localData).forEach(k => {
+                const m = localMeta[k];
+                const ts = (m && !m.del && Number(m.ts) > 0) ? Number(m.ts) : 0;
+                localEntries[k] = { v: localData[k], ts, del: false };
+            });
+            Object.keys(localMeta).forEach(k => {
+                if (shouldSkipKey(k)) return;
+                if (localMeta[k] && localMeta[k].del && !Object.prototype.hasOwnProperty.call(localData, k)) {
+                    localEntries[k] = { ts: Number(localMeta[k].ts) || 0, del: true };
                 }
-            }
-            if (/hist|stat|log|play_count/i.test(k)) {
-                const m = mergeStatsValue(a, b);
-                if (m !== null) {
-                    if (m !== a) changedFromInc++;
-                    merged[k] = m;
-                    meta[k] = Math.max(Number(baseMeta[k]) || baseTs || 0, Number(incMeta[k]) || incTs || 0, Date.now());
-                    return;
-                }
-            }
-            // Không ghi đè collection có dữ liệu bằng collection rỗng
-            if (!isEmptyCollectionJson(a) && isEmptyCollectionJson(b)) return;
-            if (isEmptyCollectionJson(a) && !isEmptyCollectionJson(b)) {
-                merged[k] = b;
-                meta[k] = Number(incMeta[k]) || incTs || Date.now();
-                changedFromInc++;
-                return;
-            }
-            // So sánh timestamp: bản mới hơn thắng
-            const tA = Number(baseMeta[k]) || baseTs || 0;
-            const tB = Number(incMeta[k]) || incTs || 0;
-            if (tB > tA) {
-                merged[k] = b;
-                meta[k] = tB;
-                changedFromInc++;
+            });
+            return { localEntries, dirtyCount: 0 };
+        }
+
+        // So sánh với lastKnownLocal để gán timestamp = now cho đúng các key vừa được thêm/sửa/xóa
+        Object.keys(localData).forEach(k => {
+            const val = localData[k];
+            const prev = lastKnownLocal[k];
+            const m = localMeta[k];
+            if (prev === undefined || prev !== val) {
+                localEntries[k] = { v: val, ts: now, del: false };
+                dirtyCount++;
             } else {
-                meta[k] = tA;
+                const ts = (m && !m.del && Number(m.ts) > 0) ? Number(m.ts) : 0;
+                localEntries[k] = { v: val, ts, del: false };
             }
         });
-        return { data: merged, meta, changedFromInc };
+        Object.keys(lastKnownLocal).forEach(k => {
+            if (!Object.prototype.hasOwnProperty.call(localData, k)) {
+                localEntries[k] = { ts: now, del: true };
+                dirtyCount++;
+            }
+        });
+        // Giữ lại các tombstone cũ chưa bị ghi đè
+        Object.keys(localMeta).forEach(k => {
+            if (shouldSkipKey(k)) return;
+            if (!Object.prototype.hasOwnProperty.call(localEntries, k) && localMeta[k] && localMeta[k].del) {
+                localEntries[k] = { ts: Number(localMeta[k].ts) || 0, del: true };
+            }
+        });
+        return { localEntries, dirtyCount };
+    }
+
+    function readSharedAndFallbackStates() {
+        const ab = AB();
+        let sharedState = null;
+        let localSnap = null;
+        let peerSnap = null;
+        let sharedSupported = false;
+        try {
+            if (ab && typeof ab.getSharedSyncPath === 'function') {
+                sharedSupported = !!ab.getSharedSyncPath();
+            }
+            if (ab && typeof ab.readSharedSyncState === 'function') {
+                sharedState = parseState(ab.readSharedSyncState());
+            }
+        } catch (e) {}
+        try {
+            if (ab && typeof ab.readLocalSyncSnapshot === 'function') {
+                localSnap = parseState(ab.readLocalSyncSnapshot());
+            }
+        } catch (e) {}
+        try {
+            if (ab && typeof ab.readPeerSyncData === 'function') {
+                peerSnap = parseState(ab.readPeerSyncData());
+            }
+        } catch (e) {}
+        return { sharedState, localSnap, peerSnap, sharedSupported };
+    }
+
+    function writeStatesOut(keysMap, now) {
+        const ab = AB();
+        if (!ab) return { sharedWrote: false, pushed: false };
+        const { v2Json, v1Json } = buildStatePayload(keysMap, now);
+        let sharedWrote = false;
+        let pushed = false;
+        try {
+            if (typeof ab.writeSharedSyncState === 'function') {
+                sharedWrote = !!ab.writeSharedSyncState(v2Json);
+            }
+        } catch (e) {}
+        if (v1Json) {
+            try {
+                if (typeof ab.saveLocalSyncSnapshot === 'function') ab.saveLocalSyncSnapshot(v1Json);
+            } catch (e) {}
+            try {
+                if (typeof ab.pushPeerSyncData === 'function') pushed = !!ab.pushPeerSyncData(v1Json);
+            } catch (e) {}
+        }
+        return { sharedWrote, pushed };
     }
 
     function blobToBase64(blob) {
@@ -368,10 +451,8 @@
         try {
             const parseM = (s) => { try { const o = s ? JSON.parse(s) : null; return (o && o.ts) ? o : null; } catch (e) { return null; } };
             const localMeta = parseM(ab.getLocalWallpaperMeta());
-            const peerMeta = parseM(ab.getPeerWallpaperMeta());
             const curBlob = await window.__wallpaperIO.get();
 
-            // Xuất hình nền hiện tại xuống file nội bộ nếu chưa có hoặc mới hơn
             if (curBlob && curBlob.size > 0 && curBlob.size < 24 * 1024 * 1024) {
                 const needExport = !localMeta || localMeta.size !== curBlob.size;
                 if (needExport) {
@@ -414,101 +495,148 @@
         if (!ab || !isAvailable()) return { ok: false, reason: 'unavailable' };
         if (busy) return { ok: false, reason: 'busy' };
         const now = Date.now();
-        if (!showFeedback && now - lastRunAt < 8000) return { ok: false, reason: 'throttled' };
+        if (!showFeedback && reason !== 'live_write' && now - lastRunAt < 2000) {
+            return { ok: false, reason: 'throttled' };
+        }
 
         busy = true;
         lastRunAt = now;
         try {
             const localData = readLocalStorageData();
-            const localMeta = readLocalMeta();
-            const localTs = Number(localStorage.getItem(LAST_SYNC_KEY)) || now;
+            const localMeta = readLocalMetaV2();
+            const { localEntries, dirtyCount } = captureLocalDiff(localData, localMeta, now);
 
-            // 1. Đọc snapshot cục bộ (phòng trường hợp app kia vừa push dữ liệu mới lúc app này đang đóng)
-            let localSnap = null;
-            try {
-                if (typeof ab.readLocalSyncSnapshot === 'function') {
-                    localSnap = parseSnap(ab.readLocalSyncSnapshot());
+            const { sharedState, localSnap, peerSnap, sharedSupported } = readSharedAndFallbackStates();
+
+            // Gộp nguồn từ xa theo thứ tự ưu tiên: peerSnap -> localSnap -> sharedState (sharedState là nguồn chung chính)
+            const remoteKeys = {};
+            const mergeRemote = (st) => {
+                if (!st || !st.keys) return;
+                Object.keys(st.keys).forEach(k => {
+                    if (shouldSkipKey(k)) return;
+                    remoteKeys[k] = resolveEntry(k, remoteKeys[k], st.keys[k], true);
+                });
+            };
+            mergeRemote(peerSnap);
+            mergeRemote(localSnap);
+            mergeRemote(sharedState);
+
+            // So sánh từng key giữa cục bộ và file chung: ghi mới HOẶC loại bỏ theo tombstone
+            const allKeys = new Set([...Object.keys(localEntries), ...Object.keys(remoteKeys)]);
+            const finalKeys = {};
+            let appliedWrites = 0;
+            let appliedDeletes = 0;
+            let needRemoteWrite = dirtyCount > 0 || !sharedState;
+
+            const toWrite = [];
+            const toDelete = [];
+            allKeys.forEach(k => {
+                if (shouldSkipKey(k)) return;
+                const le = localEntries[k];
+                const re = remoteKeys[k];
+                const winner = resolveEntry(k, le, re, true);
+                if (!winner) return;
+                finalKeys[k] = winner;
+
+                if (winner.del) {
+                    if (Object.prototype.hasOwnProperty.call(localData, k)) {
+                        toDelete.push(k);
+                    }
+                    if (!re || !re.del || (Number(winner.ts) || 0) > (Number(re.ts) || 0)) {
+                        needRemoteWrite = true;
+                    }
+                } else {
+                    if (localData[k] !== winner.v) {
+                        toWrite.push([k, winner.v]);
+                    }
+                    if (!re || re.del || re.v !== winner.v || (Number(winner.ts) || 0) > (Number(re.ts) || 0)) {
+                        needRemoteWrite = true;
+                    }
                 }
-            } catch (e) {}
+            });
 
-            // 2. Đọc snapshot trực tiếp từ app kia
-            let peerSnap = null;
-            try {
-                if (typeof ab.readPeerSyncData === 'function') {
-                    peerSnap = parseSnap(ab.readPeerSyncData());
-                }
-            } catch (e) {}
-
-            let merged = { data: localData, meta: localMeta, changedFromInc: 0 };
-            if (localSnap) {
-                const r1 = mergePair(merged.data, merged.meta, localTs, localSnap.data, localSnap.meta, localSnap.ts);
-                merged = { data: r1.data, meta: r1.meta, changedFromInc: merged.changedFromInc + r1.changedFromInc };
-            }
-            if (peerSnap) {
-                const r2 = mergePair(merged.data, merged.meta, localTs, peerSnap.data, peerSnap.meta, peerSnap.ts);
-                merged = { data: r2.data, meta: r2.meta, changedFromInc: merged.changedFromInc + r2.changedFromInc };
-            }
-
-            // 3. Nếu có dữ liệu mới từ bản kia, LUÔN sao lưu localStorage cũ trước khi ghi
-            if (merged.changedFromInc > 0 && Object.keys(localData).length > 0) {
+            // Sao lưu localStorage cũ trước khi áp dụng cập nhật/xóa từ app kia
+            if ((toWrite.length > 0 || toDelete.length > 0) && Object.keys(localData).length > 0) {
                 try {
                     localStorage.setItem(BACKUP_KEY, JSON.stringify({ ts: now, data: localData }));
                 } catch (e) {}
             }
 
-            // 4. Áp dụng dữ liệu đã gộp vào localStorage (bảo vệ try/catch từng key)
-            let applied = 0;
-            Object.keys(merged.data).forEach(k => {
-                if (shouldSkipKey(k)) return;
-                const nv = merged.data[k];
-                if (nv == null) return;
-                if (localData[k] !== nv) {
-                    try {
-                        localStorage.setItem(k, nv);
-                        applied++;
-                    } catch (e) {}
-                }
+            // Áp dụng ghi mới / sửa đổi
+            toWrite.forEach(([k, val]) => {
+                try {
+                    localStorage.setItem(k, val);
+                    appliedWrites++;
+                } catch (e) {}
             });
-            saveLocalMeta(merged.meta);
+
+            // Áp dụng loại bỏ (chỉ xóa khi có tombstone mới hơn từ bên kia)
+            toDelete.forEach(k => {
+                try {
+                    localStorage.removeItem(k);
+                    appliedDeletes++;
+                } catch (e) {}
+            });
+
+            // Lưu meta v2 + cập nhật mốc lastKnownLocal mới nhất
+            const nextMeta = {};
+            Object.keys(finalKeys).forEach(k => {
+                nextMeta[k] = { ts: Number(finalKeys[k].ts) || now, del: !!finalKeys[k].del };
+            });
+            saveLocalMetaV2(nextMeta);
+            lastKnownLocal = readLocalStorageData();
             try { localStorage.setItem(LAST_SYNC_KEY, String(now)); } catch (e) {}
 
-            // 5. Đẩy snapshot đã gộp lên cả 2 bên (chỉ đẩy nếu có dữ liệu)
-            const keyCount = Object.keys(merged.data).length;
+            // Luôn ghi vào file dùng chung khi có thay đổi cục bộ hoặc file chung chưa có/chưa đồng bộ
+            let sharedWrote = false;
             let pushed = false;
-            if (keyCount > 0) {
-                const payload = JSON.stringify({ v: 1, ts: now, data: merged.data, meta: merged.meta });
-                try {
-                    if (typeof ab.saveLocalSyncSnapshot === 'function') ab.saveLocalSyncSnapshot(payload);
-                } catch (e) {}
-                try {
-                    if (typeof ab.pushPeerSyncData === 'function') pushed = !!ab.pushPeerSyncData(payload);
-                } catch (e) {}
+            if (needRemoteWrite && Object.keys(finalKeys).length > 0) {
+                const wr = writeStatesOut(finalKeys, now);
+                sharedWrote = wr.sharedWrote;
+                pushed = wr.pushed;
+            }
+            if (sharedState && sharedState.updatedAt > lastAppliedSharedTs) {
+                lastAppliedSharedTs = sharedState.updatedAt;
             }
 
-            // 6. Đồng bộ 2 chiều dữ liệu nghe nhạc native (listening_history.mepl) + hình nền (IndexedDB)
+            // Đồng bộ lịch sử nghe nhạc native (union-only an toàn, có shared_history.mepl) + hình nền
             let histAdded = 0;
-            try {
-                if (typeof ab.syncListeningHistoryTwoWay === 'function') {
-                    const hr = JSON.parse(ab.syncListeningHistoryTwoWay() || '{}');
-                    if (hr && hr.added > 0) histAdded = hr.added;
-                }
-            } catch (e) {}
-            try { syncWallpaperTwoWay(); } catch (e) {}
+            if (reason !== 'live_write') {
+                try {
+                    if (typeof ab.syncListeningHistoryTwoWay === 'function') {
+                        const hr = JSON.parse(ab.syncListeningHistoryTwoWay() || '{}');
+                        if (hr && hr.added > 0) histAdded = hr.added;
+                    }
+                } catch (e) {}
+                try { syncWallpaperTwoWay(); } catch (e) {}
+            }
 
+            const totalChanged = appliedWrites + appliedDeletes + histAdded;
             if (showFeedback) {
-                const totalChanged = applied + histAdded;
                 if (totalChanged > 0) {
                     toast(tr('settings.peer_sync_done', 'Đã đồng bộ 2 chiều với {app} ({n} mục cập nhật)', { app: peerName(), n: totalChanged }), 'sync');
-                } else if (pushed && keyCount > 0) {
-                    toast(tr('settings.peer_sync_pushed', 'Đã gửi {n} mục sang {app}', { app: peerName(), n: keyCount }), 'sync');
-                } else if (!peerSnap) {
+                } else if ((sharedWrote || pushed) && Object.keys(finalKeys).length > 0) {
+                    toast(tr('settings.peer_sync_pushed', 'Đã gửi {n} mục sang {app}', { app: peerName(), n: Object.keys(finalKeys).length }), 'sync');
+                } else if (!sharedState && !peerSnap) {
                     toast(tr('settings.peer_sync_empty_peer', '{app} chưa có bản sao dữ liệu — hãy mở {app} một lần rồi thử lại', { app: peerName() }), 'info');
                 } else {
                     toast(tr('settings.peer_sync_done', 'Đã đồng bộ 2 chiều với {app} ({n} mục cập nhật)', { app: peerName(), n: 0 }), 'sync');
                 }
             }
-            try { console.log('[PeerSync]', { reason, localKeys: Object.keys(localData).length, hasLocalSnap: !!localSnap, hasPeerSnap: !!peerSnap, applied, histAdded, pushed, keyCount }); } catch (e) {}
-            return { ok: true, applied, histAdded, pushed, keyCount };
+            try {
+                console.log('[PeerSync v2]', {
+                    reason,
+                    sharedSupported,
+                    sharedWrote,
+                    pushed,
+                    dirtyCount,
+                    appliedWrites,
+                    appliedDeletes,
+                    histAdded,
+                    totalKeys: Object.keys(finalKeys).length
+                });
+            } catch (e) {}
+            return { ok: true, applied: appliedWrites + appliedDeletes, appliedWrites, appliedDeletes, histAdded, sharedWrote, pushed, sharedSupported };
         } catch (e) {
             if (showFeedback) {
                 toast(tr('settings.peer_sync_fail', 'Không thể đồng bộ với {app}', { app: peerName() }), 'error');
@@ -516,6 +644,26 @@
             return { ok: false, error: String(e) };
         } finally {
             busy = false;
+        }
+    }
+
+    // Theo dõi liên tục khi người dùng đang dùng app: hễ có key thêm/sửa/xóa là ghi thẳng vào file dùng chung
+    function checkLiveLocalChanges() {
+        if (busy || !lastKnownLocal) return;
+        const cur = readLocalStorageData();
+        let changed = false;
+        const curKeys = Object.keys(cur);
+        const prevKeys = Object.keys(lastKnownLocal);
+        if (curKeys.length !== prevKeys.length) {
+            changed = true;
+        } else {
+            for (let i = 0; i < curKeys.length; i++) {
+                const k = curKeys[i];
+                if (lastKnownLocal[k] !== cur[k]) { changed = true; break; }
+            }
+        }
+        if (changed) {
+            runPeerSync('live_write', false);
         }
     }
 
@@ -559,25 +707,29 @@
             }
         });
 
-        // Luôn giữ snapshot cục bộ mới nhất (chỉ ghi nội bộ app này, không đụng app kia)
-        // để khi bật đồng bộ ở app kia là kéo được dữ liệu ngay lập tức.
         function saveLocalOnlySnapshot() {
             try {
                 const localData = readLocalStorageData();
                 if (!Object.keys(localData).length) return;
-                const localMeta = readLocalMeta();
-                const payload = JSON.stringify({ v: 1, ts: Date.now(), data: localData, meta: localMeta });
-                if (typeof ab.saveLocalSyncSnapshot === 'function') ab.saveLocalSyncSnapshot(payload);
+                const localMeta = readLocalMetaV2();
+                const now = Date.now();
+                const entries = {};
+                Object.keys(localData).forEach(k => {
+                    const m = localMeta[k];
+                    entries[k] = { v: localData[k], ts: (m && Number(m.ts)) || now, del: false };
+                });
+                const { v1Json } = buildStatePayload(entries, now);
+                if (v1Json && typeof ab.saveLocalSyncSnapshot === 'function') ab.saveLocalSyncSnapshot(v1Json);
             } catch (e) {}
         }
 
-        // Đồng bộ tự động khi đang bật; nếu chưa bật thì vẫn lưu snapshot nội bộ để app kia đọc được
         if (isEnabled()) {
-            setTimeout(() => runPeerSync('boot', false), 1200);
+            setTimeout(() => runPeerSync('boot', false), 1000);
         } else {
             setTimeout(saveLocalOnlySnapshot, 1500);
         }
 
+        // Mỗi khi vào app hoặc rời app: so sánh 2 chiều (ghi mới + loại bỏ tombstone) & ghi file dùng chung
         document.addEventListener('visibilitychange', () => {
             if (isEnabled()) runPeerSync(document.hidden ? 'hide' : 'show', false);
             else if (document.hidden) saveLocalOnlySnapshot();
@@ -586,11 +738,17 @@
             if (isEnabled()) runPeerSync('pagehide', false);
             else saveLocalOnlySnapshot();
         });
+
+        // Ghi live mỗi 2.5s khi người dùng đang thao tác trong app
+        setInterval(() => {
+            if (!document.hidden && isEnabled()) checkLiveLocalChanges();
+        }, 2500);
+
+        // Định kỳ kiểm tra file dùng chung phòng trường hợp app kia cập nhật khi đang chạy song song
         setInterval(() => {
             if (!document.hidden && isEnabled()) runPeerSync('interval', false);
-        }, 60000);
+        }, 30000);
 
-        // Cập nhật nhãn khi đổi ngôn ngữ
         const origLangObs = new MutationObserver(() => applyRowLabels());
         origLangObs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     }
