@@ -346,14 +346,352 @@ html.md1 .st-pill {
 html.md1.theme-dark .st-pill {
   border-color: rgba(255,255,255,0.23) !important;
 }
-/* Bottom sheet kiểu MD1 (cạnh vuông, bóng 16dp) */
+/* ===== MD1 Dialogs (chuẩn Material Design 1 2014: giữa màn hình, 2dp radius, 24dp elevation, không nền mờ phân tách nút) ===== */
+html.md1 md-dialog {
+  --md-dialog-container-shape: 2px;
+  --md-dialog-container-color: #FFFFFF;
+  --md-dialog-headline-color: #212121;
+  --md-dialog-supporting-text-color: #616161;
+  --md-dialog-headline-size: 20px;
+  --md-dialog-headline-weight: 500;
+  --md-dialog-headline-line-height: 28px;
+  --md-dialog-supporting-text-size: 14px;
+  --md-dialog-supporting-text-line-height: 20px;
+  --md-dialog-container-elevation: 24;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.md1.theme-dark md-dialog {
+  --md-dialog-container-color: #424242;
+  --md-dialog-headline-color: #FFFFFF;
+  --md-dialog-supporting-text-color: #BDBDBD;
+}
+html.md1 md-dialog [slot="headline"] {
+  font-size: 20px !important;
+  font-weight: 500 !important;
+  line-height: 28px !important;
+  padding: 24px 24px 20px !important;
+}
+html.md1 md-dialog [slot="content"] {
+  padding: 0 24px 24px !important;
+}
+html.md1 md-dialog [slot="actions"] {
+  padding: 8px 8px 8px 24px !important;
+  gap: 8px !important;
+  min-height: 52px !important;
+  background: transparent !important;
+  border-top: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.md1 md-dialog [slot="actions"] > *,
+html.md1 md-dialog [slot="actions"] button,
+html.md1 md-dialog [slot="actions"] md-text-button,
+html.md1 md-dialog [slot="actions"] md-filled-button,
+html.md1 md-dialog [slot="actions"] md-tonal-button,
+html.md1 md-dialog [slot="actions"] md-filled-tonal-button,
+html.md1 md-dialog [slot="actions"] md-outlined-button {
+  min-height: 36px !important;
+  height: 36px !important;
+  border-radius: 2px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  font-weight: 500 !important;
+  color: #3F51B5 !important;
+  --md-text-button-label-text-color: #3F51B5;
+  --md-filled-button-container-color: transparent;
+  --md-filled-button-label-text-color: #3F51B5;
+  --md-filled-tonal-button-container-color: transparent;
+  --md-filled-tonal-button-label-text-color: #3F51B5;
+  --md-outlined-button-label-text-color: #3F51B5;
+  --md-outlined-button-outline-width: 0px;
+}
+html.md1.theme-dark md-dialog [slot="actions"] > *,
+html.md1.theme-dark md-dialog [slot="actions"] button,
+html.md1.theme-dark md-dialog [slot="actions"] md-text-button,
+html.md1.theme-dark md-dialog [slot="actions"] md-filled-button,
+html.md1.theme-dark md-dialog [slot="actions"] md-tonal-button,
+html.md1.theme-dark md-dialog [slot="actions"] md-filled-tonal-button,
+html.md1.theme-dark md-dialog [slot="actions"] md-outlined-button {
+  color: #FF80AB !important;
+  --md-text-button-label-text-color: #FF80AB;
+  --md-filled-button-label-text-color: #FF80AB;
+  --md-filled-tonal-button-label-text-color: #FF80AB;
+  --md-outlined-button-label-text-color: #FF80AB;
+}
+
+/* Chuyển mọi Bottom Sheet thành MD1 Centered Dialog (không kéo vuốt, không handle, không nền mờ sau nút) */
+html.md1 #st-sheet {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
 html.md1 #st-sheet .st-sheet-panel,
 html.md1 .st-sheet-panel {
-  border-radius: 2px 2px 0 0 !important;
-  box-shadow: 0 -4px 16px rgba(0,0,0,0.24) !important;
+  width: min(calc(100vw - 48px), 360px) !important;
+  max-width: 360px !important;
+  max-height: calc(100vh - 48px) !important;
+  border-radius: 2px !important;
+  background: #FFFFFF !important;
+  color: #212121 !important;
+  box-shadow: 0 11px 15px rgba(0,0,0,0.2), 0 24px 38px rgba(0,0,0,0.14), 0 9px 46px rgba(0,0,0,0.12) !important;
+  transform: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.md1.theme-dark #st-sheet .st-sheet-panel,
+html.md1.theme-dark .st-sheet-panel {
+  background: #424242 !important;
+  color: #FFFFFF !important;
 }
 html.md1 .st-sheet-opt {
   border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html.md1 .st-sheet-handle,
+html.md1 .ss-grip,
+html.md1 .sm-grab,
+html.md1 .cd-grab {
+  display: none !important;
+}
+
+/* Song Sheet (#ss-root) -> Centered MD1 Dialog */
+html.md1 #ss-root {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+}
+html.md1 #ss-root .ss-scrim {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(0,0,0,0.5) !important;
+}
+html.md1 #ss-root .ss-box {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  top: auto !important;
+  width: min(calc(100vw - 48px), 380px) !important;
+  max-width: 380px !important;
+  max-height: calc(100vh - 48px) !important;
+  margin: auto !important;
+  border-radius: 2px !important;
+  background: #FFFFFF !important;
+  color: #212121 !important;
+  box-shadow: 0 11px 15px rgba(0,0,0,0.2), 0 24px 38px rgba(0,0,0,0.14), 0 9px 46px rgba(0,0,0,0.12) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: scale(0.96) !important;
+  opacity: 0;
+  transition: transform 0.16s cubic-bezier(0.4,0,0.2,1), opacity 0.16s cubic-bezier(0.4,0,0.2,1) !important;
+}
+html.md1 #ss-root.open .ss-box {
+  transform: scale(1) !important;
+  opacity: 1 !important;
+}
+html.md1.theme-dark #ss-root .ss-box {
+  background: #424242 !important;
+  color: #FFFFFF !important;
+}
+html.md1 #ss-root .ss-tabs {
+  background: transparent !important;
+  border-top: 1px solid rgba(0,0,0,0.12) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html.md1.theme-dark #ss-root .ss-tabs {
+  border-top-color: rgba(255,255,255,0.12) !important;
+}
+html.md1 #ss-root .ss-tab {
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-top: 2px solid transparent !important;
+}
+html.md1 #ss-root .ss-tab.on {
+  color: #3F51B5 !important;
+  border-top-color: #FF4081 !important;
+}
+html.md1.theme-dark #ss-root .ss-tab.on {
+  color: #FF80AB !important;
+  border-top-color: #FF80AB !important;
+}
+html.md1 #ss-root .ss-btn {
+  border-radius: 2px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.md1 #ss-root .ss-btn:active {
+  background: rgba(63,81,181,0.12) !important;
+}
+
+/* Connect Device (#cd-sheet) -> Centered MD1 Dialog */
+html.md1 #cd-sheet {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+}
+html.md1 #cd-sheet .cd-scrim {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(0,0,0,0.5) !important;
+}
+html.md1 #cd-sheet .cd-box {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  top: auto !important;
+  width: min(calc(100vw - 48px), 400px) !important;
+  max-width: 400px !important;
+  max-height: calc(100vh - 48px) !important;
+  margin: auto !important;
+  border-radius: 2px !important;
+  background: #FFFFFF !important;
+  color: #212121 !important;
+  box-shadow: 0 11px 15px rgba(0,0,0,0.2), 0 24px 38px rgba(0,0,0,0.14), 0 9px 46px rgba(0,0,0,0.12) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: scale(0.96) !important;
+  opacity: 0;
+  transition: transform 0.16s cubic-bezier(0.4,0,0.2,1), opacity 0.16s cubic-bezier(0.4,0,0.2,1) !important;
+}
+html.md1 #cd-sheet.open .cd-box {
+  transform: scale(1) !important;
+  opacity: 1 !important;
+}
+html.md1.theme-dark #cd-sheet .cd-box {
+  background: #424242 !important;
+  color: #FFFFFF !important;
+}
+html.md1 #cd-sheet .cd-tabs {
+  background: transparent !important;
+  border-top: 1px solid rgba(0,0,0,0.12) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Share Menu (#sm-overlay) -> Centered MD1 Dialog */
+html.md1 #sm-overlay {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(0,0,0,0.5) !important;
+}
+html.md1 #sm-overlay .sm-sheet {
+  width: min(calc(100vw - 48px), 360px) !important;
+  max-width: 360px !important;
+  max-height: calc(100vh - 48px) !important;
+  border-radius: 2px !important;
+  background: #FFFFFF !important;
+  color: #212121 !important;
+  padding: 24px 0 8px !important;
+  box-shadow: 0 11px 15px rgba(0,0,0,0.2), 0 24px 38px rgba(0,0,0,0.14), 0 9px 46px rgba(0,0,0,0.12) !important;
+  transform: scale(0.96) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.md1 #sm-overlay.show .sm-sheet {
+  transform: scale(1) !important;
+}
+html.md1.theme-dark #sm-overlay .sm-sheet {
+  background: #424242 !important;
+  color: #FFFFFF !important;
+}
+html.md1 #sm-overlay .sm-sheet h2 {
+  font-size: 20px !important;
+  font-weight: 500 !important;
+  line-height: 28px !important;
+  padding: 0 24px 12px !important;
+  margin: 0 !important;
+}
+html.md1 #sm-overlay .sm-item {
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 12px 24px !important;
+  box-shadow: none !important;
+}
+html.md1 #sm-overlay .sm-item:active {
+  background: rgba(63,81,181,0.12) !important;
+}
+
+/* Bỏ mọi nền mờ / phân tách dạng pill cho cụm nút ở dưới dialog / sheet */
+html.md1 .dialog-actions,
+html.md1 .modal-actions,
+html.md1 .sheet-actions,
+html.md1 .st-dlg-actions,
+html.md1 .cl-actions,
+html.md1 .pl-actions,
+html.md1 .cd-actions {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-top: none !important;
+  box-shadow: none !important;
+}
+
+/* ===== MWC Circular Progress (thay icon loading hình biến dạng M3E) ===== */
+html.md1 md-circular-progress {
+  --md-circular-progress-active-indicator-color: #3F51B5;
+  --md-circular-progress-active-indicator-width: 8;
+  vertical-align: middle;
+}
+html.md1.theme-dark md-circular-progress {
+  --md-circular-progress-active-indicator-color: #FF80AB;
+}
+html.md1 m3e-loader > svg.m3e-ld {
+  display: none !important;
+}
+html.md1 .m3e-icon-busy::after {
+  clip-path: none !important;
+  background: transparent !important;
+  border: 2.5px solid rgba(63,81,181,0.22) !important;
+  border-top-color: #3F51B5 !important;
+  border-radius: 50% !important;
+  width: 20px !important;
+  height: 20px !important;
+  animation: md1Spin 0.8s linear infinite !important;
+}
+html.md1.theme-dark .m3e-icon-busy::after {
+  border-color: rgba(255,128,171,0.22) !important;
+  border-top-color: #FF80AB !important;
+}
+html.md1 .m-ptr-ind.refreshing .m3e-ptr-ico svg {
+  display: none !important;
+}
+html.md1 .m-ptr-ind.refreshing .m3e-ptr-ico {
+  width: 24px !important;
+  height: 24px !important;
+  border: 3px solid rgba(63,81,181,0.2) !important;
+  border-top-color: #3F51B5 !important;
+  border-radius: 50% !important;
+  animation: md1Spin 0.8s linear infinite !important;
+}
+html.md1.theme-dark .m-ptr-ind.refreshing .m3e-ptr-ico {
+  border-color: rgba(255,128,171,0.2) !important;
+  border-top-color: #FF80AB !important;
+}
+@keyframes md1Spin {
+  to { transform: rotate(360deg); }
 }
 /* Search box phẳng kiểu MD1 */
 html.md1 #settings-dialog:not(.searching) .st-search {
