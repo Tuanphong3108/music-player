@@ -496,8 +496,17 @@
 
             if (showFeedback) {
                 const totalChanged = applied + histAdded;
-                toast(tr('settings.peer_sync_done', 'Đã đồng bộ 2 chiều với {app} ({n} mục cập nhật)', { app: peerName(), n: totalChanged }), 'sync');
+                if (totalChanged > 0) {
+                    toast(tr('settings.peer_sync_done', 'Đã đồng bộ 2 chiều với {app} ({n} mục cập nhật)', { app: peerName(), n: totalChanged }), 'sync');
+                } else if (pushed && keyCount > 0) {
+                    toast(tr('settings.peer_sync_pushed', 'Đã gửi {n} mục sang {app}', { app: peerName(), n: keyCount }), 'sync');
+                } else if (!peerSnap) {
+                    toast(tr('settings.peer_sync_empty_peer', '{app} chưa có bản sao dữ liệu — hãy mở {app} một lần rồi thử lại', { app: peerName() }), 'info');
+                } else {
+                    toast(tr('settings.peer_sync_done', 'Đã đồng bộ 2 chiều với {app} ({n} mục cập nhật)', { app: peerName(), n: 0 }), 'sync');
+                }
             }
+            try { console.log('[PeerSync]', { reason, localKeys: Object.keys(localData).length, hasLocalSnap: !!localSnap, hasPeerSnap: !!peerSnap, applied, histAdded, pushed, keyCount }); } catch (e) {}
             return { ok: true, applied, histAdded, pushed, keyCount };
         } catch (e) {
             if (showFeedback) {
@@ -549,18 +558,32 @@
             }
         });
 
-        // Đồng bộ tự động khi đang bật
+        // Luôn giữ snapshot cục bộ mới nhất (chỉ ghi nội bộ app này, không đụng app kia)
+        // để khi bật đồng bộ ở app kia là kéo được dữ liệu ngay lập tức.
+        function saveLocalOnlySnapshot() {
+            try {
+                const localData = readLocalStorageData();
+                if (!Object.keys(localData).length) return;
+                const localMeta = readLocalMeta();
+                const payload = JSON.stringify({ v: 1, ts: Date.now(), data: localData, meta: localMeta });
+                if (typeof ab.saveLocalSyncSnapshot === 'function') ab.saveLocalSyncSnapshot(payload);
+            } catch (e) {}
+        }
+
+        // Đồng bộ tự động khi đang bật; nếu chưa bật thì vẫn lưu snapshot nội bộ để app kia đọc được
         if (isEnabled()) {
             setTimeout(() => runPeerSync('boot', false), 1200);
+        } else {
+            setTimeout(saveLocalOnlySnapshot, 1500);
         }
 
         document.addEventListener('visibilitychange', () => {
-            if (!isEnabled()) return;
-            runPeerSync(document.hidden ? 'hide' : 'show', false);
+            if (isEnabled()) runPeerSync(document.hidden ? 'hide' : 'show', false);
+            else if (document.hidden) saveLocalOnlySnapshot();
         });
         window.addEventListener('pagehide', () => {
-            if (!isEnabled()) return;
-            runPeerSync('pagehide', false);
+            if (isEnabled()) runPeerSync('pagehide', false);
+            else saveLocalOnlySnapshot();
         });
         setInterval(() => {
             if (!document.hidden && isEnabled()) runPeerSync('interval', false);
