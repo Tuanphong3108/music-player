@@ -578,6 +578,15 @@
                 } catch (e) {}
             });
 
+            // Làm mới trạng thái trong bộ nhớ (UI) cho dữ liệu vừa nhận từ app kia, tránh việc app ghi đè lại bằng bản cũ
+            if (appliedWrites + appliedDeletes > 0) {
+                try { if (typeof window.__reloadLikedFromStorage === 'function') window.__reloadLikedFromStorage(); } catch (e) {}
+                try {
+                    const ks = toWrite.map(x => x[0]).concat(toDelete);
+                    document.dispatchEvent(new CustomEvent('mp-peer-sync-applied', { detail: { keys: ks, reason } }));
+                } catch (e) {}
+            }
+
             // Lưu meta v2 + cập nhật mốc lastKnownLocal mới nhất
             const nextMeta = {};
             Object.keys(finalKeys).forEach(k => {

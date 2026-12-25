@@ -7,6 +7,17 @@
     const save = () => { try { localStorage.setItem(LIKE_KEY, JSON.stringify(Array.from(likedSet))); } catch (e) {} };
 
     window.__isLiked = (t) => !!t && likedSet.has(keyOf(t));
+    // Nạp lại danh sách Thích từ localStorage (dùng khi đồng bộ 2 chiều vừa ghi dữ liệu mới từ app kia)
+    window.__reloadLikedFromStorage = function () {
+        let next;
+        try { next = new Set(JSON.parse(localStorage.getItem(LIKE_KEY) || '[]')); } catch (e) { return false; }
+        const same = next.size === likedSet.size && Array.from(next).every(x => likedSet.has(x));
+        if (same) return false;
+        likedSet = next;
+        syncBtn();
+        document.dispatchEvent(new Event('mp-liked-changed'));
+        return true;
+    };
     window.__toggleLiked = function (t) {
         if (!t) return false;
         const k = keyOf(t); if (!k) return false;
