@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'media-player-';
 const LEGACY_PREFIX = 'audio-player-';   // tên cũ trước khi đổi sang Media Player, để dọn cache cũ
-const CACHE_VERSION = 'v2026_12_25_md1_sync';
+const CACHE_VERSION = 'v2026_12_25_md1_full';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 // Cache runtime (font icon, thư viện CDN...) KHÔNG gắn phiên bản: trước đây mỗi lần SW cập nhật là bị xoá sạch,
 // mà font đã nằm trong bộ nhớ trang nên không được tải lại -> offline mất icon.
@@ -56,9 +56,12 @@ const APP_SHELL = [
   './index_md1.html',
   './index_indev.html',
   './changelog.html',
+  './changelog_md1.html',
   './changelog_indev.html',
   './about.html',
+  './about_md1.html',
   './getting_started.html',
+  './getting_started_md1.html',
   './404.html',
   './manifest.json',
   './manifest_md1.json',
