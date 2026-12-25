@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What's New - MD1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #3F51B5;
+      --primary-dark: #303F9F;
+      --accent: #FF4081;
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --on-surface: #212121;
+      --on-surface-2: #757575;
+      --divider: rgba(0, 0, 0, 0.12);
+      --toolbar-bg: #3F51B5;
+      --toolbar-fg: #FFFFFF;
+      --hover: rgba(0, 0, 0, 0.04);
+      --font-scale-factor: 1;
+    }
+    :root.dark {
+      --primary: #9FA8DA;
+      --primary-dark: #1A1A1A;
+      --accent: #FF80AB;
+      --bg: #303030;
+      --surface: #424242;
+      --on-surface: #FFFFFF;
+      --on-surface-2: #BDBDBD;
+      --divider: rgba(255, 255, 255, 0.12);
+      --toolbar-bg: #212121;
+      --toolbar-fg: #FFFFFF;
+      --hover: rgba(255, 255, 255, 0.06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: var(--bg);
+      color: var(--on-surface);
+      display: flex;
+      flex-direction: column;
+    }
+    .ms {
+      font-family: 'Material Symbols Sharp';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      display: inline-block;
+      white-space: nowrap;
+      font-feature-settings: 'liga';
+    }
+    /* MD1 App Bar (56dp, elevation 4dp) */
+    .appbar {
+      height: 56px;
+      flex-shrink: 0;
+      background: var(--toolbar-bg);
+      color: var(--toolbar-fg);
+      display: flex;
+      align-items: center;
+      padding: 0 8px 0 16px;
+      gap: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2), 0 4px 5px rgba(0,0,0,0.14);
+      z-index: 10;
+    }
+    .appbar-btn {
+      width: 40px;
+      height: 40px;
+      margin-left: -8px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .appbar-btn:active { background: rgba(255,255,255,0.18); }
+    body.in-detail .appbar-btn { display: inline-flex; }
+    .appbar-title {
+      font-size: calc(20px * var(--font-scale-factor));
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .appbar-sub {
+      font-size: calc(12px * var(--font-scale-factor));
+      opacity: 0.8;
+      font-weight: 400;
+    }
+    /* Content screens */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+    }
+    .screen { display: none; min-height: 100%; }
+    body:not(.in-detail) #screen-list { display: block; }
+    body.in-detail #screen-detail { display: block; }
+
+    /* Subheader (classic MD1 48dp, uppercase accent) */
+    .subheader {
+      height: 48px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      font-size: calc(14px * var(--font-scale-factor));
+      font-weight: 500;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    /* Flat list with 1px hairline divider and 16dp / 72dp keyline */
+    .list {
+      background: var(--surface);
+      border-top: 1px solid var(--divider);
+      border-bottom: 1px solid var(--divider);
+    }
+    .row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      min-height: 72px;
+      padding: 12px 16px;
+      gap: 0;
+      cursor: pointer;
+      border-bottom: 1px solid var(--divider);
+      position: relative;
+    }
+    .row:last-child { border-bottom: none; }
+    .row:hover { background: var(--hover); }
+    .row:active { background: rgba(63, 81, 181, 0.12); }
+    .row-icon {
+      width: 56px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      color: var(--on-surface-2);
+    }
+    .row.latest .row-icon { color: var(--accent); }
+    .row-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .row-title {
+      font-size: calc(16px * var(--font-scale-factor));
+      font-weight: 400;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .row.latest .row-title { font-weight: 500; }
+    .row-sub {
+      font-size: calc(13px * var(--font-scale-factor));
+      color: var(--on-surface-2);
+    }
+    .row-end {
+      flex-shrink: 0;
+      color: var(--on-surface-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-latest {
+      font-size: calc(10px * var(--font-scale-factor));
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 2px;
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .build-tag {
+      font: 500 11px/1.2 'Roboto Mono', monospace;
+      padding: 2px 6px;
+      border-radius: 2px;
+      background: rgba(128,128,128,0.16);
+      color: var(--on-surface-2);
+    }
+    .new-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #F44336;
+      display: inline-block;
+    }
+    /* Detail rows */
+    .detail-header {
+      padding: 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .detail-ver {
+      font-size: calc(20px * var(--font-scale-factor));
+      font-weight: 500;
+      color: var(--primary);
+    }
+    .detail-item {
+      display: flex;
+      align-items: flex-start;
+      padding: 14px 16px;
+      min-height: 56px;
+      border-bottom: 1px solid var(--divider);
+      background: var(--surface);
+    }
+    .detail-item:last-child { border-bottom: none; }
+    .detail-item .row-icon {
+      padding-top: 2px;
+      color: var(--primary);
+    }
+    .detail-txt {
+      flex: 1;
+      font-size: calc(14px * var(--font-scale-factor));
+      line-height: 1.5;
+      color: var(--on-surface);
+    }
+    /* MD1 Indeterminate linear progress bar */
+    .md1-prog {
+      height: 4px;
+      width: 100%;
+      background: rgba(63, 81, 181, 0.24);
+      overflow: hidden;
+      position: relative;
+    }
+    .md1-prog::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 -40%;
+      width: 40%;
+      background: var(--accent);
+      animation: md1-ind 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes md1-ind {
+      0% { left: -40%; width: 40%; }
+      50% { left: 25%; width: 55%; }
+      100% { left: 100%; width: 20%; }
+    }
+    .state {
+      padding: 40px 16px;
+      text-align: center;
+      font-size: calc(14px * var(--font-scale-factor));
+      color: var(--on-surface-2);
+    }
+    .btn-raised {
+      margin-top: 16px;
+      height: 36px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 2px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 2px 2px rgba(0,0,0,0.24), 0 0 2px rgba(0,0,0,0.12);
+    }
+    .btn-raised:active { box-shadow: 0 4px 8px rgba(0,0,0,0.24); }
+  </style>
+</head>
+<body>
+  <header class="appbar">
+    <button class="appbar-btn" id="back" aria-label="Back"><span class="ms">arrow_back</span></button>
+    <div>
+      <div class="appbar-title" id="appbar-title">Có gì mới?</div>
+      <div class="appbar-sub" id="appbar-sub">Media Player MD1</div>
+    </div>
+  </header>
+  <div id="loading-bar" class="md1-prog" style="display:none;"></div>
+
+  <main class="content">
+    <section class="screen" id="screen-list">
+      <div class="subheader" id="list-label">Các phiên bản</div>
+      <div class="list" id="versions"></div>
+    </section>
+
+    <section class="screen" id="screen-detail">
+      <div class="detail-header" id="dhead"></div>
+      <div class="subheader" id="detail-label">Chi tiết cập nhật</div>
+      <div class="list" id="ditems"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const ASSET_DIR = 'changelog-asset/';
+    const VALID_LANGS = ['vi', 'en', 'zh-CN', 'zh-TW'];
+    let currentLang = 'vi';
+    try {
+      const sl = localStorage.getItem('settings_language');
+      if (VALID_LANGS.indexOf(sl) >= 0) currentLang = sl;
+    } catch (e) {}
+
+    const T = {
+      vi: { hero: 'Có gì mới?', list: 'Các phiên bản', detail: 'Chi tiết cập nhật', latest: 'MỚI NHẤT', updates: n => n + ' cập nhật', loading: 'Đang tải…', error: 'Không tải được nhật ký cập nhật.', retry: 'THỬ LẠI', empty: 'Phiên bản này chưa có nội dung.' },
+      en: { hero: "What's new", list: 'Versions', detail: 'Release notes', latest: 'LATEST', updates: n => n + (n === 1 ? ' update' : ' updates'), loading: 'Loading…', error: 'Could not load the changelog.', retry: 'RETRY', empty: 'This version has no notes.' },
+      'zh-CN': { hero: '有什么新变化？', list: '版本列表', detail: '更新内容', latest: '最新', updates: n => n + ' 项更新', loading: '加载中…', error: '无法加载更新日志。', retry: '重试', empty: '此版本暂无更新说明。' },
+      'zh-TW': { hero: '有什麼新變化？', list: '版本清單', detail: '更新內容', latest: '最新', updates: n => n + ' 項更新', loading: '載入中…', error: '無法載入更新日誌。', retry: '重試', empty: '此版本暫無更新說明。' }
+    };
+    const L = () => T[currentLang] || T.vi;
+
+    let versionIds = [];
+    let newIds = [];
+    let openedId = null;
+    const cache = {};
+
+    const el = (tag, cls, text) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    };
+    const icon = name => el('span', 'ms', name);
+
+    function parseId(id) {
+      const m = /^(\d{4})_(\d{2})_(\d{2})_(\d{6})$/.exec(id);
+      if (!m) return { version: id, build: '' };
+      return { version: m[1] + '.' + m[2] + '.' + m[3], build: 'build' + m[4] };
+    }
+    function fmtDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso + 'T00:00:00');
+      if (isNaN(d)) return iso;
+      const loc = currentLang === 'en' ? 'en-US' : currentLang === 'zh-CN' ? 'zh-CN' : currentLang === 'zh-TW' ? 'zh-TW' : 'vi-VN';
+      return d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    const itemsOf = d => (d && (d[currentLang] || d.vi || d.en)) || [];
+
+    const ICON_RULES = [
+      [/tìm kiếm|search/i, 'search'], [/sidebar|danh mục|category/i, 'view_sidebar'], [/about/i, 'info'],
+      [/toast|dialog|thông báo|pop-up/i, 'notifications'], [/lỗi|fixed|bug/i, 'bug_report'],
+      [/phản hồi|feedback/i, 'feedback'], [/pip/i, 'picture_in_picture_alt'], [/màu|accent|album/i, 'palette'],
+      [/âm thanh|audio|output|đầu ra/i, 'headphones'], [/shuffle|previous/i, 'shuffle'],
+      [/ngôn ngữ|language|english/i, 'translate'], [/tốc độ|speed/i, 'speed'],
+      [/màn hình|screen|full/i, 'fullscreen'], [/cài đặt|settings/i, 'settings']
+    ];
+    const pickIcon = t => { for (const [re, n] of ICON_RULES) if (re.test(t)) return n; return 'check_circle'; };
+
+    function renderStatic() {
+      document.documentElement.lang = currentLang;
+      if (!openedId) document.getElementById('appbar-title').textContent = L().hero;
+      document.getElementById('list-label').textContent = L().list;
+      document.getElementById('detail-label').textContent = L().detail;
+    }
+
+    async function fetchJson(path) {
+      const r = await fetch(ASSET_DIR + path, { cache: 'no-cache' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }
+
+    async function loadList() {
+      const bar = document.getElementById('loading-bar');
+      const v = document.getElementById('versions');
+      bar.style.display = 'block';
+      v.innerHTML = '';
+      v.appendChild(el('div', 'state', L().loading));
+      try {
+        const idx = await fetchJson('index.json');
+        versionIds = (Array.isArray(idx) ? idx : idx.versions || []).map(String).sort().reverse();
+        await Promise.all(versionIds.map(async id => {
+          try { cache[id] = await fetchJson(id + '.json'); } catch (e) { cache[id] = null; }
+        }));
+        renderList();
+      } catch (e) {
+        const box = el('div', 'state', L().error);
+        const b = el('button', 'btn-raised', L().retry);
+        b.onclick = loadList;
+        box.appendChild(el('br'));
+        box.appendChild(b);
+        v.innerHTML = '';
+        v.appendChild(box);
+      } finally {
+        bar.style.display = 'none';
+      }
+    }
+
+    function renderList() {
+      const v = document.getElementById('versions');
+      v.innerHTML = '';
+      if (!versionIds.length) { v.appendChild(el('div', 'state', L().empty)); return; }
+      versionIds.forEach((id, i) => {
+        const { version, build } = parseId(id);
+        const data = cache[id];
+        const row = el('button', 'row' + (i === 0 ? ' latest' : ''));
+        const ico = el('div', 'row-icon');
+        ico.appendChild(icon(i === 0 ? 'new_releases' : 'history'));
+        const body = el('div', 'row-body');
+        const title = el('div', 'row-title');
+        title.appendChild(el('span', null, 'v' + version));
+        if (build) title.appendChild(el('span', 'build-tag', build));
+        if (i === 0) title.appendChild(el('span', 'badge-latest', L().latest));
+        const sub = el('div', 'row-sub', [fmtDate(data && data.date), data ? L().updates(itemsOf(data).length) : ''].filter(Boolean).join(' • '));
+        body.append(title, sub);
+        const end = el('div', 'row-end');
+        if (newIds.indexOf(id) >= 0) end.appendChild(el('span', 'new-dot'));
+        end.appendChild(icon('chevron_right'));
+        row.append(ico, body, end);
+        row.onclick = () => openVersion(id);
+        v.appendChild(row);
+      });
+      if (openedId) renderDetail(openedId);
+    }
+
+    function renderDetail(id) {
+      const { version, build } = parseId(id);
+      const data = cache[id];
+      document.getElementById('appbar-title').textContent = 'v' + version;
+      const head = document.getElementById('dhead');
+      head.innerHTML = '';
+      head.appendChild(el('span', 'detail-ver', 'v' + version));
+      if (build) head.appendChild(el('span', 'build-tag', build));
+      if (data && data.date) head.appendChild(el('span', 'row-sub', '• ' + fmtDate(data.date)));
+
+      const list = document.getElementById('ditems');
+      list.innerHTML = '';
+      const items = itemsOf(data);
+      if (!items.length) { list.appendChild(el('div', 'state', L().empty)); return; }
+      items.forEach(entry => {
+        const content = typeof entry === 'string' ? entry : (entry.content || '');
+        const iconName = (entry && entry.icon) || pickIcon(content);
+        const row = el('div', 'detail-item');
+        const ic = el('div', 'row-icon');
+        ic.appendChild(icon(iconName));
+        row.append(ic, el('div', 'detail-txt', content));
+        list.appendChild(row);
+      });
+    }
+
+    function notifyEmbedDetail(on) {
+      try { if (window.parent !== window) window.parent.postMessage({ embedDetail: !!on }, '*'); } catch (e) {}
+    }
+    function openVersion(id) {
+      openedId = id;
+      renderDetail(id);
+      document.body.classList.add('in-detail');
+      document.querySelector('.content').scrollTop = 0;
+      notifyEmbedDetail(true);
+    }
+    function closeVersion() {
+      openedId = null;
+      document.body.classList.remove('in-detail');
+      document.getElementById('appbar-title').textContent = L().hero;
+      notifyEmbedDetail(false);
+    }
+    document.getElementById('back').addEventListener('click', closeVersion);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && openedId) closeVersion(); });
+
+    function applyTheme(t) {
+      document.documentElement.classList.toggle('dark', t === 'dark');
+    }
+    function setLang(l) {
+      currentLang = VALID_LANGS.indexOf(l) >= 0 ? l : 'vi';
+      renderStatic();
+      if (versionIds.length) renderList();
+    }
+
+    try {
+      const th = localStorage.getItem('settings_theme');
+      if (th === 'dark' || th === 'light') applyTheme(th);
+      else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) applyTheme('dark');
+    } catch (e) {}
+
+    window.addEventListener('message', ev => {
+      const d = ev.data;
+      if (!d) return;
+      if (typeof d === 'object' && d.embedBack) {
+        if (document.body.classList.contains('in-detail')) closeVersion();
+        else notifyEmbedDetail(false);
+        return;
+      }
+      if (typeof d === 'object' && Array.isArray(d.changelogNew)) {
+        newIds = d.changelogNew.map(String);
+        if (versionIds.length) renderList();
+        return;
+      }
+      if (typeof d === 'object' && d.fontScale) {
+        const n = parseFloat(d.fontScale);
+        if (n > 0) document.documentElement.style.setProperty('--font-scale-factor', String(n));
+        return;
+      }
+      if (d === 'dark' || d.theme === 'dark') applyTheme('dark');
+      else if (d === 'light' || d.theme === 'light') applyTheme('light');
+      const lMsg = typeof d === 'string' ? d : (d.lang || d.language);
+      if (VALID_LANGS.indexOf(lMsg) >= 0) setLang(lMsg);
+    });
+
+    renderStatic();
+    loadList();
+  })();
+  </script>
+  <script>try { window.parent.__installCtxMenu(document, 'm3-plain'); } catch (e) {}</script>
+</body>
+</html>
