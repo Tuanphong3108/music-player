@@ -1,12 +1,62 @@
-/* Giao diện MD1: tự sinh luật bo góc vuông (4px) từ css/app.css hiện tại nên luôn theo kịp bản chính.
-   Chỉ chạy khi <html class="md1">. Giữ nguyên hình tròn/viên thuốc (nút tròn, chip, switch, thanh trượt...). */
+/* Giao diện MD1: tự sinh luật bo góc vuông (2px) từ css/app.css hiện tại nên luôn theo kịp bản chính,
+   đồng thời chuyển các trang about/changelog/getting_started sang bản *_md1.html riêng.
+   Chỉ chạy khi <html class="md1">. Giữ nguyên hình tròn/viên thuốc (nút tròn, avatar, switch, thumb...). */
 (function () {
     if (!document.documentElement.classList.contains('md1')) return;
-    var KEEP = /(chip|pill|avatar|dot|badge|fab|switch|seek|slider|thumb|round|circle|icon-btn|knob|handle|wave|progress|ring|cover-dot|toggle)/i;
+    var MD1_PAGE_MAP = {
+        'about.html': 'about_md1.html',
+        'changelog.html': 'changelog_md1.html',
+        'getting_started.html': 'getting_started_md1.html'
+    };
+    function rewriteIframeSrc(ifr) {
+        if (!ifr || ifr.tagName !== 'IFRAME') return;
+        var raw = ifr.getAttribute('src');
+        if (!raw) return;
+        var keys = Object.keys(MD1_PAGE_MAP);
+        for (var i = 0; i < keys.length; i++) {
+            var from = keys[i], to = MD1_PAGE_MAP[from];
+            if (raw === from || raw.indexOf('./' + from) === 0 || raw.indexOf(from + '?') === 0 || raw.indexOf('./' + from + '?') === 0) {
+                ifr.setAttribute('src', raw.replace(from, to));
+                break;
+            }
+        }
+    }
+    function scanIframes() {
+        var list = document.querySelectorAll('iframe[src]');
+        for (var i = 0; i < list.length; i++) rewriteIframeSrc(list[i]);
+    }
+    function stripMd3SliderTicks() {
+        var sls = document.querySelectorAll('md-slider[ticks]');
+        for (var i = 0; i < sls.length; i++) sls[i].removeAttribute('ticks');
+    }
+    try {
+        var mo = new MutationObserver(function (muts) {
+            for (var i = 0; i < muts.length; i++) {
+                var m = muts[i];
+                if (m.type === 'attributes' && m.target) {
+                    if (m.attributeName === 'src') rewriteIframeSrc(m.target);
+                    else if (m.attributeName === 'ticks' && m.target.tagName === 'MD-SLIDER') m.target.removeAttribute('ticks');
+                } else if (m.addedNodes) {
+                    for (var j = 0; j < m.addedNodes.length; j++) {
+                        var n = m.addedNodes[j];
+                        if (n.nodeType !== 1) continue;
+                        if (n.tagName === 'IFRAME') rewriteIframeSrc(n);
+                        else if (n.querySelectorAll) {
+                            var ifs = n.querySelectorAll('iframe[src]');
+                            for (var k = 0; k < ifs.length; k++) rewriteIframeSrc(ifs[k]);
+                        }
+                    }
+                }
+            }
+        });
+        mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'ticks'] });
+    } catch (e) {}
+
+    var KEEP = /(avatar|dot|badge|fab|switch|thumb|round|circle|icon-btn|knob|handle|ring|cover-dot|toggle|radio)/i;
     function mapRadius(v) {
         return v.split(/\s+/).map(function (t) {
             var m = /^(\d+(?:\.\d+)?)px$/.exec(t);
-            if (m) { var n = parseFloat(m[1]); if (n >= 8 && n <= 60) return '4px'; }
+            if (m) { var n = parseFloat(m[1]); if (n >= 8 && n <= 60) return '2px'; }
             return t;
         }).join(' ');
     }
