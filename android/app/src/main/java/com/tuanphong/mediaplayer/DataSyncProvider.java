@@ -9,12 +9,14 @@ import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
 
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -39,6 +41,10 @@ public class DataSyncProvider extends ContentProvider {
 
     private static final String FILE = "sync_snapshot.json";
     private static final String BACKUP_FILE = "sync_backup.json";
+    static final String HISTORY_FILE = "listening_history.mepl";
+    static final String HISTORY_BACKUP = "listening_history.mepl.bak";
+    static final String WP_FILE = "sync_wallpaper.bin";
+    static final String WP_META_KEY = "wp_meta_json";
     static final String PREFS = "mp_peer_sync";
     static final String KEY_ENABLED = "enabled";
     static final String KEY_PEER_PUSHED_TS = "peer_pushed_ts";
@@ -159,8 +165,55 @@ public class DataSyncProvider extends ContentProvider {
             out.putBoolean("ok", ok);
             return out;
         }
+        if ("getWallpaperMeta".equals(method) && c != null) {
+            SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            out.putString("meta", sp.getString(WP_META_KEY, ""));
+            out.putBoolean("ok", true);
+            return out;
+        }
+        if ("setWallpaperMeta".equals(method) && c != null && arg != null) {
+            SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            sp.edit().putString(WP_META_KEY, arg).apply();
+            out.putBoolean("ok", true);
+            return out;
+        }
+        if ("getHistoryMeta".equals(method) && c != null) {
+            File f = new File(c.getApplicationContext().getFilesDir(), HISTORY_FILE);
+            out.putLong("size", f.isFile() ? f.length() : 0L);
+            out.putLong("ts", f.isFile() ? f.lastModified() : 0L);
+            out.putBoolean("ok", true);
+            return out;
+        }
         out.putBoolean("ok", false);
         return out;
+    }
+
+    @Override
+    public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
+        check();
+        Context c = getContext();
+        if (c == null || uri == null) throw new FileNotFoundException();
+        String path = uri.getPath();
+        File target;
+        if ("/history".equals(path)) {
+            target = new File(c.getApplicationContext().getFilesDir(), HISTORY_FILE);
+        } else if ("/wallpaper".equals(path)) {
+            target = new File(c.getApplicationContext().getFilesDir(), WP_FILE);
+        } else {
+            throw new FileNotFoundException("Unknown sync path");
+        }
+        boolean write = mode != null && mode.contains("w");
+        if (write) {
+            try {
+                if (target.isFile() && target.length() > 0 && "/history".equals(path)) {
+                    copyFile(target, new File(c.getApplicationContext().getFilesDir(), HISTORY_BACKUP));
+                }
+            } catch (Throwable ignored) {}
+            return ParcelFileDescriptor.open(target,
+                    ParcelFileDescriptor.MODE_WRITE_ONLY | ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE);
+        }
+        if (!target.isFile()) throw new FileNotFoundException();
+        return ParcelFileDescriptor.open(target, ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
     @Override public String getType(Uri uri) { return "application/json"; }
