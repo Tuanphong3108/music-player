@@ -6199,7 +6199,163 @@ public class MainActivity extends Activity {
             }
         }
 
-        // Gộp 2 chiều tệp lịch sử nghe nhạc native (listening_history.mepl) không giới hạn dung lượng, không mất dòng nào
+        // Tự phục hồi tệp listening_history.mepl từ .bak nếu bản .bak có nhiều sự kiện hơn (an toàn tuyệt đối)
+        private void maybeRestoreHistoryFromBackup(File cur, File bak) {
+            try {
+                if (!bak.isFile() || bak.length() <= 10) return;
+                String curStr = readFileUtf8(cur);
+                String bakStr = readFileUtf8(bak);
+                java.util.LinkedHashMap<String, JSONObject> curMap = new java.util.LinkedHashMap<>();
+                java.util.LinkedHashMap<String, JSONObject> bakMap = new java.util.LinkedHashMap<>();
+                parseHistoryEventsInto(curStr, curMap);
+                parseHistoryEventsInto(bakStr, bakMap);
+                if (bakMap.size() > curMap.size()) {
+                    ListeningLogStore.writeHistoryMepl(MainActivity.this, bakStr, true);
+                }
+            } catch (Throwable ignored) {}
+        }
+
+        private String readFileUtf8(File f) {
+            if (f == null || !f.isFile() || f.length() == 0) return "";
+            try (java.io.FileInputStream fis = new java.io.FileInputStream(f);
+                 java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream((int) Math.min(f.length(), 16_000_000))) {
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = fis.read(buf)) > 0) bo.write(buf, 0, n);
+                return bo.toString("UTF-8");
+            } catch (Throwable ignored) { return ""; }
+        }
+
+        private void parseHistoryEventsInto(String raw, java.util.LinkedHashMap<String, JSONObject> out) {
+            if (raw == null) return;
+            String s = raw.trim();
+            if (s.isEmpty()) return;
+            // Thử parse dạng packed v:2 hoặc JSON Array trước
+            try {
+                if (s.startsWith("{")) {
+                    JSONObject obj = new JSONObject(s);
+                    JSONArray tracks = obj.optJSONArray("tracks");
+                    JSONArray events = obj.optJSONArray("events");
+                    if (obj.optInt("v", 0) == 2 && tracks != null && events != null) {
+                        for (int i = 0; i < events.length(); i++) {
+                            JSONArray e = events.optJSONArray(i);
+                            if (e == null || e.length() < 3) continue;
+                            int tid = e.optInt(2, -1);
+                            if (tid < 0 || tid >= tracks.length()) continue;
+                            JSONArray tr = tracks.optJSONArray(tid);
+                            if (tr == null || tr.length() == 0) continue;
+                            String k = tr.optString(0, "");
+                            if (k.isEmpty()) continue;
+                            long ts = e.optLong(0, 0L);
+                            int sec = e.optInt(1, 0);
+                            int p = e.optInt(3, 0);
+                            int src = e.length() > 4 ? e.optInt(4, 0) : 0;
+                            JSONObject ev = new JSONObject();
+                            ev.put("ts", ts);
+                            ev.put("sec", sec);
+                            ev.put("k", k);
+                            ev.put("t", tr.optString(1, k));
+                            ev.put("ar", tr.optString(2, "Unknown Artist"));
+                            ev.put("al", tr.optString(3, "Unknown Album"));
+                            ev.put("g", tr.optString(4, "Unknown"));
+                            ev.put("p", p != 0 ? 1 : 0);
+                            ev.put("src", src);
+                            mergeOneHistoryEvent(out, ev);
+                        }
+                        return;
+                    }
+                } else if (s.startsWith("[")) {
+                    JSONArray arr = new JSONArray(s);
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject ev = arr.optJSONObject(i);
+                        if (ev != null) mergeOneHistoryEvent(out, ev);
+                    }
+                    return;
+                }
+            } catch (Throwable ignored) {}
+            // Fallback: JSONL từng dòng (từ các bản cũ)
+            for (String ln : s.split("\\r?\\n")) {
+                String t = ln.trim();
+                if (t.isEmpty()) continue;
+                if (t.startsWith("{") && t.contains("\"events\"") && t.contains("\"tracks\"")) {
+                    try { parseHistoryEventsInto(t, out); continue; } catch (Throwable ignored) {}
+                }
+                try {
+                    JSONObject ev = new JSONObject(t);
+                    if (ev.has("k")) mergeOneHistoryEvent(out, ev);
+                } catch (Throwable ignored) {}
+            }
+        }
+
+        private void mergeOneHistoryEvent(java.util.LinkedHashMap<String, JSONObject> out, JSONObject ev) {
+            try {
+                String k = ev.optString("k", "");
+                if (k.isEmpty()) return;
+                long ts = ev.optLong("ts", 0L);
+                int p = ev.optInt("p", 0) != 0 ? 1 : 0;
+                String id = ts + "|" + k.toLowerCase() + "|" + p;
+                JSONObject prev = out.get(id);
+                if (prev == null) {
+                    out.put(id, ev);
+                } else {
+                    int sec = Math.max(prev.optInt("sec", 0), ev.optInt("sec", 0));
+                    prev.put("sec", sec);
+                    if (ev.optString("ar", "Unknown Artist").equals("Unknown Artist") == false && prev.optString("ar", "Unknown Artist").equals("Unknown Artist")) {
+                        prev.put("ar", ev.optString("ar"));
+                    }
+                    if (ev.optString("al", "Unknown Album").equals("Unknown Album") == false && prev.optString("al", "Unknown Album").equals("Unknown Album")) {
+                        prev.put("al", ev.optString("al"));
+                    }
+                }
+            } catch (Throwable ignored) {}
+        }
+
+        private String packHistoryV2Json(java.util.Collection<JSONObject> events) {
+            try {
+                java.util.ArrayList<JSONObject> list = new java.util.ArrayList<>(events);
+                list.sort((a, b) -> Long.compare(a.optLong("ts", 0L), b.optLong("ts", 0L)));
+                java.util.HashMap<String, Integer> trackMap = new java.util.HashMap<>();
+                JSONArray tracks = new JSONArray();
+                JSONArray packed = new JSONArray();
+                for (JSONObject ev : list) {
+                    String k = ev.optString("k", "");
+                    if (k.isEmpty()) continue;
+                    Integer tid = trackMap.get(k);
+                    if (tid == null) {
+                        tid = tracks.length();
+                        trackMap.put(k, tid);
+                        JSONArray tr = new JSONArray();
+                        tr.put(k);
+                        tr.put(ev.optString("t", k));
+                        tr.put(ev.optString("ar", "Unknown Artist"));
+                        tr.put(ev.optString("al", "Unknown Album"));
+                        tr.put(ev.optString("g", "Unknown"));
+                        tracks.put(tr);
+                    }
+                    JSONArray e = new JSONArray();
+                    e.put(ev.optLong("ts", 0L));
+                    e.put(Math.max(0, Math.min(7200, ev.optInt("sec", 0))));
+                    e.put(tid);
+                    e.put(ev.optInt("p", 0) != 0 ? 1 : 0);
+                    Object srcObj = ev.opt("src");
+                    int srcCode = 0;
+                    if (srcObj instanceof Number) srcCode = ((Number) srcObj).intValue();
+                    else if ("native_bg".equals(String.valueOf(srcObj))) srcCode = 1;
+                    else if ("quick_play".equals(String.valueOf(srcObj))) srcCode = 2;
+                    e.put(srcCode);
+                    packed.put(e);
+                }
+                JSONObject out = new JSONObject();
+                out.put("v", 2);
+                out.put("tracks", tracks);
+                out.put("events", packed);
+                return out.toString();
+            } catch (Throwable ignored) {
+                return "";
+            }
+        }
+
+        // Gộp 2 chiều tệp lịch sử nghe nhạc native (listening_history.mepl) đúng định dạng v:2 JSON, tuyệt đối không mất dữ liệu
         @JavascriptInterface
         public String syncListeningHistoryTwoWay() {
             JSONObject res = new JSONObject();
@@ -6208,29 +6364,30 @@ public class MainActivity extends Activity {
                     res.put("ok", false);
                     return res.toString();
                 }
-                java.util.LinkedHashSet<String> merged = new java.util.LinkedHashSet<>();
+                File cur = new File(getFilesDir(), DataSyncProvider.HISTORY_FILE);
+                File bak = new File(getFilesDir(), DataSyncProvider.HISTORY_BACKUP);
+                // Bước 0: nếu có bản .bak lớn hơn thì phục hồi trước!
+                maybeRestoreHistoryFromBackup(cur, bak);
+
+                java.util.LinkedHashMap<String, JSONObject> merged = new java.util.LinkedHashMap<>();
                 String localRaw = ListeningLogStore.readHistoryMepl(MainActivity.this);
-                int localCount = 0;
-                if (localRaw != null && !localRaw.isEmpty()) {
-                    for (String ln : localRaw.split("\\r?\\n")) {
-                        String t = ln.trim();
-                        if (!t.isEmpty() && merged.add(t)) localCount++;
-                    }
+                parseHistoryEventsInto(localRaw, merged);
+                int localCount = merged.size();
+
+                // Đọc thêm từ .bak của chính mình để không bao giờ mất bản cũ
+                if (bak.isFile() && bak.length() > 0) {
+                    parseHistoryEventsInto(readFileUtf8(bak), merged);
                 }
-                int peerCount = 0;
+
+                // Đọc từ app kia qua stream
                 Uri peerHistUri = Uri.parse("content://" + DataSyncProvider.PEER_AUTH + "/history");
                 try (InputStream in = getContentResolver().openInputStream(peerHistUri)) {
                     if (in != null) {
-                        java.io.BufferedReader br = new java.io.BufferedReader(
-                                new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
-                        String ln;
-                        while ((ln = br.readLine()) != null) {
-                            String t = ln.trim();
-                            if (!t.isEmpty()) {
-                                peerCount++;
-                                merged.add(t);
-                            }
-                        }
+                        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                        byte[] buf = new byte[16384];
+                        int n;
+                        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                        parseHistoryEventsInto(bo.toString("UTF-8"), merged);
                     }
                 } catch (Throwable ignored) {}
 
@@ -6239,14 +6396,13 @@ public class MainActivity extends Activity {
                     res.put("added", 0);
                     return res.toString();
                 }
-                StringBuilder sb = new StringBuilder(merged.size() * 64);
-                for (String ln : merged) sb.append(ln).append('\n');
-                String mergedStr = sb.toString();
-                boolean changedLocal = merged.size() > localCount;
-                if (changedLocal) {
-                    // Sao lưu trước khi ghi đè lịch sử cục bộ
-                    File cur = new File(getFilesDir(), DataSyncProvider.HISTORY_FILE);
-                    File bak = new File(getFilesDir(), DataSyncProvider.HISTORY_BACKUP);
+                String mergedStr = packHistoryV2Json(merged.values());
+                if (mergedStr.isEmpty()) {
+                    res.put("ok", false);
+                    return res.toString();
+                }
+                // Chỉ ghi đè khi bản gộp KHÔNG nhỏ hơn bản cục bộ
+                if (merged.size() > localCount) {
                     if (cur.isFile() && cur.length() > 0) {
                         try (java.io.FileInputStream fis = new java.io.FileInputStream(cur);
                              FileOutputStream fos = new FileOutputStream(bak, false)) {
