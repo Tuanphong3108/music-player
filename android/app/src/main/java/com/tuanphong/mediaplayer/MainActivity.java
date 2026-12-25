@@ -6366,7 +6366,9 @@ public class MainActivity extends Activity {
                 }
                 File cur = new File(getFilesDir(), DataSyncProvider.HISTORY_FILE);
                 File bak = new File(getFilesDir(), DataSyncProvider.HISTORY_BACKUP);
-                // Bước 0: nếu có bản .bak lớn hơn thì phục hồi trước!
+                File orig = new File(getFilesDir(), DataSyncProvider.HISTORY_ORIG);
+                // Bước 0: nếu có bản .orig hoặc .bak lớn hơn thì phục hồi trước!
+                maybeRestoreHistoryFromBackup(cur, orig);
                 maybeRestoreHistoryFromBackup(cur, bak);
 
                 java.util.LinkedHashMap<String, JSONObject> merged = new java.util.LinkedHashMap<>();
@@ -6374,22 +6376,38 @@ public class MainActivity extends Activity {
                 parseHistoryEventsInto(localRaw, merged);
                 int localCount = merged.size();
 
-                // Đọc thêm từ .bak của chính mình để không bao giờ mất bản cũ
+                // Đọc thêm từ .orig và .bak của chính mình để không bao giờ mất bản cũ
+                if (orig.isFile() && orig.length() > 0) {
+                    parseHistoryEventsInto(readFileUtf8(orig), merged);
+                }
                 if (bak.isFile() && bak.length() > 0) {
                     parseHistoryEventsInto(readFileUtf8(bak), merged);
                 }
 
-                // Đọc từ app kia qua stream
+                // Đọc từ app kia qua stream & đếm chính xác số sự kiện của app kia
+                int peerCount = 0;
+                boolean peerReadable = false;
+                java.util.LinkedHashMap<String, JSONObject> peerMap = new java.util.LinkedHashMap<>();
                 Uri peerHistUri = Uri.parse("content://" + DataSyncProvider.PEER_AUTH + "/history");
                 try (InputStream in = getContentResolver().openInputStream(peerHistUri)) {
                     if (in != null) {
+                        peerReadable = true;
                         java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
                         byte[] buf = new byte[16384];
                         int n;
                         while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
-                        parseHistoryEventsInto(bo.toString("UTF-8"), merged);
+                        parseHistoryEventsInto(bo.toString("UTF-8"), peerMap);
+                        peerCount = peerMap.size();
+                        for (JSONObject ev : peerMap.values()) mergeOneHistoryEvent(merged, ev);
                     }
-                } catch (Throwable ignored) {}
+                } catch (java.io.FileNotFoundException e) {
+                    // App kia chưa có file lịch sử -> cho phép đẩy sang
+                    peerReadable = true;
+                    peerCount = 0;
+                } catch (Throwable ignored) {
+                    // Lỗi không đọc được app kia -> KHÔNG đẩy đè!
+                    peerReadable = false;
+                }
 
                 if (merged.isEmpty()) {
                     res.put("ok", true);
@@ -6401,9 +6419,9 @@ public class MainActivity extends Activity {
                     res.put("ok", false);
                     return res.toString();
                 }
-                // Chỉ ghi đè khi bản gộp KHÔNG nhỏ hơn bản cục bộ
+                // Chỉ ghi đè khi bản gộp STRICTLY lớn hơn bản cục bộ
                 if (merged.size() > localCount) {
-                    if (cur.isFile() && cur.length() > 0) {
+                    if (cur.isFile() && cur.length() > 0 && (!bak.isFile() || cur.length() > bak.length())) {
                         try (java.io.FileInputStream fis = new java.io.FileInputStream(cur);
                              FileOutputStream fos = new FileOutputStream(bak, false)) {
                             byte[] buf = new byte[16384];
@@ -6413,18 +6431,21 @@ public class MainActivity extends Activity {
                     }
                     ListeningLogStore.writeHistoryMepl(MainActivity.this, mergedStr, true);
                 }
-                // Đẩy bản gộp sang app kia qua stream
+                // CHỈ đẩy sang app kia khi đọc được app kia VÀ bản gộp có nhiều sự kiện hơn app kia!
                 boolean pushed = false;
-                try (java.io.OutputStream out = getContentResolver().openOutputStream(peerHistUri, "w")) {
-                    if (out != null) {
-                        out.write(mergedStr.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                        out.flush();
-                        pushed = true;
-                    }
-                } catch (Throwable ignored) {}
+                if (peerReadable && merged.size() > peerCount) {
+                    try (java.io.OutputStream out = getContentResolver().openOutputStream(peerHistUri, "w")) {
+                        if (out != null) {
+                            out.write(mergedStr.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                            out.flush();
+                            pushed = true;
+                        }
+                    } catch (Throwable ignored) {}
+                }
                 res.put("ok", true);
                 res.put("added", Math.max(0, merged.size() - localCount));
                 res.put("total", merged.size());
+                res.put("peerCount", peerCount);
                 res.put("pushed", pushed);
                 return res.toString();
             } catch (Throwable t) {
