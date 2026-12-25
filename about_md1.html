@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - MD1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+  <style>
+    :root {
+      --primary: #3F51B5;
+      --primary-dark: #303F9F;
+      --accent: #FF4081;
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --on-surface: #212121;
+      --on-surface-2: #757575;
+      --divider: rgba(0, 0, 0, 0.12);
+      --toolbar-bg: #3F51B5;
+      --toolbar-fg: #FFFFFF;
+      --hover: rgba(0, 0, 0, 0.04);
+      --font-scale-factor: 1;
+    }
+    :root.dark {
+      --primary: #9FA8DA;
+      --primary-dark: #1A1A1A;
+      --accent: #FF80AB;
+      --bg: #303030;
+      --surface: #424242;
+      --on-surface: #FFFFFF;
+      --on-surface-2: #BDBDBD;
+      --divider: rgba(255, 255, 255, 0.12);
+      --toolbar-bg: #212121;
+      --toolbar-fg: #FFFFFF;
+      --hover: rgba(255, 255, 255, 0.06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: var(--bg);
+      color: var(--on-surface);
+      display: flex;
+      flex-direction: column;
+    }
+    .ms {
+      font-family: 'Material Symbols Sharp';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      display: inline-block;
+      white-space: nowrap;
+      font-feature-settings: 'liga';
+    }
+    .appbar {
+      height: 56px;
+      flex-shrink: 0;
+      background: var(--toolbar-bg);
+      color: var(--toolbar-fg);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2), 0 4px 5px rgba(0,0,0,0.14);
+      z-index: 10;
+    }
+    .appbar-btn {
+      width: 40px;
+      height: 40px;
+      margin-left: -8px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .appbar-btn:active { background: rgba(255,255,255,0.18); }
+    body.in-detail .appbar-btn { display: inline-flex; }
+    .appbar-title {
+      font-size: calc(20px * var(--font-scale-factor));
+      font-weight: 500;
+    }
+    .content { flex: 1; overflow-y: auto; }
+    .screen { display: none; min-height: 100%; }
+    body:not(.in-detail) #mainView { display: block; }
+    body.in-detail #detailView { display: block; }
+
+    /* Hero banner kiểu MD1 */
+    .hero {
+      background: var(--toolbar-bg);
+      color: #FFFFFF;
+      padding: 20px 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.16);
+    }
+    .hero-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hero-icon img { width: 36px; height: 36px; object-fit: contain; }
+    .hero-title {
+      font-size: calc(22px * var(--font-scale-factor));
+      font-weight: 500;
+      margin: 0 0 2px;
+    }
+    .hero-sub {
+      font-size: calc(13px * var(--font-scale-factor));
+      opacity: 0.85;
+      margin: 0;
+    }
+
+    .subheader {
+      height: 48px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      font-size: calc(14px * var(--font-scale-factor));
+      font-weight: 500;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .list {
+      background: var(--surface);
+      border-top: 1px solid var(--divider);
+      border-bottom: 1px solid var(--divider);
+    }
+    .row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      min-height: 64px;
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--divider);
+    }
+    .row:last-child { border-bottom: none; }
+    .row:hover { background: var(--hover); }
+    .row:active { background: rgba(63, 81, 181, 0.12); }
+    .row.static { cursor: default; }
+    .row.static:hover { background: transparent; }
+    .row-icon {
+      width: 56px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      color: var(--primary);
+    }
+    .row-body { flex: 1; min-width: 0; }
+    .row-title {
+      font-size: calc(16px * var(--font-scale-factor));
+      font-weight: 400;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .row-sub {
+      font-size: calc(13px * var(--font-scale-factor));
+      color: var(--on-surface-2);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+    .row-end {
+      flex-shrink: 0;
+      color: var(--on-surface-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      display: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #F44336;
+    }
+    .has-dot .dot { display: inline-block; }
+
+    /* Readme / Detail view */
+    .md-wrap {
+      padding: 16px;
+      background: var(--surface);
+      font-size: calc(14px * var(--font-scale-factor));
+      line-height: 1.6;
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+    .md-wrap h1, .md-wrap h2, .md-wrap h3 {
+      color: var(--primary);
+      font-weight: 500;
+      margin: 1.1em 0 0.45em;
+    }
+    .md-wrap a { color: var(--accent); text-decoration: none; }
+    .md-wrap code {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.9em;
+      padding: 1px 4px;
+      background: rgba(128,128,128,0.16);
+      border-radius: 2px;
+    }
+    .md-wrap pre {
+      overflow-x: auto;
+      padding: 12px;
+      background: rgba(0,0,0,0.08);
+      border-radius: 2px;
+    }
+    :root.dark .md-wrap pre { background: rgba(0,0,0,0.3); }
+    .md-wrap img { max-width: 100%; height: auto; border-radius: 2px; }
+    .md-wrap hr { border: none; border-top: 1px solid var(--divider); margin: 16px 0; }
+    .footer {
+      padding: 20px 16px;
+      text-align: center;
+      font-size: calc(12px * var(--font-scale-factor));
+      color: var(--on-surface-2);
+    }
+    .md1-prog {
+      height: 4px;
+      width: 100%;
+      background: rgba(63, 81, 181, 0.24);
+      overflow: hidden;
+      position: relative;
+    }
+    .md1-prog::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 -40%;
+      width: 40%;
+      background: var(--accent);
+      animation: md1-ind 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes md1-ind {
+      0% { left: -40%; width: 40%; }
+      50% { left: 25%; width: 55%; }
+      100% { left: 100%; width: 20%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="appbar">
+    <button class="appbar-btn" id="backBtn" aria-label="Back"><span class="ms">arrow_back</span></button>
+    <div class="appbar-title" id="appbar-title">Giới thiệu</div>
+  </header>
+  <div id="loading-bar" class="md1-prog" style="display:none;"></div>
+
+  <main class="content">
+    <section class="screen" id="mainView">
+      <div class="hero">
+        <div class="hero-icon"><img src="music_note.png" alt="Media Player"></div>
+        <div>
+          <h1 class="hero-title">Media Player MD1</h1>
+          <p class="hero-sub" id="hero-sub">Giao diện Material Design 1 cổ điển</p>
+        </div>
+      </div>
+
+      <div class="subheader" id="cat-updates">Cập nhật & Ứng dụng</div>
+      <div class="list">
+        <button class="row" id="whatsNewBtn">
+          <span class="row-icon"><span class="ms">new_releases</span></span>
+          <span class="row-body">
+            <span class="row-title" id="lbl-whatsnew">Có gì mới?</span>
+            <span class="row-sub" id="sub-whatsnew">Xem nhật ký cập nhật theo phiên bản</span>
+          </span>
+          <span class="row-end"><span class="dot"></span><span class="ms">chevron_right</span></span>
+        </button>
+        <button class="row" id="exploreMoreBtn">
+          <span class="row-icon"><span class="ms">apps</span></span>
+          <span class="row-body">
+            <span class="row-title" id="lbl-more">Khám phá thêm ứng dụng</span>
+            <span class="row-sub" id="sub-more">Các ứng dụng khác của Phong VN</span>
+          </span>
+          <span class="row-end"><span class="ms">chevron_right</span></span>
+        </button>
+      </div>
+
+      <div class="subheader" id="cat-info">Thông tin</div>
+      <div class="list">
+        <button class="row" id="readmeBtn">
+          <span class="row-icon"><span class="ms">description</span></span>
+          <span class="row-body">
+            <span class="row-title" id="lbl-readme">Tài liệu (README)</span>
+            <span class="row-sub" id="sub-readme">Hướng dẫn chi tiết và tính năng</span>
+          </span>
+          <span class="row-end"><span class="ms">chevron_right</span></span>
+        </button>
+        <a class="row" href="https://github.com/Tuanphong3108/music-player" target="_blank" rel="noopener">
+          <span class="row-icon"><span class="ms">code</span></span>
+          <span class="row-body">
+            <span class="row-title" id="lbl-repo">Mã nguồn trên GitHub</span>
+            <span class="row-sub">github.com/Tuanphong3108/music-player</span>
+          </span>
+          <span class="row-end"><span class="ms">open_in_new</span></span>
+        </a>
+        <div class="row static">
+          <span class="row-icon"><span class="ms">palette</span></span>
+          <span class="row-body">
+            <span class="row-title" id="lbl-design">Ngôn ngữ thiết kế</span>
+            <span class="row-sub">Material Design 1 (Indigo #3F51B5 / Pink #FF4081, Roboto, Material Symbols Sharp)</span>
+          </span>
+        </div>
+        <div class="row static">
+          <span class="row-icon"><span class="ms">person</span></span>
+          <span class="row-body">
+            <span class="row-title" id="lbl-dev">Nhà phát triển</span>
+            <span class="row-sub">Tuanphong3108 (Phong VN)</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="footer" id="footer-txt">Media Player • Bản Material Design 1</div>
+    </section>
+
+    <section class="screen" id="detailView">
+      <div class="md-wrap" id="readmeContent"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const VALID_LANGS = ['vi', 'en', 'zh-CN', 'zh-TW'];
+    let currentLang = 'vi';
+    try {
+      const sl = localStorage.getItem('settings_language');
+      if (VALID_LANGS.indexOf(sl) >= 0) currentLang = sl;
+    } catch (e) {}
+
+    const T = {
+      vi: {
+        title: 'Giới thiệu', sub: 'Giao diện Material Design 1 cổ điển',
+        catUpdates: 'Cập nhật & Ứng dụng', catInfo: 'Thông tin',
+        wn: 'Có gì mới?', wnSub: 'Xem nhật ký cập nhật theo phiên bản',
+        more: 'Khám phá thêm ứng dụng', moreSub: 'Các ứng dụng khác của Phong VN',
+        rm: 'Tài liệu (README)', rmSub: 'Hướng dẫn chi tiết và tính năng',
+        repo: 'Mã nguồn trên GitHub', design: 'Ngôn ngữ thiết kế', dev: 'Nhà phát triển',
+        footer: 'Media Player • Bản Material Design 1',
+        rmFile: 'README.md', rmErr: 'Không tải được tệp README.'
+      },
+      en: {
+        title: 'About', sub: 'Classic Material Design 1 interface',
+        catUpdates: 'Updates & Apps', catInfo: 'Information',
+        wn: "What's new?", wnSub: 'View release notes by version',
+        more: 'Explore more apps', moreSub: 'Other apps by Phong VN',
+        rm: 'Documentation (README)', rmSub: 'Detailed guide and features',
+        repo: 'Source code on GitHub', design: 'Design language', dev: 'Developer',
+        footer: 'Media Player • Material Design 1 Edition',
+        rmFile: 'README_en.md', rmErr: 'Could not load README file.'
+      },
+      'zh-CN': {
+        title: '关于', sub: '经典 Material Design 1 界面',
+        catUpdates: '更新与应用', catInfo: '信息',
+        wn: '有什么新变化？', wnSub: '按版本查看更新日志',
+        more: '探索更多应用', moreSub: 'Phong VN 的其他应用',
+        rm: '说明文档 (README)', rmSub: '详细指南与功能介绍',
+        repo: 'GitHub 源代码', design: '设计语言', dev: '开发者',
+        footer: 'Media Player • Material Design 1 版本',
+        rmFile: 'README_zh-CN.md', rmErr: '无法加载 README 文件。'
+      },
+      'zh-TW': {
+        title: '關於', sub: '經典 Material Design 1 介面',
+        catUpdates: '更新與應用', catInfo: '資訊',
+        wn: '有什麼新變化？', wnSub: '依版本檢視更新日誌',
+        more: '探索更多應用', moreSub: 'Phong VN 的其他應用',
+        rm: '說明文件 (README)', rmSub: '詳細指南與功能介紹',
+        repo: 'GitHub 原始碼', design: '設計語言', dev: '開發者',
+        footer: 'Media Player • Material Design 1 版本',
+        rmFile: 'README_zh-TW.md', rmErr: '無法載入 README 檔案。'
+      }
+    };
+    const L = () => T[currentLang] || T.vi;
+
+    function applyText() {
+      const d = L();
+      document.documentElement.lang = currentLang;
+      if (!document.body.classList.contains('in-detail')) document.getElementById('appbar-title').textContent = d.title;
+      document.getElementById('hero-sub').textContent = d.sub;
+      document.getElementById('cat-updates').textContent = d.catUpdates;
+      document.getElementById('cat-info').textContent = d.catInfo;
+      document.getElementById('lbl-whatsnew').textContent = d.wn;
+      document.getElementById('sub-whatsnew').textContent = d.wnSub;
+      document.getElementById('lbl-more').textContent = d.more;
+      document.getElementById('sub-more').textContent = d.moreSub;
+      document.getElementById('lbl-readme').textContent = d.rm;
+      document.getElementById('sub-readme').textContent = d.rmSub;
+      document.getElementById('lbl-repo').textContent = d.repo;
+      document.getElementById('lbl-design').textContent = d.design;
+      document.getElementById('lbl-dev').textContent = d.dev;
+      document.getElementById('footer-txt').textContent = d.footer;
+    }
+
+    function notifyEmbedDetail(on) {
+      try { if (window.parent !== window) window.parent.postMessage({ embedDetail: !!on }, '*'); } catch (e) {}
+    }
+
+    async function openReadme() {
+      const bar = document.getElementById('loading-bar');
+      const box = document.getElementById('readmeContent');
+      document.body.classList.add('in-detail');
+      document.getElementById('appbar-title').textContent = L().rm;
+      notifyEmbedDetail(true);
+      box.textContent = '';
+      bar.style.display = 'block';
+      try {
+        const res = await fetch(L().rmFile, { cache: 'no-cache' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const md = await res.text();
+        if (window.marked && window.DOMPurify) {
+          box.innerHTML = DOMPurify.sanitize(marked.parse(md));
+        } else {
+          const pre = document.createElement('pre');
+          pre.textContent = md;
+          box.appendChild(pre);
+        }
+      } catch (e) {
+        box.textContent = L().rmErr;
+      } finally {
+        bar.style.display = 'none';
+      }
+    }
+
+    function closeDetail() {
+      document.body.classList.remove('in-detail');
+      document.getElementById('appbar-title').textContent = L().title;
+      notifyEmbedDetail(false);
+    }
+
+    document.getElementById('whatsNewBtn').addEventListener('click', () => {
+      (window.parent !== window ? window.parent : window).postMessage('whatsnew', '*');
+    });
+    document.getElementById('exploreMoreBtn').addEventListener('click', () => {
+      (window.parent !== window ? window.parent : window).postMessage('explore more', '*');
+    });
+    document.getElementById('readmeBtn').addEventListener('click', openReadme);
+    document.getElementById('backBtn').addEventListener('click', closeDetail);
+
+    function applyTheme(t) {
+      document.documentElement.classList.toggle('dark', t === 'dark');
+    }
+    try {
+      const th = localStorage.getItem('settings_theme');
+      if (th === 'dark' || th === 'light') applyTheme(th);
+      else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) applyTheme('dark');
+    } catch (e) {}
+
+    window.addEventListener('message', ev => {
+      const d = ev.data;
+      if (!d) return;
+      if (typeof d === 'object' && d.embedBack) {
+        if (document.body.classList.contains('in-detail')) closeDetail();
+        else notifyEmbedDetail(false);
+        return;
+      }
+      if (typeof d === 'object' && 'changelogDot' in d) {
+        document.getElementById('whatsNewBtn').classList.toggle('has-dot', !!d.changelogDot);
+        return;
+      }
+      if (typeof d === 'object' && d.fontScale) {
+        const n = parseFloat(d.fontScale);
+        if (n > 0) document.documentElement.style.setProperty('--font-scale-factor', String(n));
+        return;
+      }
+      if (d === 'dark' || d.theme === 'dark') applyTheme('dark');
+      else if (d === 'light' || d.theme === 'light') applyTheme('light');
+      const lMsg = typeof d === 'string' ? d : (d.lang || d.language);
+      if (VALID_LANGS.indexOf(lMsg) >= 0) {
+        currentLang = lMsg;
+        applyText();
+      }
+    });
+
+    applyText();
+  })();
+  </script>
+  <script>try { window.parent.__installCtxMenu(document, 'm3-plain'); } catch (e) {}</script>
+</body>
+</html>
