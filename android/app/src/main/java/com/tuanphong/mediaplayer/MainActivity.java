@@ -6384,6 +6384,22 @@ public class MainActivity extends Activity {
                     parseHistoryEventsInto(readFileUtf8(bak), merged);
                 }
 
+                // Đọc thêm từ file lịch sử dùng chung (/sdcard/.MediaPlayerSync/shared_history.mepl) nếu có quyền bộ nhớ
+                File sharedHist = DataSyncProvider.getSharedHistoryFile();
+                File sharedHistBak = sharedHist != null ? new File(sharedHist.getParentFile(), DataSyncProvider.SHARED_HISTORY_BAK) : null;
+                int sharedCount = 0;
+                if (sharedHist != null) {
+                    if (sharedHist.isFile() && sharedHist.length() > 0) {
+                        java.util.LinkedHashMap<String, JSONObject> sMap = new java.util.LinkedHashMap<>();
+                        parseHistoryEventsInto(readFileUtf8(sharedHist), sMap);
+                        sharedCount = sMap.size();
+                        for (JSONObject ev : sMap.values()) mergeOneHistoryEvent(merged, ev);
+                    }
+                    if (sharedHistBak != null && sharedHistBak.isFile() && sharedHistBak.length() > 0) {
+                        parseHistoryEventsInto(readFileUtf8(sharedHistBak), merged);
+                    }
+                }
+
                 // Đọc từ app kia qua stream & đếm chính xác số sự kiện của app kia
                 int peerCount = 0;
                 boolean peerReadable = false;
@@ -6431,6 +6447,20 @@ public class MainActivity extends Activity {
                     }
                     ListeningLogStore.writeHistoryMepl(MainActivity.this, mergedStr, true);
                 }
+                // Ghi vào file lịch sử dùng chung nếu lớn hơn bản hiện có trên shared storage
+                boolean sharedWrote = false;
+                if (sharedHist != null && merged.size() > sharedCount) {
+                    if (sharedHist.isFile() && sharedHist.length() > 0 && sharedHistBak != null
+                            && (!sharedHistBak.isFile() || sharedHist.length() > sharedHistBak.length())) {
+                        try (java.io.FileInputStream fis = new java.io.FileInputStream(sharedHist);
+                             FileOutputStream fos = new FileOutputStream(sharedHistBak, false)) {
+                            byte[] buf = new byte[16384];
+                            int n;
+                            while ((n = fis.read(buf)) > 0) fos.write(buf, 0, n);
+                        } catch (Throwable ignored) {}
+                    }
+                    sharedWrote = DataSyncProvider.writeFileAtomic(sharedHist, mergedStr);
+                }
                 // CHỈ đẩy sang app kia khi đọc được app kia VÀ bản gộp có nhiều sự kiện hơn app kia!
                 boolean pushed = false;
                 if (peerReadable && merged.size() > peerCount) {
@@ -6446,6 +6476,8 @@ public class MainActivity extends Activity {
                 res.put("added", Math.max(0, merged.size() - localCount));
                 res.put("total", merged.size());
                 res.put("peerCount", peerCount);
+                res.put("sharedCount", sharedCount);
+                res.put("sharedWrote", sharedWrote);
                 res.put("pushed", pushed);
                 return res.toString();
             } catch (Throwable t) {
