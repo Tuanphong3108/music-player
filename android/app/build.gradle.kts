@@ -36,6 +36,7 @@ android {
             dimension = "edition"
             buildConfigField("String", "APP_URL", "\"https://tuanphong3108.github.io/music-player/index.html?android=true\"")
             manifestPlaceholders["appLabel"] = "Media Player"
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_md3e"
         }
         create("md1") {
             dimension = "edition"
@@ -43,6 +44,7 @@ android {
             versionNameSuffix = "-md1"
             buildConfigField("String", "APP_URL", "\"https://tuanphong3108.github.io/music-player/index.html?android=true&md1=true\"")
             manifestPlaceholders["appLabel"] = "Media Player MD1"
+            manifestPlaceholders["appIcon"] = "@drawable/ic_launcher"
         }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }

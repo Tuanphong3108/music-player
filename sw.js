@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'media-player-';
 const LEGACY_PREFIX = 'audio-player-';   // tên cũ trước khi đổi sang Media Player, để dọn cache cũ
-const CACHE_VERSION = 'v2026_12_25_fix_next_prev_pos0';
+const CACHE_VERSION = 'v2026_12_25_md3e_icon';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 // Cache runtime (font icon, thư viện CDN...) KHÔNG gắn phiên bản: trước đây mỗi lần SW cập nhật là bị xoá sạch,
 // mà font đã nằm trong bộ nhớ trang nên không được tải lại -> offline mất icon.
@@ -70,7 +70,10 @@ const APP_SHELL = [
   './MinecraftTen-VGORe.ttf',
   './error.png',
   './error-dark.png',
-  './music_note.png'
+  './music_note.png',
+  './music_note_md3e.png',
+  './icon_md3e_192.png',
+  './icon_md3e_512.png'
 ];
 
 const CDN_HOSTS = new Set([

@@ -3,6 +3,13 @@
    Chỉ chạy khi <html class="md1">. Giữ nguyên hình tròn/viên thuốc (nút tròn, avatar, switch, thumb...). */
 (function () {
     if (!document.documentElement.classList.contains('md1')) return;
+    // Bản MD1 giữ biểu tượng cũ (music_note.png), bản chính dùng music_note_md3e.png
+    function swapLogos() {
+        var imgs = document.querySelectorAll('img[src="music_note_md3e.png"]');
+        for (var i = 0; i < imgs.length; i++) imgs[i].setAttribute('src', 'music_note.png');
+    }
+    swapLogos();
+    document.addEventListener('DOMContentLoaded', swapLogos);
     var MD1_PAGE_MAP = {
         'about.html': 'about_md1.html',
         'changelog.html': 'changelog_md1.html',

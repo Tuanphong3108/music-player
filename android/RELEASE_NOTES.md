@@ -1,3 +1,2 @@
-- Viết lại logic đồng bộ 2 chiều Media Player <-> MD1: gộp 3 chiều theo bản gốc nên bỏ Thích / xóa playlist ở một bên không bị bên kia thêm lại; danh sách Thích cập nhật ngay khi vào app.
-- Thêm đường `/syncstate` để app Đồng hồ biết đồng bộ đang bật và ẩn tab MD1.
+- Icon ứng dụng mới cho Media Player (bản thường): tam giác bo góc 3D màu cyan với nốt nhạc, có lớp themed đơn sắc cho Android 13+. Bản MD1 giữ icon cũ.
 - Chưa test trên máy thật.
