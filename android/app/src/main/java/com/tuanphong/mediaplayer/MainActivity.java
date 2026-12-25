@@ -6116,6 +6116,88 @@ public class MainActivity extends Activity {
             }
             return res.toString();
         }
+
+        // ===== Đồng bộ 2 chiều an toàn giữa Media Player và Media Player MD1 =====
+        @JavascriptInterface
+        public boolean isPeerMediaPlayerInstalled() {
+            try {
+                getPackageManager().getPackageInfo(DataSyncProvider.PEER_PKG, 0);
+                return true;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String getPeerAppName() {
+            return DataSyncProvider.SELF_PKG.endsWith(".md1") ? "Media Player" : "Media Player MD1";
+        }
+
+        @JavascriptInterface
+        public boolean getPeerSyncEnabled() {
+            try {
+                return getSharedPreferences(DataSyncProvider.PREFS, MODE_PRIVATE)
+                        .getBoolean(DataSyncProvider.KEY_ENABLED, false);
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void setPeerSyncEnabled(boolean on) {
+            try {
+                getSharedPreferences(DataSyncProvider.PREFS, MODE_PRIVATE)
+                        .edit().putBoolean(DataSyncProvider.KEY_ENABLED, on).apply();
+            } catch (Throwable ignored) {}
+        }
+
+        @JavascriptInterface
+        public long getPeerPushedTs() {
+            try {
+                return getSharedPreferences(DataSyncProvider.PREFS, MODE_PRIVATE)
+                        .getLong(DataSyncProvider.KEY_PEER_PUSHED_TS, 0L);
+            } catch (Throwable ignored) {
+                return 0L;
+            }
+        }
+
+        @JavascriptInterface
+        public String readLocalSyncSnapshot() {
+            return DataSyncProvider.read(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean saveLocalSyncSnapshot(String json) {
+            return DataSyncProvider.save(MainActivity.this, json);
+        }
+
+        @JavascriptInterface
+        public String readPeerSyncData() {
+            try {
+                if (!isPeerMediaPlayerInstalled()) return "";
+                Uri u = Uri.parse("content://" + DataSyncProvider.PEER_AUTH + "/data");
+                try (Cursor c = getContentResolver().query(u, null, null, null, null)) {
+                    if (c != null && c.moveToFirst()) {
+                        String raw = c.getString(0);
+                        return raw == null ? "" : raw;
+                    }
+                }
+            } catch (Throwable ignored) {}
+            return "";
+        }
+
+        @JavascriptInterface
+        public boolean pushPeerSyncData(String json) {
+            try {
+                if (!isPeerMediaPlayerInstalled()) return false;
+                if (json == null || json.length() < 10) return false;
+                Uri u = Uri.parse("content://" + DataSyncProvider.PEER_AUTH);
+                Bundle out = getContentResolver().call(u, "push", json, null);
+                return out != null && out.getBoolean("ok", false);
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
     }
 
     /** Phát hiện máy đang dùng thanh điều hướng Cử chỉ ("gesture") hay 3/2 nút ("buttons"). */
