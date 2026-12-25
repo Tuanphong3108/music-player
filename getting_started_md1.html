@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Getting Started - MD1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #3F51B5;
+      --primary-dark: #303F9F;
+      --accent: #FF4081;
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --on-surface: #212121;
+      --on-surface-2: #757575;
+      --divider: rgba(0, 0, 0, 0.12);
+      --toolbar-bg: #3F51B5;
+      --hover: rgba(0, 0, 0, 0.04);
+      --z: 1;
+    }
+    :root.dark {
+      --primary: #9FA8DA;
+      --primary-dark: #1A1A1A;
+      --accent: #FF80AB;
+      --bg: #303030;
+      --surface: #424242;
+      --on-surface: #FFFFFF;
+      --on-surface-2: #BDBDBD;
+      --divider: rgba(255, 255, 255, 0.12);
+      --toolbar-bg: #212121;
+      --hover: rgba(255, 255, 255, 0.06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { zoom: var(--z); }
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: var(--bg);
+      color: var(--on-surface);
+      display: flex;
+      flex-direction: column;
+    }
+    .ms {
+      font-family: 'Material Symbols Sharp';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      display: inline-block;
+      white-space: nowrap;
+      font-feature-settings: 'liga';
+    }
+    /* MD1 Setup Wizard Header */
+    .wizard-head {
+      background: var(--toolbar-bg);
+      color: #FFFFFF;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 20px 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2), 0 4px 5px rgba(0,0,0,0.14);
+      flex-shrink: 0;
+      z-index: 5;
+    }
+    .wizard-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .wizard-brand img { width: 28px; height: 28px; object-fit: contain; }
+    .wizard-brand span { font-size: 14px; font-weight: 500; opacity: 0.9; letter-spacing: 0.02em; }
+    .wizard-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.25;
+    }
+    .wizard-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      opacity: 0.85;
+    }
+    .step-bar {
+      height: 4px;
+      width: 100%;
+      background: rgba(63, 81, 181, 0.2);
+      flex-shrink: 0;
+    }
+    .step-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 25%;
+      transition: width 0.2s ease;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 0 24px;
+    }
+    .slide { display: none; max-width: 720px; margin: 0 auto; }
+    .slide.active { display: block; }
+
+    .subheader {
+      height: 48px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .list {
+      background: var(--surface);
+      border-top: 1px solid var(--divider);
+      border-bottom: 1px solid var(--divider);
+    }
+    .row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      min-height: 56px;
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--divider);
+      gap: 16px;
+    }
+    .row:last-child { border-bottom: none; }
+    .row:hover { background: var(--hover); }
+    .row.static { cursor: default; }
+    .row.static:hover { background: transparent; }
+    .row-body { flex: 1; min-width: 0; }
+    .row-title { font-size: 16px; font-weight: 400; }
+    .row-sub { font-size: 13px; color: var(--on-surface-2); margin-top: 2px; }
+
+    /* Authentic MD1 circular radio button */
+    .radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--on-surface-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sel .radio { border-color: var(--accent); }
+    .sel .radio::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Authentic MD1 slider (2px track + 12px circular thumb) */
+    .slider-box {
+      padding: 16px;
+      background: var(--surface);
+      border-top: 1px solid var(--divider);
+      border-bottom: 1px solid var(--divider);
+    }
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+    .slider-head b { color: var(--accent); font-weight: 500; }
+    input[type="range"].md1-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 24px;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].md1-slider::-webkit-slider-runnable-track {
+      height: 2px;
+      background: rgba(128,128,128,0.4);
+      border-radius: 0;
+    }
+    input[type="range"].md1-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-top: -6px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    input[type="range"].md1-slider::-moz-range-track {
+      height: 2px;
+      background: rgba(128,128,128,0.4);
+      border-radius: 0;
+    }
+    input[type="range"].md1-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+    }
+    .scale-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Buttons: MD1 Flat & Raised (2px radius, uppercase) */
+    .btn-flat {
+      height: 36px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 2px;
+      background: transparent;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .btn-flat:hover { background: var(--hover); }
+    .btn-flat:disabled { opacity: 0.38; cursor: default; }
+    .btn-raised {
+      height: 36px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 2px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 2px 2px rgba(0,0,0,0.24), 0 0 2px rgba(0,0,0,0.12);
+    }
+    .btn-raised:active { box-shadow: 0 4px 8px rgba(0,0,0,0.24); }
+    .btn-raised.granted { background: #4CAF50; }
+    .ready-box {
+      padding: 32px 20px;
+      text-align: center;
+    }
+    .ready-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+    }
+    .ready-icon .ms { font-size: 36px; }
+    .ready-box h2 { margin: 0 0 8px; font-size: 22px; font-weight: 400; }
+    .ready-box p { margin: 0 0 20px; font-size: 14px; color: var(--on-surface-2); line-height: 1.5; }
+
+    /* MD1 bottom wizard bar */
+    .wizard-foot {
+      height: calc(56px + env(safe-area-inset-bottom, 0px));
+      padding: 0 12px env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="wizard-head">
+    <div class="wizard-brand">
+      <img src="music_note.png" alt="Media Player">
+      <span>Media Player MD1</span>
+    </div>
+    <h1 class="wizard-title" id="w-title">Chào mừng bạn</h1>
+    <p class="wizard-sub" id="w-sub">Thiết lập nhanh giao diện Material Design 1</p>
+  </header>
+  <div class="step-bar"><div class="step-fill" id="step-fill"></div></div>
+
+  <main class="content">
+    <!-- Step 1: Language -->
+    <section class="slide active" data-step="lang">
+      <div class="subheader" id="lbl-lang-cat">Chọn ngôn ngữ</div>
+      <div class="list" id="lang-list">
+        <button class="row" data-lang="vi">
+          <span class="radio"></span>
+          <span class="row-body"><span class="row-title">Tiếng Việt</span><span class="row-sub">Vietnamese</span></span>
+        </button>
+        <button class="row" data-lang="en">
+          <span class="radio"></span>
+          <span class="row-body"><span class="row-title">English</span><span class="row-sub">English (US)</span></span>
+        </button>
+        <button class="row" data-lang="zh-CN">
+          <span class="radio"></span>
+          <span class="row-body"><span class="row-title">简体中文</span><span class="row-sub">Simplified Chinese</span></span>
+        </button>
+        <button class="row" data-lang="zh-TW">
+          <span class="radio"></span>
+          <span class="row-body"><span class="row-title">繁體中文</span><span class="row-sub">Traditional Chinese</span></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 2: Theme & UI Scale -->
+    <section class="slide" data-step="display">
+      <div class="subheader" id="lbl-theme-cat">Chủ đề giao diện</div>
+      <div class="list" id="theme-list">
+        <button class="row" data-theme="light">
+          <span class="radio"></span>
+          <span class="row-body"><span class="row-title" id="lbl-light">Sáng</span><span class="row-sub">Indigo #3F51B5 / #FAFAFA</span></span>
+        </button>
+        <button class="row" data-theme="dark">
+          <span class="radio"></span>
+          <span class="row-body"><span class="row-title" id="lbl-dark">Tối</span><span class="row-sub">Material Dark #303030 / #424242</span></span>
+        </button>
+        <button class="row" data-theme="system">
+          <span class="radio"></span>
+          <span class="row-body"><span class="row-title" id="lbl-system">Theo hệ thống</span><span class="row-sub" id="lbl-system-sub">Tự động theo thiết bị</span></span>
+        </button>
+      </div>
+      <div class="subheader" id="lbl-scale-cat">Kích thước giao diện</div>
+      <div class="slider-box">
+        <div class="slider-head">
+          <span id="lbl-scale">Tỷ lệ hiển thị</span>
+          <b id="scale-val">100%</b>
+        </div>
+        <input type="range" class="md1-slider" id="scale-range" min="50" max="200" step="5" value="100">
+        <div class="scale-actions">
+          <button class="btn-flat" id="scale-minus">-5%</button>
+          <button class="btn-flat" id="scale-plus">+5%</button>
+          <button class="btn-flat" id="scale-reset">ĐẶT LẠI</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Android Permissions (only shown when inside Android WebView) -->
+    <section class="slide" data-step="perms" id="slide-perms">
+      <div class="subheader" id="lbl-perm-cat">Quyền ứng dụng Android</div>
+      <div class="list">
+        <div class="row static">
+          <span class="ms" style="color:var(--primary)">library_music</span>
+          <span class="row-body">
+            <span class="row-title" id="lbl-p-media">Thư viện nhạc & bộ nhớ</span>
+            <span class="row-sub" id="sub-p-media">Đọc bài hát và ảnh bìa trên máy</span>
+          </span>
+          <button class="btn-raised" id="btn-p-media">CẤP QUYỀN</button>
+        </div>
+        <div class="row static">
+          <span class="ms" style="color:var(--primary)">notifications</span>
+          <span class="row-body">
+            <span class="row-title" id="lbl-p-notif">Thông báo phát nhạc</span>
+            <span class="row-sub" id="sub-p-notif">Hiện điều khiển trên thanh thông báo</span>
+          </span>
+          <button class="btn-raised" id="btn-p-notif">CẤP QUYỀN</button>
+        </div>
+        <div class="row static">
+          <span class="ms" style="color:var(--primary)">battery_saver</span>
+          <span class="row-body">
+            <span class="row-title" id="lbl-p-bat">Chạy nền ổn định</span>
+            <span class="row-sub" id="sub-p-bat">Bỏ qua tối ưu hóa pin cho ứng dụng</span>
+          </span>
+          <button class="btn-raised" id="btn-p-bat">CHO PHÉP</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 4: Ready -->
+    <section class="slide" data-step="ready">
+      <div class="ready-box">
+        <div class="ready-icon"><span class="ms">check</span></div>
+        <h2 id="lbl-ready">Sẵn sàng thưởng thức âm nhạc!</h2>
+        <p id="sub-ready">Bạn có thể thay đổi toàn bộ thiết lập bất cứ lúc nào trong phần Cài đặt.</p>
+        <button class="btn-flat" id="btn-open-guide">MỞ HƯỚNG DẪN SỬ DỤNG</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wizard-foot">
+    <button class="btn-flat" id="btn-back">QUAY LẠI</button>
+    <button class="btn-raised" id="btn-next">TIẾP THEO</button>
+  </footer>
+
+  <script>
+  (function () {
+    const VALID_LANGS = ['vi', 'en', 'zh-CN', 'zh-TW'];
+    const getAB = () => { try { return (window.parent && window.parent.AndroidBridge) || window.AndroidBridge || null; } catch (e) { return null; } };
+    const isAndroidApp = !!(window.IS_ANDROID_APP || /[?&]android=true/.test(location.search) || getAB());
+
+    const st = {
+      lang: 'vi',
+      theme: 'light',
+      scale: 100,
+      stepIdx: 0,
+      perms: { media: false, notif: false, battery: false }
+    };
+    try {
+      const sl = localStorage.getItem('settings_language');
+      if (VALID_LANGS.indexOf(sl) >= 0) st.lang = sl;
+      const th = localStorage.getItem('settings_theme');
+      if (th === 'dark' || th === 'light' || th === 'system') st.theme = th;
+      const sc = parseInt(localStorage.getItem('settings_ui_scale'), 10);
+      if (sc >= 50 && sc <= 200) st.scale = sc;
+    } catch (e) {}
+
+    const T = {
+      vi: {
+        titles: ['Chào mừng bạn', 'Giao diện & Hiển thị', 'Quyền Android', 'Hoàn tất'],
+        subs: ['Thiết lập nhanh giao diện Material Design 1', 'Chọn nền Sáng/Tối và tỷ lệ chữ', 'Cấp quyền để quét nhạc và phát nền', 'Mọi thứ đã sẵn sàng'],
+        langCat: 'Chọn ngôn ngữ', themeCat: 'Chủ đề giao diện',
+        light: 'Sáng', dark: 'Tối', system: 'Theo hệ thống', systemSub: 'Tự động theo thiết bị',
+        scaleCat: 'Kích thước giao diện', scale: 'Tỷ lệ hiển thị', reset: 'ĐẶT LẠI',
+        permCat: 'Quyền ứng dụng Android',
+        pMedia: 'Thư viện nhạc & bộ nhớ', pMediaSub: 'Đọc bài hát và ảnh bìa trên máy',
+        pNotif: 'Thông báo phát nhạc', pNotifSub: 'Hiện điều khiển trên thanh thông báo',
+        pBat: 'Chạy nền ổn định', pBatSub: 'Bỏ qua tối ưu hóa pin cho ứng dụng',
+        grant: 'CẤP QUYỀN', allow: 'CHO PHÉP', granted: 'ĐÃ CẤP',
+        ready: 'Sẵn sàng thưởng thức âm nhạc!', readySub: 'Bạn có thể thay đổi toàn bộ thiết lập bất cứ lúc nào trong phần Cài đặt.',
+        guide: 'MỞ HƯỚNG DẪN SỬ DỤNG', back: 'QUAY LẠI', skip: 'BỎ QUA', next: 'TIẾP THEO', done: 'BẮT ĐẦU'
+      },
+      en: {
+        titles: ['Welcome', 'Theme & Display', 'Android Permissions', 'All set'],
+        subs: ['Quick setup for Material Design 1', 'Choose Light/Dark theme and UI scale', 'Grant permissions for scanning & background play', 'Everything is ready'],
+        langCat: 'Choose language', themeCat: 'Theme',
+        light: 'Light', dark: 'Dark', system: 'System default', systemSub: 'Follow device setting',
+        scaleCat: 'Display scale', scale: 'Scale', reset: 'RESET',
+        permCat: 'Android permissions',
+        pMedia: 'Music library & storage', pMediaSub: 'Read songs and album art on device',
+        pNotif: 'Playback notifications', pNotifSub: 'Show controls in notification shade',
+        pBat: 'Background playback', pBatSub: 'Ignore battery optimizations',
+        grant: 'GRANT', allow: 'ALLOW', granted: 'GRANTED',
+        ready: 'Ready to listen!', readySub: 'You can change these settings anytime in Settings.',
+        guide: 'OPEN USER GUIDE', back: 'BACK', skip: 'SKIP', next: 'NEXT', done: 'START'
+      },
+      'zh-CN': {
+        titles: ['欢迎', '主题与显示', 'Android 权限', '完成'],
+        subs: ['Material Design 1 快速设置', '选择浅色/深色主题和缩放比例', '授予权限以扫描音乐和后台播放', '一切就绪'],
+        langCat: '选择语言', themeCat: '主题',
+        light: '浅色', dark: '深色', system: '跟随系统', systemSub: '自动跟随设备设置',
+        scaleCat: '界面缩放', scale: '显示比例', reset: '重置',
+        permCat: 'Android 权限',
+        pMedia: '音乐库与存储', pMediaSub: '读取设备上的歌曲和封面',
+        pNotif: '播放通知', pNotifSub: '在通知栏显示控制按钮',
+        pBat: '稳定后台播放', pBatSub: '忽略电池优化',
+        grant: '授权', allow: '允许', granted: '已授权',
+        ready: '准备好听音乐了！', readySub: '您可以随时在设置中更改这些选项。',
+        guide: '打开使用指南', back: '返回', skip: '跳过', next: '下一步', done: '开始'
+      },
+      'zh-TW': {
+        titles: ['歡迎', '主題與顯示', 'Android 權限', '完成'],
+        subs: ['Material Design 1 快速設定', '選擇淺色/深色主題與縮放比例', '授予權限以掃描音樂與背景播放', '一切就緒'],
+        langCat: '選擇語言', themeCat: '主題',
+        light: '淺色', dark: '深色', system: '跟隨系統', systemSub: '自動跟隨裝置設定',
+        scaleCat: '介面縮放', scale: '顯示比例', reset: '重設',
+        permCat: 'Android 權限',
+        pMedia: '音樂庫與儲存空間', pMediaSub: '讀取裝置上的歌曲與封面',
+        pNotif: '播放通知', pNotifSub: '在通知列顯示控制按鈕',
+        pBat: '穩定背景播放', pBatSub: '忽略電池最佳化',
+        grant: '授權', allow: '允許', granted: '已授權',
+        ready: '準備好聽音樂了！', readySub: '您可以隨時在設定中變更這些選項。',
+        guide: '開啟使用指南', back: '返回', skip: '略過', next: '下一步', done: '開始'
+      }
+    };
+    const L = () => T[st.lang] || T.vi;
+
+    const allSlides = Array.from(document.querySelectorAll('.slide'));
+    const activeSlides = isAndroidApp ? allSlides : allSlides.filter(s => s.dataset.step !== 'perms');
+
+    function applyTheme() {
+      const dark = st.theme === 'dark' || (st.theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', !!dark);
+      document.querySelectorAll('#theme-list .row').forEach(r => r.classList.toggle('sel', r.dataset.theme === st.theme));
+    }
+    function applyScale() {
+      document.getElementById('scale-range').value = st.scale;
+      document.getElementById('scale-val').textContent = st.scale + '%';
+    }
+    function applyText() {
+      const d = L();
+      document.documentElement.lang = st.lang;
+      const stepOffset = (!isAndroidApp && st.stepIdx >= 2) ? 1 : 0;
+      const ti = Math.min(3, st.stepIdx + stepOffset);
+      document.getElementById('w-title').textContent = d.titles[ti];
+      document.getElementById('w-sub').textContent = d.subs[ti];
+      document.getElementById('lbl-lang-cat').textContent = d.langCat;
+      document.getElementById('lbl-theme-cat').textContent = d.themeCat;
+      document.getElementById('lbl-light').textContent = d.light;
+      document.getElementById('lbl-dark').textContent = d.dark;
+      document.getElementById('lbl-system').textContent = d.system;
+      document.getElementById('lbl-system-sub').textContent = d.systemSub;
+      document.getElementById('lbl-scale-cat').textContent = d.scaleCat;
+      document.getElementById('lbl-scale').textContent = d.scale;
+      document.getElementById('scale-reset').textContent = d.reset;
+      document.getElementById('lbl-perm-cat').textContent = d.permCat;
+      document.getElementById('lbl-p-media').textContent = d.pMedia;
+      document.getElementById('sub-p-media').textContent = d.pMediaSub;
+      document.getElementById('lbl-p-notif').textContent = d.pNotif;
+      document.getElementById('sub-p-notif').textContent = d.pNotifSub;
+      document.getElementById('lbl-p-bat').textContent = d.pBat;
+      document.getElementById('sub-p-bat').textContent = d.pBatSub;
+      document.getElementById('lbl-ready').textContent = d.ready;
+      document.getElementById('sub-ready').textContent = d.readySub;
+      document.getElementById('btn-open-guide').textContent = d.guide;
+      document.getElementById('btn-back').textContent = st.stepIdx === 0 ? d.skip : d.back;
+      document.getElementById('btn-next').textContent = st.stepIdx === activeSlides.length - 1 ? d.done : d.next;
+      document.querySelectorAll('#lang-list .row').forEach(r => r.classList.toggle('sel', r.dataset.lang === st.lang));
+      syncPermButtons();
+    }
+    function syncPermButtons() {
+      const d = L();
+      const bm = document.getElementById('btn-p-media');
+      const bn = document.getElementById('btn-p-notif');
+      const bb = document.getElementById('btn-p-bat');
+      bm.textContent = st.perms.media ? d.granted : d.grant; bm.classList.toggle('granted', st.perms.media);
+      bn.textContent = st.perms.notif ? d.granted : d.grant; bn.classList.toggle('granted', st.perms.notif);
+      bb.textContent = st.perms.battery ? d.granted : d.allow; bb.classList.toggle('granted', st.perms.battery);
+    }
+
+    function go(i) {
+      st.stepIdx = Math.max(0, Math.min(activeSlides.length - 1, i));
+      allSlides.forEach(s => s.classList.remove('active'));
+      activeSlides[st.stepIdx].classList.add('active');
+      document.getElementById('step-fill').style.width = ((st.stepIdx + 1) / activeSlides.length * 100) + '%';
+      document.querySelector('.content').scrollTop = 0;
+      applyText();
+    }
+
+    function finish(openGuide) {
+      const ab = getAB();
+      if (ab && typeof ab.setSetupDoneNative === 'function') {
+        try { ab.setSetupDoneNative(true); } catch (e) {}
+      }
+      const msg = {
+        type: 'gs-done',
+        openGuide: !!openGuide,
+        settings: {
+          lang: st.lang,
+          theme: st.theme,
+          accent: 'blue',
+          scale: st.scale,
+          seasonalEv: false,
+          seasonalSe: false,
+          seasonalSp: false,
+          a11y: {},
+          scanLibrary: isAndroidApp
+        }
+      };
+      try { if (window.parent !== window) window.parent.postMessage(msg, '*'); } catch (e) {}
+    }
+
+    document.querySelectorAll('#lang-list .row').forEach(r => r.addEventListener('click', () => { st.lang = r.dataset.lang; applyText(); }));
+    document.querySelectorAll('#theme-list .row').forEach(r => r.addEventListener('click', () => { st.theme = r.dataset.theme; applyTheme(); }));
+    document.getElementById('scale-range').addEventListener('input', e => { st.scale = parseInt(e.target.value, 10) || 100; applyScale(); });
+    document.getElementById('scale-minus').addEventListener('click', () => { st.scale = Math.max(50, st.scale - 5); applyScale(); });
+    document.getElementById('scale-plus').addEventListener('click', () => { st.scale = Math.min(200, st.scale + 5); applyScale(); });
+    document.getElementById('scale-reset').addEventListener('click', () => { st.scale = 100; applyScale(); });
+
+    document.getElementById('btn-p-media').addEventListener('click', () => {
+      const ab = getAB();
+      if (ab && typeof ab.requestMediaPermission === 'function') ab.requestMediaPermission();
+      else { st.perms.media = true; syncPermButtons(); }
+    });
+    document.getElementById('btn-p-notif').addEventListener('click', () => {
+      const ab = getAB();
+      if (ab && typeof ab.requestNotificationPermission === 'function') ab.requestNotificationPermission();
+      else { st.perms.notif = true; syncPermButtons(); }
+    });
+    document.getElementById('btn-p-bat').addEventListener('click', () => {
+      const ab = getAB();
+      if (ab && typeof ab.requestIgnoreBatteryOptimizations === 'function') ab.requestIgnoreBatteryOptimizations();
+      else { st.perms.battery = true; syncPermButtons(); }
+    });
+
+    document.getElementById('btn-back').addEventListener('click', () => {
+      if (st.stepIdx === 0) finish(false);
+      else go(st.stepIdx - 1);
+    });
+    document.getElementById('btn-next').addEventListener('click', () => {
+      if (st.stepIdx === activeSlides.length - 1) finish(false);
+      else go(st.stepIdx + 1);
+    });
+    document.getElementById('btn-open-guide').addEventListener('click', () => finish(true));
+
+    window.__gsAndroidBack = function () {
+      if (st.stepIdx > 0) { go(st.stepIdx - 1); return true; }
+      return false;
+    };
+    window.__gsOnPermissionsUpdated = function (info) {
+      if (!info) return;
+      if (info.media || info.audio) st.perms.media = true;
+      if (info.notifications) st.perms.notif = true;
+      if (info.battery) st.perms.battery = true;
+      syncPermButtons();
+    };
+
+    applyTheme();
+    applyScale();
+    go(0);
+    window.__gsInited = true;
+  })();
+  </script>
+  <script>try { window.parent.__installCtxMenu(document, 'm3-plain'); } catch (e) {}</script>
+</body>
+</html>
