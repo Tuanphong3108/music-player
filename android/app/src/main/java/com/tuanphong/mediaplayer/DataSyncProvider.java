@@ -1,0 +1,170 @@
+package com.tuanphong.mediaplayer;
+
+import android.content.ContentProvider;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.database.MatrixCursor;
+import android.net.Uri;
+import android.os.Bundle;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Cầu nối đồng bộ 2 chiều an toàn giữa:
+ *  - Media Player      (com.tuanphong.mediaplayer)
+ *  - Media Player MD1  (com.tuanphong.mediaplayer.md1)
+ *
+ * Bảo mật & an toàn dữ liệu:
+ *  - Chỉ cho phép chính nó hoặc bản song song (PEER_PKG) CÙNG CHỮ KÝ gọi.
+ *  - Từ chối ghi đè nếu snapshot rỗng hoặc không hợp lệ.
+ *  - Luôn sao lưu sync_snapshot.json -> sync_backup.json trước khi ghi đè.
+ *  - Ghi nguyên tử (.tmp -> renameTo) để tránh hỏng file khi tắt đột ngột.
+ */
+public class DataSyncProvider extends ContentProvider {
+    static final String SELF_PKG = BuildConfig.APPLICATION_ID;
+    static final String PEER_PKG = SELF_PKG.endsWith(".md1")
+            ? "com.tuanphong.mediaplayer"
+            : "com.tuanphong.mediaplayer.md1";
+    static final String SELF_AUTH = SELF_PKG + ".sync";
+    static final String PEER_AUTH = PEER_PKG + ".sync";
+
+    private static final String FILE = "sync_snapshot.json";
+    private static final String BACKUP_FILE = "sync_backup.json";
+    static final String PREFS = "mp_peer_sync";
+    static final String KEY_ENABLED = "enabled";
+    static final String KEY_PEER_PUSHED_TS = "peer_pushed_ts";
+    private static final int MAX_BYTES = 16_000_000;
+    private static final Object LOCK = new Object();
+
+    static boolean save(Context c, String json) {
+        if (c == null || json == null || json.length() < 10) return false;
+        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length > MAX_BYTES) return false;
+        try {
+            JSONObject obj = new JSONObject(json);
+            JSONObject data = obj.optJSONObject("data");
+            // Từ chối ghi đè bằng snapshot rỗng để tránh mất toàn bộ dữ liệu
+            if (data == null || data.length() == 0) return false;
+        } catch (Throwable t) {
+            return false;
+        }
+        synchronized (LOCK) {
+            try {
+                File dir = c.getApplicationContext().getFilesDir();
+                File dst = new File(dir, FILE);
+                File bak = new File(dir, BACKUP_FILE);
+                // Luôn sao lưu bản cũ trước khi ghi đè
+                if (dst.isFile() && dst.length() > 0) {
+                    copyFile(dst, bak);
+                }
+                File tmp = new File(dir, FILE + ".tmp");
+                try (FileOutputStream o = new FileOutputStream(tmp)) {
+                    o.write(bytes);
+                    o.flush();
+                }
+                if (!tmp.renameTo(dst)) {
+                    copyFile(tmp, dst);
+                    tmp.delete();
+                }
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+    }
+
+    static String read(Context c) {
+        if (c == null) return "";
+        synchronized (LOCK) {
+            try {
+                File f = new File(c.getApplicationContext().getFilesDir(), FILE);
+                if (!f.isFile() || f.length() == 0) return "";
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                try (FileInputStream in = new FileInputStream(f)) {
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                }
+                return bo.toString("UTF-8");
+            } catch (Throwable t) {
+                return "";
+            }
+        }
+    }
+
+    private static void copyFile(File src, File dst) throws Exception {
+        File tmp = new File(dst.getParentFile(), dst.getName() + ".tmp");
+        try (FileInputStream in = new FileInputStream(src);
+             FileOutputStream out = new FileOutputStream(tmp)) {
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            out.flush();
+        }
+        if (!tmp.renameTo(dst)) {
+            dst.delete();
+            tmp.renameTo(dst);
+        }
+    }
+
+    private void check() {
+        String cp = getCallingPackage();
+        Context c = getContext();
+        if (cp == null || c == null) {
+            throw new SecurityException("Not allowed");
+        }
+        if (cp.equals(c.getPackageName())) return;
+        if (!cp.equals(PEER_PKG)) {
+            throw new SecurityException("Caller not allowed: " + cp);
+        }
+        PackageManager pm = c.getPackageManager();
+        if (pm.checkSignatures(c.getPackageName(), cp) != PackageManager.SIGNATURE_MATCH) {
+            throw new SecurityException("Signature mismatch");
+        }
+    }
+
+    @Override public boolean onCreate() { return true; }
+
+    @Override
+    public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
+        check();
+        MatrixCursor mc = new MatrixCursor(new String[]{"json"});
+        String j = read(getContext());
+        if (j != null && !j.isEmpty()) mc.addRow(new Object[]{j});
+        return mc;
+    }
+
+    @Override
+    public Bundle call(String method, String arg, Bundle extras) {
+        check();
+        Bundle out = new Bundle();
+        Context c = getContext();
+        if ("push".equals(method)) {
+            boolean ok = save(c, arg);
+            if (ok && c != null) {
+                try {
+                    SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                    sp.edit().putLong(KEY_PEER_PUSHED_TS, System.currentTimeMillis()).apply();
+                } catch (Throwable ignored) {}
+            }
+            out.putBoolean("ok", ok);
+            return out;
+        }
+        out.putBoolean("ok", false);
+        return out;
+    }
+
+    @Override public String getType(Uri uri) { return "application/json"; }
+    @Override public Uri insert(Uri uri, ContentValues values) { return null; }
+    @Override public int delete(Uri uri, String selection, String[] selectionArgs) { return 0; }
+    @Override public int update(Uri uri, ContentValues values, String selection, String[] selectionArgs) { return 0; }
+}
