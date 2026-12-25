@@ -203,7 +203,15 @@ public class DataSyncProvider extends ContentProvider {
         if (write) {
             try {
                 if (target.isFile() && target.length() > 0 && "/history".equals(path)) {
-                    copyFile(target, new File(c.getApplicationContext().getFilesDir(), HISTORY_BACKUP));
+                    File dir = c.getApplicationContext().getFilesDir();
+                    File orig = new File(dir, HISTORY_ORIG);
+                    File bak = new File(dir, HISTORY_BACKUP);
+                    if (!orig.isFile() || orig.length() == 0) {
+                        copyFile(target, orig);
+                    }
+                    if (!bak.isFile() || target.length() > bak.length()) {
+                        copyFile(target, bak);
+                    }
                 }
             } catch (Throwable ignored) {}
             return ParcelFileDescriptor.open(target,
