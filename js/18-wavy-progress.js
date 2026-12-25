@@ -135,7 +135,27 @@
             const cs = getComputedStyle(this);
             const colA = cs.getPropertyValue('--wp-color').trim() || cs.getPropertyValue('--md-sys-color-primary').trim() || '#d0bcff';
             const colT = cs.getPropertyValue('--wp-track').trim() || cs.getPropertyValue('--md-sys-color-secondary-container').trim() || 'rgba(255,255,255,.18)';
-            const cy = H / 2, x0 = 4 + STROKE / 2, x1 = W - 4 - STROKE / 2, L = x1 - x0;
+            const cy = H / 2;
+            if (document.documentElement.classList.contains('md1')) {
+                const isDark = document.documentElement.classList.contains('theme-dark');
+                const accent = cs.getPropertyValue('--md-sys-color-secondary').trim() || (isDark ? '#FF80AB' : '#FF4081');
+                const track = isDark ? 'rgba(255,255,255,0.2)' : 'rgba(63,81,181,0.22)';
+                ctx.lineCap = 'butt';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = track;
+                ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+                ctx.strokeStyle = accent;
+                if (this.indeterminate) {
+                    const t = (now % 1400) / 1400;
+                    const s = Math.max(0, (t < 0.5 ? t * 0.7 : 0.35 + (t - 0.5) * 1.3) - 0.1);
+                    const e = Math.min(1, t < 0.5 ? t * 1.7 : 0.85 + (t - 0.5) * 0.5);
+                    ctx.beginPath(); ctx.moveTo(s * W, cy); ctx.lineTo(e * W, cy); ctx.stroke();
+                } else if (this._shown > 0.001) {
+                    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(this._shown * W, cy); ctx.stroke();
+                }
+                return;
+            }
+            const x0 = 4 + STROKE / 2, x1 = W - 4 - STROKE / 2, L = x1 - x0;
             if (L <= 1) return;
 
             let segs = [];
