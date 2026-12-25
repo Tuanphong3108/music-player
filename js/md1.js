@@ -29,6 +29,32 @@
         var sls = document.querySelectorAll('md-slider[ticks]');
         for (var i = 0; i < sls.length; i++) sls[i].removeAttribute('ticks');
     }
+    function replaceOneLoader(el) {
+        if (!el || el.tagName !== 'M3E-LOADER' || el.getAttribute('data-md1-mwc') === '1') return;
+        el.setAttribute('data-md1-mwc', '1');
+        var rawSize = '';
+        try {
+            var st = el.getAttribute('style') || '';
+            var mm = /--m3e-size\s*:\s*([^;]+)/i.exec(st);
+            if (mm) rawSize = mm[1].trim();
+            if (!rawSize && window.getComputedStyle) {
+                rawSize = getComputedStyle(el).getPropertyValue('--m3e-size').trim();
+            }
+        } catch (e) {}
+        var cp = document.createElement('md-circular-progress');
+        cp.setAttribute('indeterminate', '');
+        cp.setAttribute('aria-label', 'Loading');
+        if (rawSize) cp.style.setProperty('--md-circular-progress-size', rawSize);
+        if (el.className) cp.className = el.className;
+        el.innerHTML = '';
+        el.appendChild(cp);
+    }
+    function replaceM3eLoaders(root) {
+        if (!root || !root.querySelectorAll) return;
+        if (root.tagName === 'M3E-LOADER') replaceOneLoader(root);
+        var list = root.querySelectorAll('m3e-loader');
+        for (var i = 0; i < list.length; i++) replaceOneLoader(list[i]);
+    }
     try {
         var mo = new MutationObserver(function (muts) {
             for (var i = 0; i < muts.length; i++) {
@@ -41,9 +67,11 @@
                         var n = m.addedNodes[j];
                         if (n.nodeType !== 1) continue;
                         if (n.tagName === 'IFRAME') rewriteIframeSrc(n);
+                        else if (n.tagName === 'M3E-LOADER') replaceOneLoader(n);
                         else if (n.querySelectorAll) {
                             var ifs = n.querySelectorAll('iframe[src]');
                             for (var k = 0; k < ifs.length; k++) rewriteIframeSrc(ifs[k]);
+                            replaceM3eLoaders(n);
                         }
                     }
                 }
