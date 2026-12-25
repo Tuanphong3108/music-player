@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-  <title>About - MD1</title>
+  <title>About - Media Player MD1</title>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+  <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" disabled>
   <style>
     :root {
       --primary: #3F51B5;
@@ -15,13 +18,17 @@
       --accent: #FF4081;
       --bg: #FAFAFA;
       --surface: #FFFFFF;
+      --surface-alt: #F5F5F5;
       --on-surface: #212121;
       --on-surface-2: #757575;
       --divider: rgba(0, 0, 0, 0.12);
       --toolbar-bg: #3F51B5;
       --toolbar-fg: #FFFFFF;
       --hover: rgba(0, 0, 0, 0.04);
+      --badge-bg: rgba(63, 81, 181, 0.12);
+      --badge-fg: #303F9F;
       --font-scale-factor: 1;
+      --sab: 0px;
     }
     :root.dark {
       --primary: #9FA8DA;
@@ -29,12 +36,15 @@
       --accent: #FF80AB;
       --bg: #303030;
       --surface: #424242;
+      --surface-alt: #383838;
       --on-surface: #FFFFFF;
       --on-surface-2: #BDBDBD;
       --divider: rgba(255, 255, 255, 0.12);
       --toolbar-bg: #212121;
       --toolbar-fg: #FFFFFF;
       --hover: rgba(255, 255, 255, 0.06);
+      --badge-bg: rgba(159, 168, 218, 0.18);
+      --badge-fg: #C5CAE9;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; height: 100%; overflow: hidden; }
@@ -86,11 +96,17 @@
       font-size: calc(20px * var(--font-scale-factor));
       font-weight: 500;
     }
-    .content { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--sab, 0px)); }
     /* Khi nhúng trong Cài đặt, trang cha đã có thanh tiêu đề + nút Back nên ẩn thanh riêng để khỏi trùng lặp */
     html.embedded .appbar { display: none; }
-    .md-wrap { overflow-wrap: anywhere; }
-    .md-wrap table { display: block; overflow-x: auto; max-width: 100%; }
+
+    .content {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--sab, 0px));
+    }
     .screen { display: none; min-height: 100%; }
     body:not(.in-detail) #mainView { display: block; }
     body.in-detail #detailView { display: block; }
@@ -99,11 +115,30 @@
     .hero {
       background: var(--toolbar-bg);
       color: #FFFFFF;
-      padding: 20px 16px 24px;
+      padding: 20px 16px 18px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.16);
+    }
+    .credit-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 10px 3px 3px;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.14);
+      font-size: calc(11.5px * var(--font-scale-factor));
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .credit-chip img {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .hero-brand {
       display: flex;
       align-items: center;
-      gap: 16px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.16);
+      gap: 14px;
     }
     .hero-icon {
       width: 56px;
@@ -126,17 +161,66 @@
       opacity: 0.85;
       margin: 0;
     }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .md1-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 2px;
+      border: none;
+      font-family: inherit;
+      font-size: calc(13.5px * var(--font-scale-factor));
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .md1-btn.raised {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 2px 2px rgba(0,0,0,0.2), 0 3px 1px -2px rgba(0,0,0,0.14);
+    }
+    .md1-btn.flat {
+      background: rgba(255,255,255,0.16);
+      color: #FFFFFF;
+    }
+    .md1-btn.outlined {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--divider);
+    }
+    .md1-btn .ms { font-size: 18px; }
+    #whatsNewBtn.has-dot::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #F44336;
+      border: 2px solid var(--toolbar-bg);
+    }
 
     .subheader {
-      height: 48px;
+      height: 44px;
       padding: 0 16px;
       display: flex;
       align-items: center;
-      font-size: calc(14px * var(--font-scale-factor));
+      font-size: calc(13px * var(--font-scale-factor));
       font-weight: 500;
       color: var(--accent);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
     .list {
       background: var(--surface);
@@ -164,21 +248,22 @@
     .row.static { cursor: default; }
     .row.static:hover { background: transparent; }
     .row-icon {
-      width: 56px;
+      width: 48px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: flex-start;
       color: var(--primary);
     }
-    .row-body { flex: 1; min-width: 0; }
+    .row-body { flex: 1; min-width: 0; padding-right: 8px; }
     .row-title {
-      font-size: calc(16px * var(--font-scale-factor));
-      font-weight: 400;
+      font-size: calc(15.5px * var(--font-scale-factor));
+      font-weight: 500;
       color: var(--on-surface);
       display: flex;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .row-sub {
       font-size: calc(13px * var(--font-scale-factor));
@@ -191,35 +276,84 @@
       color: var(--on-surface-2);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
-    .dot {
-      display: none;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #F44336;
+    .badge {
+      font-size: calc(10px * var(--font-scale-factor));
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: var(--badge-bg);
+      color: var(--badge-fg);
     }
-    .has-dot .dot { display: inline-block; }
+    .badge.green { background: rgba(76, 175, 80, 0.16); color: #2E7D32; }
+    :root.dark .badge.green { color: #81C784; }
+    .badge.amber { background: rgba(255, 152, 0, 0.18); color: #EF6C00; }
+    :root.dark .badge.amber { color: #FFB74D; }
+    .badge.blue { background: rgba(33, 150, 243, 0.16); color: #1565C0; }
+    :root.dark .badge.blue { color: #64B5F6; }
+    .badge.purple { background: rgba(156, 39, 176, 0.16); color: #6A1B9A; }
+    :root.dark .badge.purple { color: #CE93D8; }
 
-    /* Readme / Detail view */
+    /* Detail view header */
+    .detail-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--divider);
+    }
+    .detail-back {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--on-surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .detail-back:active { background: var(--hover); }
+    .detail-ico { color: var(--primary); display: flex; flex-shrink: 0; }
+    .detail-title {
+      font-size: calc(17px * var(--font-scale-factor));
+      font-weight: 500;
+      margin: 0;
+      color: var(--on-surface);
+      min-width: 0;
+    }
+
+    /* Markdown / Detail body */
     .md-wrap {
       padding: 16px;
       background: var(--surface);
       font-size: calc(14px * var(--font-scale-factor));
-      line-height: 1.6;
+      line-height: 1.65;
       color: var(--on-surface);
-      word-break: break-word;
+      overflow-wrap: anywhere;
+      min-height: calc(100vh - 120px);
     }
-    .md-wrap h1, .md-wrap h2, .md-wrap h3 {
+    .md-wrap h1, .md-wrap h2, .md-wrap h3, .md-wrap h4 {
       color: var(--primary);
       font-weight: 500;
-      margin: 1.1em 0 0.45em;
+      margin: 1.2em 0 0.45em;
     }
-    .md-wrap a { color: var(--accent); text-decoration: none; }
-    .md-wrap code {
-      font-family: 'Roboto Mono', monospace;
-      font-size: 0.9em;
+    .md-wrap h1, .md-wrap h2 {
+      border-bottom: 1px solid var(--divider);
+      padding-bottom: 0.25em;
+    }
+    .md-wrap ul, .md-wrap ol { padding-left: 1.4em; margin: 0.6em 0 1em; }
+    .md-wrap li { margin-bottom: 0.35em; }
+    .md-wrap a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .md-wrap a:hover { text-decoration: underline; }
+    .md-wrap code:not(.hljs) {
+      font-family: 'Roboto Mono', ui-monospace, monospace;
+      font-size: 0.88em;
       padding: 1px 4px;
       background: rgba(128,128,128,0.16);
       border-radius: 2px;
@@ -227,14 +361,91 @@
     .md-wrap pre {
       overflow-x: auto;
       padding: 12px;
-      background: rgba(0,0,0,0.08);
+      background: var(--surface-alt);
+      border: 1px solid var(--divider);
       border-radius: 2px;
+      font-size: calc(12.5px * var(--font-scale-factor));
+      line-height: 1.5;
     }
-    :root.dark .md-wrap pre { background: rgba(0,0,0,0.3); }
-    .md-wrap img { max-width: 100%; height: auto; border-radius: 2px; }
+    .md-wrap pre code { background: transparent; padding: 0; }
+    .md-wrap blockquote {
+      border-left: 4px solid var(--primary);
+      margin: 1em 0;
+      padding: 0.4em 0.9em;
+      background: var(--surface-alt);
+      color: var(--on-surface-2);
+    }
+    .md-wrap img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 2px;
+      border: 1px solid var(--divider);
+      margin: 0.8em auto;
+      display: block;
+      cursor: pointer;
+    }
+    .md-wrap table {
+      display: block;
+      overflow-x: auto;
+      max-width: 100%;
+      border-collapse: collapse;
+      margin: 0.8em 0;
+    }
+    .md-wrap th, .md-wrap td {
+      border: 1px solid var(--divider);
+      padding: 6px 10px;
+      text-align: left;
+    }
     .md-wrap hr { border: none; border-top: 1px solid var(--divider); margin: 16px 0; }
+
+    /* License cards */
+    .lic-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 560px) {
+      .lic-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .lic-card {
+      padding: 12px;
+      border: 1px solid var(--divider);
+      border-radius: 2px;
+      background: var(--surface-alt);
+    }
+    .lic-card h4 { margin: 6px 0 2px; font-size: calc(13px * var(--font-scale-factor)); color: var(--on-surface); }
+    .lic-card p { margin: 0; font-size: calc(12px * var(--font-scale-factor)); color: var(--on-surface-2); line-height: 1.4; }
+    .lic-actions { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+    .lic-text {
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: calc(12px * var(--font-scale-factor));
+    }
+    .tp-list {
+      border: 1px solid var(--divider);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .tp-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--divider);
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+    }
+    .tp-item:last-child { border-bottom: none; }
+    .tp-item:hover { background: var(--hover); }
+    .tp-name { font-size: calc(13px * var(--font-scale-factor)); font-weight: 500; color: var(--on-surface); }
+    .tp-meta { font-size: calc(11.5px * var(--font-scale-factor)); color: var(--on-surface-2); }
+
     .footer {
-      padding: 20px 16px;
+      padding: 18px 16px;
       text-align: center;
       font-size: calc(12px * var(--font-scale-factor));
       color: var(--on-surface-2);
@@ -245,6 +456,7 @@
       background: rgba(63, 81, 181, 0.24);
       overflow: hidden;
       position: relative;
+      flex-shrink: 0;
     }
     .md1-prog::before {
       content: '';
@@ -259,56 +471,107 @@
       50% { left: 25%; width: 55%; }
       100% { left: 100%; width: 20%; }
     }
+
+    /* Image Lightbox */
+    #imgLightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.85);
+    }
+    #imgLightbox.open { display: flex; }
+    #imgLightbox img {
+      max-width: 92vw;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 2px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+    }
+    #imgLightboxClose {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.16);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    #imgLightboxCaption {
+      margin-top: 10px;
+      color: #FFFFFF;
+      font-size: calc(12px * var(--font-scale-factor));
+      text-align: center;
+      max-width: 90vw;
+    }
+    .copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #323232;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 2px;
+      font-size: calc(13px * var(--font-scale-factor));
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 120;
+      display: none;
+    }
+    .copy-toast.show { display: block; }
   </style>
 </head>
 <body>
   <header class="appbar">
-    <button class="appbar-btn" id="backBtn" aria-label="Back"><span class="ms">arrow_back</span></button>
+    <button class="appbar-btn" id="appbarBackBtn" aria-label="Back"><span class="ms">arrow_back</span></button>
     <div class="appbar-title" id="appbar-title">Giới thiệu</div>
   </header>
   <div id="loading-bar" class="md1-prog" style="display:none;"></div>
 
-  <main class="content">
+  <main class="content" id="scrollArea">
     <section class="screen" id="mainView">
       <div class="hero">
-        <div class="hero-icon"><img src="music_note.png" alt="Media Player"></div>
-        <div>
-          <h1 class="hero-title">Media Player MD1</h1>
-          <p class="hero-sub" id="hero-sub">Giao diện Material Design 1 cổ điển</p>
+        <div class="credit-chip">
+          <img src="https://lh3.googleusercontent.com/a/ACg8ocK1ghp_0vaVGK6czFhTwIBo0asg1GAhSQ4xwdm9kL9kAmu8BneC=s0-c" alt="Phong VN Avatar">
+          <span>Made by Phong VN</span>
+        </div>
+        <div class="hero-brand">
+          <div class="hero-icon">
+            <img src="music_note.png" alt="Media Player Logo"
+                 onerror="this.onerror=null; this.src='https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/music_note/default/48px.svg';">
+          </div>
+          <div>
+            <h1 class="hero-title">Media Player MD1</h1>
+            <p class="hero-sub" id="hero-sub">Giao diện Material Design 1 cổ điển</p>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="md1-btn raised" id="whatsNewBtn">
+            <span class="ms">auto_awesome</span>
+            <span id="txtWhatsNew">What's New?</span>
+          </button>
+          <button class="md1-btn flat" id="exploreMoreBtn">
+            <span class="ms">explore</span>
+            <span id="txtExploreMore">Khám phá thêm</span>
+          </button>
         </div>
       </div>
 
-      <div class="subheader" id="cat-updates">Cập nhật & Ứng dụng</div>
-      <div class="list">
-        <button class="row" id="whatsNewBtn">
-          <span class="row-icon"><span class="ms">new_releases</span></span>
-          <span class="row-body">
-            <span class="row-title" id="lbl-whatsnew">Có gì mới?</span>
-            <span class="row-sub" id="sub-whatsnew">Xem nhật ký cập nhật theo phiên bản</span>
-          </span>
-          <span class="row-end"><span class="dot"></span><span class="ms">chevron_right</span></span>
-        </button>
-        <button class="row" id="exploreMoreBtn">
-          <span class="row-icon"><span class="ms">apps</span></span>
-          <span class="row-body">
-            <span class="row-title" id="lbl-more">Khám phá thêm ứng dụng</span>
-            <span class="row-sub" id="sub-more">Các ứng dụng khác của Phong VN</span>
-          </span>
-          <span class="row-end"><span class="ms">chevron_right</span></span>
-        </button>
-      </div>
+      <div class="subheader" id="txtFeatures">Tính năng</div>
+      <div class="list" id="featureCardsContainer"></div>
 
       <div class="subheader" id="cat-info">Thông tin</div>
       <div class="list">
-        <button class="row" id="readmeBtn">
-          <span class="row-icon"><span class="ms">description</span></span>
-          <span class="row-body">
-            <span class="row-title" id="lbl-readme">Tài liệu (README)</span>
-            <span class="row-sub" id="sub-readme">Hướng dẫn chi tiết và tính năng</span>
-          </span>
-          <span class="row-end"><span class="ms">chevron_right</span></span>
-        </button>
-        <a class="row" href="https://github.com/Tuanphong3108/music-player" target="_blank" rel="noopener">
+        <a class="row" href="https://github.com/Tuanphong3108/music-player" target="_blank" rel="noopener noreferrer">
           <span class="row-icon"><span class="ms">code</span></span>
           <span class="row-body">
             <span class="row-title" id="lbl-repo">Mã nguồn trên GitHub</span>
@@ -336,114 +599,488 @@
     </section>
 
     <section class="screen" id="detailView">
-      <div class="md-wrap" id="readmeContent"></div>
+      <div class="detail-head" id="detailHead">
+        <button class="detail-back" id="detailBackBtn" title="Quay lại" aria-label="Back">
+          <span class="ms">arrow_back</span>
+        </button>
+        <span class="detail-ico"><span id="detailIcon" class="ms">info</span></span>
+        <h2 class="detail-title" id="detailTitle">Chi tiết tính năng</h2>
+      </div>
+      <div class="md-wrap" id="detailDescription"></div>
     </section>
   </main>
+
+  <div id="imgLightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <button id="imgLightboxClose" type="button" title="Đóng" aria-label="Đóng"><span class="ms">close</span></button>
+    <img id="imgLightboxImg" src="" alt="">
+    <div id="imgLightboxCaption" style="display:none;"></div>
+  </div>
+  <div id="copyToast" class="copy-toast"></div>
 
   <script>
   (function () {
     const VALID_LANGS = ['vi', 'en', 'zh-CN', 'zh-TW'];
+    const REPO_BASE = 'https://tuanphong3108.github.io/music-player/';
     let currentLang = 'vi';
     try {
       const sl = localStorage.getItem('settings_language');
       if (VALID_LANGS.indexOf(sl) >= 0) currentLang = sl;
     } catch (e) {}
 
-    const T = {
+    if (window.marked) {
+      marked.setOptions({
+        gfm: true,
+        breaks: true,
+        highlight: function (code, lang) {
+          if (window.hljs) {
+            if (lang && hljs.getLanguage(lang)) return hljs.highlight(code, { language: lang }).value;
+            return hljs.highlightAuto(code).value;
+          }
+          return code;
+        }
+      });
+    }
+
+    const THIRD_PARTY = [
+      { name: "Material Web (@material/web)", by: "Google", use: "UI", license: "Apache-2.0", url: "https://github.com/material-components/material-web/blob/main/LICENSE" },
+      { name: "Material Symbols", by: "Google", use: "Icon", license: "Apache-2.0", url: "https://github.com/google/material-design-icons/blob/master/LICENSE" },
+      { name: "Google Sans Flex", by: "Google", use: "Font", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Google+Sans+Flex/license" },
+      { name: "Roboto", by: "Google", use: "Font (MD1)", license: "Apache-2.0", url: "https://fonts.google.com/specimen/Roboto/about" },
+      { name: "jsmediatags 3.9.5", by: "Jesse Ditson / aadsm", use: "ID3", license: "BSD-3-Clause", url: "https://github.com/aadsm/jsmediatags/blob/master/LICENSE.md" },
+      { name: "browser-id3-writer 4.4.0", by: "egoroof", use: "ID3", license: "MIT", url: "https://github.com/egoroof/browser-id3-writer/blob/master/LICENSE" },
+      { name: "Tailwind CSS", by: "Tailwind Labs", use: "About / Changelog", license: "MIT", url: "https://github.com/tailwindlabs/tailwindcss/blob/main/LICENSE" },
+      { name: "marked", by: "markedjs", use: "Markdown", license: "MIT", url: "https://github.com/markedjs/marked/blob/master/LICENSE.md" },
+      { name: "DOMPurify 3.0.6", by: "Cure53", use: "HTML sanitize", license: "Apache-2.0 / MPL-2.0", url: "https://github.com/cure53/DOMPurify/blob/main/LICENSE" },
+      { name: "highlight.js 11.9.0", by: "highlight.js", use: "Code highlight", license: "BSD-3-Clause", url: "https://github.com/highlightjs/highlight.js/blob/master/LICENSE" },
+      { name: "LRCLIB", by: "lrclib.net", use: "Lyrics API", license: "API", url: "https://lrclib.net" },
+      { name: "Minecraft / MinecraftTen fonts", by: "Mojang / Minecraft Ten", use: "Font", license: "Owners", url: "https://www.minecraft.net" }
+    ];
+
+    const MIT_TEXT = `MIT License
+
+Copyright (c) 2026 Phong VN
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`;
+
+    const i18n = {
       vi: {
-        title: 'Giới thiệu', sub: 'Giao diện Material Design 1 cổ điển',
-        catUpdates: 'Cập nhật & Ứng dụng', catInfo: 'Thông tin',
-        wn: 'Có gì mới?', wnSub: 'Xem nhật ký cập nhật theo phiên bản',
-        more: 'Khám phá thêm ứng dụng', moreSub: 'Các ứng dụng khác của Phong VN',
-        rm: 'Tài liệu (README)', rmSub: 'Hướng dẫn chi tiết và tính năng',
-        repo: 'Mã nguồn trên GitHub', design: 'Ngôn ngữ thiết kế', dev: 'Nhà phát triển',
-        footer: 'Media Player • Bản Material Design 1',
-        rmFile: 'README.md', rmErr: 'Không tải được tệp README.'
+        title: "Giới thiệu",
+        sub: "Giao diện Material Design 1 cổ điển",
+        whatsNew: "What's New?",
+        featuresLabel: "Tính năng",
+        catInfo: "Thông tin",
+        repo: "Mã nguồn trên GitHub",
+        design: "Ngôn ngữ thiết kế",
+        dev: "Nhà phát triển",
+        footer: "Media Player • Bản Material Design 1",
+        exploreMore: "Khám phá thêm",
+        loadingReadme: "Đang tải README.md từ GitHub...",
+        readmeError: "Lỗi khi tải README.md:",
+        imageTooltip: "Bấm để phóng to ảnh",
+        licenseCopySuccess: "Đã sao chép văn bản LICENSE!",
+        copyBtn: "Sao chép LICENSE",
+        summaryRightsTitle: "Quyền hạn",
+        summaryRightsDesc: "Tự do thương mại, sửa đổi, phân phối và sử dụng riêng tư.",
+        summaryCondTitle: "Điều kiện",
+        summaryCondDesc: "Phải giữ nguyên thông báo bản quyền MIT trong tất cả bản sao.",
+        summaryWarnTitle: "Bảo hành",
+        summaryWarnDesc: "Phần mềm được cung cấp nguyên bản, không bảo hành đi kèm.",
+        thirdPartyTitle: "Giấy phép của bên thứ ba",
+        thirdPartyNote: "Media Player sử dụng các thành phần bên dưới. Mỗi thành phần thuộc quyền của tác giả riêng và tuân theo giấy phép của chính nó, không nằm trong MIT License © 2026 Phong VN ở trên.",
+        readmeFile: "README.md",
+        closeLabel: "Đóng",
+        features: [
+          {
+            title: "Ứng dụng Android & giao diện điện thoại",
+            icon: "phone_android",
+            badge: "Android",
+            badgeCls: "green",
+            summary: "App Android (WebView) tự cập nhật theo repo, dùng được offline, giao diện Now Playing tối ưu cho điện thoại.",
+            description: "Media Player có bản Android và giao diện riêng cho màn hình hẹp (PC giữ nguyên):\n\n• **Tự cập nhật**: App tải nội dung từ trang web của dự án nên mỗi lần repo cập nhật, app cập nhật theo mà không cần cài lại APK.\n• **Dùng offline**: Sau lần mở đầu tiên có mạng, app chạy được khi không có Internet.\n• **Mở bằng / Chia sẻ**: Chọn \"Mở bằng Media Player\" hoặc Chia sẻ nhạc từ ứng dụng khác vào app; nút Chia sẻ trong app gửi tệp đang phát ra ngoài.\n• **Mở tệp & thư mục**: Nút Thêm nhạc mở trình chọn của Android để chọn tệp hoặc cả thư mục nhạc (quét thư mục con, tự ghép file .lrc).\n• **Phát nền**: Nhạc tiếp tục phát khi thoát ra màn hình chính; điều khiển (Trước / Phát / Sau / tua) hiện qua trình phát media của hệ thống trên màn hình khoá, Cài đặt nhanh và tai nghe.\n• **Giao diện Now Playing**: Ảnh bìa lớn, nút Prev / Play / Next, hàng Shuffle / Repeat / Tốc độ. Playlist mở dạng toàn màn hình; Cài đặt, Hẹn giờ, Chia sẻ, Phản hồi nằm trong menu ⋮.\n• **Đồng bộ 2 chiều**: Bản Media Player và Media Player MD1 có thể đồng bộ 2 chiều danh sách phát, bài yêu thích, lịch sử nghe nhạc, API key, lời dịch và cài đặt.\n• **Cài đặt cho điện thoại**: Thanh tìm kiếm thu thành nút, thanh trượt và dropdown chiếm đủ chiều ngang.\n• **Thông tin kỹ thuật**: Mục \"Thông tin khác\" hiển thị tần số lấy mẫu, bitrate và định dạng của bài đang phát.\n\nLưu ý: Bản Android tập trung phát nhạc thuần túy (không hỗ trợ phát video hay Picture-in-Picture)."
+          },
+          {
+            title: "Hệ thống Phím tắt tiện lợi",
+            icon: "keyboard",
+            badge: "Hotkeys",
+            badgeCls: "",
+            summary: "Space, Mũi tên, Ctrl+O, Ctrl+F, Alt+F, phím M, F11, Ctrl+Mũi tên — Điều khiển phát nhạc cực nhanh.",
+            description: "Thao tác điều khiển nhạc nhanh chóng không cần dùng chuột với dải phím tắt phong phú:\n\n• **Space (Khoảng trắng)**: Tạm dừng / Tiếp tục phát nhạc.\n• **Mũi tên trái / phải (← / →)**: Tiến / Lùi 5 giây.\n• **Mũi tên lên / xuống (↑ / ↓)**: Tăng / Giảm âm lượng.\n• **Ctrl + O**: Mở menu Thêm nhạc ngay tại vị trí con trỏ chuột.\n• **Alt + F**: Mở Cài đặt (Settings).\n• **Ctrl + F**: Vào ô tìm kiếm playlist. Trong chế độ Sắp xếp, ô này tìm kiểu Ctrl + F: bôi vàng kết quả, Enter / Shift + Enter hoặc nút mũi tên để chuyển giữa các kết quả.\n• **Phím M**: Tắt hoặc bật lại âm thanh (Mute / Unmute).\n• **Phím F11**: Tắt hoặc bật chế độ toàn màn hình.\n• **Phím Ctrl + Phím mũi tên trái / phải (← / →)**: Chuyển sang bài tiếp theo hoặc bài trước đó."
+          },
+          {
+            title: "Trình phát nhạc cục bộ & PWA",
+            icon: "laptop_chromebook",
+            badge: "Offline",
+            badgeCls: "green",
+            summary: "Chạy 100% trên trình duyệt, kéo-thả file, hỗ trợ cài PWA mở trực tiếp.",
+            description: "Media Player là trình phát nhạc cục bộ chạy hoàn toàn trên trình duyệt (100% Client-side, không cần cài đặt phần mềm phức tạp, không phụ thuộc vào server bên ngoài).\n\n• Mở nhạc cực nhanh bằng cách chọn file từ máy, kéo-thả trực tiếp vào giao diện.\n• Hỗ trợ cài đặt dưới dạng PWA (Progressive Web App), cho phép double-click mở file nhạc trực tiếp từ trình quản lý file của hệ điều hành.\n• Tích hợp đầy đủ các chế độ phát nâng cao: Shuffle (Phát ngẫu nhiên), Repeat (Lặp lại bài/danh sách), tua nhanh thời gian và hỗ trợ hệ thống phím tắt tiện lợi."
+          },
+          {
+            title: "Sửa Tag & Metadata MP3 trực tiếp",
+            icon: "edit_note",
+            badge: "Đặc biệt",
+            badgeCls: "amber",
+            summary: "Chỉnh Tên bài, Nghệ sĩ, Lyric, Bìa đĩa & ghi đè file thật qua File System Access API.",
+            description: "Điểm đặc biệt và mạnh mẽ nhất của Media Player là bộ công cụ chỉnh sửa metadata trực tiếp lên file MP3 gốc:\n\n• Chỉnh sửa đầy đủ các thông tin ID3: Tên bài hát, Nghệ sĩ, Album, Genre (Thể loại), Composer (Nhà soạn nhạc).\n• Nhúng & đồng bộ Lyric theo thời gian thực (LRC format).\n• Công cụ cắt / xoay ảnh bìa (Cover Art) tích hợp trực tiếp.\n• Ghi đè thẳng vào file thật trên ổ đĩa nhờ File System Access API tiên tiến (thay vì chỉ lưu trên bản sao tạm thời như các web player thông thường)."
+          },
+          {
+            title: "Lời bài hát Sync & Chế độ xem",
+            icon: "lyrics",
+            summary: "Lyric đồng bộ thời gian thực, chế độ Picture-in-Picture & Fullscreen cực phiêu.",
+            description: "Trải nghiệm âm nhạc sống động với khả năng hiển thị lời bài hát và chế độ xem linh hoạt:\n\n• Hỗ trợ hiển thị lyric đồng bộ chạy theo từng câu chữ ngay tại màn hình chính.\n• Chế độ Picture-in-Picture (PiP): Giữ cửa sổ phát nhạc và lyric luôn nổi trên cùng để vừa làm việc vừa theo dõi bài hát.\n• Chế độ Full Screen riêng biệt với giao diện nghệ thuật tập trung tối đa vào trải nghiệm nghe nhạc."
+          },
+          {
+            title: "Giao diện MD1 & Tối ưu hiệu năng",
+            icon: "palette",
+            summary: "Giao diện Material Design 1 (Sáng/Tối), tùy chọn giảm hiệu ứng cho máy yếu.",
+            description: "Bản MD1 sử dụng ngôn ngữ thiết kế Material Design 1 cổ điển (Indigo #3F51B5 / Pink #FF4081, font Roboto, icon Material Symbols Sharp) với chung mã nguồn và đầy đủ tính năng như bản chính:\n\n• Hỗ trợ theme Sáng / Tối đồng nhất toàn app.\n• Hộp thoại nổi cổ điển, thanh tiến độ phẳng, danh sách phẳng có đường phân cách rõ ràng.\n• Cung cấp các tùy chọn tối ưu hiệu năng: tắt hiệu ứng chuyển động, giảm độ mờ (blur) giúp chạy mượt trên thiết bị cấu hình thấp."
+          },
+          {
+            title: "Tìm kiếm thông minh & Phản hồi",
+            icon: "manage_search",
+            summary: "Tìm nhạc không dấu siêu nhanh, hỗ trợ gửi báo lỗi & đóng góp ý kiến ngay trong app.",
+            description: "Bộ công cụ tìm kiếm và tương tác hoàn thiện:\n\n• Tìm kiếm playlist thông minh: Tự động bỏ qua dấu tiếng Việt, tìm sâu vào từng ngóc ngách thông tin như Thể loại (Genre) hay Nhà soạn nhạc (Composer).\n• Kênh phản hồi trực tiếp: Tích hợp sẵn form gửi góp ý và báo lỗi ngay bên trong app để người dùng dễ dàng đóng góp ý kiến cho nhà phát triển."
+          },
+          {
+            title: "Tài liệu README.md",
+            icon: "description",
+            badge: "GitHub",
+            badgeCls: "blue",
+            summary: "Xem chi tiết tài liệu hướng dẫn và thông tin dự án trực tiếp từ GitHub.",
+            isReadme: true
+          },
+          {
+            title: "Bản quyền & Giấy phép (LICENSE)",
+            icon: "gavel",
+            badge: "MIT",
+            badgeCls: "purple",
+            summary: "Tóm tắt & Giấy phép mã nguồn mở MIT License © 2026 Phong VN.",
+            isLicense: true
+          }
+        ]
       },
       en: {
-        title: 'About', sub: 'Classic Material Design 1 interface',
-        catUpdates: 'Updates & Apps', catInfo: 'Information',
-        wn: "What's new?", wnSub: 'View release notes by version',
-        more: 'Explore more apps', moreSub: 'Other apps by Phong VN',
-        rm: 'Documentation (README)', rmSub: 'Detailed guide and features',
-        repo: 'Source code on GitHub', design: 'Design language', dev: 'Developer',
-        footer: 'Media Player • Material Design 1 Edition',
-        rmFile: 'README_en.md', rmErr: 'Could not load README file.'
+        title: "About",
+        sub: "Classic Material Design 1 interface",
+        whatsNew: "What's New?",
+        featuresLabel: "Features",
+        catInfo: "Information",
+        repo: "Source code on GitHub",
+        design: "Design language",
+        dev: "Developer",
+        footer: "Media Player • Material Design 1 Edition",
+        exploreMore: "Explore More",
+        loadingReadme: "Loading README_en.md from GitHub...",
+        readmeError: "Failed to load README.md:",
+        imageTooltip: "Click to enlarge image",
+        licenseCopySuccess: "LICENSE text copied to clipboard!",
+        copyBtn: "Copy LICENSE",
+        summaryRightsTitle: "Permissions",
+        summaryRightsDesc: "Free for commercial use, modification, distribution, and private use.",
+        summaryCondTitle: "Conditions",
+        summaryCondDesc: "Must preserve copyright notice in all copies.",
+        summaryWarnTitle: "Limitations",
+        summaryWarnDesc: "Software provided 'as is', without warranty of any kind.",
+        thirdPartyTitle: "Third-party licenses",
+        thirdPartyNote: "Media Player uses the components below. Each belongs to its own authors and is governed by its own license; they are not covered by the MIT License © 2026 Phong VN above.",
+        readmeFile: "README_en.md",
+        closeLabel: "Close",
+        features: [
+          {
+            title: "Android app & phone interface",
+            icon: "phone_android",
+            badge: "Android",
+            badgeCls: "green",
+            summary: "Android (WebView) app that auto-updates with the repo, works offline, with a phone-optimized Now Playing UI.",
+            description: "Media Player has an Android build and a dedicated narrow-screen interface (desktop is unchanged):\n\n• **Auto-update**: The app loads the project's website, so whenever the repo updates the app updates too, with no APK reinstall.\n• **Offline**: After the first launch with a connection, the app works without Internet.\n• **Open with / Share**: Choose \"Open with Media Player\" or share music from other apps into it; the in-app Share button sends the playing file out.\n• **Open files & folders**: Add music opens Android's system picker for audio files or whole music folders (subfolders scanned, .lrc files paired automatically).\n• **Background playback**: Music keeps playing after leaving the app; controls (Previous / Play / Next / seek) appear in the system media player on the lock screen, Quick Settings and headsets.\n• **Now Playing UI**: Large cover art, Prev / Play / Next buttons, and a Shuffle / Repeat / Speed row. The playlist opens full-screen; Settings, Sleep timer, Share and Feedback live in the ⋮ menu.\n• **Two-way sync**: Media Player and Media Player MD1 can sync playlists, liked songs, listening history, API keys, lyric translations and settings.\n• **Phone-friendly Settings**: The search bar collapses into a button, and sliders and dropdowns use the full width.\n• **Technical info**: \"More info\" shows the sample rate, bitrate and format of the current track.\n\nNote: The Android edition focuses strictly on audio playback (video playback and Picture-in-Picture are not included)."
+          },
+          {
+            title: "Convenient Keyboard Shortcuts",
+            icon: "keyboard",
+            badge: "Hotkeys",
+            badgeCls: "",
+            summary: "Space, Arrow keys, Ctrl+O, Ctrl+F, Alt+F, M, F11, Ctrl+Arrows — Control playback fast.",
+            description: "Control your music playback swiftly without touching your mouse using a rich set of hotkeys:\n\n• **Spacebar**: Pause / Resume playback.\n• **Left / Right Arrows (← / →)**: Seek backward / forward 5 seconds.\n• **Up / Down Arrows (↑ / ↓)**: Increase / Decrease volume.\n• **Ctrl + O**: Open the Add music menu right at the mouse pointer.\n• **Alt + F**: Open Settings.\n• **Ctrl + F**: Jump to the playlist search box. In Reorder mode it works like browser Ctrl + F: matches are highlighted in yellow, and Enter / Shift + Enter or the arrow buttons jump between them.\n• **M Key**: Mute or Unmute audio.\n• **F11 Key**: Toggle Fullscreen mode.\n• **Ctrl + Left / Right Arrows (← / →)**: Switch to Previous or Next track."
+          },
+          {
+            title: "Local Music Player & PWA",
+            icon: "laptop_chromebook",
+            badge: "Offline",
+            badgeCls: "green",
+            summary: "Runs 100% in browser, drag-and-drop, PWA support for direct file opening.",
+            description: "Media Player is a local audio player running completely in your browser (100% client-side, zero setup required, independent of external servers).\n\n• Open music instantly by selecting files or dragging & dropping into the interface.\n• Install as a PWA (Progressive Web App), enabling direct double-click playback from your OS file manager.\n• Full suite of playback modes: Shuffle, Repeat (Track/Playlist), fast seeking, and shortcuts."
+          },
+          {
+            title: "Edit Tag & MP3 Metadata Directly",
+            icon: "edit_note",
+            badge: "Highlight",
+            badgeCls: "amber",
+            summary: "Edit Title, Artist, Lyrics, Cover Art & write back to real file via File System Access API.",
+            description: "The most powerful feature of Media Player is direct metadata editing on actual MP3 files:\n\n• Complete ID3 tag editing: Track Title, Artist, Album, Genre, Composer.\n• Embed & synchronize real-time lyrics (LRC format).\n• Integrated Cover Art cropping and rotating tool.\n• Overwrite original files directly on disk via native File System Access API."
+          },
+          {
+            title: "Synced Lyrics & Viewing Modes",
+            icon: "lyrics",
+            summary: "Real-time synced lyrics, Picture-in-Picture & Fullscreen immersive modes.",
+            description: "Elevate your listening experience with synchronized lyrics and flexible viewing modes:\n\n• Real-time lyrics display synchronized line by line right on the main player.\n• Picture-in-Picture (PiP) mode: Keep player controls and lyrics floating on top while working.\n• Dedicated Fullscreen mode with clean artwork focused on music enjoyment."
+          },
+          {
+            title: "MD1 Interface & Performance Tuning",
+            icon: "palette",
+            summary: "Classic Material Design 1 theme (Light/Dark) & animation toggle for low-end devices.",
+            description: "The MD1 edition uses classic Material Design 1 (Indigo #3F51B5 / Pink #FF4081, Roboto, Material Symbols Sharp) sharing the same codebase and features as the main app:\n\n• Consistent Light / Dark themes across the app.\n• Classic modal dialogs, flat progress bars, and clear list dividers.\n• Deep performance toggles: Disable heavy motion effects or background blurs for smooth performance on low-spec hardware."
+          },
+          {
+            title: "Smart Search & Feedback Channel",
+            icon: "manage_search",
+            summary: "Lightning-fast search without diacritics, built-in feedback and bug reporting.",
+            description: "Comprehensive search and user feedback tools:\n\n• Intelligent playlist search: Ignore accent marks, search deeply across Genre or Composer.\n• Direct feedback channel: Built-in form to report issues or send suggestions straight to the developer."
+          },
+          {
+            title: "Documentation README.md",
+            icon: "description",
+            badge: "GitHub",
+            badgeCls: "blue",
+            summary: "Read full project guide and details fetched live from GitHub.",
+            isReadme: true
+          },
+          {
+            title: "License & Copyright",
+            icon: "gavel",
+            badge: "MIT",
+            badgeCls: "purple",
+            summary: "Open source summary & MIT License © 2026 Phong VN.",
+            isLicense: true
+          }
+        ]
       },
       'zh-CN': {
-        title: '关于', sub: '经典 Material Design 1 界面',
-        catUpdates: '更新与应用', catInfo: '信息',
-        wn: '有什么新变化？', wnSub: '按版本查看更新日志',
-        more: '探索更多应用', moreSub: 'Phong VN 的其他应用',
-        rm: '说明文档 (README)', rmSub: '详细指南与功能介绍',
-        repo: 'GitHub 源代码', design: '设计语言', dev: '开发者',
-        footer: 'Media Player • Material Design 1 版本',
-        rmFile: 'README_zh-CN.md', rmErr: '无法加载 README 文件。'
+        title: "关于",
+        sub: "经典 Material Design 1 界面",
+        whatsNew: "更新日志",
+        featuresLabel: "功能特性",
+        catInfo: "信息",
+        repo: "GitHub 源代码",
+        design: "设计语言",
+        dev: "开发者",
+        footer: "Media Player • Material Design 1 版本",
+        exploreMore: "探索更多",
+        loadingReadme: "正在从 GitHub 加载 README_zh-CN.md...",
+        readmeError: "加载 README.md 失败：",
+        imageTooltip: "点击放大图片",
+        licenseCopySuccess: "已复制 LICENSE 文本！",
+        copyBtn: "复制 LICENSE",
+        summaryRightsTitle: "权限",
+        summaryRightsDesc: "可自由商用、修改、分发和私人使用。",
+        summaryCondTitle: "条件",
+        summaryCondDesc: "必须在所有副本中保留 MIT 版权声明。",
+        summaryWarnTitle: "免责",
+        summaryWarnDesc: "软件按“原样”提供，不附带任何形式的担保。",
+        thirdPartyTitle: "第三方许可证",
+        thirdPartyNote: "Media Player 使用以下组件，各组件归各自作者所有并遵循其独立许可证，不包含在上述 MIT License © 2026 Phong VN 中。",
+        readmeFile: "README_zh-CN.md",
+        closeLabel: "关闭",
+        features: [
+          {
+            title: "Android 应用与手机界面",
+            icon: "phone_android",
+            badge: "Android",
+            badgeCls: "green",
+            summary: "Android (WebView) 应用随仓库自动更新，支持离线使用，配备专为手机优化的播放界面。",
+            description: "Media Player 提供 Android 版本和专为小屏设计的界面（PC 端保持不变）：\n\n• **自动更新**：应用加载项目网页内容，每次仓库更新后无需重新安装 APK 即可同步更新。\n• **离线使用**：首次联网打开后，无网络环境也可正常运行。\n• **打开方式 / 分享**：在其他应用中选择“用 Media Player 打开”或分享音频；应用内分享按钮可发送当前播放文件。\n• **文件与文件夹**：点击添加音乐打开 Android 系统选择器，支持选择单个文件或整个文件夹（自动扫描子目录并匹配 .lrc 歌词）。\n• **后台播放**：退回桌面后音乐继续播放，支持在锁屏、快捷设置和耳机上控制上一首/播放/下一首/进度。\n• **播放界面**：大封面、控制按钮及随机/循环/倍速行；队列全屏展开，设置/定时/分享/反馈位于 ⋮ 菜单中。\n• **双向同步**：Media Player 与 Media Player MD1 支持双向同步播放列表、喜欢歌曲、收听历史、API 密钥、歌词翻译和设置。\n• **系统信息**：更多信息中显示采样率、比特率和格式。\n\n注：Android 版专注于纯音频播放（不支持视频播放及画中画）。"
+          },
+          {
+            title: "便捷键盘快捷键",
+            icon: "keyboard",
+            badge: "快捷键",
+            badgeCls: "",
+            summary: "Space、方向键、Ctrl+O、Ctrl+F、Alt+F、M、F11、Ctrl+方向键 — 快速控制播放。",
+            description: "无需鼠标即可通过丰富的快捷键快速控制播放：\n\n• **Space（空格）**：暂停 / 继续播放。\n• **左 / 右方向键 (← / →)**：后退 / 快进 5 秒。\n• **上 / 下方向键 (↑ / ↓)**：增加 / 降低音量。\n• **Ctrl + O**：在鼠标位置打开添加音乐菜单。\n• **Alt + F**：打开设置。\n• **Ctrl + F**：定位至播放列表搜索框；排序模式下高亮匹配结果。\n• **M 键**：静音 / 取消静音。\n• **F11 键**：切换全屏模式。\n• **Ctrl + ← / →**：切换上一首 / 下一首。"
+          },
+          {
+            title: "本地音乐播放器与 PWA",
+            icon: "laptop_chromebook",
+            badge: "离线",
+            badgeCls: "green",
+            summary: "100% 浏览器本地运行，支持拖放文件和安装为 PWA 直接打开。",
+            description: "Media Player 是完全运行在浏览器中的本地音频播放器（100% 客户端处理，不依赖外部服务器）。\n\n• 支持选择本地文件或直接拖入界面快速播放。\n• 支持安装为 PWA（渐进式网页应用），可直接从系统文件管理器双击打开音乐。\n• 内置完整播放模式：随机播放、循环播放（单曲/列表）、快速拖动进度及快捷键控制。"
+          },
+          {
+            title: "直接编辑 MP3 标签与元数据",
+            icon: "edit_note",
+            badge: "特色",
+            badgeCls: "amber",
+            summary: "修改歌名、歌手、歌词、封面并通过 File System Access API 直接写回原文件。",
+            description: "Media Player 最强大的功能是直接编辑 MP3 原文件的元数据：\n\n• 完整编辑 ID3 标签：歌名、歌手、专辑、流派、作曲。\n• 内嵌并实时同步 LRC 歌词。\n• 内置封面裁剪与旋转工具。\n• 通过 File System Access API 直接覆盖写回磁盘原文件。"
+          },
+          {
+            title: "同步歌词与多种视图模式",
+            icon: "lyrics",
+            summary: "实时同步歌词、画中画 (PiP) 与沉浸式全屏模式。",
+            description: "享受灵活多变的歌词与视觉体验：\n\n• 主界面实时逐行同步显示歌词。\n• 画中画 (PiP) 模式：边工作边让控制器和歌词置顶显示。\n• 独立全屏模式：专注欣赏专辑封面与音乐氛围。"
+          },
+          {
+            title: "MD1 界面与性能优化",
+            icon: "palette",
+            summary: "经典 Material Design 1 主题（浅色/深色），为低配设备提供降效选项。",
+            description: "MD1 版本采用经典 Material Design 1 设计语言（Indigo #3F51B5 / Pink #FF4081、Roboto、Material Symbols Sharp），与主版本共享代码与完整功能：\n\n• 支持浅色 / 深色主题。\n• 经典居中对话框、扁平进度条与清晰分隔线。\n• 提供深度性能优化选项：可关闭动效与模糊效果。"
+          },
+          {
+            title: "智能搜索与反馈渠道",
+            icon: "manage_search",
+            summary: "快速检索歌曲信息，内置问题反馈与建议入口。",
+            description: "完善的搜索与互动体验：\n\n• 智能队列搜索：忽略越南语声调，深度匹配流派和作曲等信息。\n• 内置反馈表单：可在应用内直接向开发者报告问题或提出建议。"
+          },
+          {
+            title: "README.md 文档",
+            icon: "description",
+            badge: "GitHub",
+            badgeCls: "blue",
+            summary: "直接从 GitHub 查看完整项目说明文档。",
+            isReadme: true
+          },
+          {
+            title: "版权与许可证 (LICENSE)",
+            icon: "gavel",
+            badge: "MIT",
+            badgeCls: "purple",
+            summary: "开源摘要与 MIT License © 2026 Phong VN。",
+            isLicense: true
+          }
+        ]
       },
       'zh-TW': {
-        title: '關於', sub: '經典 Material Design 1 介面',
-        catUpdates: '更新與應用', catInfo: '資訊',
-        wn: '有什麼新變化？', wnSub: '依版本檢視更新日誌',
-        more: '探索更多應用', moreSub: 'Phong VN 的其他應用',
-        rm: '說明文件 (README)', rmSub: '詳細指南與功能介紹',
-        repo: 'GitHub 原始碼', design: '設計語言', dev: '開發者',
-        footer: 'Media Player • Material Design 1 版本',
-        rmFile: 'README_zh-TW.md', rmErr: '無法載入 README 檔案。'
+        title: "關於",
+        sub: "經典 Material Design 1 介面",
+        whatsNew: "更新日誌",
+        featuresLabel: "功能特色",
+        catInfo: "資訊",
+        repo: "GitHub 原始碼",
+        design: "設計語言",
+        dev: "開發者",
+        footer: "Media Player • Material Design 1 版本",
+        exploreMore: "探索更多",
+        loadingReadme: "正在從 GitHub 載入 README_zh-TW.md...",
+        readmeError: "載入 README.md 失敗：",
+        imageTooltip: "點擊放大圖片",
+        licenseCopySuccess: "已複製 LICENSE 文字！",
+        copyBtn: "複製 LICENSE",
+        summaryRightsTitle: "權限",
+        summaryRightsDesc: "可自由商用、修改、散佈與私人使用。",
+        summaryCondTitle: "條件",
+        summaryCondDesc: "必須在所有副本中保留 MIT 版權聲明。",
+        summaryWarnTitle: "免責",
+        summaryWarnDesc: "軟體依「原樣」提供，不附帶任何形式的擔保。",
+        thirdPartyTitle: "第三方授權",
+        thirdPartyNote: "Media Player 使用以下元件，各元件歸各自作者所有並遵循其獨立授權條款，不包含在上述 MIT License © 2026 Phong VN 中。",
+        readmeFile: "README_zh-TW.md",
+        closeLabel: "關閉",
+        features: [
+          {
+            title: "Android 應用程式與手機介面",
+            icon: "phone_android",
+            badge: "Android",
+            badgeCls: "green",
+            summary: "Android (WebView) 應用程式隨倉庫自動更新，支援離線使用，配備專為手機最佳化的播放介面。",
+            description: "Media Player 提供 Android 版本與專為小螢幕設計的介面（PC 端保持不變）：\n\n• **自動更新**：應用程式載入專案網頁內容，每次倉庫更新後無需重新安裝 APK 即可同步更新。\n• **離線使用**：首次連網開啟後，無網路環境也可正常執行。\n• **開啟方式 / 分享**：在其他應用程式中選擇「用 Media Player 開啟」或分享音訊；應用內分享按鈕可傳送目前播放檔案。\n• **檔案與資料夾**：點擊新增音樂開啟 Android 系統選擇器，支援選擇單一檔案或整個資料夾（自動掃描子目錄並配對 .lrc 歌詞）。\n• **背景播放**：退回桌面後音樂繼續播放，支援在鎖定畫面、快速設定與耳機上控制上一首/播放/下一首/進度。\n• **播放介面**：大封面、控制按鈕及隨機/重複/倍速列；佇列全螢幕展開，設定/定時/分享/回饋位於 ⋮ 選單中。\n• **雙向同步**：Media Player 與 Media Player MD1 支援雙向同步播放清單、喜愛歌曲、收聽歷史、API 金鑰、歌詞翻譯與設定。\n• **系統資訊**：更多資訊中顯示取樣率、位元率與格式。\n\n註：Android 版專注於純音訊播放（不支援影片播放及子母畫面）。"
+          },
+          {
+            title: "便捷鍵盤快速鍵",
+            icon: "keyboard",
+            badge: "快速鍵",
+            badgeCls: "",
+            summary: "Space、方向鍵、Ctrl+O、Ctrl+F、Alt+F、M、F11、Ctrl+方向鍵 — 快速控制播放。",
+            description: "無需滑鼠即可透過豐富的快速鍵快速控制播放：\n\n• **Space（空白鍵）**：暫停 / 繼續播放。\n• **左 / 右方向鍵 (← / →)**：倒退 / 快進 5 秒。\n• **上 / 下方向鍵 (↑ / ↓)**：增加 / 降低音量。\n• **Ctrl + O**：在滑鼠位置開啟新增音樂選單。\n• **Alt + F**：開啟設定。\n• **Ctrl + F**：定位至播放清單搜尋框；排序模式下醒目提示相符結果。\n• **M 鍵**：靜音 / 取消靜音。\n• **F11 鍵**：切換全螢幕模式。\n• **Ctrl + ← / →**：切換上一首 / 下一首。"
+          },
+          {
+            title: "本機音樂播放器與 PWA",
+            icon: "laptop_chromebook",
+            badge: "離線",
+            badgeCls: "green",
+            summary: "100% 瀏覽器本機執行，支援拖放檔案與安裝為 PWA 直接開啟。",
+            description: "Media Player 是完全執行在瀏覽器中的本機音訊播放器（100% 用戶端處理，不依賴外部伺服器）。\n\n• 支援選擇本機檔案或直接拖入介面快速播放。\n• 支援安裝為 PWA（漸進式網頁應用程式），可直接從系統檔案管理員雙擊開啟音樂。\n• 內建完整播放模式：隨機播放、重複播放（單曲/清單）、快速拖曳進度與快速鍵控制。"
+          },
+          {
+            title: "直接編輯 MP3 標籤與中繼資料",
+            icon: "edit_note",
+            badge: "特色",
+            badgeCls: "amber",
+            summary: "修改歌名、歌手、歌詞、封面並透過 File System Access API 直接寫回原檔案。",
+            description: "Media Player 最強大的功能是直接編輯 MP3 原檔案的中繼資料：\n\n• 完整編輯 ID3 標籤：歌名、歌手、專輯、曲風、作曲。\n• 內嵌並即時同步 LRC 歌詞。\n• 內建封面裁切與旋轉工具。\n• 透過 File System Access API 直接覆蓋寫回磁碟原檔案。"
+          },
+          {
+            title: "同步歌詞與多種檢視模式",
+            icon: "lyrics",
+            summary: "即時同步歌詞、子母畫面 (PiP) 與沉浸式全螢幕模式。",
+            description: "享受靈活多變的歌詞與視覺體驗：\n\n• 主介面即時逐行同步顯示歌詞。\n• 子母畫面 (PiP) 模式：邊工作邊讓控制器與歌詞置頂顯示。\n• 獨立全螢幕模式：專注欣賞專輯封面與音樂氛圍。"
+          },
+          {
+            title: "MD1 介面與效能最佳化",
+            icon: "palette",
+            summary: "經典 Material Design 1 主題（淺色/深色），為低階裝置提供降效選項。",
+            description: "MD1 版本採用經典 Material Design 1 設計語言（Indigo #3F51B5 / Pink #FF4081、Roboto、Material Symbols Sharp），與主版本共享程式碼與完整功能：\n\n• 支援淺色 / 深色主題。\n• 經典置中對話框、扁平進度條與清晰分隔線。\n• 提供深度效能最佳化選項：可關閉動效與模糊效果。"
+          },
+          {
+            title: "智慧搜尋與意見回饋管道",
+            icon: "manage_search",
+            summary: "快速檢索歌曲資訊，內建問題回報與建議入口。",
+            description: "完善的搜尋與互動體驗：\n\n• 智慧佇列搜尋：忽略越南語聲調，深度比對曲風與作曲等資訊。\n• 內建回饋表單：可在應用程式內直接向開發者回報問題或提出建議。"
+          },
+          {
+            title: "README.md 文件",
+            icon: "description",
+            badge: "GitHub",
+            badgeCls: "blue",
+            summary: "直接從 GitHub 檢視完整專案說明文件。",
+            isReadme: true
+          },
+          {
+            title: "版權與授權 (LICENSE)",
+            icon: "gavel",
+            badge: "MIT",
+            badgeCls: "purple",
+            summary: "開源摘要與 MIT License © 2026 Phong VN。",
+            isLicense: true
+          }
+        ]
       }
     };
-    const L = () => T[currentLang] || T.vi;
 
-    function applyText() {
-      const d = L();
-      document.documentElement.lang = currentLang;
-      if (!document.body.classList.contains('in-detail')) document.getElementById('appbar-title').textContent = d.title;
-      document.getElementById('hero-sub').textContent = d.sub;
-      document.getElementById('cat-updates').textContent = d.catUpdates;
-      document.getElementById('cat-info').textContent = d.catInfo;
-      document.getElementById('lbl-whatsnew').textContent = d.wn;
-      document.getElementById('sub-whatsnew').textContent = d.wnSub;
-      document.getElementById('lbl-more').textContent = d.more;
-      document.getElementById('sub-more').textContent = d.moreSub;
-      document.getElementById('lbl-readme').textContent = d.rm;
-      document.getElementById('sub-readme').textContent = d.rmSub;
-      document.getElementById('lbl-repo').textContent = d.repo;
-      document.getElementById('lbl-design').textContent = d.design;
-      document.getElementById('lbl-dev').textContent = d.dev;
-      document.getElementById('footer-txt').textContent = d.footer;
+    const L = () => i18n[currentLang] || i18n.vi;
+
+    function isAndroidUi() {
+      return document.documentElement.classList.contains('m-ui')
+        || !!(window.IS_ANDROID_DEVICE || window.IS_ANDROID_APP || /[?&]android=true/.test(location.search) || /Android/i.test(navigator.userAgent || ''));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('copyToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
     function notifyEmbedDetail(on) {
       try { if (window.parent !== window) window.parent.postMessage({ embedDetail: !!on }, '*'); } catch (e) {}
     }
 
-    async function openReadme() {
-      const bar = document.getElementById('loading-bar');
-      const box = document.getElementById('readmeContent');
-      document.body.classList.add('in-detail');
-      document.getElementById('appbar-title').textContent = L().rm;
-      notifyEmbedDetail(true);
-      box.textContent = '';
-      bar.style.display = 'block';
-      try {
-        const res = await fetch(L().rmFile, { cache: 'no-cache' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const md = await res.text();
-        if (window.marked && window.DOMPurify) {
-          box.innerHTML = DOMPurify.sanitize(marked.parse(md));
-          openLinksInNewTab(box);
-        } else {
-          const pre = document.createElement('pre');
-          pre.textContent = md;
-          box.appendChild(pre);
-        }
-      } catch (e) {
-        box.textContent = L().rmErr;
-      } finally {
-        bar.style.display = 'none';
-      }
-    }
-
-    // Liên kết trong README luôn mở ở tab mới (không điều hướng đè trang About)
     function openLinksInNewTab(root) {
       root.querySelectorAll('a[href]').forEach(a => {
         const h = a.getAttribute('href') || '';
@@ -452,15 +1089,222 @@
         a.setAttribute('rel', 'noopener noreferrer');
       });
     }
+
     document.addEventListener('click', ev => {
       const a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
       if (!a) return;
       const h = a.getAttribute('href') || '';
       if (h.charAt(0) === '#') return;
-      if (a.getAttribute('target') !== '_blank') { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
+      if (a.getAttribute('target') !== '_blank') {
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener noreferrer');
+      }
     }, true);
 
+    function openImageLightbox(src, alt) {
+      const lb = document.getElementById('imgLightbox');
+      const img = document.getElementById('imgLightboxImg');
+      const cap = document.getElementById('imgLightboxCaption');
+      const closeBtn = document.getElementById('imgLightboxClose');
+      if (!lb || !img || !src) return;
+      img.src = src;
+      img.alt = alt || '';
+      const text = (alt || '').trim();
+      if (cap) {
+        cap.textContent = text;
+        cap.style.display = text ? 'block' : 'none';
+      }
+      if (closeBtn) {
+        closeBtn.title = L().closeLabel;
+        closeBtn.setAttribute('aria-label', L().closeLabel);
+      }
+      lb.classList.add('open');
+      lb.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeImageLightbox() {
+      const lb = document.getElementById('imgLightbox');
+      const img = document.getElementById('imgLightboxImg');
+      if (!lb) return;
+      lb.classList.remove('open');
+      lb.setAttribute('aria-hidden', 'true');
+      if (img) img.src = '';
+    }
+
+    function renderFeatureList() {
+      const data = L();
+      document.documentElement.lang = currentLang;
+      if (!document.body.classList.contains('in-detail')) {
+        document.getElementById('appbar-title').textContent = data.title;
+      }
+      document.getElementById('hero-sub').textContent = data.sub;
+      document.getElementById('txtWhatsNew').textContent = data.whatsNew;
+      document.getElementById('txtExploreMore').textContent = data.exploreMore;
+      document.getElementById('txtFeatures').textContent = data.featuresLabel;
+      document.getElementById('cat-info').textContent = data.catInfo;
+      document.getElementById('lbl-repo').textContent = data.repo;
+      document.getElementById('lbl-design').textContent = data.design;
+      document.getElementById('lbl-dev').textContent = data.dev;
+      document.getElementById('footer-txt').textContent = data.footer;
+
+      const visible = isAndroidUi()
+        ? data.features.filter(f => f.icon !== 'keyboard' && f.icon !== 'laptop_chromebook')
+        : data.features;
+
+      const container = document.getElementById('featureCardsContainer');
+      container.innerHTML = visible.map(feat => {
+        const realIdx = data.features.indexOf(feat);
+        return `<button class="row" type="button" data-idx="${realIdx}">
+          <span class="row-icon"><span class="ms">${feat.icon}</span></span>
+          <span class="row-body">
+            <span class="row-title">
+              <span>${feat.title}</span>
+              ${feat.badge ? `<span class="badge ${feat.badgeCls || ''}">${feat.badge}</span>` : ''}
+            </span>
+            <span class="row-sub">${feat.summary}</span>
+          </span>
+          <span class="row-end"><span class="ms">chevron_right</span></span>
+        </button>`;
+      }).join('');
+      container.querySelectorAll('button[data-idx]').forEach(btn => {
+        btn.addEventListener('click', () => openFeatureDetail(Number(btn.dataset.idx)));
+      });
+    }
+
+    function openFeatureDetail(index) {
+      const langData = L();
+      const feat = langData.features[index];
+      if (!feat) return;
+
+      const bar = document.getElementById('loading-bar');
+      const box = document.getElementById('detailDescription');
+      const sc = document.getElementById('scrollArea');
+      if (sc) sc.scrollTop = 0;
+
+      document.body.classList.add('in-detail');
+      document.getElementById('appbar-title').textContent = feat.title;
+      document.getElementById('detailIcon').textContent = feat.icon;
+      document.getElementById('detailTitle').textContent = feat.title;
+      notifyEmbedDetail(true);
+
+      bar.style.display = 'none';
+      if (feat.isReadme) {
+        box.innerHTML = `<p style="color:var(--on-surface-2);font-size:calc(13px * var(--font-scale-factor));">${langData.loadingReadme}</p>`;
+        bar.style.display = 'block';
+        fetch(REPO_BASE + langData.readmeFile, { cache: 'no-cache' })
+          .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+          })
+          .then(markdown => {
+            if (window.marked && window.DOMPurify) {
+              box.innerHTML = DOMPurify.sanitize(marked.parse(markdown));
+              box.querySelectorAll('img').forEach(img => {
+                const rawSrc = img.getAttribute('src');
+                if (rawSrc && !/^(https?:|data:|\/\/)/i.test(rawSrc)) {
+                  img.src = REPO_BASE + rawSrc.replace(/^\.\//, '');
+                }
+                const parentLink = img.closest('a');
+                const linkHref = parentLink ? (parentLink.getAttribute('href') || '') : '';
+                const isImageLink = /\.(png|jpe?g|gif|webp|svg|avif)(\?|#|$)/i.test(linkHref) || linkHref === rawSrc || linkHref === img.src;
+                if (!parentLink || isImageLink) {
+                  img.title = langData.imageTooltip;
+                  img.addEventListener('click', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openImageLightbox(img.src, img.alt);
+                  });
+                }
+              });
+              box.querySelectorAll('a').forEach(link => {
+                const href = link.getAttribute('href') || '';
+                const linkText = link.textContent.trim().toLowerCase();
+                if (linkText.includes('mit license') || href.toLowerCase().includes('license')) {
+                  link.setAttribute('href', '#');
+                  link.addEventListener('click', e => {
+                    e.preventDefault();
+                    const li = L().features.findIndex(f => f.isLicense);
+                    if (li >= 0) openFeatureDetail(li);
+                  });
+                  return;
+                }
+                if (href && !href.startsWith('#')) {
+                  link.setAttribute('target', '_blank');
+                  link.setAttribute('rel', 'noopener noreferrer');
+                  if (!/^(https?:|mailto:)/i.test(href)) {
+                    link.href = REPO_BASE + href.replace(/^\.\//, '');
+                  }
+                }
+              });
+              openLinksInNewTab(box);
+            } else {
+              const pre = document.createElement('pre');
+              pre.textContent = markdown;
+              box.innerHTML = '';
+              box.appendChild(pre);
+            }
+          })
+          .catch(err => {
+            box.innerHTML = `<p style="color:#E53935;"><strong>${langData.readmeError}</strong> ${err.message}</p>`;
+          })
+          .finally(() => { bar.style.display = 'none'; });
+      } else if (feat.isLicense) {
+        box.innerHTML = `
+          <div class="lic-grid">
+            <div class="lic-card">
+              <span class="ms" style="color:#4CAF50;">check_circle</span>
+              <h4>${langData.summaryRightsTitle}</h4>
+              <p>${langData.summaryRightsDesc}</p>
+            </div>
+            <div class="lic-card">
+              <span class="ms" style="color:#FF9800;">info</span>
+              <h4>${langData.summaryCondTitle}</h4>
+              <p>${langData.summaryCondDesc}</p>
+            </div>
+            <div class="lic-card">
+              <span class="ms" style="color:#2196F3;">shield</span>
+              <h4>${langData.summaryWarnTitle}</h4>
+              <p>${langData.summaryWarnDesc}</p>
+            </div>
+          </div>
+          <div class="lic-actions">
+            <button type="button" class="md1-btn outlined" id="copyLicenseBtn">
+              <span class="ms">content_copy</span>
+              <span>${langData.copyBtn}</span>
+            </button>
+          </div>
+          <pre class="lic-text" id="mitLicenseText"></pre>
+          <h3>${langData.thirdPartyTitle}</h3>
+          <p style="font-size:calc(12.5px * var(--font-scale-factor));color:var(--on-surface-2);margin-top:0;">${langData.thirdPartyNote}</p>
+          <div class="tp-list">
+            ${THIRD_PARTY.map(t => `
+              <a class="tp-item" href="${t.url}" target="_blank" rel="noopener noreferrer">
+                <div style="min-width:0;">
+                  <div class="tp-name">${t.name}</div>
+                  <div class="tp-meta">${t.by} · ${t.use}</div>
+                </div>
+                <span class="badge purple">${t.license}</span>
+              </a>`).join('')}
+          </div>`;
+        document.getElementById('mitLicenseText').textContent = MIT_TEXT;
+        document.getElementById('copyLicenseBtn').addEventListener('click', () => {
+          try {
+            navigator.clipboard.writeText(MIT_TEXT).then(() => showToast(langData.licenseCopySuccess)).catch(() => {});
+          } catch (e) {}
+        });
+      } else {
+        if (window.marked && window.DOMPurify) {
+          box.innerHTML = DOMPurify.sanitize(marked.parse(feat.description || ''));
+          openLinksInNewTab(box);
+        } else {
+          box.textContent = feat.description || '';
+        }
+      }
+    }
+
     function closeDetail() {
+      closeImageLightbox();
+      document.getElementById('loading-bar').style.display = 'none';
       document.body.classList.remove('in-detail');
       document.getElementById('appbar-title').textContent = L().title;
       notifyEmbedDetail(false);
@@ -472,11 +1316,26 @@
     document.getElementById('exploreMoreBtn').addEventListener('click', () => {
       (window.parent !== window ? window.parent : window).postMessage('explore more', '*');
     });
-    document.getElementById('readmeBtn').addEventListener('click', openReadme);
-    document.getElementById('backBtn').addEventListener('click', closeDetail);
+    document.getElementById('appbarBackBtn').addEventListener('click', closeDetail);
+    document.getElementById('detailBackBtn').addEventListener('click', closeDetail);
+    document.getElementById('imgLightbox').addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeImageLightbox();
+    });
+    document.getElementById('imgLightboxClose').addEventListener('click', closeImageLightbox);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.getElementById('imgLightbox').classList.contains('open')) {
+        e.preventDefault();
+        closeImageLightbox();
+      }
+    });
 
     function applyTheme(t) {
-      document.documentElement.classList.toggle('dark', t === 'dark');
+      const dark = t === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      const hl = document.getElementById('hljs-light');
+      const hd = document.getElementById('hljs-dark');
+      if (hl) hl.disabled = dark;
+      if (hd) hd.disabled = !dark;
     }
     try {
       const th = localStorage.getItem('settings_theme');
@@ -488,6 +1347,7 @@
       const d = ev.data;
       if (!d) return;
       if (typeof d === 'object' && d.embedBack) {
+        if (document.getElementById('imgLightbox').classList.contains('open')) { closeImageLightbox(); return; }
         if (document.body.classList.contains('in-detail')) closeDetail();
         else notifyEmbedDetail(false);
         return;
@@ -506,7 +1366,7 @@
       const lMsg = typeof d === 'string' ? d : (d.lang || d.language);
       if (VALID_LANGS.indexOf(lMsg) >= 0) {
         currentLang = lMsg;
-        applyText();
+        renderFeatureList();
       }
     });
 
@@ -514,13 +1374,12 @@
     function syncInsets() {
       try {
         const cs = window.parent.getComputedStyle(window.parent.document.documentElement);
-        const r = document.documentElement.style;
-        r.setProperty('--sab', cs.getPropertyValue('--sab').trim() || '0px');
+        document.documentElement.style.setProperty('--sab', cs.getPropertyValue('--sab').trim() || '0px');
       } catch (e) {}
     }
     syncInsets();
     window.addEventListener('resize', syncInsets);
-    applyText();
+    renderFeatureList();
   })();
   </script>
   <script>try { window.parent.__installCtxMenu(document, 'm3-plain'); } catch (e) {}</script>
