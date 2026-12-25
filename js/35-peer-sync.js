@@ -217,6 +217,31 @@
         return null;
     }
 
+    function mergeAiConfig(aRaw, bRaw, tA, tB) {
+        const a = safeJsonParse(aRaw);
+        const b = safeJsonParse(bRaw);
+        if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return null;
+        const newer = tB > tA ? b : a;
+        const older = tB > tA ? a : b;
+        const out = Object.assign({}, older, newer);
+        // Tuyệt đối không ghi đè API key đã có bằng chuỗi rỗng
+        if (isEmptyValue(out.apiKey) && !isEmptyValue(older.apiKey)) {
+            out.apiKey = older.apiKey;
+        }
+        return JSON.stringify(out);
+    }
+
+    function mergeObjectUnion(aRaw, bRaw, tA, tB) {
+        const a = safeJsonParse(aRaw);
+        const b = safeJsonParse(bRaw);
+        if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) || Array.isArray(b)) return null;
+        const out = tB > tA ? Object.assign({}, a, b) : Object.assign({}, b, a);
+        // Giữ lại mọi key không rỗng từ cả 2 bên (tránh mất bài đã dịch)
+        Object.keys(a).forEach(k => { if (isEmptyValue(out[k]) && !isEmptyValue(a[k])) out[k] = a[k]; });
+        Object.keys(b).forEach(k => { if (isEmptyValue(out[k]) && !isEmptyValue(b[k])) out[k] = b[k]; });
+        return JSON.stringify(out);
+    }
+
     function mergePair(baseData, baseMeta, baseTs, incData, incMeta, incTs) {
         const merged = Object.assign({}, baseData);
         const meta = Object.assign({}, baseMeta);
@@ -262,6 +287,24 @@
                     return;
                 }
             }
+            if (k === 'mp_ai_lyric_trans_v1' || k === 'mp_gemini_models_v1') {
+                const m = mergeObjectUnion(a, b, Number(baseMeta[k]) || baseTs || 0, Number(incMeta[k]) || incTs || 0);
+                if (m !== null) {
+                    if (m !== a) changedFromInc++;
+                    merged[k] = m;
+                    meta[k] = Math.max(Number(baseMeta[k]) || baseTs || 0, Number(incMeta[k]) || incTs || 0, Date.now());
+                    return;
+                }
+            }
+            if (k === 'mp_ai_integration_v1') {
+                const m = mergeAiConfig(a, b, Number(baseMeta[k]) || baseTs || 0, Number(incMeta[k]) || incTs || 0);
+                if (m !== null) {
+                    if (m !== a) changedFromInc++;
+                    merged[k] = m;
+                    meta[k] = Math.max(Number(baseMeta[k]) || baseTs || 0, Number(incMeta[k]) || incTs || 0, Date.now());
+                    return;
+                }
+            }
             if (/hist|stat|log|play_count/i.test(k)) {
                 const m = mergeStatsValue(a, b);
                 if (m !== null) {
@@ -291,6 +334,78 @@
             }
         });
         return { data: merged, meta, changedFromInc };
+    }
+
+    function blobToBase64(blob) {
+        return new Promise((resolve) => {
+            try {
+                const r = new FileReader();
+                r.onload = () => {
+                    const s = String(r.result || '');
+                    const idx = s.indexOf(',');
+                    resolve(idx >= 0 ? s.slice(idx + 1) : s);
+                };
+                r.onerror = () => resolve('');
+                r.readAsDataURL(blob);
+            } catch (e) { resolve(''); }
+        });
+    }
+
+    function base64ToBlob(b64, mime) {
+        try {
+            const bin = atob(b64);
+            const len = bin.length;
+            const u8 = new Uint8Array(len);
+            for (let i = 0; i < len; i++) u8[i] = bin.charCodeAt(i);
+            return new Blob([u8], { type: mime || 'image/jpeg' });
+        } catch (e) { return null; }
+    }
+
+    async function syncWallpaperTwoWay() {
+        const ab = AB();
+        if (!ab || !window.__wallpaperIO || typeof ab.getLocalWallpaperMeta !== 'function') return false;
+        try {
+            const parseM = (s) => { try { const o = s ? JSON.parse(s) : null; return (o && o.ts) ? o : null; } catch (e) { return null; } };
+            const localMeta = parseM(ab.getLocalWallpaperMeta());
+            const peerMeta = parseM(ab.getPeerWallpaperMeta());
+            const curBlob = await window.__wallpaperIO.get();
+
+            // Xuất hình nền hiện tại xuống file nội bộ nếu chưa có hoặc mới hơn
+            if (curBlob && curBlob.size > 0 && curBlob.size < 24 * 1024 * 1024) {
+                const needExport = !localMeta || localMeta.size !== curBlob.size;
+                if (needExport) {
+                    const b64 = await blobToBase64(curBlob);
+                    if (b64) ab.saveLocalWallpaperBase64(b64, curBlob.type || 'image/jpeg', Date.now());
+                }
+            }
+
+            const lm = parseM(ab.getLocalWallpaperMeta());
+            const pm = parseM(ab.getPeerWallpaperMeta());
+            if (!lm && pm) {
+                if (ab.pullWallpaperFromPeer()) {
+                    const b64 = ab.getLocalWallpaperBase64();
+                    const bl = b64 ? base64ToBlob(b64, pm.mime) : null;
+                    if (bl) { await window.__wallpaperIO.set(bl); return true; }
+                }
+            } else if (lm && !pm) {
+                ab.pushWallpaperToPeer();
+            } else if (lm && pm) {
+                if (pm.ts > lm.ts) {
+                    if (ab.pullWallpaperFromPeer()) {
+                        const b64 = ab.getLocalWallpaperBase64();
+                        const bl = b64 ? base64ToBlob(b64, pm.mime) : null;
+                        if (bl) { await window.__wallpaperIO.set(bl); return true; }
+                    }
+                } else if (lm.ts > pm.ts) {
+                    ab.pushWallpaperToPeer();
+                } else if (!curBlob) {
+                    const b64 = ab.getLocalWallpaperBase64();
+                    const bl = b64 ? base64ToBlob(b64, lm.mime) : null;
+                    if (bl) { await window.__wallpaperIO.set(bl); return true; }
+                }
+            }
+        } catch (e) {}
+        return false;
     }
 
     function runPeerSync(reason, showFeedback) {
@@ -369,10 +484,21 @@
                 } catch (e) {}
             }
 
+            // 6. Đồng bộ 2 chiều dữ liệu nghe nhạc native (listening_history.mepl) + hình nền (IndexedDB)
+            let histAdded = 0;
+            try {
+                if (typeof ab.syncListeningHistoryTwoWay === 'function') {
+                    const hr = JSON.parse(ab.syncListeningHistoryTwoWay() || '{}');
+                    if (hr && hr.added > 0) histAdded = hr.added;
+                }
+            } catch (e) {}
+            try { syncWallpaperTwoWay(); } catch (e) {}
+
             if (showFeedback) {
-                toast(tr('settings.peer_sync_done', 'Đã đồng bộ 2 chiều với {app} ({n} mục cập nhật)', { app: peerName(), n: applied }), 'sync');
+                const totalChanged = applied + histAdded;
+                toast(tr('settings.peer_sync_done', 'Đã đồng bộ 2 chiều với {app} ({n} mục cập nhật)', { app: peerName(), n: totalChanged }), 'sync');
             }
-            return { ok: true, applied, pushed, keyCount };
+            return { ok: true, applied, histAdded, pushed, keyCount };
         } catch (e) {
             if (showFeedback) {
                 toast(tr('settings.peer_sync_fail', 'Không thể đồng bộ với {app}', { app: peerName() }), 'error');
