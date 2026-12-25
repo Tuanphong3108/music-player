@@ -6198,6 +6198,204 @@ public class MainActivity extends Activity {
                 return false;
             }
         }
+
+        // Gộp 2 chiều tệp lịch sử nghe nhạc native (listening_history.mepl) không giới hạn dung lượng, không mất dòng nào
+        @JavascriptInterface
+        public String syncListeningHistoryTwoWay() {
+            JSONObject res = new JSONObject();
+            try {
+                if (!isPeerMediaPlayerInstalled()) {
+                    res.put("ok", false);
+                    return res.toString();
+                }
+                java.util.LinkedHashSet<String> merged = new java.util.LinkedHashSet<>();
+                String localRaw = ListeningLogStore.readHistoryMepl(MainActivity.this);
+                int localCount = 0;
+                if (localRaw != null && !localRaw.isEmpty()) {
+                    for (String ln : localRaw.split("\\r?\\n")) {
+                        String t = ln.trim();
+                        if (!t.isEmpty() && merged.add(t)) localCount++;
+                    }
+                }
+                int peerCount = 0;
+                Uri peerHistUri = Uri.parse("content://" + DataSyncProvider.PEER_AUTH + "/history");
+                try (InputStream in = getContentResolver().openInputStream(peerHistUri)) {
+                    if (in != null) {
+                        java.io.BufferedReader br = new java.io.BufferedReader(
+                                new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+                        String ln;
+                        while ((ln = br.readLine()) != null) {
+                            String t = ln.trim();
+                            if (!t.isEmpty()) {
+                                peerCount++;
+                                merged.add(t);
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) {}
+
+                if (merged.isEmpty()) {
+                    res.put("ok", true);
+                    res.put("added", 0);
+                    return res.toString();
+                }
+                StringBuilder sb = new StringBuilder(merged.size() * 64);
+                for (String ln : merged) sb.append(ln).append('\n');
+                String mergedStr = sb.toString();
+                boolean changedLocal = merged.size() > localCount;
+                if (changedLocal) {
+                    // Sao lưu trước khi ghi đè lịch sử cục bộ
+                    File cur = new File(getFilesDir(), DataSyncProvider.HISTORY_FILE);
+                    File bak = new File(getFilesDir(), DataSyncProvider.HISTORY_BACKUP);
+                    if (cur.isFile() && cur.length() > 0) {
+                        try (java.io.FileInputStream fis = new java.io.FileInputStream(cur);
+                             FileOutputStream fos = new FileOutputStream(bak, false)) {
+                            byte[] buf = new byte[16384];
+                            int n;
+                            while ((n = fis.read(buf)) > 0) fos.write(buf, 0, n);
+                        } catch (Throwable ignored) {}
+                    }
+                    ListeningLogStore.writeHistoryMepl(MainActivity.this, mergedStr, true);
+                }
+                // Đẩy bản gộp sang app kia qua stream
+                boolean pushed = false;
+                try (java.io.OutputStream out = getContentResolver().openOutputStream(peerHistUri, "w")) {
+                    if (out != null) {
+                        out.write(mergedStr.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                        out.flush();
+                        pushed = true;
+                    }
+                } catch (Throwable ignored) {}
+                res.put("ok", true);
+                res.put("added", Math.max(0, merged.size() - localCount));
+                res.put("total", merged.size());
+                res.put("pushed", pushed);
+                return res.toString();
+            } catch (Throwable t) {
+                try { res.put("ok", false); res.put("error", String.valueOf(t.getMessage())); } catch (Throwable ignored) {}
+                return res.toString();
+            }
+        }
+
+        // Lưu hình nền hiện tại xuống file nội bộ để stream sang app kia (tránh giới hạn 1MB của Binder)
+        @JavascriptInterface
+        public boolean saveLocalWallpaperBase64(String b64, String mime, long ts) {
+            if (b64 == null || b64.isEmpty()) return false;
+            try {
+                byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+                if (bytes == null || bytes.length == 0 || bytes.length > 25_000_000) return false;
+                File tmp = new File(getFilesDir(), DataSyncProvider.WP_FILE + ".tmp");
+                File dst = new File(getFilesDir(), DataSyncProvider.WP_FILE);
+                try (FileOutputStream fos = new FileOutputStream(tmp, false)) {
+                    fos.write(bytes);
+                    fos.flush();
+                }
+                if (!tmp.renameTo(dst)) { dst.delete(); tmp.renameTo(dst); }
+                JSONObject meta = new JSONObject();
+                meta.put("mime", (mime == null || mime.isEmpty()) ? "image/jpeg" : mime);
+                meta.put("ts", ts > 0 ? ts : System.currentTimeMillis());
+                meta.put("size", bytes.length);
+                getSharedPreferences(DataSyncProvider.PREFS, MODE_PRIVATE)
+                        .edit().putString(DataSyncProvider.WP_META_KEY, meta.toString()).apply();
+                return true;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String getLocalWallpaperMeta() {
+            try {
+                return getSharedPreferences(DataSyncProvider.PREFS, MODE_PRIVATE)
+                        .getString(DataSyncProvider.WP_META_KEY, "");
+            } catch (Throwable ignored) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public String getPeerWallpaperMeta() {
+            try {
+                if (!isPeerMediaPlayerInstalled()) return "";
+                Uri u = Uri.parse("content://" + DataSyncProvider.PEER_AUTH);
+                Bundle out = getContentResolver().call(u, "getWallpaperMeta", null, null);
+                return out == null ? "" : (out.getString("meta", "") == null ? "" : out.getString("meta", ""));
+            } catch (Throwable ignored) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public String getLocalWallpaperBase64() {
+            try {
+                File f = new File(getFilesDir(), DataSyncProvider.WP_FILE);
+                if (!f.isFile() || f.length() == 0 || f.length() > 25_000_000) return "";
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream((int) f.length());
+                try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                }
+                return Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
+            } catch (Throwable ignored) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean pushWallpaperToPeer() {
+            try {
+                if (!isPeerMediaPlayerInstalled()) return false;
+                File src = new File(getFilesDir(), DataSyncProvider.WP_FILE);
+                String meta = getLocalWallpaperMeta();
+                if (!src.isFile() || src.length() == 0 || meta == null || meta.isEmpty()) return false;
+                Uri wpUri = Uri.parse("content://" + DataSyncProvider.PEER_AUTH + "/wallpaper");
+                try (java.io.FileInputStream in = new java.io.FileInputStream(src);
+                     java.io.OutputStream out = getContentResolver().openOutputStream(wpUri, "w")) {
+                    if (out == null) return false;
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    out.flush();
+                }
+                Uri authUri = Uri.parse("content://" + DataSyncProvider.PEER_AUTH);
+                Bundle b = getContentResolver().call(authUri, "setWallpaperMeta", meta, null);
+                return b != null && b.getBoolean("ok", false);
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean pullWallpaperFromPeer() {
+            try {
+                if (!isPeerMediaPlayerInstalled()) return false;
+                String peerMeta = getPeerWallpaperMeta();
+                if (peerMeta == null || peerMeta.isEmpty()) return false;
+                Uri wpUri = Uri.parse("content://" + DataSyncProvider.PEER_AUTH + "/wallpaper");
+                File tmp = new File(getFilesDir(), DataSyncProvider.WP_FILE + ".tmp");
+                File dst = new File(getFilesDir(), DataSyncProvider.WP_FILE);
+                long copied = 0L;
+                try (InputStream in = getContentResolver().openInputStream(wpUri);
+                     FileOutputStream out = new FileOutputStream(tmp, false)) {
+                    if (in == null) return false;
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                        copied += n;
+                    }
+                    out.flush();
+                }
+                if (copied <= 0) { tmp.delete(); return false; }
+                if (!tmp.renameTo(dst)) { dst.delete(); tmp.renameTo(dst); }
+                getSharedPreferences(DataSyncProvider.PREFS, MODE_PRIVATE)
+                        .edit().putString(DataSyncProvider.WP_META_KEY, peerMeta).apply();
+                return true;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
     }
 
     /** Phát hiện máy đang dùng thanh điều hướng Cử chỉ ("gesture") hay 3/2 nút ("buttons"). */
