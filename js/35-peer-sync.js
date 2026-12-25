@@ -399,6 +399,38 @@
         return { v: a, ts: tA, del: false };
     }
 
+    // So sánh dữ liệu nhận từ app kia với dữ liệu hiện có TRƯỚC khi ghi đè. Trả về lý do chặn, hoặc '' nếu an toàn.
+    const SHRINK_GUARD_MIN = 5;
+    function countItems(v) {
+        if (Array.isArray(v)) return v.length;
+        if (v && typeof v === 'object') return Object.keys(v).length;
+        return -1;
+    }
+    function sameJson(a, b) {
+        if (a === b) return true;
+        const pa = safeJsonParse(a), pb = safeJsonParse(b);
+        if (pa === undefined || pb === undefined) return false;
+        try { return JSON.stringify(pa) === JSON.stringify(pb); } catch (e) { return false; }
+    }
+    function checkIncoming(k, localVal, incomingVal) {
+        if (localVal == null) return '';
+        if (sameJson(localVal, incomingVal)) return 'same';
+        const pl = safeJsonParse(localVal);
+        const pi = safeJsonParse(incomingVal);
+        // Dữ liệu cục bộ là JSON hợp lệ nhưng bản nhận về hỏng -> không ghi
+        if (pl !== undefined && pl !== null && typeof pl === 'object' && pi === undefined) return 'corrupt';
+        // Thích/playlist đã được gộp 3 chiều theo bản gốc nên việc giảm số mục là chủ ý (xóa), không chặn
+        if (BASE_KEYS.indexOf(k) >= 0 && readBase()[k] != null) return '';
+        const cl = countItems(pl), ci = countItems(pi);
+        if (cl >= 0 && ci >= 0) {
+            // Bản nhận về rỗng trong khi bản hiện có còn dữ liệu
+            if (ci === 0 && cl > 0) return 'empty';
+            // Bị rút mạnh số mục (mất hơn nửa) -> nghi ngờ ghi nhầm, giữ bản hiện có
+            if (cl >= SHRINK_GUARD_MIN && ci < cl / 2) return 'shrink';
+        }
+        return '';
+    }
+
     // Phát hiện mọi thay đổi cục bộ (thêm, sửa, xóa) kể từ lần theo dõi trước
     function captureLocalDiff(localData, localMeta, now) {
         let dirtyCount = 0;
@@ -606,6 +638,7 @@
             let needRemoteWrite = dirtyCount > 0 || !sharedState;
 
             const toWrite = [];
+            const skippedKeys = [];
             const toDelete = [];
             allKeys.forEach(k => {
                 if (shouldSkipKey(k)) return;
@@ -624,7 +657,18 @@
                     }
                 } else {
                     if (localData[k] !== winner.v) {
-                        toWrite.push([k, winner.v]);
+                        const why = checkIncoming(k, localData[k], winner.v);
+                        if (why === 'same') {
+                            // Nội dung giống nhau (chỉ khác cách viết): không cần ghi
+                        } else if (why) {
+                            // Nghi ngờ ghi nhầm: giữ nguyên bản hiện có và để nó được đẩy sang app kia
+                            skippedKeys.push(k + ':' + why);
+                            finalKeys[k] = { v: localData[k], ts: now, del: false };
+                            needRemoteWrite = true;
+                            return;
+                        } else {
+                            toWrite.push([k, winner.v]);
+                        }
                     }
                     if (!re || re.del || re.v !== winner.v || (Number(winner.ts) || 0) > (Number(re.ts) || 0)) {
                         needRemoteWrite = true;
@@ -720,6 +764,7 @@
                     appliedWrites,
                     appliedDeletes,
                     histAdded,
+                    skipped: skippedKeys,
                     totalKeys: Object.keys(finalKeys).length
                 });
             } catch (e) {}
