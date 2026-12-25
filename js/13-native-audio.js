@@ -71,6 +71,7 @@
             window.__restoreHint = null;
         }
         N.loaded = true; N.ended = false; N.err = false; N.hadMeta = false; N.wasReady = false; N.isPlaying = false; N.paused = !play; N.pos = N.startMs; N.stamp = now(); N.dur = 0; N.st = 'buffering'; N.suppressEndedId = ''; N.seekTarget = Math.round(N.startMs); N.seekGuard = now() + 1400; N.seekable = true;
+        if (N.prevId && N.prevId !== N.id) N.switchGuard = now() + 1800;
         if (play) { N.userPaused = false; N.playGuard = now() + 1800; }
         else { N.playGuard = 0; }
         syncSeekDisabledUi();
@@ -92,11 +93,12 @@
             orig.src.set.call(a, v);
             return;
         }
+        const prevId = N.id || '';
         const adopting = (window.__restoreOnce || window.__adoptNative) && N.adoptId === m[1];
         window.__adoptNative = false;
         // thẻ audio thật phải im và dừng nạp
         try { oPause.call(a); a.removeAttribute('src'); oLoad.call(a); } catch (e) {}
-        N.mode = 'native'; N.id = m[1]; N.url = v; N.err = false; N.ended = false; N.suppressEndedId = ''; N.seekGuard = 0;
+        N.mode = 'native'; N.prevId = (prevId && prevId !== m[1]) ? prevId : ''; N.switchGuard = N.prevId ? (now() + 1800) : 0; N.id = m[1]; N.url = v; N.err = false; N.ended = false; N.suppressEndedId = ''; N.seekGuard = 0;
         if (adopting) {
             // trình phát native đã giữ sẵn thông tin bài & hàng đợi: đồng bộ metadata, đợi nạp xong rồi tua tới vị trí cũ và áp dụng Play/Pause
             N.loaded = false; N.pending = true; N.wasReady = false; N.isPlaying = false;
@@ -172,8 +174,10 @@
         }
         const restoreStartMs = Number(window.__restoreStartMs) || 0;
         window.__restoreStartMs = 0;
+        if (!(restoreStartMs > 0)) window.__restoreHint = null;
         N.loaded = false; N.pending = true; N.wasReady = false; N.isPlaying = false;
         N.startMs = restoreStartMs > 0 ? restoreStartMs : 0; N.paused = true; N.pos = N.startMs; N.dur = 0; N.stamp = now(); N.st = 'buffering';
+        N.seekTarget = Math.round(N.startMs); N.seekGuard = now() + 1400;
         fire('loadstart');
         // nếu không ai gọi play() ngay sau đó (vd. khôi phục ở trạng thái tạm dừng) thì vẫn nạp để có thời lượng/vị trí
         const id = N.id;
@@ -321,6 +325,10 @@
             }
             const eid = String(e.id || '');
             const nid = String(N.id || '');
+            // Chặn sự kiện tick/state trễ của bài cũ gửi tới ngay sau khi vừa chuyển sang bài mới (tránh bị kéo ngược về mốc thời gian cũ vd. 1:05)
+            if ((e.ev === 'tick' || e.ev === 'state') && eid && nid && eid !== nid && N.switchGuard && now() < N.switchGuard && N.prevId && eid === String(N.prevId)) {
+                return;
+            }
             const mismatch = !isNative() || !N.loaded || (eid && eid !== nid);
             if (e.ev === 'advanced' || ((e.ev === 'tick' || e.ev === 'state' || e.ev === 'load') && e.loaded && eid && mismatch && !N.pending)) {
                 const i = matchTrackIdxForNativeEv(e);
@@ -355,6 +363,8 @@
                 }
             }
             if (!isNative() || String(e.id || '') !== String(N.id || '') || !N.loaded) return;
+            if (N.switchGuard && now() >= N.switchGuard) { N.switchGuard = 0; N.prevId = ''; }
+            else if (N.prevId && String(e.id || '') === String(N.id || '') && e.ev === 'load') { N.switchGuard = 0; N.prevId = ''; }
             const wasPaused = N.paused, hadDur = N.dur > 0, wasEnded = N.ended;
             const incomingPos = e.pos || 0;
             if (e.ev === 'seeked') {
