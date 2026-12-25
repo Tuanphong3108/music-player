@@ -1,1 +1,3 @@
-- Thêm bản MD1 (Material Design 1) dùng chung mã nguồn với bản chính, có APK riêng (Media Player MD1).
+- Viết lại logic đồng bộ 2 chiều Media Player <-> MD1: gộp 3 chiều theo bản gốc nên bỏ Thích / xóa playlist ở một bên không bị bên kia thêm lại; danh sách Thích cập nhật ngay khi vào app.
+- Thêm đường `/syncstate` để app Đồng hồ biết đồng bộ đang bật và ẩn tab MD1.
+- Chưa test trên máy thật.

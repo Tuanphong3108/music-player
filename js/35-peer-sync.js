@@ -186,6 +186,77 @@
         };
     }
 
+    // ===== Gộp 3 chiều: dùng bản gốc (lần đồng bộ trước) để biết bên nào THÊM, bên nào XÓA =====
+    const BASE_KEY = 'mp_sync_base_v2';
+    const BASE_KEYS = ['mp_liked_v1', 'mp_mobile_playlists_v1'];
+    function readBase() {
+        try { const o = JSON.parse(localStorage.getItem(BASE_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+    }
+    function saveBase(finalKeys) {
+        try {
+            const out = {};
+            BASE_KEYS.forEach(k => { const e = finalKeys[k]; if (e && !e.del && e.v != null) out[k] = e.v; });
+            localStorage.setItem(BASE_KEY, JSON.stringify(out));
+        } catch (e) {}
+    }
+    function merge3Strings(baseRaw, aRaw, bRaw) {
+        const base = safeJsonParse(baseRaw), a = safeJsonParse(aRaw), b = safeJsonParse(bRaw);
+        if (!Array.isArray(base) || !Array.isArray(a) || !Array.isArray(b)) return null;
+        const norm = (x) => String(x == null ? '' : x).trim();
+        const low = (x) => norm(x).toLowerCase();
+        const bs = new Set(base.map(low)), as = new Set(a.map(low)), bb = new Set(b.map(low));
+        const removed = new Set();
+        bs.forEach(k => { if (!as.has(k) || !bb.has(k)) removed.add(k); });
+        const seen = new Set(), out = [];
+        // Giữ thứ tự: bản a trước, rồi phần thêm mới của b
+        a.concat(b).forEach(x => {
+            const s = norm(x), l = s.toLowerCase();
+            if (!s || seen.has(l) || removed.has(l)) return;
+            seen.add(l); out.push(s);
+        });
+        return JSON.stringify(out);
+    }
+    function merge3Playlists(baseRaw, aRaw, bRaw, aTs, bTs) {
+        const base = safeJsonParse(baseRaw), a = safeJsonParse(aRaw), b = safeJsonParse(bRaw);
+        if (!Array.isArray(base) || !Array.isArray(a) || !Array.isArray(b)) return null;
+        const idx = (arr) => { const m = new Map(); arr.forEach(p => { if (p && p.id != null) m.set(String(p.id), p); }); return m; };
+        const mb = idx(base), ma = idx(a), mbb = idx(b);
+        const removed = new Set();
+        mb.forEach((_, id) => { if (!ma.has(id) || !mbb.has(id)) removed.add(id); });
+        const ids = [];
+        const seenId = new Set();
+        a.concat(b).forEach(p => { if (p && p.id != null) { const id = String(p.id); if (!seenId.has(id)) { seenId.add(id); ids.push(id); } } });
+        const out = [];
+        ids.forEach(id => {
+            if (removed.has(id)) return;
+            const pa = ma.get(id), pb = mbb.get(id), p0 = mb.get(id);
+            if (pa && !pb) { out.push(pa); return; }
+            if (pb && !pa) { out.push(pb); return; }
+            const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+            if (same(pa, pb)) { out.push(pa); return; }
+            if (p0 && same(pa, p0)) { out.push(pb); return; }   // chỉ b sửa
+            if (p0 && same(pb, p0)) { out.push(pa); return; }   // chỉ a sửa
+            const tA = Number(pa.updatedAt) || aTs || 0, tB = Number(pb.updatedAt) || bTs || 0;
+            const newer = tB > tA ? pb : pa, older = tB > tA ? pa : pb;
+            const merged = Object.assign({}, older, newer);
+            if (merged.mode !== 'smart' && (Array.isArray(pa.trackKeys) || Array.isArray(pb.trackKeys))) {
+                const bk = new Set((p0 && Array.isArray(p0.trackKeys) ? p0.trackKeys : []).map(x => String(x).toLowerCase()));
+                const ka = new Set((Array.isArray(pa.trackKeys) ? pa.trackKeys : []).map(x => String(x).toLowerCase()));
+                const kb = new Set((Array.isArray(pb.trackKeys) ? pb.trackKeys : []).map(x => String(x).toLowerCase()));
+                const rem = new Set(); bk.forEach(k => { if (!ka.has(k) || !kb.has(k)) rem.add(k); });
+                const seen = new Set(), keys = [];
+                (Array.isArray(pa.trackKeys) ? pa.trackKeys : []).concat(Array.isArray(pb.trackKeys) ? pb.trackKeys : []).forEach(k => {
+                    const l = String(k).toLowerCase();
+                    if (!k || seen.has(l) || rem.has(l)) return;
+                    seen.add(l); keys.push(k);
+                });
+                merged.trackKeys = keys;
+            }
+            out.push(merged);
+        });
+        return JSON.stringify(out);
+    }
+
     function mergeLikedArrays(aRaw, bRaw) {
         const a = safeJsonParse(aRaw);
         const b = safeJsonParse(bRaw);
@@ -294,9 +365,15 @@
         if (a === b) return { v: a, ts: Math.max(tA, tB), del: false };
 
         if (allowSmartMerge) {
+            const baseRaw = readBase()[k];
+            if (baseRaw != null && (k === 'mp_liked_v1' || k === 'mp_mobile_playlists_v1')) {
+                const m3 = (k === 'mp_liked_v1') ? merge3Strings(baseRaw, a, b) : merge3Playlists(baseRaw, a, b, tA, tB);
+                if (m3 !== null) return { v: m3, ts: Math.max(tA, tB), del: false };
+            }
             if (k === 'mp_liked_v1') {
+                // Chưa có bản gốc: union cho an toàn (không mất bài)
                 // Nếu chênh lệch thời gian nhỏ (2 bên cùng sửa gần nhau) thì union để khỏi mất bài
-                if (Math.abs(tA - tB) < 60000) {
+                {
                     const m = mergeLikedArrays(a, b);
                     if (m !== null) return { v: m, ts: Math.max(tA, tB), del: false };
                 }
@@ -593,6 +670,7 @@
                 nextMeta[k] = { ts: Number(finalKeys[k].ts) || now, del: !!finalKeys[k].del };
             });
             saveLocalMetaV2(nextMeta);
+            saveBase(finalKeys);
             lastKnownLocal = readLocalStorageData();
             try { localStorage.setItem(LAST_SYNC_KEY, String(now)); } catch (e) {}
 

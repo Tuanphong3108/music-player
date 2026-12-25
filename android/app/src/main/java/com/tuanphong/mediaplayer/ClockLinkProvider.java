@@ -68,6 +68,16 @@ public class ClockLinkProvider extends ContentProvider {
     @Override public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
         check();
         MatrixCursor mc = new MatrixCursor(new String[]{"json"});
+        if ("/syncstate".equals(uri.getPath())) {
+            // Cho app Đồng hồ biết đồng bộ 2 chiều std <-> MD1 đang bật hay tắt
+            boolean on = false;
+            try {
+                on = getContext().getSharedPreferences(DataSyncProvider.PREFS, android.content.Context.MODE_PRIVATE)
+                        .getBoolean(DataSyncProvider.KEY_ENABLED, false);
+            } catch (Throwable ignored) {}
+            mc.addRow(new Object[]{on ? "1" : "0"});
+            return mc;
+        }
         String j = read(getContext());
         if (j != null) mc.addRow(new Object[]{j});
         return mc;
