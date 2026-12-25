@@ -180,6 +180,10 @@
     {
       "content": "Album không có tên giờ hiển thị \"Không biết album\" theo ngôn ngữ ứng dụng thay cho \"Unknown Album\".",
       "icon": "album"
+    },
+    {
+      "content": "Màn hình Lyric trên Android: nút Tìm kiếm đổi thành 3 chấm, mở bottom sheet gồm căn lề lời (trái, giữa, phải, đều), Tìm lời và công tắc Giữ màn hình sáng.",
+      "icon": "more_vert"
     }
   ],
   "en": [
@@ -362,6 +366,10 @@
     {
       "content": "Songs without an album now show \"Unknown album\" in the app language instead of \"Unknown Album\".",
       "icon": "album"
+    },
+    {
+      "content": "Lyrics screen on Android: the Search button is now a 3-dot menu that opens a bottom sheet with lyrics alignment (left, center, right, justify), Search lyrics and a Keep screen on switch.",
+      "icon": "more_vert"
     }
   ],
   "zh-CN": [
@@ -396,6 +404,10 @@
     {
       "content": "没有专辑信息的歌曲现按应用语言显示“未知专辑”，不再显示“Unknown Album”。",
       "icon": "album"
+    },
+    {
+      "content": "Android 歌词界面：搜索按钮改为三点菜单，打开底部面板，包含歌词对齐（左、中、右、两端）、搜索歌词和“保持屏幕常亮”开关。",
+      "icon": "more_vert"
     }
   ],
   "zh-TW": [
@@ -430,6 +442,10 @@
     {
       "content": "沒有專輯資訊的歌曲現依應用程式語言顯示「未知專輯」，不再顯示「Unknown Album」。",
       "icon": "album"
+    },
+    {
+      "content": "Android 歌詞介面：搜尋按鈕改為三點選單，開啟底部面板，包含歌詞對齊（左、中、右、左右對齊）、搜尋歌詞和「保持螢幕常亮」開關。",
+      "icon": "more_vert"
     }
   ]
 }

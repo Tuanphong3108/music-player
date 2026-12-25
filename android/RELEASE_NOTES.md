@@ -1,1 +1,1 @@
-- Giờ 12-hour hiển thị CH/PM/下午 theo ngôn ngữ ứng dụng (bộ chọn giờ báo thức).
+- Màn hình Lyric: nút Tìm kiếm đổi thành 3 chấm, mở bottom sheet gồm căn lề lời (trái/giữa/phải/đều), Tìm lời và công tắc Giữ màn hình sáng.

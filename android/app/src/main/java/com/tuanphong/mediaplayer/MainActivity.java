@@ -4201,6 +4201,17 @@ public class MainActivity extends Activity {
     class Bridge {
         private FileOutputStream shareOut; private File shareFile; private String shareId;
 
+        // Giữ màn hình sáng (màn hình Lyric): bật/tắt FLAG_KEEP_SCREEN_ON của cửa sổ
+        @JavascriptInterface
+        public void setKeepScreenOn(boolean on) {
+            runOnUiThread(() -> {
+                try {
+                    if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } catch (Throwable ignored) {}
+            });
+        }
+
         // Ẩn bàn phím mềm triệt để ở tầng Android (tránh WebView chuyển sang bàn phím fallback/mật khẩu khi JS blur)
         @JavascriptInterface
         public void hideKeyboard() {

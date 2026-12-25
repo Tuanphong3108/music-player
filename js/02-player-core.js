@@ -1316,9 +1316,65 @@
             };
             syncB.addEventListener('click', () => setMode(false));
             statB.addEventListener('click', () => setMode(true));
-            document.getElementById('m-lyric-more').addEventListener('click', () => { try { openLyricSearchFromView(); } catch (e) {} });
+            document.getElementById('m-lyric-more').addEventListener('click', () => { try { openLyricMoreSheet(); } catch (e) {} });
             lyricBtn.addEventListener('click', () => { if (!isLyricVisible) body.classList.remove('m-lyric-ui'); else show(); });
         })();
+
+        // ===== Màn hình Lyric (mobile): menu 3 chấm -> bottom sheet (căn lề, Tìm lời, Giữ màn hình sáng) =====
+        const lyricTr = (k, f) => { try { const r = window.__tr && window.__tr(k); return r || f; } catch (e) { return f; } };
+        let lyricAlign = 'center';
+        try { lyricAlign = localStorage.getItem('lyric_align') || 'center'; } catch (e) {}
+        let lyricKeepAwake = false;
+        try { lyricKeepAwake = localStorage.getItem('lyric_keep_awake') === 'true'; } catch (e) {}
+        function applyLyricAlign() {
+            ['left', 'center', 'right', 'justify'].forEach(a => document.body.classList.toggle('lyric-align-' + a, lyricAlign === a));
+        }
+        applyLyricAlign();
+        // Giữ màn hình sáng chỉ khi đang ở màn hình Lyric và công tắc bật (ưu tiên cầu nối Android, dự phòng Wake Lock API)
+        let lyricWakeSentinel = null;
+        async function syncLyricAwake() {
+            const want = lyricKeepAwake && document.body.classList.contains('lyrics-open');
+            try { if (window.AndroidBridge && typeof AndroidBridge.setKeepScreenOn === 'function') { AndroidBridge.setKeepScreenOn(!!want); return; } } catch (e) {}
+            try {
+                if (want && !lyricWakeSentinel && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+                    lyricWakeSentinel = await navigator.wakeLock.request('screen');
+                    lyricWakeSentinel.addEventListener('release', () => { lyricWakeSentinel = null; });
+                } else if (!want && lyricWakeSentinel) { const w = lyricWakeSentinel; lyricWakeSentinel = null; await w.release(); }
+            } catch (e) {}
+        }
+        new MutationObserver(syncLyricAwake).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncLyricAwake(); });
+        syncLyricAwake();
+
+        function openLyricMoreSheet() {
+            if (document.getElementById('lm-overlay')) return;
+            const ov = document.createElement('div');
+            ov.id = 'lm-overlay';
+            const opts = [['left', 'format_align_left', 'lyric.align_left', 'Căn trái'], ['center', 'format_align_center', 'lyric.align_center', 'Giữa'], ['right', 'format_align_right', 'lyric.align_right', 'Căn phải'], ['justify', 'format_align_justify', 'lyric.align_justify', 'Căn đều']];
+            ov.innerHTML = '<div class="lm-sheet" role="dialog" aria-modal="true"><div class="lm-grab"></div>'
+                + '<h2>' + lyricTr('lyric.align', 'Căn lề lời bài hát') + '</h2>'
+                + '<div class="lm-aligns" role="radiogroup">' + opts.map(o => '<button type="button" class="lm-al' + (lyricAlign === o[0] ? ' on' : '') + '" data-a="' + o[0] + '" role="radio" aria-checked="' + (lyricAlign === o[0]) + '"><span class="material-symbols-rounded">' + o[1] + '</span><small>' + lyricTr(o[2], o[3]) + '</small></button>').join('') + '</div>'
+                + '<button type="button" class="lm-item" id="lm-search"><span class="lm-ic material-symbols-rounded">search</span><span class="lm-tx"><b>' + lyricTr('lyric.search', 'Tìm lời') + '</b></span></button>'
+                + '<div class="lm-item lm-sw"><span class="lm-ic material-symbols-rounded">screen_lock_portrait</span><span class="lm-tx"><b>' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '</b><small>' + lyricTr('lyric.keep_awake_desc', 'Màn hình không tự tắt khi đang xem lời bài hát') + '</small></span><md-switch id="lm-awake" aria-label="' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '"></md-switch></div>'
+                + '</div>';
+            document.body.appendChild(ov);
+            const sw = ov.querySelector('#lm-awake'); sw.selected = lyricKeepAwake;
+            sw.addEventListener('change', () => {
+                lyricKeepAwake = !!sw.selected;
+                try { localStorage.setItem('lyric_keep_awake', String(lyricKeepAwake)); } catch (e) {}
+                syncLyricAwake();
+            });
+            ov.querySelectorAll('.lm-al').forEach(b => b.addEventListener('click', () => {
+                lyricAlign = b.dataset.a;
+                try { localStorage.setItem('lyric_align', lyricAlign); } catch (e) {}
+                applyLyricAlign();
+                ov.querySelectorAll('.lm-al').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+            }));
+            const close = (cb) => { ov.classList.remove('show'); setTimeout(() => { ov.remove(); if (typeof cb === 'function') cb(); }, 260); };
+            ov.addEventListener('click', e => { if (e.target === ov) close(); });
+            ov.querySelector('#lm-search').addEventListener('click', () => close(() => { try { openLyricSearchFromView(); } catch (e) {} }));
+            requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('show')));
+        }
 
         // Thanh tìm kiếm trong Lyric View -> mở Metadata Editor + giao diện tìm lời
         let openLrcSearchPending = false;
