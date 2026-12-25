@@ -1398,9 +1398,10 @@
         // 3 "trang" dùng chung 1 dialog, điều hướng giữa chúng qua postMessage từ bên
         // trong iframe (về.html tự gửi 'whatsnew' / 'explore more' khi người dùng bấm
         // vào các mục tương ứng bên trong nó)
+        const __isMd1 = document.documentElement.classList.contains('md1');
         const CL_PAGES = {
-            about:    { url: 'about.html', title: 'About', errorLabel: 'About', showBack: false, showMadeBy: false },
-            whatsnew: { url: 'changelog.html', title: "What's New?", errorLabel: "What's New", showBack: true, showMadeBy: false },
+            about:    { url: __isMd1 ? 'about_md1.html' : 'about.html', title: 'About', errorLabel: 'About', showBack: false, showMadeBy: false },
+            whatsnew: { url: __isMd1 ? 'changelog_md1.html' : 'changelog.html', title: "What's New?", errorLabel: "What's New", showBack: true, showMadeBy: false },
             more:     { url: 'https://tuanphong3108.github.io/apps.html?is_embed=true', title: 'More apps', errorLabel: 'More apps', showBack: true, showMadeBy: true }
         };
         let clPage = 'about';
