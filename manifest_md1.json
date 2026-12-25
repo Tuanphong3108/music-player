@@ -8,13 +8,19 @@
   "description": "Material Design 1 Music Player (cùng tính năng với bản chính)",
   "icons": [
     {
-      "src": "music_note.png",
+      "src": "icon_md1_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon_md1_512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "music_note.png",
+      "src": "icon_md1_512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -464,7 +464,7 @@ function parseBasicAuth(header) {
   }
 }
 
-const APP_ICON_URL = "https://tuanphong3108.github.io/music-player/music_note.png";
+const APP_ICON_URL = "https://tuanphong3108.github.io/music-player/music_note_md3e.png";
 const CONNECTOR_NAME = "Media Player Android";
 
 export default {

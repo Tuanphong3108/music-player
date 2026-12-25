@@ -1,2 +1,2 @@
-- Icon ứng dụng mới cho Media Player (bản thường): tam giác bo góc 3D màu cyan với nốt nhạc, có lớp themed đơn sắc cho Android 13+. Bản MD1 giữ icon cũ.
+- Icon ứng dụng mới cho Media Player: bản thường dùng tam giác bo góc 3D màu cyan; bản MD1 dùng icon phẳng kiểu Material Design 1 (nền Indigo, tam giác hồng, nốt Material Icons). Cả hai có lớp themed đơn sắc cho Android 13+.
 - Chưa test trên máy thật.
