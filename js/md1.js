@@ -87,6 +87,8 @@
         }
     }
     function build() {
+        scanIframes();
+        stripMd3SliderTicks();
         var out = [];
         for (var i = 0; i < document.styleSheets.length; i++) {
             var ss = document.styleSheets[i], rules;
