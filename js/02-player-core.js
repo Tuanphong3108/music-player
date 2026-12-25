@@ -2301,7 +2301,9 @@
             document.body.classList.remove('has-video');   // sẽ bật lại khi loadedmetadata báo tệp có hình
             // Khi chuyển sang bài khác (không phải khôi phục vị trí cũ): tua về 0:00 trước rồi mới nạp bài mới
             if (!(restoreOpts && restoreOpts.pos > 0)) {
-                if (!window.__adoptNative) {
+                window.__restoreHint = null;
+                window.__restoreStartMs = 0;
+                if (!window.__adoptNative && !(keepNativeFlow && prevIdx !== index)) {
                     try { if (audio.currentSrc || audio.readyState > 0) audio.currentTime = 0; } catch (e) {}
                 }
                 if (typeof seekDragging === 'undefined' || !seekDragging) {
