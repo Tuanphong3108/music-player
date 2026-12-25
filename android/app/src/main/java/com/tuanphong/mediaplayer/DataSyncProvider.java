@@ -41,11 +41,16 @@ public class DataSyncProvider extends ContentProvider {
     static final String SELF_AUTH = SELF_PKG + ".sync";
     static final String PEER_AUTH = PEER_PKG + ".sync";
 
-    private static final String FILE = "sync_snapshot.json";
+    static final String FILE = "sync_snapshot.json";
     private static final String BACKUP_FILE = "sync_backup.json";
     static final String HISTORY_FILE = "listening_history.mepl";
     static final String HISTORY_BACKUP = "listening_history.mepl.bak";
     static final String HISTORY_ORIG = "listening_history.mepl.orig";
+    static final String SHARED_DIR_NAME = ".MediaPlayerSync";
+    static final String SHARED_STATE_FILE = "shared_state.json";
+    static final String SHARED_STATE_BAK = "shared_state.json.bak";
+    static final String SHARED_HISTORY_FILE = "shared_history.mepl";
+    static final String SHARED_HISTORY_BAK = "shared_history.mepl.bak";
     static final String WP_FILE = "sync_wallpaper.bin";
     static final String WP_META_KEY = "wp_meta_json";
     static final String PREFS = "mp_peer_sync";
@@ -53,6 +58,115 @@ public class DataSyncProvider extends ContentProvider {
     static final String KEY_PEER_PUSHED_TS = "peer_pushed_ts";
     private static final int MAX_BYTES = 16_000_000;
     private static final Object LOCK = new Object();
+
+    static File getSharedDir() {
+        try {
+            if (Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageManager()) {
+                return null;
+            }
+            File root = Environment.getExternalStorageDirectory();
+            if (root == null) return null;
+            File dir = new File(root, SHARED_DIR_NAME);
+            if (!dir.exists() && !dir.mkdirs()) return null;
+            if (!dir.isDirectory() || !dir.canWrite()) return null;
+            return dir;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    static File getSharedHistoryFile() {
+        File dir = getSharedDir();
+        return dir == null ? null : new File(dir, SHARED_HISTORY_FILE);
+    }
+
+    static String getSharedStatePath() {
+        File dir = getSharedDir();
+        return dir == null ? "" : new File(dir, SHARED_STATE_FILE).getAbsolutePath();
+    }
+
+    static String readSharedState() {
+        synchronized (LOCK) {
+            try {
+                File dir = getSharedDir();
+                if (dir == null) return "";
+                File f = new File(dir, SHARED_STATE_FILE);
+                if (!f.isFile() || f.length() == 0) return "";
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                try (FileInputStream in = new FileInputStream(f)) {
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                }
+                return bo.toString("UTF-8");
+            } catch (Throwable t) {
+                return "";
+            }
+        }
+    }
+
+    static boolean writeSharedState(String json) {
+        if (json == null || json.length() < 10) return false;
+        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length > MAX_BYTES) return false;
+        try {
+            JSONObject obj = new JSONObject(json);
+            JSONObject keys = obj.optJSONObject("keys");
+            JSONObject data = obj.optJSONObject("data");
+            if ((keys == null || keys.length() == 0) && (data == null || data.length() == 0)) {
+                return false;
+            }
+        } catch (Throwable t) {
+            return false;
+        }
+        synchronized (LOCK) {
+            try {
+                File dir = getSharedDir();
+                if (dir == null) return false;
+                File dst = new File(dir, SHARED_STATE_FILE);
+                File bak = new File(dir, SHARED_STATE_BAK);
+                if (dst.isFile() && dst.length() > 0) {
+                    copyFile(dst, bak);
+                }
+                File tmp = new File(dir, SHARED_STATE_FILE + ".tmp");
+                try (FileOutputStream o = new FileOutputStream(tmp)) {
+                    o.write(bytes);
+                    o.flush();
+                }
+                if (!tmp.renameTo(dst)) {
+                    copyFile(tmp, dst);
+                    tmp.delete();
+                }
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+    }
+
+    static boolean writeFileAtomic(File dst, String content) {
+        if (dst == null || content == null) return false;
+        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length == 0 || bytes.length > MAX_BYTES) return false;
+        synchronized (LOCK) {
+            try {
+                File parent = dst.getParentFile();
+                if (parent != null && !parent.exists()) parent.mkdirs();
+                File tmp = new File(parent, dst.getName() + ".tmp");
+                try (FileOutputStream o = new FileOutputStream(tmp)) {
+                    o.write(bytes);
+                    o.flush();
+                }
+                if (!tmp.renameTo(dst)) {
+                    copyFile(tmp, dst);
+                    tmp.delete();
+                }
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+    }
 
     static boolean save(Context c, String json) {
         if (c == null || json == null || json.length() < 10) return false;
