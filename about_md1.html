@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
   <title>About - MD1</title>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
@@ -86,7 +86,11 @@
       font-size: calc(20px * var(--font-scale-factor));
       font-weight: 500;
     }
-    .content { flex: 1; overflow-y: auto; }
+    .content { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--sab, 0px)); }
+    /* Khi nhúng trong Cài đặt, trang cha đã có thanh tiêu đề + nút Back nên ẩn thanh riêng để khỏi trùng lặp */
+    html.embedded .appbar { display: none; }
+    .md-wrap { overflow-wrap: anywhere; }
+    .md-wrap table { display: block; overflow-x: auto; max-width: 100%; }
     .screen { display: none; min-height: 100%; }
     body:not(.in-detail) #mainView { display: block; }
     body.in-detail #detailView { display: block; }
@@ -426,6 +430,7 @@
         const md = await res.text();
         if (window.marked && window.DOMPurify) {
           box.innerHTML = DOMPurify.sanitize(marked.parse(md));
+          openLinksInNewTab(box);
         } else {
           const pre = document.createElement('pre');
           pre.textContent = md;
@@ -437,6 +442,23 @@
         bar.style.display = 'none';
       }
     }
+
+    // Liên kết trong README luôn mở ở tab mới (không điều hướng đè trang About)
+    function openLinksInNewTab(root) {
+      root.querySelectorAll('a[href]').forEach(a => {
+        const h = a.getAttribute('href') || '';
+        if (h.charAt(0) === '#') return;
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener noreferrer');
+      });
+    }
+    document.addEventListener('click', ev => {
+      const a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (!a) return;
+      const h = a.getAttribute('href') || '';
+      if (h.charAt(0) === '#') return;
+      if (a.getAttribute('target') !== '_blank') { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
+    }, true);
 
     function closeDetail() {
       document.body.classList.remove('in-detail');
@@ -488,6 +510,16 @@
       }
     });
 
+    try { if (window.parent !== window) document.documentElement.classList.add('embedded'); } catch (e) {}
+    function syncInsets() {
+      try {
+        const cs = window.parent.getComputedStyle(window.parent.document.documentElement);
+        const r = document.documentElement.style;
+        r.setProperty('--sab', cs.getPropertyValue('--sab').trim() || '0px');
+      } catch (e) {}
+    }
+    syncInsets();
+    window.addEventListener('resize', syncInsets);
     applyText();
   })();
   </script>

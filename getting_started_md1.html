@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <title>Getting Started - MD1</title>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
@@ -56,7 +56,7 @@
     .wizard-head {
       background: var(--toolbar-bg);
       color: #FFFFFF;
-      padding: calc(16px + env(safe-area-inset-top, 0px)) 20px 20px;
+      padding: calc(16px + max(env(safe-area-inset-top, 0px), var(--sat, 0px))) 20px 20px;
       box-shadow: 0 2px 4px rgba(0,0,0,0.2), 0 4px 5px rgba(0,0,0,0.14);
       flex-shrink: 0;
       z-index: 5;
@@ -136,9 +136,9 @@
     .row:hover { background: var(--hover); }
     .row.static { cursor: default; }
     .row.static:hover { background: transparent; }
-    .row-body { flex: 1; min-width: 0; }
-    .row-title { font-size: 16px; font-weight: 400; }
-    .row-sub { font-size: 13px; color: var(--on-surface-2); margin-top: 2px; }
+    .row-body { flex: 1; min-width: 0; display: block; }
+    .row-title { display: block; font-size: 16px; font-weight: 400; }
+    .row-sub { display: block; font-size: 13px; color: var(--on-surface-2); margin-top: 2px; }
 
     /* Authentic MD1 circular radio button */
     .radio {
@@ -272,8 +272,8 @@
 
     /* MD1 bottom wizard bar */
     .wizard-foot {
-      height: calc(56px + env(safe-area-inset-bottom, 0px));
-      padding: 0 12px env(safe-area-inset-bottom, 0px);
+      height: calc(56px + max(env(safe-area-inset-bottom, 0px), var(--sab, 0px)));
+      padding: 0 12px max(env(safe-area-inset-bottom, 0px), var(--sab, 0px));
       background: var(--surface);
       border-top: 1px solid var(--divider);
       display: flex;
@@ -357,10 +357,26 @@
         <div class="row static">
           <span class="ms" style="color:var(--primary)">library_music</span>
           <span class="row-body">
-            <span class="row-title" id="lbl-p-media">Thư viện nhạc & bộ nhớ</span>
-            <span class="row-sub" id="sub-p-media">Đọc bài hát và ảnh bìa trên máy</span>
+            <span class="row-title" id="lbl-p-audio">Đọc tệp phương tiện (nhạc)</span>
+            <span class="row-sub" id="sub-p-audio">Đọc bài hát trên máy</span>
           </span>
-          <button class="btn-raised" id="btn-p-media">CẤP QUYỀN</button>
+          <button class="btn-raised" id="btn-p-audio">CẤP QUYỀN</button>
+        </div>
+        <div class="row static">
+          <span class="ms" style="color:var(--primary)">image</span>
+          <span class="row-body">
+            <span class="row-title" id="lbl-p-images">Đọc ảnh</span>
+            <span class="row-sub" id="sub-p-images">Đọc ảnh bìa và hình nền</span>
+          </span>
+          <button class="btn-raised" id="btn-p-images">CẤP QUYỀN</button>
+        </div>
+        <div class="row static">
+          <span class="ms" style="color:var(--primary)">folder_open</span>
+          <span class="row-body">
+            <span class="row-title" id="lbl-p-files">Truy cập tất cả tệp</span>
+            <span class="row-sub" id="sub-p-files">Quét thư mục nhạc đầy đủ</span>
+          </span>
+          <button class="btn-raised" id="btn-p-files">CẤP QUYỀN</button>
         </div>
         <div class="row static">
           <span class="ms" style="color:var(--primary)">notifications</span>
@@ -401,14 +417,16 @@
   (function () {
     const VALID_LANGS = ['vi', 'en', 'zh-CN', 'zh-TW'];
     const getAB = () => { try { return (window.parent && window.parent.AndroidBridge) || window.AndroidBridge || null; } catch (e) { return null; } };
-    const isAndroidApp = !!(window.IS_ANDROID_APP || /[?&]android=true/.test(location.search) || getAB());
+    let isAndroidApp = !!(window.IS_ANDROID_APP || /[?&]android=true/.test(location.search) || getAB());
+    let permGateOnly = false;   // chỉ hiện bước cấp quyền (đã làm xong Getting Started nhưng còn thiếu quyền)
+    const toParent = (msg) => { try { (window.parent !== window ? window.parent : window).postMessage(msg, '*'); } catch (e) {} };
 
     const st = {
       lang: 'vi',
       theme: 'light',
       scale: 100,
       stepIdx: 0,
-      perms: { media: false, notif: false, battery: false }
+      perms: { media: false, audio: false, images: false, allFiles: false, notif: false, battery: false }
     };
     try {
       const sl = localStorage.getItem('settings_language');
@@ -428,6 +446,7 @@
         scaleCat: 'Kích thước giao diện', scale: 'Tỷ lệ hiển thị', reset: 'ĐẶT LẠI',
         permCat: 'Quyền ứng dụng Android',
         pMedia: 'Thư viện nhạc & bộ nhớ', pMediaSub: 'Đọc bài hát và ảnh bìa trên máy',
+        pAudio: 'Đọc tệp phương tiện (nhạc)', pAudioSub: 'Đọc bài hát trên máy', pImages: 'Đọc ảnh', pImagesSub: 'Đọc ảnh bìa và hình nền', pFiles: 'Truy cập tất cả tệp', pFilesSub: 'Quét thư mục nhạc đầy đủ',
         pNotif: 'Thông báo phát nhạc', pNotifSub: 'Hiện điều khiển trên thanh thông báo',
         pBat: 'Chạy nền ổn định', pBatSub: 'Bỏ qua tối ưu hóa pin cho ứng dụng',
         grant: 'CẤP QUYỀN', allow: 'CHO PHÉP', granted: 'ĐÃ CẤP',
@@ -442,6 +461,7 @@
         scaleCat: 'Display scale', scale: 'Scale', reset: 'RESET',
         permCat: 'Android permissions',
         pMedia: 'Music library & storage', pMediaSub: 'Read songs and album art on device',
+        pAudio: 'Read media files (music)', pAudioSub: 'Read songs on the device', pImages: 'Read photos', pImagesSub: 'Read album art and wallpapers', pFiles: 'Access all files', pFilesSub: 'Scan music folders fully',
         pNotif: 'Playback notifications', pNotifSub: 'Show controls in notification shade',
         pBat: 'Background playback', pBatSub: 'Ignore battery optimizations',
         grant: 'GRANT', allow: 'ALLOW', granted: 'GRANTED',
@@ -456,6 +476,7 @@
         scaleCat: '界面缩放', scale: '显示比例', reset: '重置',
         permCat: 'Android 权限',
         pMedia: '音乐库与存储', pMediaSub: '读取设备上的歌曲和封面',
+        pAudio: '读取媒体文件（音乐）', pAudioSub: '读取设备上的歌曲', pImages: '读取照片', pImagesSub: '读取封面和壁纸', pFiles: '访问所有文件', pFilesSub: '完整扫描音乐文件夹',
         pNotif: '播放通知', pNotifSub: '在通知栏显示控制按钮',
         pBat: '稳定后台播放', pBatSub: '忽略电池优化',
         grant: '授权', allow: '允许', granted: '已授权',
@@ -470,6 +491,7 @@
         scaleCat: '介面縮放', scale: '顯示比例', reset: '重設',
         permCat: 'Android 權限',
         pMedia: '音樂庫與儲存空間', pMediaSub: '讀取裝置上的歌曲與封面',
+        pAudio: '讀取媒體檔案（音樂）', pAudioSub: '讀取裝置上的歌曲', pImages: '讀取照片', pImagesSub: '讀取封面與桌布', pFiles: '存取所有檔案', pFilesSub: '完整掃描音樂資料夾',
         pNotif: '播放通知', pNotifSub: '在通知列顯示控制按鈕',
         pBat: '穩定背景播放', pBatSub: '忽略電池最佳化',
         grant: '授權', allow: '允許', granted: '已授權',
@@ -480,7 +502,13 @@
     const L = () => T[st.lang] || T.vi;
 
     const allSlides = Array.from(document.querySelectorAll('.slide'));
-    const activeSlides = isAndroidApp ? allSlides : allSlides.filter(s => s.dataset.step !== 'perms');
+    let activeSlides = [];
+    function computeSlides() {
+      activeSlides = permGateOnly
+        ? allSlides.filter(s => s.dataset.step === 'perms')
+        : (isAndroidApp ? allSlides : allSlides.filter(s => s.dataset.step !== 'perms'));
+    }
+    computeSlides();
 
     function applyTheme() {
       const dark = st.theme === 'dark' || (st.theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -508,8 +536,12 @@
       document.getElementById('lbl-scale').textContent = d.scale;
       document.getElementById('scale-reset').textContent = d.reset;
       document.getElementById('lbl-perm-cat').textContent = d.permCat;
-      document.getElementById('lbl-p-media').textContent = d.pMedia;
-      document.getElementById('sub-p-media').textContent = d.pMediaSub;
+      document.getElementById('lbl-p-audio').textContent = d.pAudio;
+      document.getElementById('sub-p-audio').textContent = d.pAudioSub;
+      document.getElementById('lbl-p-images').textContent = d.pImages;
+      document.getElementById('sub-p-images').textContent = d.pImagesSub;
+      document.getElementById('lbl-p-files').textContent = d.pFiles;
+      document.getElementById('sub-p-files').textContent = d.pFilesSub;
       document.getElementById('lbl-p-notif').textContent = d.pNotif;
       document.getElementById('sub-p-notif').textContent = d.pNotifSub;
       document.getElementById('lbl-p-bat').textContent = d.pBat;
@@ -517,19 +549,44 @@
       document.getElementById('lbl-ready').textContent = d.ready;
       document.getElementById('sub-ready').textContent = d.readySub;
       document.getElementById('btn-open-guide').textContent = d.guide;
-      document.getElementById('btn-back').textContent = st.stepIdx === 0 ? d.skip : d.back;
-      document.getElementById('btn-next').textContent = st.stepIdx === activeSlides.length - 1 ? d.done : d.next;
+      const backBtn = document.getElementById('btn-back');
+      backBtn.textContent = d.back;
+      backBtn.style.visibility = st.stepIdx === 0 ? 'hidden' : 'visible';   // không có nút Bỏ qua: bắt buộc đi hết các bước
+      const nextBtn = document.getElementById('btn-next');
+      nextBtn.textContent = st.stepIdx === activeSlides.length - 1 ? d.done : d.next;
+      const needPerms = isAndroidApp && activeSlides[st.stepIdx] && activeSlides[st.stepIdx].dataset.step === 'perms';
+      nextBtn.disabled = !!(needPerms && !st.perms.media);
+      nextBtn.style.opacity = nextBtn.disabled ? '0.45' : '';
       document.querySelectorAll('#lang-list .row').forEach(r => r.classList.toggle('sel', r.dataset.lang === st.lang));
       syncPermButtons();
     }
     function syncPermButtons() {
       const d = L();
-      const bm = document.getElementById('btn-p-media');
-      const bn = document.getElementById('btn-p-notif');
-      const bb = document.getElementById('btn-p-bat');
-      bm.textContent = st.perms.media ? d.granted : d.grant; bm.classList.toggle('granted', st.perms.media);
-      bn.textContent = st.perms.notif ? d.granted : d.grant; bn.classList.toggle('granted', st.perms.notif);
-      bb.textContent = st.perms.battery ? d.granted : d.allow; bb.classList.toggle('granted', st.perms.battery);
+      const set = (id, ok, label) => { const b = document.getElementById(id); if (!b) return; b.textContent = ok ? d.granted : label; b.classList.toggle('granted', !!ok); b.disabled = !!ok; };
+      set('btn-p-audio', st.perms.audio, d.grant);
+      set('btn-p-images', st.perms.images, d.grant);
+      set('btn-p-files', st.perms.allFiles, d.grant);
+      set('btn-p-notif', st.perms.notif, d.grant);
+      set('btn-p-bat', st.perms.battery, d.allow);
+      const nb = document.getElementById('btn-next');
+      const onPerms = isAndroidApp && activeSlides[st.stepIdx] && activeSlides[st.stepIdx].dataset.step === 'perms';
+      if (nb) { nb.disabled = !!(onPerms && !st.perms.media); nb.style.opacity = nb.disabled ? '0.45' : ''; }
+    }
+    function readPerms(info) {
+      if (!info || typeof info !== 'object') return;
+      if (typeof info.audio === 'boolean') st.perms.audio = info.audio; else if (typeof info.media === 'boolean') st.perms.audio = info.media;
+      if (typeof info.images === 'boolean') st.perms.images = info.images; else if (typeof info.media === 'boolean') st.perms.images = info.media;
+      if (typeof info.allFiles === 'boolean') st.perms.allFiles = info.allFiles; else if (typeof info.media === 'boolean') st.perms.allFiles = info.media;
+      st.perms.media = !!(st.perms.audio && st.perms.images && st.perms.allFiles);
+      if (typeof info.notifications === 'boolean') st.perms.notif = info.notifications;
+      if (typeof info.battery === 'boolean') st.perms.battery = info.battery;
+    }
+    function refreshPerms() {
+      const ab = getAB();
+      if (ab && typeof ab.getPermissionsStatus === 'function') {
+        try { readPerms(JSON.parse(ab.getPermissionsStatus() || '{}')); } catch (e) {}
+      }
+      syncPermButtons();
     }
 
     function go(i) {
@@ -564,18 +621,17 @@
       try { if (window.parent !== window) window.parent.postMessage(msg, '*'); } catch (e) {}
     }
 
-    document.querySelectorAll('#lang-list .row').forEach(r => r.addEventListener('click', () => { st.lang = r.dataset.lang; applyText(); }));
+    document.querySelectorAll('#lang-list .row').forEach(r => r.addEventListener('click', () => { st.lang = r.dataset.lang; applyText(); toParent({ type: 'gs-lang', lang: st.lang }); }));
     document.querySelectorAll('#theme-list .row').forEach(r => r.addEventListener('click', () => { st.theme = r.dataset.theme; applyTheme(); }));
     document.getElementById('scale-range').addEventListener('input', e => { st.scale = parseInt(e.target.value, 10) || 100; applyScale(); });
     document.getElementById('scale-minus').addEventListener('click', () => { st.scale = Math.max(50, st.scale - 5); applyScale(); });
     document.getElementById('scale-plus').addEventListener('click', () => { st.scale = Math.min(200, st.scale + 5); applyScale(); });
     document.getElementById('scale-reset').addEventListener('click', () => { st.scale = 100; applyScale(); });
 
-    document.getElementById('btn-p-media').addEventListener('click', () => {
-      const ab = getAB();
-      if (ab && typeof ab.requestMediaPermission === 'function') ab.requestMediaPermission();
-      else { st.perms.media = true; syncPermButtons(); }
-    });
+    const callAB = (names) => { const ab = getAB(); if (!ab) return false; for (const n of names) { if (typeof ab[n] === 'function') { try { ab[n](); return true; } catch (e) {} } } return false; };
+    document.getElementById('btn-p-audio').addEventListener('click', () => { if (!callAB(['requestMediaPermission'])) { st.perms.audio = true; readPerms({}); st.perms.media = st.perms.audio && st.perms.images && st.perms.allFiles; syncPermButtons(); } });
+    document.getElementById('btn-p-images').addEventListener('click', () => { if (!callAB(['requestImagesPermission', 'requestMediaPermission'])) { st.perms.images = true; st.perms.media = st.perms.audio && st.perms.images && st.perms.allFiles; syncPermButtons(); } });
+    document.getElementById('btn-p-files').addEventListener('click', () => { if (!callAB(['requestAllFilesPermission', 'requestMediaPermission'])) { st.perms.allFiles = true; st.perms.media = st.perms.audio && st.perms.images && st.perms.allFiles; syncPermButtons(); } });
     document.getElementById('btn-p-notif').addEventListener('click', () => {
       const ab = getAB();
       if (ab && typeof ab.requestNotificationPermission === 'function') ab.requestNotificationPermission();
@@ -588,12 +644,15 @@
     });
 
     document.getElementById('btn-back').addEventListener('click', () => {
-      if (st.stepIdx === 0) finish(false);
-      else go(st.stepIdx - 1);
+      if (st.stepIdx > 0) go(st.stepIdx - 1);
     });
     document.getElementById('btn-next').addEventListener('click', () => {
-      if (st.stepIdx === activeSlides.length - 1) finish(false);
-      else go(st.stepIdx + 1);
+      const cur = activeSlides[st.stepIdx];
+      if (isAndroidApp && cur && cur.dataset.step === 'perms' && !st.perms.media) return;   // bắt buộc đủ 3 quyền tệp
+      if (st.stepIdx === activeSlides.length - 1) {
+        if (permGateOnly) toParent({ type: 'gs-perm-gate-done' });
+        else finish(false);
+      } else go(st.stepIdx + 1);
     });
     document.getElementById('btn-open-guide').addEventListener('click', () => finish(true));
 
@@ -602,17 +661,51 @@
       return false;
     };
     window.__gsOnPermissionsUpdated = function (info) {
-      if (!info) return;
-      if (info.media || info.audio) st.perms.media = true;
-      if (info.notifications) st.perms.notif = true;
-      if (info.battery) st.perms.battery = true;
-      syncPermButtons();
+      if (info && typeof info === 'object') { readPerms(info); syncPermButtons(); }
+      else refreshPerms();
     };
+    window.__gsOnBatteryOptResult = function (ignored) { st.perms.battery = !!ignored; syncPermButtons(); };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshPerms(); });
+    window.addEventListener('focus', refreshPerms);
+
+    // Tràn viền: lấy khoảng chừa thanh trạng thái / thanh điều hướng từ trang chính (WebView Android báo env() = 0)
+    function syncInsets() {
+      try {
+        const cs = window.parent.getComputedStyle(window.parent.document.documentElement);
+        const r = document.documentElement.style;
+        r.setProperty('--sat', cs.getPropertyValue('--sat').trim() || '0px');
+        r.setProperty('--sab', cs.getPropertyValue('--sab').trim() || '0px');
+      } catch (e) {}
+    }
+    syncInsets();
+    window.addEventListener('resize', syncInsets);
+    setInterval(syncInsets, 1500);
+
+    // Nhận cấu hình từ trang chính (gs-init): chế độ chỉ cấp quyền, ngôn ngữ, giao diện, tỷ lệ
+    window.addEventListener('message', (e) => {
+      const d = e.data;
+      if (!d || typeof d !== 'object' || d.type !== 'gs-init') return;
+      st.gotInit = true;
+      if (typeof d.isAndroidApp === 'boolean' && d.isAndroidApp) isAndroidApp = true;
+      if (VALID_LANGS.indexOf(d.lang) >= 0) st.lang = d.lang;
+      if (d.theme === 'dark' || d.theme === 'light' || d.theme === 'system') st.theme = d.theme;
+      const sc = parseInt(d.scale, 10);
+      if (sc >= 50 && sc <= 200) st.scale = sc;
+      const wasGate = permGateOnly;
+      permGateOnly = !!d.permGateOnly;
+      if (permGateOnly !== wasGate) { computeSlides(); }
+      syncInsets();
+      applyTheme(); applyScale(); refreshPerms(); go(0);
+    });
 
     applyTheme();
     applyScale();
+    refreshPerms();
     go(0);
     window.__gsInited = true;
+    // Báo cho trang chính biết đã sẵn sàng (để ẩn màn hình loading và gửi gs-init)
+    let readyTries = 0;
+    (function ping() { if (st.gotInit || readyTries++ > 20) return; toParent({ type: 'gs-ready' }); setTimeout(ping, 400); })();
   })();
   </script>
   <script>try { window.parent.__installCtxMenu(document, 'm3-plain'); } catch (e) {}</script>
