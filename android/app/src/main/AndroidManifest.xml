@@ -32,7 +32,11 @@
         <package android:name="com.google.android.googlequicksearchbox" />
         <package android:name="com.android.chrome" />
         <package android:name="com.tuanphong.clock" />
+        <package android:name="com.tuanphong.mediaplayer" />
+        <package android:name="com.tuanphong.mediaplayer.md1" />
         <provider android:authorities="com.tuanphong.clock.medialink" />
+        <provider android:authorities="com.tuanphong.mediaplayer.sync" />
+        <provider android:authorities="com.tuanphong.mediaplayer.md1.sync" />
         <intent>
             <action android:name="android.intent.action.WEB_SEARCH" />
         </intent>
@@ -105,6 +109,10 @@
         <!-- Liên kết với app Clock: chỉ gói com.tuanphong.clock được đọc (kiểm tra trong provider) -->
         <provider android:name=".ClockLinkProvider"
             android:authorities="${applicationId}.clocklink" android:exported="true" />
+
+        <!-- Đồng bộ 2 chiều an toàn giữa Media Player và Media Player MD1 (cùng chữ ký) -->
+        <provider android:name=".DataSyncProvider"
+            android:authorities="${applicationId}.sync" android:exported="true" />
 
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fp" android:exported="false"
