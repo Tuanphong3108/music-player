@@ -6605,6 +6605,34 @@ public class MainActivity extends Activity {
                 return false;
             }
         }
+
+        // Đường dẫn file đồng bộ dùng chung (/sdcard/.MediaPlayerSync/shared_state.json) khi có quyền bộ nhớ
+        @JavascriptInterface
+        public String getSharedSyncPath() {
+            try {
+                return DataSyncProvider.getSharedStatePath();
+            } catch (Throwable ignored) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public String readSharedSyncState() {
+            try {
+                return DataSyncProvider.readSharedState();
+            } catch (Throwable ignored) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean writeSharedSyncState(String json) {
+            try {
+                return DataSyncProvider.writeSharedState(json);
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
     }
 
     /** Phát hiện máy đang dùng thanh điều hướng Cử chỉ ("gesture") hay 3/2 nút ("buttons"). */
