@@ -124,7 +124,22 @@
                     return trackLoading || nativeBuf || !!(doc.body && doc.body.classList.contains('track-loading'));
                 }
                 function drawIndeterminate(now, W, H) {
-                    const cy = H / 2, x0 = 4 + STROKE / 2, x1 = W - 4 - STROKE / 2, L = x1 - x0;
+                    const cy = H / 2;
+                    if (doc.documentElement.classList.contains('md1')) {
+                        const trackH = 3, x0 = 0, x1 = W, L = x1 - x0;
+                        if (L <= 1) return;
+                        ctx.lineCap = 'butt';
+                        ctx.lineWidth = trackH;
+                        ctx.strokeStyle = colV;
+                        ctx.beginPath(); ctx.moveTo(x0, cy); ctx.lineTo(x1, cy); ctx.stroke();
+                        const t = (now % 1400) / 1400;
+                        const s = t < 0.5 ? (t * 2) * 0.35 : 0.35 + ((t - 0.5) * 2) * 0.65;
+                        const e = t < 0.5 ? (t * 2) * 0.85 : Math.min(1, 0.85 + ((t - 0.5) * 2) * 0.25);
+                        ctx.strokeStyle = colP;
+                        ctx.beginPath(); ctx.moveTo(x0 + Math.max(0, s - 0.1) * L, cy); ctx.lineTo(x0 + Math.min(1, e) * L, cy); ctx.stroke();
+                        return;
+                    }
+                    const x0 = 4 + STROKE / 2, x1 = W - 4 - STROKE / 2, L = x1 - x0;
                     if (L <= 1) return;
                     const ms = now % IND_CYCLE;
                     let segs = [];
@@ -194,6 +209,26 @@
                         return;
                     }
                     const p = (typeof liveRatio === 'number') ? liveRatio : readLiveRatio();
+                    if (doc.documentElement.classList.contains('md1')) {
+                        const cy = H / 2, pad = 6, usable = Math.max(1, W - pad * 2), cx = pad + usable * p;
+                        const isDark = doc.documentElement.classList.contains('theme-dark');
+                        const accent = csGet('--md-sys-color-secondary') || (isDark ? '#FF80AB' : '#FF4081');
+                        const track = isDark ? 'rgba(255,255,255,.26)' : 'rgba(0,0,0,.26)';
+                        ctx.lineCap = 'butt';
+                        ctx.lineWidth = 2;
+                        ctx.strokeStyle = track;
+                        ctx.beginPath(); ctx.moveTo(pad, cy); ctx.lineTo(W - pad, cy); ctx.stroke();
+                        ctx.strokeStyle = accent;
+                        ctx.beginPath(); ctx.moveTo(pad, cy); ctx.lineTo(cx, cy); ctx.stroke();
+                        if (slider.__dragging) {
+                            ctx.fillStyle = isDark ? 'rgba(255,128,171,.24)' : 'rgba(255,64,129,.22)';
+                            ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
+                        }
+                        ctx.fillStyle = accent;
+                        ctx.beginPath(); ctx.arc(cx, cy, slider.__dragging ? 7 : 6, 0, Math.PI * 2); ctx.fill();
+                        return;
+                        function csGet(k) { try { return win.getComputedStyle(doc.documentElement).getPropertyValue(k).trim(); } catch (e) { return ''; } }
+                    }
                     const tw = thumbW || THUMB;
                     const x = tw / 2 + (W - tw) * p, cy = H / 2;
                     ctx.lineCap = 'round'; ctx.lineWidth = STROKE;
