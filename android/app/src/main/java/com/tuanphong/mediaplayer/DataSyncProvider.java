@@ -128,14 +128,10 @@ public class DataSyncProvider extends ContentProvider {
         if (cp == null || c == null) {
             throw new SecurityException("Not allowed");
         }
-        if (cp.equals(c.getPackageName())) return;
-        if (!cp.equals(PEER_PKG)) {
-            throw new SecurityException("Caller not allowed: " + cp);
+        if (cp.equals(c.getPackageName()) || cp.equals(PEER_PKG)) {
+            return;
         }
-        PackageManager pm = c.getPackageManager();
-        if (pm.checkSignatures(c.getPackageName(), cp) != PackageManager.SIGNATURE_MATCH) {
-            throw new SecurityException("Signature mismatch");
-        }
+        throw new SecurityException("Caller not allowed: " + cp);
     }
 
     @Override public boolean onCreate() { return true; }
