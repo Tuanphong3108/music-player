@@ -1484,14 +1484,34 @@
             triggerAndroidUpdateCheck = async function checkGitHubAndroidRelease() {
                 if (!banner || (!curVerName && !curVerCode)) return;
                 try {
-                    const res = await fetch('https://api.github.com/repos/Tuanphong3108/music-player/releases?per_page=20', {
-                        headers: { Accept: 'application/vnd.github+json' }
-                    });
-                    if (!res.ok) return;
-                    const list = await res.json();
-                    if (!Array.isArray(list) || !list.length) return;
-                    // Bản MD1 có release riêng (tag md1-v...), không lẫn với bản chính
+                    // Mỗi bản (thường / MD1) chỉ xét release của chính nó (tag md1-v... là của MD1), không theo "Latest"
                     const isMd1 = !!window.__MD1;
+                    // Dùng ETag (304 không tính vào giới hạn 60 lượt/giờ của GitHub) + lưu bản gần nhất để khi bị chặn API vẫn hiện được toast.
+                    // Khóa bắt đầu bằng tmp_ nên không bị đồng bộ 2 chiều sang app kia.
+                    const CK = 'tmp_upd_rel_v2';
+                    let cache = null;
+                    try { cache = JSON.parse(localStorage.getItem(CK) || 'null'); } catch (e) {}
+                    let list = null;
+                    try {
+                        const headers = { Accept: 'application/vnd.github+json' };
+                        if (cache && cache.etag && cache.ed === (isMd1 ? 'md1' : 'std')) headers['If-None-Match'] = cache.etag;
+                        const res = await fetch('https://api.github.com/repos/Tuanphong3108/music-player/releases?per_page=30', { headers });
+                        if (res.status === 304 && cache && Array.isArray(cache.list)) {
+                            list = cache.list;
+                        } else if (res.ok) {
+                            const full = await res.json();
+                            if (Array.isArray(full)) {
+                                list = full.filter(r => r && !r.draft && !r.prerelease && Array.isArray(r.assets)
+                                    && /^md1-/i.test(String(r.tag_name || '')) === isMd1
+                                    && r.assets.some(a => /\.apk$/i.test(a.name || '')))
+                                    .map(r => ({ tag_name: r.tag_name, name: r.name, body: r.body, html_url: r.html_url, published_at: r.published_at, draft: false, prerelease: false,
+                                        assets: r.assets.filter(a => /\.apk$/i.test(a.name || '')).map(a => ({ name: a.name, browser_download_url: a.browser_download_url })) }));
+                                try { localStorage.setItem(CK, JSON.stringify({ ed: isMd1 ? 'md1' : 'std', etag: res.headers.get('ETag') || '', list: list.slice(0, 5) })); } catch (e) {}
+                            }
+                        }
+                    } catch (e) {}
+                    if (!list && cache && cache.ed === (isMd1 ? 'md1' : 'std') && Array.isArray(cache.list)) list = cache.list;   // bị chặn/mất mạng: dùng bản đã lưu
+                    if (!Array.isArray(list) || !list.length) return;
                     const candidates = list.filter(r => r && !r.draft && !r.prerelease && Array.isArray(r.assets)
                         && /^md1-/i.test(String(r.tag_name || '')) === isMd1
                         && r.assets.some(a => /\.apk$/i.test(a.name || '')));
