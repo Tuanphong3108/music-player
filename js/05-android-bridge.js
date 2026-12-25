@@ -1490,12 +1490,16 @@
                     if (!res.ok) return;
                     const list = await res.json();
                     if (!Array.isArray(list) || !list.length) return;
-                    const candidates = list.filter(r => r && !r.draft && !r.prerelease && Array.isArray(r.assets) && r.assets.some(a => /\.apk$/i.test(a.name || '')));
+                    // Bản MD1 có release riêng (tag md1-v...), không lẫn với bản chính
+                    const isMd1 = !!window.__MD1;
+                    const candidates = list.filter(r => r && !r.draft && !r.prerelease && Array.isArray(r.assets)
+                        && /^md1-/i.test(String(r.tag_name || '')) === isMd1
+                        && r.assets.some(a => /\.apk$/i.test(a.name || '')));
                     if (!candidates.length) return;
                     candidates.sort((a, b) => compareVerParts(parseVerParts(b.tag_name), parseVerParts(a.tag_name))
                         || String(b.published_at || '').localeCompare(String(a.published_at || '')));
                     const rel = candidates[0];
-                    const tag = String(rel.tag_name || '').trim();
+                    const tag = String(rel.tag_name || '').trim().replace(/^md1-/i, '');
                     if (!tag) return;
                     const remoteParts = parseVerParts(tag);
                     const localParts = parseVerParts(curVerName);

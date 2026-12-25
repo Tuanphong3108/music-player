@@ -60,7 +60,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle --no-daemon assembleRelease
+        run: gradle --no-daemon assembleStdRelease
       - name: Clean up keystore
         if: always()
         run: rm -f "${{ runner.temp }}/release.jks"
@@ -83,7 +83,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.ver.outputs.tag }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk MediaPlayer.apk
+          cp android/app/build/outputs/apk/std/release/app-std-release.apk MediaPlayer.apk
           gh release delete "$TAG" --yes --cleanup-tag || true
           gh release create "$TAG" MediaPlayer.apk --title "Media Player (Android) $TAG" --latest \
             --notes-file release_notes.txt

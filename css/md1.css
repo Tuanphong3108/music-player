@@ -1,0 +1,87 @@
+/* ===== Giao diện MD1 (Material Design 1): Indigo + Pink, Roboto, Material Symbols Sharp ===== */
+/* Chỉ có tác dụng khi <html class="md1"> (index.html?md1=true hoặc index_md1.html). Bo góc được js/md1.js tự sinh theo css/app.css hiện tại. */
+html.md1, html.md1 :root { --app-font: 'Roboto', 'Noto Sans', system-ui, sans-serif !important; }
+html.md1 body, html.md1 button, html.md1 input, html.md1 select, html.md1 textarea { font-family: 'Roboto', 'Noto Sans', system-ui, sans-serif; font-variation-settings: normal !important; }
+html.md1 .material-symbols-rounded { font-family: 'Material Symbols Sharp' !important; }
+
+/* Bảng màu sáng (mặc định, và khi theme-light) */
+html.md1 {
+  --md-sys-color-primary: #3F51B5 !important;
+  --md-sys-color-on-primary: #FFFFFF !important;
+  --md-sys-color-primary-container: #C5CAE9 !important;
+  --md-sys-color-on-primary-container: #1A237E !important;
+  --md-sys-color-secondary: #FF4081 !important;
+  --md-sys-color-on-secondary: #FFFFFF !important;
+  --md-sys-color-secondary-container: #E8EAF6 !important;
+  --md-sys-color-on-secondary-container: #283593 !important;
+  --md-sys-color-tertiary: #FF4081 !important;
+  --md-sys-color-tertiary-container: #F8BBD0 !important;
+  --md-sys-color-on-tertiary-container: #880E4F !important;
+  --md-sys-color-surface: #FAFAFA !important;
+  --md-sys-color-background: #FAFAFA !important;
+  --md-sys-color-on-surface: #212121 !important;
+  --md-sys-color-surface-variant: #EEEEEE !important;
+  --md-sys-color-on-surface-variant: #616161 !important;
+  --md-sys-color-surface-container-lowest: #FFFFFF !important;
+  --md-sys-color-surface-container-low: #FFFFFF !important;
+  --md-sys-color-surface-container: #F5F5F5 !important;
+  --md-sys-color-surface-container-high: #EEEEEE !important;
+  --md-sys-color-surface-container-highest: #E0E0E0 !important;
+  --md-sys-color-outline: #9E9E9E !important;
+  --md-sys-color-outline-variant: #E0E0E0 !important;
+  --md-sys-color-error: #F44336 !important;
+  --md-sys-color-on-error: #FFFFFF !important;
+  --md-sys-color-error-container: #FFCDD2 !important;
+  --md-sys-color-on-error-container: #B71C1C !important;
+  --md-sys-color-inverse-surface: #323232 !important;
+  --md-sys-color-inverse-on-surface: #FFFFFF !important;
+  --md-sys-color-inverse-primary: #9FA8DA !important;
+  --md-sys-shape-corner-extra-small: 2px; --md-sys-shape-corner-small: 2px; --md-sys-shape-corner-medium: 2px;
+  --md-sys-shape-corner-large: 2px; --md-sys-shape-corner-extra-large: 2px;
+}
+/* Bảng màu tối kiểu MD1 (nền #303030, bề mặt #424242) */
+html.md1.theme-dark {
+  --md-sys-color-primary: #9FA8DA !important;
+  --md-sys-color-on-primary: #1A237E !important;
+  --md-sys-color-primary-container: #303F9F !important;
+  --md-sys-color-on-primary-container: #E8EAF6 !important;
+  --md-sys-color-secondary: #FF80AB !important;
+  --md-sys-color-secondary-container: #3949AB !important;
+  --md-sys-color-on-secondary-container: #E8EAF6 !important;
+  --md-sys-color-tertiary-container: #880E4F !important;
+  --md-sys-color-on-tertiary-container: #F8BBD0 !important;
+  --md-sys-color-surface: #303030 !important;
+  --md-sys-color-background: #303030 !important;
+  --md-sys-color-on-surface: #FFFFFF !important;
+  --md-sys-color-surface-variant: #424242 !important;
+  --md-sys-color-on-surface-variant: #BDBDBD !important;
+  --md-sys-color-surface-container-lowest: #212121 !important;
+  --md-sys-color-surface-container-low: #383838 !important;
+  --md-sys-color-surface-container: #424242 !important;
+  --md-sys-color-surface-container-high: #4A4A4A !important;
+  --md-sys-color-surface-container-highest: #525252 !important;
+  --md-sys-color-outline: #757575 !important;
+  --md-sys-color-outline-variant: #616161 !important;
+  --md-sys-color-error: #EF9A9A !important;
+  --md-sys-color-on-error: #B71C1C !important;
+  --md-sys-color-error-container: #B71C1C !important;
+  --md-sys-color-on-error-container: #FFCDD2 !important;
+  --md-sys-color-inverse-surface: #EEEEEE !important;
+  --md-sys-color-inverse-on-surface: #212121 !important;
+  --md-sys-color-inverse-primary: #3F51B5 !important;
+}
+@media (prefers-color-scheme: dark) {
+  html.md1:not(.theme-light):not(.theme-dark) {
+    --md-sys-color-primary: #9FA8DA !important; --md-sys-color-on-primary: #1A237E !important;
+    --md-sys-color-primary-container: #303F9F !important; --md-sys-color-on-primary-container: #E8EAF6 !important;
+    --md-sys-color-secondary-container: #3949AB !important; --md-sys-color-on-secondary-container: #E8EAF6 !important;
+    --md-sys-color-surface: #303030 !important; --md-sys-color-background: #303030 !important; --md-sys-color-on-surface: #FFFFFF !important;
+    --md-sys-color-surface-variant: #424242 !important; --md-sys-color-on-surface-variant: #BDBDBD !important;
+    --md-sys-color-surface-container-low: #383838 !important; --md-sys-color-surface-container: #424242 !important;
+    --md-sys-color-surface-container-high: #4A4A4A !important; --md-sys-color-surface-container-highest: #525252 !important;
+    --md-sys-color-outline: #757575 !important; --md-sys-color-outline-variant: #616161 !important;
+  }
+}
+/* Đổ bóng kiểu MD1 cho thẻ nổi và hộp thoại */
+html.md1 md-dialog, html.md1 .sheet, html.md1 [role="dialog"] { box-shadow: 0 8px 10px rgba(0,0,0,.2), 0 16px 24px rgba(0,0,0,.14); }
+html.md1 md-fab, html.md1 .fab { box-shadow: 0 3px 5px rgba(0,0,0,.2), 0 6px 10px rgba(0,0,0,.14); }

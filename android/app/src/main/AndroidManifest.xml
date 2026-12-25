@@ -44,7 +44,7 @@
 
     <application
         android:name=".App"
-        android:label="Media Player"
+        android:label="${appLabel}"
         android:icon="@drawable/ic_launcher"
         android:usesCleartextTraffic="false"
         android:allowBackup="true"
@@ -104,10 +104,10 @@
 
         <!-- Liên kết với app Clock: chỉ gói com.tuanphong.clock được đọc (kiểm tra trong provider) -->
         <provider android:name=".ClockLinkProvider"
-            android:authorities="com.tuanphong.mediaplayer.clocklink" android:exported="true" />
+            android:authorities="${applicationId}.clocklink" android:exported="true" />
 
         <provider android:name="androidx.core.content.FileProvider"
-            android:authorities="com.tuanphong.mediaplayer.fp" android:exported="false"
+            android:authorities="${applicationId}.fp" android:exported="false"
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
@@ -125,7 +125,7 @@
         <receiver
             android:name=".MediaWidgetProvider"
             android:exported="true"
-            android:label="Media Player">
+            android:label="${appLabel}">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.tuanphong.mediaplayer.WIDGET_CMD" />
@@ -138,7 +138,7 @@
         <receiver
             android:name=".MediaWidgetSquareProvider"
             android:exported="true"
-            android:label="Media Player">
+            android:label="${appLabel}">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -150,7 +150,7 @@
         <receiver
             android:name=".MediaWidgetFullProvider"
             android:exported="true"
-            android:label="Media Player">
+            android:label="${appLabel}">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -162,7 +162,7 @@
         <receiver
             android:name=".QueueWidgetProvider"
             android:exported="true"
-            android:label="Media Player - Hàng đợi">
+            android:label="${appLabel} - Hàng đợi">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.tuanphong.mediaplayer.QUEUE_WIDGET_CMD" />

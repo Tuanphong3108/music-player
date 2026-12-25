@@ -1,1 +1,1 @@
-- Màn hình Lyric: nút Tìm kiếm đổi thành 3 chấm, mở bottom sheet gồm căn lề lời (trái/giữa/phải/đều), Tìm lời và công tắc Giữ màn hình sáng.
+- Thêm bản MD1 (Material Design 1) dùng chung mã nguồn với bản chính, có APK riêng (Media Player MD1).

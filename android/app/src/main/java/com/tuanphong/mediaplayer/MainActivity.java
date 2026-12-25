@@ -35,7 +35,7 @@ import java.util.Map;
 
 public class MainActivity extends Activity {
     private boolean triedCacheOnly = false;
-    static final String APP_URL = "https://tuanphong3108.github.io/music-player/index.html?android=true";
+    static final String APP_URL = BuildConfig.APP_URL;
     static final String ASSET_HOST = "appassets.local";
     static MainActivity instance;
     /** Đang chỉ khởi động lại WebView (recreate): giữ dịch vụ + trình phát native sống, không đưa widget về trạng thái chưa phát. */

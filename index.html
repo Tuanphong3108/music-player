@@ -11,12 +11,25 @@
     })();
     </script>
 
+    <script>
+    // Bản MD1 (Material Design 1): cùng một mã nguồn với bản chính, chỉ đổi giao diện qua ?md1=true (hoặc mở index_md1.html)
+    (function () {
+        try {
+            var md1 = new URLSearchParams(location.search).get('md1') === 'true';
+            window.__MD1 = md1;
+            if (!md1) return;
+            document.documentElement.classList.add('md1');
+            document.write('<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">'
+                + '<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">');
+        } catch (e) {}
+    })();
+    </script>
     <meta charset="UTF-8">
     <meta id="theme-meta" name="theme-color" content="#1C1B1F">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Media Player</title>
     <link rel="icon" type="image/png" href="music_note.png">
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" id="app-manifest" href="manifest.json">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +48,13 @@
     </script>
 
     <link rel="stylesheet" href="css/app.css">
+    <script>
+    if (window.__MD1) {
+        document.write('<link rel="stylesheet" href="css/md1.css">');
+        document.title = 'Media Player MD1';
+        var __m = document.getElementById('app-manifest'); if (__m) __m.setAttribute('href', 'manifest_md1.json');
+    }
+    </script>
 <script>
     // Nhận diện thiết bị Android thật + cờ ?android=true (tránh giả lập PC trên Android qua mặt, đồng thời không bật giao diện Android trên PC)
     (function () {
@@ -3051,6 +3071,7 @@
     <script src="js/32-recap-card.js"></script>
     <script src="js/33-share-menu.js"></script>
     <script src="js/34-clock-link.js"></script>
+    <script src="js/md1.js"></script>
 
     <!--
       Script ĐỘC LẬP, tách hẳn khỏi script chính phía trên: dù script chính có ném lỗi

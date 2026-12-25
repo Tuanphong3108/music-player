@@ -29,6 +29,22 @@ android {
             isMinifyEnabled = false
         }
     }
+    buildFeatures { buildConfig = true }
+    flavorDimensions += "edition"
+    productFlavors {
+        create("std") {
+            dimension = "edition"
+            buildConfigField("String", "APP_URL", "\"https://tuanphong3108.github.io/music-player/index.html?android=true\"")
+            manifestPlaceholders["appLabel"] = "Media Player"
+        }
+        create("md1") {
+            dimension = "edition"
+            applicationIdSuffix = ".md1"
+            versionNameSuffix = "-md1"
+            buildConfigField("String", "APP_URL", "\"https://tuanphong3108.github.io/music-player/index.html?android=true&md1=true\"")
+            manifestPlaceholders["appLabel"] = "Media Player MD1"
+        }
+    }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
 dependencies { implementation("androidx.webkit:webkit:1.11.0")

@@ -28,7 +28,7 @@ import java.security.MessageDigest;
  * Chỉ gói Clock (hoặc chính Media Player) được gọi; gói khác nhận SecurityException.
  */
 public class ClockLinkProvider extends ContentProvider {
-    static final String AUTH = "com.tuanphong.mediaplayer.clocklink";
+    static final String AUTH = BuildConfig.APPLICATION_ID + ".clocklink";
     private static final String FILE = "clock_link.json";
     private static final String ALLOWED = "com.tuanphong.clock";
 
