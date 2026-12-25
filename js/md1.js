@@ -10,6 +10,18 @@
     }
     swapLogos();
     document.addEventListener('DOMContentLoaded', swapLogos);
+
+    // Bản MD1 dùng bảng màu và phông Roboto cố định: ẩn các mục đổi phông chữ, màu chủ đạo, màu theo bài hát/hình nền (không áp dụng ở MD1)
+    function hideUnsupportedSettings() {
+        ['setting-accent', 'setting-dynamic-accent', 'setting-wallpaper-accent', 'setting-font'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            var row = el.closest('div[style*="justify-content: space-between"]');
+            if (row) row.style.display = 'none';
+        });
+    }
+    hideUnsupportedSettings();
+    document.addEventListener('DOMContentLoaded', hideUnsupportedSettings);
     var MD1_PAGE_MAP = {
         'about.html': 'about_md1.html',
         'changelog.html': 'changelog_md1.html',

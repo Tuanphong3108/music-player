@@ -714,3 +714,7 @@ html.md1 .m-nav-item .m-nav-ind,
 html.md1 .m-nav-btn.active {
   border-radius: 2px !important;
 }
+
+
+/* MD1: luôn dùng Roboto (bỏ qua phông tùy chỉnh đã lưu hoặc đồng bộ từ bản chính) */
+html.md1 { --app-font: 'Roboto', 'Segoe UI', sans-serif !important; }
