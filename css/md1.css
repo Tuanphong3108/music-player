@@ -244,13 +244,21 @@ html.md1.theme-dark #settings-dialog {
   color: #FFFFFF !important;
 }
 html.md1 #st-m-list {
-  display: flex !important;
   flex-direction: column !important;
   gap: 0 !important;
   padding: 0 !important;
   background: #FFFFFF !important;
   border-top: 1px solid rgba(0,0,0,0.12);
   border-bottom: 1px solid rgba(0,0,0,0.12);
+}
+html.md1 #settings-dialog.st-m-detail #st-m-list,
+html.md1 #settings-dialog.searching #st-m-list {
+  display: none !important;
+}
+@media (orientation: landscape) and (min-width: 600px) {
+  html.md1 #settings-dialog.st-m-detail:not(.searching) #st-m-list {
+    display: flex !important;
+  }
 }
 html.md1.theme-dark #st-m-list {
   background: #424242 !important;
@@ -348,13 +356,20 @@ html.md1 .st-sheet-opt {
   border-radius: 0 !important;
 }
 /* Search box phẳng kiểu MD1 */
-html.md1 .st-search {
+html.md1 #settings-dialog:not(.searching) .st-search {
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html.md1 #settings-dialog.searching .st-search {
   border-radius: 2px !important;
   background: #FFFFFF !important;
+  color: #212121 !important;
   box-shadow: 0 1px 3px rgba(0,0,0,0.16) !important;
 }
-html.md1.theme-dark .st-search {
+html.md1.theme-dark #settings-dialog.searching .st-search {
   background: #424242 !important;
+  color: #FFFFFF !important;
 }
 /* Mobile Bottom Nav: gạch chân chỉ báo, bỏ pill MD3E */
 html.md1 .m-nav-item .m-nav-ind,
