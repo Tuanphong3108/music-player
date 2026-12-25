@@ -1324,8 +1324,8 @@
         const lyricTr = (k, f) => { try { const r = window.__tr && window.__tr(k); return r || f; } catch (e) { return f; } };
         let lyricAlign = 'center';
         try { lyricAlign = localStorage.getItem('lyric_align') || 'center'; } catch (e) {}
-        let lyricKeepAwake = false;
-        try { lyricKeepAwake = localStorage.getItem('lyric_keep_awake') === 'true'; } catch (e) {}
+        let lyricKeepAwake = true; // mặc định bật
+        try { lyricKeepAwake = localStorage.getItem('lyric_keep_awake') !== 'false'; } catch (e) {}
         function applyLyricAlign() {
             ['left', 'center', 'right', 'justify'].forEach(a => document.body.classList.toggle('lyric-align-' + a, lyricAlign === a));
         }
@@ -1355,7 +1355,7 @@
                 + '<h2>' + lyricTr('lyric.align', 'Căn lề lời bài hát') + '</h2>'
                 + '<div class="lm-aligns" role="radiogroup">' + opts.map(o => '<button type="button" class="lm-al' + (lyricAlign === o[0] ? ' on' : '') + '" data-a="' + o[0] + '" role="radio" aria-checked="' + (lyricAlign === o[0]) + '"><span class="material-symbols-rounded">' + o[1] + '</span><small>' + lyricTr(o[2], o[3]) + '</small></button>').join('') + '</div>'
                 + '<button type="button" class="lm-item" id="lm-search"><span class="lm-ic material-symbols-rounded">search</span><span class="lm-tx"><b>' + lyricTr('lyric.search', 'Tìm lời') + '</b></span></button>'
-                + '<div class="lm-item lm-sw"><span class="lm-ic material-symbols-rounded">screen_lock_portrait</span><span class="lm-tx"><b>' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '</b><small>' + lyricTr('lyric.keep_awake_desc', 'Màn hình không tự tắt khi đang xem lời bài hát') + '</small></span><md-switch id="lm-awake" aria-label="' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '"></md-switch></div>'
+                + '<div class="lm-item lm-sw"><span class="lm-ic material-symbols-rounded">screen_lock_portrait</span><span class="lm-tx"><b>' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '</b><small>' + lyricTr('lyric.keep_awake_desc', 'Màn hình không tự tắt khi đang xem lời bài hát') + '</small></span><md-switch icons id="lm-awake" aria-label="' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '"><span class="material-symbols-rounded" slot="on-icon">check</span><span class="material-symbols-rounded" slot="off-icon">close</span></md-switch></div>'
                 + '</div>';
             document.body.appendChild(ov);
             const sw = ov.querySelector('#lm-awake'); sw.selected = lyricKeepAwake;
