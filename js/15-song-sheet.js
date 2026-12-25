@@ -112,6 +112,69 @@
         const tabs0 = getTabs();
         if (!box || !tabs0 || reduce || !box.animate) { swap(); return; }
         if (box.__tabBusy) return;
+        // Ở MD1 (dialog giữa màn hình): ẩn dialog, hiện vòng loading MWC ở giữa rồi hiện lại (không trượt xuống)
+        if (document.documentElement.classList.contains('md1')) {
+            box.__tabBusy = true;
+            const host = box.parentNode || document.body;
+            const prevOpacity = box.style.opacity;
+            const prevVis = box.style.visibility;
+            const prevPE = box.style.pointerEvents;
+            let loader = null;
+            const showLoader = () => {
+                if (loader) return;
+                loader = document.createElement('div');
+                loader.className = 'md1-dlg-tab-loader';
+                loader.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:100000;';
+                const cp = document.createElement('md-circular-progress');
+                cp.setAttribute('indeterminate', '');
+                cp.setAttribute('aria-label', 'Loading');
+                cp.style.setProperty('--md-circular-progress-size', '40px');
+                loader.appendChild(cp);
+                host.appendChild(loader);
+            };
+            const hideLoader = () => {
+                if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+                loader = null;
+            };
+            const restore = () => {
+                hideLoader();
+                box.style.opacity = prevOpacity;
+                box.style.visibility = prevVis;
+                box.style.pointerEvents = prevPE;
+                box.__tabBusy = false;
+            };
+            const aOut = box.animate(
+                [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.96)' }],
+                { duration: 150, easing: 'cubic-bezier(0.4,0,1,1)', fill: 'forwards' }
+            );
+            aOut.oncancel = restore;
+            aOut.onfinish = async () => {
+                aOut.oncancel = null;
+                try {
+                    box.style.visibility = 'hidden';
+                    box.style.pointerEvents = 'none';
+                    showLoader();
+                    const t0 = Date.now();
+                    swap();
+                    try { if (ready) await Promise.race([Promise.resolve(ready()), new Promise(r => setTimeout(r, 1200))]); } catch (e) {}
+                    const remain = Math.max(0, 180 - (Date.now() - t0));
+                    if (remain > 0) await new Promise(r => setTimeout(r, remain));
+                    hideLoader();
+                    try { aOut.cancel(); } catch (e) {}
+                    box.style.visibility = prevVis;
+                    box.style.opacity = prevOpacity;
+                    box.style.pointerEvents = prevPE;
+                    const aIn = box.animate(
+                        [{ opacity: 0, transform: 'scale(0.96)' }, { opacity: 1, transform: 'scale(1)' }],
+                        { duration: 180, easing: 'cubic-bezier(0,0,0.2,1)' }
+                    );
+                    aIn.onfinish = aIn.oncancel = () => { box.__tabBusy = false; };
+                } catch (e) {
+                    restore();
+                }
+            };
+            return;
+        }
         box.__tabBusy = true;
         const d0 = Math.max(80, box.offsetHeight - (tabs0.offsetHeight || 0));
         const ease = 'cubic-bezier(.4,0,1,1)';
