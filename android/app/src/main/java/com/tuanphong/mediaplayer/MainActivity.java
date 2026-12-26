@@ -106,6 +106,8 @@ public class MainActivity extends Activity {
         showMd3LoadingOverlay();
     };
     private int autoRecoveries = 0;
+    private int pingRetries = 0;
+    private int blankStrikes = 0;
     private final Runnable loadTimeoutRunnable = () -> {
         if (appLeftHome || pageResponded) return;
         onWatchdogTimeout();
@@ -124,8 +126,6 @@ public class MainActivity extends Activity {
         if (autoRecoveries < 2) { autoRecoveries++; recoverPage(); return; }
         onWatchdogTimeout();
     };
-    private int pingRetries = 0;
-    private int blankStrikes = 0;
     private static final long AUTO_RELOAD_TIMEOUT_MS = 15000L;
     private static final long PING_TIMEOUT_MS = 4000L;   // quay lại app: chờ phản hồi ngắn rồi tự phục hồi
 
