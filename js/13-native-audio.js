@@ -566,7 +566,9 @@
             AB.nativeAudioMixer(JSON.stringify({ pre: mixer.preamp || 0, eqOn: !!mixer.eqOn, eq: mixer.eq, mono: !!mixer.mono, comp: !!mixer.comp, balance: mixer.balance || 0 }));
         } catch (e) {}
     }
-    setInterval(syncMixer, 400);
+    // Mixer chỉ đổi qua giao diện: không cần so sánh khi app ở nền; quay lại thì ép đồng bộ một lần
+    setInterval(() => { if (!document.hidden) syncMixer(); }, 600);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncMixer(); });
     a.addEventListener('loadstart', () => { if (isNative()) syncMixer(true); });
     let vizSent = null;
     function vizWanted() {

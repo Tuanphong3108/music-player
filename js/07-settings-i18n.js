@@ -1667,10 +1667,12 @@
             const sliderTickRo = typeof ResizeObserver === 'function'
                 ? new ResizeObserver(entries => entries.forEach(e => updateSliderTicks(e.target)))
                 : null;
-            document.querySelectorAll('.st-pane md-slider, .m3-expressive-slider').forEach(sl => {
+            // Các thanh kéo nằm trong hộp thoại Cài đặt đang ẩn: đo kích thước (ép layout) lúc khởi động là phí, để lúc rảnh
+            const initSliderTicks = () => document.querySelectorAll('.st-pane md-slider, .m3-expressive-slider').forEach(sl => {
                 updateSliderTicks(sl);
                 if (sliderTickRo) sliderTickRo.observe(sl);
             });
+            if (typeof requestIdleCallback === 'function') requestIdleCallback(initSliderTicks, { timeout: 3000 }); else setTimeout(initSliderTicks, 1200);
             const META = {
                 general: ['#5b8def', 'settings.desc_general', 'Ngôn ngữ, màn hình luôn sáng, đặt lại'],
                 library: ['#4c8bf5', 'settings.desc_library', 'Thư mục loại trừ, nghệ sĩ, bộ lọc và quét thư viện'],

@@ -44,9 +44,16 @@
             ts: Date.now()
         };
     }
+    let lastSaveSig = '';
     function save() {
         if (!armed) return;
-        try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) {}
+        try {
+            const snap = snapshot();
+            const sig = JSON.stringify(Object.assign({}, snap, { ts: 0, pos: Math.floor(snap.pos || 0) }));
+            if (sig === lastSaveSig) return;   // không đổi gì (đang tạm dừng): khỏi ghi localStorage mỗi giây
+            lastSaveSig = sig;
+            localStorage.setItem(KEY, JSON.stringify(snap));
+        } catch (e) {}
     }
     let t = null;
     const soon = () => { clearTimeout(t); t = setTimeout(save, 300); };

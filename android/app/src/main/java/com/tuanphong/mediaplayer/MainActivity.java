@@ -3948,10 +3948,34 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Chế độ Tiết kiệm pin của Android đang bật? */
+    private boolean powerSaveOn() {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isPowerSaveMode();
+        } catch (Throwable ignored) { return false; }
+    }
+
+    private boolean powerSaveReceiverOn = false;
+    private final android.content.BroadcastReceiver powerSaveReceiver = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            callJs("window.__onPowerSaveChanged&&window.__onPowerSaveChanged(" + powerSaveOn() + ")");
+        }
+    };
+
     @Override
     protected void onStart() {
         super.onStart();
         appLeftHome = false;   // quay lại app: trả quyền điều khiển cho WebView (trang sẽ hỏi lại vị trí/bài từ native)
+        try {
+            if (!powerSaveReceiverOn) {
+                android.content.IntentFilter psf = new android.content.IntentFilter(android.os.PowerManager.ACTION_POWER_SAVE_MODE_CHANGED);
+                if (Build.VERSION.SDK_INT >= 33) registerReceiver(powerSaveReceiver, psf, Context.RECEIVER_NOT_EXPORTED);
+                else registerReceiver(powerSaveReceiver, psf);
+                powerSaveReceiverOn = true;
+            }
+            if (pageReady) callJs("window.__onPowerSaveChanged&&window.__onPowerSaveChanged(" + powerSaveOn() + ")");
+        } catch (Throwable ignored) {}
         // Đánh thức WebView sớm nhất có thể (trước onResume) để khung hình/JS chạy lại ngay khi quay về app
         try {
             if (web != null) {
@@ -3966,6 +3990,7 @@ public class MainActivity extends Activity {
     protected void onStop() {
         super.onStop();
         try { NativeAudio.saveBackupSync(this); } catch (Throwable ignored) {}
+        try { if (powerSaveReceiverOn) { unregisterReceiver(powerSaveReceiver); powerSaveReceiverOn = false; } } catch (Throwable ignored) {}
         cancelWatchdogOnLeave();
         if (!isInPictureInPictureMode()) {
             callJs("window.__onAndroidLeaveApp&&window.__onAndroidLeaveApp()");
@@ -5508,6 +5533,9 @@ public class MainActivity extends Activity {
             } catch (Throwable ignored) {}
             return o.toString();
         }
+
+        @JavascriptInterface
+        public boolean isPowerSaveMode() { return powerSaveOn(); }
 
         @JavascriptInterface
         public boolean isSystemReduceMotion() {

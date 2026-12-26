@@ -1,2 +1,3 @@
-- Sửa lỗi app tự reload trang sau khi tắt màn hình/mở khóa hoặc quay lại app: trang chậm phản hồi vài giây giờ được ping lại nhiều lần thay vì tải lại ngay, kiểm tra trang trắng thận trọng hơn, và lưu trạng thái WebView khi Activity bị tạo lại.
+- Cập nhật hiệu năng: khởi động nhanh hơn (dời việc nặng sang lúc rảnh), bớt ghi dữ liệu và timer thừa khi app ở nền.
+- Thân thiện Tiết kiệm pin: khi bật Battery Saver của Android, app tự tắt hiệu ứng chuyển động, kính mờ, làm mờ ảnh bìa và visualizer; tắt Battery Saver thì tự trả lại.
 - Chưa test trên máy thật.

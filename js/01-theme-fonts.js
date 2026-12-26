@@ -147,6 +147,17 @@
             if (!document.hidden) window.__systemMotionChanged();
         });
         window.addEventListener('focus', () => window.__systemMotionChanged());
+        // Tiết kiệm pin của Android: tự tắt hiệu ứng chuyển động, kính mờ, làm mờ ảnh bìa và visualizer (không đổi cài đặt đã lưu của người dùng)
+        window.__powerSaver = false;
+        try { if (window.AndroidBridge && typeof window.AndroidBridge.isPowerSaveMode === 'function') window.__powerSaver = !!window.AndroidBridge.isPowerSaveMode(); } catch (e) {}
+        window.__onPowerSaveChanged = (on) => {
+            on = !!on;
+            if (on === window.__powerSaver) return;
+            window.__powerSaver = on;
+            try { applyMotionEffectSettings(); } catch (e) {}
+            try { if (typeof window.__syncPerfUI === 'function') window.__syncPerfUI(); } catch (e) {}
+            try { window.dispatchEvent(new CustomEvent('mp-power-saver', { detail: { on } })); } catch (e) {}
+        };
         function effectivePerfMotion(p) {
             if (p && p.motionSystem) return !isSystemReduceMotion();
             return !!(p && p.motion);
@@ -237,6 +248,9 @@
         }
         // Kiểm tra phông đã cài sẵn trong máy chưa (so độ rộng chữ với phông dự phòng mặc định)
         const _localFontCache = {};
+        const _LFC_KEY = 'tmp_font_local_v1';   // tiền tố tmp_ = không đồng bộ giữa hai app
+        try { Object.assign(_localFontCache, JSON.parse(localStorage.getItem(_LFC_KEY) || '{}')); } catch (e) {}
+        let _lfcSaveT = 0;
         function fontIsLocal(name) {
             if (name in _localFontCache) return _localFontCache[name];
             let found = false;
@@ -248,7 +262,10 @@
                     ctx.font = `72px '${name}', ${base}`; return ctx.measureText(sample).width !== w0;
                 });
             } catch (e) {}
-            return (_localFontCache[name] = found);
+            _localFontCache[name] = found;
+            clearTimeout(_lfcSaveT);
+            _lfcSaveT = setTimeout(() => { try { localStorage.setItem(_LFC_KEY, JSON.stringify(_localFontCache)); } catch (e) {} }, 1500);
+            return found;
         }
         function fontHref(name) {
             return `https://fonts.googleapis.com/css2?family=${name.replace(/ /g, '+')}:wght@400;500;600;700;800&display=swap`;
@@ -305,7 +322,19 @@
         // --- Google Sans Flex: bo tròn (trục ROND) cho chữ in đậm và tiêu đề ---
         // Chỉ áp dụng khi đang dùng phông mặc định (không có class custom-font). Quét các luật CSS có font-weight >= 600
         // và thêm font-variation-settings tương ứng, nên chữ đậm tạo bằng bất kỳ class/inline style nào cũng được bo tròn.
+        // Quét toàn bộ stylesheet tốn ~vài chục ms: trang chính để lúc rảnh (sau khi hiện giao diện), iframe/tài liệu khác chạy ngay
         function applyRoundedBold(doc) {
+            if (doc === document && !doc.__roundedBold) {
+                if (!doc.__rbIdle) {
+                    doc.__rbIdle = true;
+                    const run = () => applyRoundedBoldNow(doc);
+                    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 2500 }); else setTimeout(run, 400);
+                }
+                return;
+            }
+            applyRoundedBoldNow(doc);
+        }
+        function applyRoundedBoldNow(doc) {
             try {
                 if (!doc || doc.__roundedBold) return;
                 doc.__roundedBold = true;
@@ -897,10 +926,12 @@
         // Áp các class hiệu năng lên <html> theo đúng settings.perf hiện tại
         function applyMotionEffectSettings() {
             const root = document.documentElement, p = settings.perf;
-            root.classList.toggle('reduce-motion', !effectivePerfMotion(p));
-            root.classList.toggle('no-glass', !p.glass);
-            root.classList.toggle('no-album-blur', !p.albumBlur);
-            root.classList.toggle('no-visualizer', !p.visualizer);
+            const ps = !!window.__powerSaver;
+            root.classList.toggle('power-saver', ps);
+            root.classList.toggle('reduce-motion', ps || !effectivePerfMotion(p));
+            root.classList.toggle('no-glass', ps || !p.glass);
+            root.classList.toggle('no-album-blur', ps || !p.albumBlur);
+            root.classList.toggle('no-visualizer', ps || !p.visualizer);
         }
         applyMotionEffectSettings();
         if (sysReduceMotionMQ) {
