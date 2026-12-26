@@ -118,8 +118,8 @@ public class MainActivity extends Activity {
         // Vừa mở khóa/quay lại, JS thường bị trễ vài giây: ping lại vài lần với thời gian chờ dài hơn rồi mới coi là treo (trước đây 4s là reload ngay)
         if (pingRetries < 3 && web != null && pageReady) {
             pingRetries++;
-            pingHandler.removeCallbacks(pingTimeoutRunnable);
-            pingHandler.postDelayed(pingTimeoutRunnable, 5000L);
+            pingHandler.removeCallbacks(MainActivity.this.pingTimeoutRunnable);
+            pingHandler.postDelayed(MainActivity.this.pingTimeoutRunnable, 5000L);
             callJs("window.__androidPing&&window.__androidPing()");
             return;
         }
