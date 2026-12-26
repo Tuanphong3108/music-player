@@ -113,9 +113,19 @@ public class MainActivity extends Activity {
     private final Runnable pingTimeoutRunnable = () -> {
         if (appLeftHome || pageResponded) return;
         // Quay lại app mà trang không trả lời ping: tự tải lại trước (tối đa 2 lần), chỉ hiện "Trang không phản hồi" khi vẫn không được
+        // Vừa mở khóa/quay lại, JS thường bị trễ vài giây: ping lại vài lần với thời gian chờ dài hơn rồi mới coi là treo (trước đây 4s là reload ngay)
+        if (pingRetries < 3 && web != null && pageReady) {
+            pingRetries++;
+            pingHandler.removeCallbacks(pingTimeoutRunnable);
+            pingHandler.postDelayed(pingTimeoutRunnable, 5000L);
+            callJs("window.__androidPing&&window.__androidPing()");
+            return;
+        }
         if (autoRecoveries < 2) { autoRecoveries++; recoverPage(); return; }
         onWatchdogTimeout();
     };
+    private int pingRetries = 0;
+    private int blankStrikes = 0;
     private static final long AUTO_RELOAD_TIMEOUT_MS = 15000L;
     private static final long PING_TIMEOUT_MS = 4000L;   // quay lại app: chờ phản hồi ngắn rồi tự phục hồi
 
@@ -141,7 +151,10 @@ public class MainActivity extends Activity {
         try {
             w.evaluateJavascript("(function(){var a=document.querySelector('.app-container');return !!(document.body&&a&&a.getBoundingClientRect().height>0)})()", value -> {
                 boolean ok = "true".equals(value);
-                if (ok) return;
+                if (ok) { blankStrikes = 0; return; }
+                // Chưa chắc là trắng thật (vừa mở khóa, layout chưa kịp): kiểm tra lại 2 lần cách nhau 3s trước khi tải lại
+                if (++blankStrikes < 3) { scheduleBlankCheck(3000L); return; }
+                blankStrikes = 0;
                 pageResponded = false;
                 if (autoRecoveries < 2) { autoRecoveries++; recoverPage(); } else showUnresponsiveDialog();
             });
@@ -3898,7 +3911,10 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); }
+    protected void onSaveInstanceState(Bundle b) {
+        super.onSaveInstanceState(b);
+        try { if (web != null) web.saveState(b); } catch (Throwable ignored) {}
+    }
 
     @Override
     public void onConfigurationChanged(android.content.res.Configuration c) {
@@ -4067,6 +4083,7 @@ public class MainActivity extends Activity {
             // Trang từng chạy bình thường: kiểm tra lại sau khi quay về từ nền (có thể đã bị đóng băng)
             pageResponded = false;
             autoRecoveries = 0;
+            pingRetries = 0;
             pingHandler.removeCallbacks(loadTimeoutRunnable);
             pingHandler.removeCallbacks(pingTimeoutRunnable);
             pingHandler.postDelayed(pingTimeoutRunnable, PING_TIMEOUT_MS);
@@ -4706,6 +4723,7 @@ public class MainActivity extends Activity {
         public void pongReady() {
             pageResponded = true;
             autoRecoveries = 0;
+            pingRetries = 0;
             recreateTriedAfterHang = false;
             pingHandler.removeCallbacks(loadTimeoutRunnable);
             pingHandler.removeCallbacks(pingTimeoutRunnable);

@@ -1,2 +1,2 @@
-- Icon ứng dụng mới cho Media Player: bản thường dùng tam giác bo góc 3D màu cyan; bản MD1 dùng icon phẳng kiểu Material Design 1 (nền Indigo, tam giác hồng, nốt Material Icons). Cả hai có lớp themed đơn sắc cho Android 13+.
+- Sửa lỗi app tự reload trang sau khi tắt màn hình/mở khóa hoặc quay lại app: trang chậm phản hồi vài giây giờ được ping lại nhiều lần thay vì tải lại ngay, kiểm tra trang trắng thận trọng hơn, và lưu trạng thái WebView khi Activity bị tạo lại.
 - Chưa test trên máy thật.
