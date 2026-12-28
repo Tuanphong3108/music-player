@@ -1,0 +1,57 @@
+/*! loading-screen.css — Màn hình chờ (splash) dùng chung, đi kèm js/loading-screen.js
+ *
+ * Dùng lại ở repo khác: chép css/loading-screen.css + js/loading-screen.js (+ js/24-m3e-loader.js cho vòng quay <m3e-loader>), rồi:
+ *   <link rel="stylesheet" href="css/loading-screen.css">
+ *   <script src="js/loading-screen.js" data-title="Tên app" data-by="By ..."></script>   (đặt ngay đầu <body>)
+ * Cần các biến màu Material (--md-sys-color-surface, -primary, -on-surface, -secondary-container...). Có thể đổi:
+ *   --ls-font (phông chữ), --ls-spring-spatial / --ls-spring-effects (đường cong chuyển động).
+ * Giữ nguyên các id (#loading-overlay, #loading-title, #loading-by, #loading-ind, #loading-report-btn) và các class .ready/.fin/.done,
+ * vì js/21-seasonal-theme.js và js/loading-screen.js bám theo chúng.
+ */
+:root {
+    --ls-font: 'Google Sans Flex', sans-serif;
+    --ls-spring-spatial: var(--mp-spring-spatial, linear(0, 0.023, 0.083, 0.169, 0.271, 0.38, 0.489, 0.595, 0.692, 0.779, 0.855, 0.919, 0.971, 1.011, 1.041, 1.062, 1.075, 1.082, 1.083, 1.081, 1.075, 1.068, 1.059, 1.05, 1.041, 1.032, 1.024, 1.017, 1.011, 1.006, 1.002, 0.999, 0.996, 1));
+    --ls-spring-effects: var(--mp-spring-effects, linear(0, 0.038, 0.125, 0.232, 0.344, 0.449, 0.545, 0.628, 0.699, 0.758, 0.807, 0.847, 0.879, 0.905, 0.926, 0.942, 0.955, 0.965, 0.973, 0.979, 0.984, 0.988, 0.99, 1));
+}
+
+#loading-overlay {
+    position: fixed; inset: 0; background: var(--md-sys-color-surface);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    z-index: 2147483000; transition: opacity .5s ease .12s, visibility 0s linear .65s;
+    margin: 0; padding: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden; color: var(--md-sys-color-on-surface);
+}
+html.lo-active [popover]:not(#loading-overlay) { display: none !important; }
+#loading-overlay.done { opacity: 0; visibility: hidden; pointer-events: none; }
+#loading-title {
+    font-family: var(--ls-font); font-weight: 700; font-variation-settings: "ROND" 100;
+    font-size: clamp(36px, 11vw, 56px); letter-spacing: -.5px; line-height: 1.1; text-align: center;
+    color: var(--md-sys-color-primary);
+    opacity: 0; transform: scale(.94);
+    transition: opacity .45s var(--ls-spring-effects), transform .6s var(--ls-spring-spatial);
+}
+#loading-by {
+    margin-top: 10px; font-family: var(--ls-font); font-weight: 500; font-variation-settings: "ROND" 100;
+    font-size: 14px; line-height: 20px; letter-spacing: .6px; color: var(--md-sys-color-on-surface); opacity: 0; transform: translateY(8px);
+    transition: opacity .5s var(--ls-spring-effects) .15s, transform .6s var(--ls-spring-spatial) .15s;
+}
+/* Loading indicator dưới "By Phong VN": không chiếm chỗ (height 0) để chữ vẫn nằm giữa; ẩn khi splash bắt đầu mờ / chạy hiệu ứng theo mùa */
+#loading-ind { position: relative; width: 0; height: 0; margin-top: 22px; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+#loading-ind m3e-loader { position: absolute; left: 50%; top: 0; translate: -50% 0; --m3e-size: 40px; }
+#loading-overlay.ready:not(.fin) #loading-ind { opacity: 1; transition-delay: .3s; }
+#loading-overlay.fin #loading-ind, #loading-overlay.done #loading-ind { opacity: 0; transition: opacity .2s ease; }
+#loading-overlay.ready #loading-title { opacity: 1; transform: none; }
+#loading-overlay.ready #loading-by { opacity: .7; transform: none; }
+#loading-overlay.done #loading-by { opacity: .7; transform: translateY(-110vh); transition: transform .65s cubic-bezier(.5,0,.85,.3) .04s; }
+#loading-overlay.done #loading-title {
+    opacity: 1; transform: translateY(-110vh);
+    transition: transform .65s cubic-bezier(.5,0,.85,.3);
+}
+#loading-report-btn {
+    position: absolute; left: 50%; bottom: calc(40px + env(safe-area-inset-bottom, 0px)); translate: -50% 0;
+    padding: 10px 20px; border-radius: 20px; text-decoration: none; white-space: nowrap;
+    font: 600 14px/20px var(--ls-font); font-variation-settings: "ROND" 100; letter-spacing: .4px;
+    background: var(--md-sys-color-secondary-container, #4a4458); color: var(--md-sys-color-on-secondary-container, #e8def8);
+    opacity: 0; pointer-events: none; animation: loReportIn .4s ease 8s forwards;
+}
+@keyframes loReportIn { to { opacity: 1; pointer-events: auto; } }
+@media (prefers-reduced-motion: reduce) { #loading-title, #loading-by, #loading-overlay.done #loading-title, #loading-overlay.done #loading-by { transition-duration: .01s; } }

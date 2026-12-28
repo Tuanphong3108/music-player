@@ -192,48 +192,6 @@
         #wallpaper-more.open { grid-template-rows: 1fr; opacity: 1; }
         #wallpaper-more .wp-more-inner { overflow: hidden; min-height: 0; }
 
-        #loading-overlay {
-            position: fixed; inset: 0; background: var(--md-sys-color-surface);
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            z-index: 2147483000; transition: opacity .5s ease .12s, visibility 0s linear .65s;
-            margin: 0; padding: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden; color: var(--md-sys-color-on-surface);
-        }
-        html.lo-active [popover]:not(#loading-overlay) { display: none !important; }
-        #loading-overlay.done { opacity: 0; visibility: hidden; pointer-events: none; }
-        #loading-title {
-            font-family: 'Google Sans Flex', sans-serif; font-weight: 700; font-variation-settings: "ROND" 100;
-            font-size: clamp(36px, 11vw, 56px); letter-spacing: -.5px; line-height: 1.1; text-align: center;
-            color: var(--md-sys-color-primary);
-            opacity: 0; transform: scale(.94);
-            transition: opacity .45s var(--mp-spring-effects), transform .6s var(--mp-spring-spatial);
-        }
-        #loading-by {
-            margin-top: 10px; font-family: 'Google Sans Flex', sans-serif; font-weight: 500; font-variation-settings: "ROND" 100;
-            font-size: 14px; line-height: 20px; letter-spacing: .6px; color: var(--md-sys-color-on-surface); opacity: 0; transform: translateY(8px);
-            transition: opacity .5s var(--mp-spring-effects) .15s, transform .6s var(--mp-spring-spatial) .15s;
-        }
-        /* Loading indicator dưới "By Phong VN": không chiếm chỗ (height 0) để chữ vẫn nằm giữa; ẩn khi splash bắt đầu mờ / chạy hiệu ứng theo mùa */
-        #loading-ind { position: relative; width: 0; height: 0; margin-top: 22px; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
-        #loading-ind m3e-loader { position: absolute; left: 50%; top: 0; translate: -50% 0; --m3e-size: 40px; }
-        #loading-overlay.ready:not(.fin) #loading-ind { opacity: 1; transition-delay: .3s; }
-        #loading-overlay.fin #loading-ind, #loading-overlay.done #loading-ind { opacity: 0; transition: opacity .2s ease; }
-        #loading-overlay.ready #loading-title { opacity: 1; transform: none; }
-        #loading-overlay.ready #loading-by { opacity: .7; transform: none; }
-        #loading-overlay.done #loading-by { opacity: .7; transform: translateY(-110vh); transition: transform .65s cubic-bezier(.5,0,.85,.3) .04s; }
-        #loading-overlay.done #loading-title {
-            opacity: 1; transform: translateY(-110vh);
-            transition: transform .65s cubic-bezier(.5,0,.85,.3);
-        }
-        #loading-report-btn {
-            position: absolute; left: 50%; bottom: calc(40px + env(safe-area-inset-bottom, 0px)); translate: -50% 0;
-            padding: 10px 20px; border-radius: 20px; text-decoration: none; white-space: nowrap;
-            font: 600 14px/20px 'Google Sans Flex', sans-serif; font-variation-settings: "ROND" 100; letter-spacing: .4px;
-            background: var(--md-sys-color-secondary-container, #4a4458); color: var(--md-sys-color-on-secondary-container, #e8def8);
-            opacity: 0; pointer-events: none; animation: loReportIn .4s ease 8s forwards;
-        }
-        @keyframes loReportIn { to { opacity: 1; pointer-events: auto; } }
-        @media (prefers-reduced-motion: reduce) { #loading-title, #loading-by, #loading-overlay.done #loading-title, #loading-overlay.done #loading-by { transition-duration: .01s; } }
-
         /* Loading Overlay for Metadata Editor */
         #metadata-loading-overlay {
             position: fixed; inset: 0; z-index: 3900; background: rgba(0,0,0,0.6);

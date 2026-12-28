@@ -50,6 +50,7 @@
         import 'https://esm.run/@material/web/all.js';
     </script>
 
+    <link rel="stylesheet" href="css/loading-screen.css">
     <link rel="stylesheet" href="css/app.css">
     <script>
     if (window.__MD1) {
@@ -231,23 +232,8 @@
     </div>
 
     <script src="js/24-m3e-loader.js"></script>
-    <!-- Loading Screen: chữ "Media Player" ở giữa, đợi tải xong phông chữ + icon rồi trượt lên và mờ dần -->
-    <div id="loading-overlay" popover="manual">
-        <div id="loading-title" aria-label="Media Player" role="img">Media Player</div>
-        <div id="loading-by">By Phong VN</div>
-        <div id="loading-ind" aria-hidden="true"><m3e-loader></m3e-loader></div>
-        <!--
-          Nút Báo cáo: href tối giản "mailto:phongvn406@gmail.com" được viết cứng thẳng trong HTML,
-          KHÔNG phụ thuộc JS -> luôn mở đúng mail kể cả khi app kẹt cứng ở Loading. Chỉ hiện sau ~8 giây
-          (nếu app tải bình thường thì lớp phủ đã biến mất từ trước). Đoạn script riêng phía cuối trang
-          sẽ "nâng cấp" href thành bản đầy đủ có version/thời gian nếu chạy thành công.
-        -->
-        <a id="loading-report-btn" title="Báo cáo lỗi khẩn cấp" data-i18n-title="loading.report_title" href="mailto:phongvn406@gmail.com"><span data-i18n="loading.report_btn">BÁO CÁO</span></a>
-    </div>
-    <script>
-        // Đưa màn hình chờ lên top layer (che cả mini player, toast, popover khác) ngay khi có DOM
-        try { document.documentElement.classList.add('lo-active'); document.getElementById('loading-overlay').showPopover(); } catch (e) {}
-    </script>
+    <!-- Loading Screen: tách riêng thành css/loading-screen.css + js/loading-screen.js (tự dựng lớp phủ, nút Báo cáo nâng cấp href ở script cuối trang) -->
+    <script src="js/loading-screen.js" data-title="Media Player" data-by="By Phong VN" data-report-mail="phongvn406@gmail.com"></script>
 
     <!-- Loading Overlay for Metadata Editor -->
     <div id="metadata-loading-overlay">
