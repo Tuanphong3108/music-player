@@ -6261,3 +6261,16 @@ html.m-ui body[class*="lyric-align-"]:not(.lyric-align-center) .lyric-line { max
 #lm-overlay .lm-tx b { font-size: 16px; font-weight: 700; }
 #lm-overlay .lm-tx small { font-size: 13px; opacity: .72; }
 body:has(#lm-overlay) :is(.app-container, .player-shell, .seek-container, #seek-slider, #m-lyric-panel, #m-lyric-seek, .mlp-seek) { pointer-events: none !important; }
+
+/* ---- Tab thư viện kiểu connected button group (giống tab Thứ bên tkb) ----
+   Các tab dính sát nhau (gap 2px): đầu ngoài bo tròn 22px, phía trong bo 8px. Nhấn xuống thì tab nở ra (padding + đẩy hai bên, do js/27-m3e-transitions.js)
+   đồng thời bo góc co về 4px, thả ra thì thu lại và nảy theo spring. Tab đang chọn bo tròn hẳn. Không áp dụng cho bản MD1. */
+html.m-ui:not(.md1) .m-lib-tabs { gap: 2px; }
+html.m-ui:not(.md1) .m-lib-tab { border-radius: var(--mp-r-s); }
+html.m-ui:not(.md1) .m-lib-tab:first-child { border-radius: 22px var(--mp-r-s) var(--mp-r-s) 22px; }
+html.m-ui:not(.md1) .m-lib-tab:last-child { border-radius: var(--mp-r-s) 22px 22px var(--mp-r-s); }
+html.m-ui:not(.md1) .m-lib-tab:first-child:last-child { border-radius: 22px; }
+html.m-ui:not(.md1) .m-lib-tab.active { border-radius: 22px; }
+html.m-ui:not(.md1) .m-lib-tab:not(.active).mp-pressed,
+html.m-ui:not(.md1) .m-lib-tab:not(.active):active { border-radius: 4px; }
+html.reduce-motion .m-lib-tab { transition-property: background-color, color; }
