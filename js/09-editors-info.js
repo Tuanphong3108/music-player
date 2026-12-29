@@ -941,7 +941,7 @@
                 updateFsUI();
                 if(typeof updatePiPUI === 'function') updatePiPUI();
             } else {
-                metadataIframe.contentWindow.postMessage('fail', '*');
+                metadataIframe.contentWindow.postMessage({ type: 'fail', error: result.error || '' }, '*');
             }
             pendingMetadata = null;
         });
@@ -1021,10 +1021,23 @@
 
         async function writeAudioMetadata(meta) {
             const track = playlist[currentIndex];
-            if (!track || !track.file) return { ok: false, persisted: false };
+            if (!track || !track.file) {
+                return { ok: false, persisted: false, error: 'Source audio file reference is missing.' };
+            }
+            if (typeof ID3Writer !== 'function') {
+                return { ok: false, persisted: false, error: 'ID3Writer library is not loaded (check internet connection or reload the app).' };
+            }
 
             try {
-                const rawBuffer = await track.file.arrayBuffer();
+                let rawBuffer;
+                try {
+                    rawBuffer = await track.file.arrayBuffer();
+                } catch (readErr) {
+                    throw new Error('Failed to read audio file: ' + (readErr && readErr.message ? readErr.message : String(readErr)));
+                }
+                if (!rawBuffer || rawBuffer.byteLength === 0) {
+                    throw new Error('Audio file buffer is empty (0 bytes).');
+                }
                 const cleanBuffer = stripId3v2Headers(rawBuffer);
                 const writer = new ID3Writer(cleanBuffer);
 
@@ -1048,16 +1061,21 @@
                     coverBuffer = track.newCoverBuffer;
                 } else if (track.cover && track.cover.startsWith('data:')) {
                     const res = await fetch(track.cover);
+                    if (!res.ok) throw new Error('Failed to read cover image (HTTP ' + res.status + ').');
                     coverBuffer = await res.arrayBuffer();
                 }
 
-                if (coverBuffer) {
-                    writer.setFrame('APIC', {
-                        type: 3,
-                        data: coverBuffer,
-                        description: 'Cover',
-                        useUnicodeEncoding: false
-                    });
+                if (coverBuffer && coverBuffer.byteLength > 0) {
+                    try {
+                        writer.setFrame('APIC', {
+                            type: 3,
+                            data: coverBuffer,
+                            description: 'Cover',
+                            useUnicodeEncoding: false
+                        });
+                    } catch (apicErr) {
+                        throw new Error('Cover image (APIC) unsupported or invalid: ' + (apicErr && apicErr.message ? apicErr.message : String(apicErr)));
+                    }
                 }
 
                 writer.addTag();
@@ -1205,8 +1223,9 @@
 
                 return { ok: true, persisted };
             } catch (err) {
+                const errMsg = err && err.message ? err.message : String(err || 'Unknown error');
                 console.error("Lỗi biên soạn tag ID3:", err);
-                return { ok: false, persisted: false };
+                return { ok: false, persisted: false, error: errMsg };
             }
         }
 
