@@ -2698,6 +2698,7 @@
             <div class="dialog-header pxb-close" data-i18n="metaeditor.fail_title">Lỗi</div>
             <div class="dialog-body" style="text-align:center;padding-top:22px;padding-bottom:10px;">
               <div style="font-family:'Roboto','Segoe UI',sans-serif;font-size: calc(15px * var(--font-scale-factor, 1));font-weight:700;color:#E53935;margin-bottom:4px;" data-i18n="metaeditor.failed_title">Đã xảy ra lỗi</div>
+              <div id="failErrorDetail" style="display:none;font-family:'Roboto','Segoe UI',sans-serif;font-size:calc(12.5px * var(--font-scale-factor, 1));color:rgba(255,255,255,0.8);margin-top:8px;line-height:1.4;word-break:break-word;white-space:pre-wrap;user-select:text;"></div>
             </div>
             <div class="dialog-footer" style="justify-content:center;">
               <button class="ore-btn ore-btn-red" id="btnFailOK" title="Đóng" data-i18n-title="misc.close" data-i18n="misc.ok">OK</button>
@@ -2791,6 +2792,8 @@
             coverDirty = false; setArt(''); document.getElementById('artNote').classList.add('hidden');
             document.getElementById('overlaySuccess').classList.add('hidden');
             document.getElementById('overlayFail').classList.add('hidden');
+            const failDetailEl = document.getElementById('failErrorDetail');
+            if (failDetailEl) { failDetailEl.textContent = ''; failDetailEl.style.display = 'none'; }
             document.getElementById('overlayUnsaved').classList.add('hidden');
             lrcSearch.classList.add('hidden'); lrcPreview.classList.add('hidden');
             document.getElementById('overlayLrcFill').classList.add('hidden'); fillPending = null;
@@ -2842,8 +2845,14 @@
               return;
             }
 
-            if (d === 'fail') {
+            if (d === 'fail' || (d && typeof d === 'object' && d.type === 'fail')) {
               document.getElementById('savingScreen').classList.remove('active');
+              const detailEl = document.getElementById('failErrorDetail');
+              const msg = (d && typeof d === 'object' && d.error) ? String(d.error) : '';
+              if (detailEl) {
+                detailEl.textContent = msg;
+                detailEl.style.display = msg ? '' : 'none';
+              }
               document.getElementById('overlayFail').classList.remove('hidden');
               return;
             }
