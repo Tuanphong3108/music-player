@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Trình chỉnh sửa Metadata: kiểm tra trạng thái thư viện ID3Writer, buffer tệp âm thanh và ảnh bìa APIC trước khi ghi, đồng thời hiển thị nguyên nhân lỗi cụ thể trong hộp thoại Lỗi thay vì thông báo chung chung.",
+      "icon": "bug_report"
+    },
+    {
       "content": "Thêm hỗ trợ ngôn ngữ Tiếng Trung (Giản thể - 简体中文) và Tiếng Trung (Phồn thể - 繁體中文) cho giao diện web, Getting Started, About, What's New, thông báo phát nhạc và widget Android, kèm tự động nhận diện ngôn ngữ hệ thống tiếng Trung.",
       "icon": "translate"
     },
@@ -187,6 +191,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Metadata Editor: validate ID3Writer availability, audio file buffer, and APIC cover image before writing, and display the actual error detail inside the Error dialog instead of a generic message.",
+      "icon": "bug_report"
+    },
     {
       "content": "Added Simplified Chinese (简体中文) and Traditional Chinese (繁體中文) support across the web UI, Getting Started, About, What's New, playback notification controls, and Android widget strings, with automatic Chinese system language detection.",
       "icon": "translate"
