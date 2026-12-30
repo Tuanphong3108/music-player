@@ -1427,8 +1427,12 @@
     window.__onSetSoundResult = function (r) {
         try {
             if (r && r.ok) {
-                const names = { ringtone: T('ss.ringtone', 'Nhạc chuông điện thoại'), notification: T('ss.notif', 'Âm thông báo'), alarm: T('ss.alarm', 'Âm báo thức') };
-                toast(T('ss.sound_done', 'Đã đặt làm') + ': ' + (names[r.type] || ''), 'check_circle');
+                const names = {
+                    ringtone: T('ss.type_ringtone_lower', T('ss.ringtone', 'nhạc chuông')),
+                    notification: T('ss.type_notif_lower', T('ss.notif', 'âm thông báo')),
+                    alarm: T('ss.type_alarm_lower', T('ss.alarm', 'âm báo thức'))
+                };
+                toast(T('ss.sound_done', 'Đã đặt làm {type}!').replace('{type}', names[r.type] || r.type || ''), 'check_circle');
             } else if (r && r.error === 'NO_PERMISSION') {
                 toast(T('ss.need_write', 'Hãy bật "Cho phép sửa đổi cài đặt hệ thống" rồi quay lại bấm lại'), 'settings');
                 try { AB().openWriteSettings(); } catch (e) {}
