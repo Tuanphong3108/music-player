@@ -6,15 +6,20 @@
 (function () {
     'use strict';
 
-    var PAGE_MS = 6500;
+    var PAGE_MS = 7000;
+    var MIN_SEC = 30 * 60;   // nghe chưa đủ 30 phút trong năm thì chưa có Recap
+    // Xoay vòng 6 cặp màu theo vai trò Material của chính app (đổi theo theme / hình nền); app chỉ định nghĩa một phần
+    // các vai trò nên mỗi màu có phương án dự phòng, và trang liền kề luôn khác màu nhau
+    var C = function (n) { return 'var(--md-sys-color-' + n + ')'; };
     var PALETTES = [
-        { bg: '#a9c8e8', fg: '#1f4466', sub: '#3f6384', chip: 'rgba(31,68,102,.14)', blob: 'rgba(31,68,102,.12)' },
-        { bg: '#375673', fg: '#d0e6ff', sub: '#a9c8e8', chip: 'rgba(208,230,255,.14)', blob: 'rgba(208,230,255,.10)' },
-        { bg: '#cac8fb', fg: '#43426a', sub: '#5f5d88', chip: 'rgba(67,66,106,.14)', blob: 'rgba(67,66,106,.10)' },
-        { bg: '#2f3f50', fg: '#b8c8dc', sub: '#94a8c0', chip: 'rgba(184,200,220,.14)', blob: 'rgba(184,200,220,.08)' },
-        { bg: '#b7c6da', fg: '#33414f', sub: '#4f6073', chip: 'rgba(51,65,79,.14)', blob: 'rgba(51,65,79,.12)' },
-        { bg: '#dad9ff', fg: '#4a4872', sub: '#66648f', chip: 'rgba(74,72,114,.14)', blob: 'rgba(74,72,114,.08)' }
+        [C('primary'), C('on-primary')],
+        [C('primary-container'), C('on-primary-container')],
+        ['var(--md-sys-color-tertiary-container, color-mix(in srgb, ' + C('primary-container') + ' 55%, ' + C('surface') + '))', 'var(--md-sys-color-on-tertiary-container, ' + C('on-surface') + ')'],
+        [C('secondary-container'), 'var(--md-sys-color-on-secondary-container, ' + C('on-surface') + ')'],
+        ['color-mix(in srgb, ' + C('primary') + ' 38%, ' + C('surface') + ')', C('on-surface')],
+        ['var(--md-sys-color-tertiary, color-mix(in srgb, ' + C('primary') + ' 70%, ' + C('secondary-container') + '))', 'var(--md-sys-color-on-tertiary, ' + C('on-primary') + ')']
     ];
+    var BACKDROPS = [[58, 56], [-34, -4], [52, -10], [-38, 52], [56, 30], [-30, 20]];   // vị trí (% màn hình) của hình trang trí ở từng trang
 
     // ---------- Tiện ích ----------
     function lang() {
@@ -75,6 +80,8 @@
                 : { ts: ts, sec: Number(e.sec) || 0, k: e.k, t: e.t || e.k, ar: e.ar, al: e.al, g: e.g, tr: null });
         });
         if (!ev.length) return null;
+        var tot0 = 0; ev.forEach(function (e) { tot0 += e.sec; });
+        if (tot0 < MIN_SEC) return { tooLittle: true };
         ev.sort(function (a, b) { return a.ts - b.ts; });
 
         var totalSec = 0; ev.forEach(function (e) { totalSec += e.sec; });
@@ -144,6 +151,7 @@
         var persona = parts.slice().sort(function (a, b) { return b.sec - a.sec; })[0];
 
         return {
+            soFar: year === new Date().getFullYear() && new Date().getMonth() < 11,
             year: year, events: ev, totalSec: totalSec, totalPlays: ev.length, elapsedDays: elapsedDays,
             avgPerDay: totalSec / elapsedDays, activeDays: dayKeys.length,
             songs: songs, artists: artists, albums: albums, genres: genres,
@@ -164,15 +172,29 @@
     }
     var COOKIE = cookiePath(12, 0.11, 180, 1);        // toạ độ 0..1 cho clipPath
     var COOKIE100 = cookiePath(12, 0.11, 180, 100);   // toạ độ 0..100 cho SVG viewBox 100
+    var MORPH = [cookiePath(10, 0.2, 160, 100), cookiePath(12, 0.1, 160, 100), cookiePath(8, 0.34, 160, 100), cookiePath(9, 0.13, 160, 100)];
+    function ensureKeyframes() {
+        if (document.getElementById('yr-kf')) return;
+        var st = document.createElement('style'); st.id = 'yr-kf';
+        st.textContent = '@keyframes yrMorph{0%,100%{d:path("' + MORPH[0] + '")}25%{d:path("' + MORPH[1] + '")}50%{d:path("' + MORPH[2] + '")}75%{d:path("' + MORPH[3] + '")}}';
+        document.head.appendChild(st);
+    }
+    function backdropHtml() { return '<svg class="yr-bd" viewBox="0 0 100 100" aria-hidden="true"><path d="' + MORPH[0] + '"/></svg>'; }
+    function initials(name) {
+        var w = String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (x) { return x.charAt(0).toUpperCase(); }).join('');
+        return w || '♪';
+    }
     function defsHtml() {
         return '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="yr-cookie" clipPathUnits="objectBoundingBox"><path d="' + COOKIE + '"/></clipPath></defs></svg>';
     }
-    function coverHtml(src, cls) {
+    function monoHtml(name, cls) { return '<span class="' + cls + ' yr-mono">' + esc(initials(name)) + '</span>'; }
+    function coverHtml(src, cls, mono) {
+        if (!src && mono) return monoHtml(mono, cls);
         if (src) return '<img class="' + cls + '" src="' + esc(src) + '" alt="" draggable="false" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'' + cls + ' yr-nocover material-symbols-rounded\',textContent:\'music_note\'}))">';
         return '<span class="' + cls + ' yr-nocover material-symbols-rounded">music_note</span>';
     }
-    function rankRow(rank, cover, title, sub, val, round) {
-        return '<div class="yr-row a"><b>' + rank + '</b>' + coverHtml(cover, 'yr-rc' + (round ? ' round' : '')) +
+    function rankRow(rank, cover, title, sub, val, round, mono) {
+        return '<div class="yr-row a"><b>' + rank + '</b>' + coverHtml(cover, 'yr-rc' + (round ? ' round' : ''), mono ? title : '') +
             '<span class="yr-rt"><i>' + esc(title) + '</i>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</span><span class="yr-rv">' + esc(val) + '</span></div>';
     }
     function monthName(i) {
@@ -196,7 +218,7 @@
 
         pages.push({ pal: 0, html: function () {
             return '<div class="yr-p yr-center">' +
-                '<div class="yr-kick a">' + T('Bản nhìn lại Media Player', 'Media Player Recap') + '</div>' +
+                '<div class="yr-kick a">' + T('Bản nhìn lại Media Player', 'Media Player Recap') + (D.soFar ? '<small>' + T('Tính đến hôm nay', 'So far this year') + '</small>' : '') + '</div>' +
                 '<div class="yr-hero a"><svg viewBox="0 0 100 100" class="yr-hero-bg" aria-hidden="true"><path d="' + COOKIE100 + '"/></svg><span>' + Y + '</span></div>' +
                 '<h1 class="yr-h1 a">' + T('Năm âm nhạc của bạn', 'Your year in music') + '</h1>' +
                 '<p class="yr-lead a">' + T('Nhìn lại những giai điệu, nghệ sĩ và khoảnh khắc đồng hành cùng bạn suốt cả năm.', 'A look back at the tunes, artists and moments that kept you company all year.') + '</p>' +
@@ -286,10 +308,10 @@
             var a = r0[0], b = r0[1];
             return '<div class="yr-p">' +
                 '<div class="yr-k a">' + T('Nghệ sĩ hàng đầu', 'Your top artist') + '</div>' +
-                '<div class="yr-cookie a">' + coverHtml(a.cover, 'yr-cookie-img') + '</div>' +
+                '<div class="yr-cookie a">' + coverHtml(a.cover, 'yr-cookie-img', a.name) + '</div>' +
                 '<h2 class="yr-h2 left a">' + esc(a.name) + '</h2>' +
                 '<div class="yr-chips a"><span>' + fmtShort(a.sec) + '</span><span>' + a.songs.size + ' ' + T('bài hát', 'songs') + '</span></div>' +
-                (b ? rankRow(2, b.cover, b.name, '', fmtShort(b.sec), true) : '') +
+                (b ? rankRow(2, b.cover, b.name, '', fmtShort(b.sec), true, true) : '') +
                 '<p class="yr-foot a">' + T('Bạn đã nghe ' + r0.length + ' nghệ sĩ khác nhau', 'You listened to ' + r0.length + ' different artists') + '</p></div>';
         } });
 
@@ -307,7 +329,7 @@
         pages.push({ pal: 3, last: true, html: function () {
             var g = g0[0], r = r0[0], s = D.songs[0], al = a0[0];
             function item(label, name, cover, round) {
-                return '<div class="yr-sitem a">' + (cover !== null ? coverHtml(cover, 'yr-rc' + (round ? ' round' : '')) : '') + '<span class="yr-rt"><em>' + label + '</em><i>' + esc(name) + '</i></span></div>';
+                return '<div class="yr-sitem a">' + (cover !== null ? coverHtml(cover, 'yr-rc' + (round ? ' round' : ''), round ? name : '') : '') + '<span class="yr-rt"><em>' + label + '</em><i>' + esc(name) + '</i></span></div>';
             }
             return '<div class="yr-p yr-sum">' +
                 '<div class="yr-k a">' + T('Nhìn lại cả năm của bạn', 'Your year at a glance') + '</div>' +
@@ -337,9 +359,19 @@
     }
     function applyPalette(o, idx) {
         var p = PALETTES[idx % PALETTES.length];
-        o.style.setProperty('--yr-bg', p.bg); o.style.setProperty('--yr-fg', p.fg); o.style.setProperty('--yr-sub', p.sub);
-        o.style.setProperty('--yr-chip', p.chip); o.style.setProperty('--yr-blob', p.blob);
-        try { var m = document.getElementById('theme-meta'); if (m) { if (S && !S.prevTheme) S.prevTheme = m.getAttribute('content'); m.setAttribute('content', p.bg); } } catch (e) {}
+        o.style.setProperty('--yr-bg', p[0]);
+        o.style.setProperty('--yr-fg', p[1]);
+        var bd = BACKDROPS[idx % BACKDROPS.length];
+        o.style.setProperty('--bd-x', bd[0] + '%'); o.style.setProperty('--bd-y', bd[1] + '%');
+        try {
+            var m = document.getElementById('theme-meta');
+            if (m) {
+                if (S && !S.prevTheme) S.prevTheme = m.getAttribute('content');
+                var pr = document.createElement('i'); pr.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;background:' + p[0];
+                o.appendChild(pr); var c = getComputedStyle(pr).backgroundColor; pr.remove();
+                if (c) m.setAttribute('content', c);
+            }
+        } catch (e) {}
     }
     function countUp(root) {
         root.querySelectorAll('.yr-count').forEach(function (el) {
@@ -366,9 +398,8 @@
         idx = Math.max(0, Math.min(S.pages.length - 1, idx));
         var page = S.pages[idx], o = S.el, stage = o.querySelector('.yr-stage');
         S.idx = idx; S.prog = 0; S.last = !!page.last;
-        applyPalette(o, page.pal);
+        applyPalette(o, idx);
         o.classList.toggle('is-last', S.last);
-        o.classList.toggle('has-blob', !!page.blob);
         var old = stage.querySelector('.yr-pg');
         if (old) { old.classList.add('out'); old.classList.toggle('back', dir < 0); setTimeout(function () { old.remove(); }, 380); }
         var pg = document.createElement('div');
@@ -454,6 +485,7 @@
         applyPaletteInit(o);
         o.innerHTML = defsHtml() +
             '<div class="yr-load"><m3e-loader style="--m3e-size:72px"></m3e-loader><p>' + T('Đang tổng hợp bản nhìn lại của bạn…', 'Putting your recap together…') + '</p></div>';
+        ensureKeyframes();
         document.body.appendChild(o);
         S = { el: o, loading: true, pages: [], idx: 0, prog: 0 };
         setBackgroundBlocked(true);
@@ -465,9 +497,10 @@
         var D = null;
         try { D = compute(year); } catch (e) { D = null; }
         if (!S || S.el !== o) return false;   // đã bị đóng trong lúc tính
-        if (!D) {
+        if (!D || D.tooLittle) {
             close();
-            toast(T('Chưa có dữ liệu nghe nhạc năm ' + year + ' để tạo bản nhìn lại', 'No listening data for ' + year + ' yet'));
+            toast(D ? T('Cần nghe ít nhất 30 phút trong năm ' + year + ' để có bản nhìn lại', 'Listen for at least 30 minutes in ' + year + ' to get a recap')
+                    : T('Chưa có dữ liệu nghe nhạc năm ' + year + ' để tạo bản nhìn lại', 'No listening data for ' + year + ' yet'));
             return false;
         }
         var pages = buildPages(D);
@@ -483,7 +516,7 @@
 
         var segs = pages.map(function () { return '<span class="yr-seg"><i></i></span>'; }).join('');
         o.innerHTML = defsHtml() +
-            '<div class="yr-blob" aria-hidden="true"></div>' +
+            backdropHtml() +
             '<div class="yr-story"><div class="yr-bars">' + segs + '</div>' +
             '<div class="yr-top"><button type="button" class="yr-ib" data-yr="pause" aria-label="' + T('Tạm dừng', 'Pause') + '"><span class="material-symbols-rounded">pause</span></button>' +
             '<button type="button" class="yr-ib" data-yr="close" aria-label="' + T('Đóng', 'Close') + '"><span class="material-symbols-rounded">close</span></button></div>' +
@@ -518,7 +551,7 @@
         S.lastT = 0; S.raf = requestAnimationFrame(tick);
         return true;
     }
-    function applyPaletteInit(o) { var p = PALETTES[0]; o.style.setProperty('--yr-bg', p.bg); o.style.setProperty('--yr-fg', p.fg); o.style.setProperty('--yr-sub', p.sub); o.style.setProperty('--yr-chip', p.chip); o.style.setProperty('--yr-blob', p.blob); }
+    function applyPaletteInit(o) { applyPalette(o, 0); }
 
     window.__openYearRecap = function (year) { open(year); return true; };
     window.__closeYearRecap = function () { return close(); };
@@ -535,8 +568,9 @@
     function hasData(y) {
         try {
             if (typeof window.__recapSource !== 'function') return false;
-            var a = new Date(y, 0, 1).getTime(), b = new Date(y + 1, 0, 1).getTime();
-            return (window.__recapSource().events || []).some(function (e) { var t = Number(e.ts) || 0; return t >= a && t < b; });
+            var a = new Date(y, 0, 1).getTime(), b = new Date(y + 1, 0, 1).getTime(), tot = 0;
+            (window.__recapSource().events || []).forEach(function (e) { var t = Number(e.ts) || 0; if (t >= a && t < b) tot += Number(e.sec) || 0; });
+            return tot >= MIN_SEC;
         } catch (e) { return false; }
     }
     window.__yearRecapCardHtml = function () {
