@@ -1,0 +1,179 @@
+/* Year Recap (js/36-year-recap.js): màn story toàn màn hình + thẻ ở Home */
+
+/* ===== Thẻ ở Home ===== */
+.mh-yr-card { position: relative; overflow: hidden; margin: 4px 16px 18px; padding: 22px 22px 22px; border-radius: 32px; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font-family: var(--app-font); transition: opacity .3s ease, transform .32s var(--mp-spring-spatial), max-height .32s ease, margin .32s ease, padding .32s ease; max-height: 600px; animation: mhYrIn .6s var(--mp-spring-spatial) both; }
+.mh-yr-card.gone { opacity: 0; transform: scale(.94); max-height: 0; margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
+.mh-yr-blob { position: absolute; right: -46px; bottom: -58px; width: 210px; height: 210px; fill: currentColor; opacity: .12; animation: yrSpin 60s linear infinite; pointer-events: none; }
+.mh-yr-x { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border: none; border-radius: 20px; background: transparent; color: inherit; display: grid; place-items: center; cursor: pointer; }
+.mh-yr-x:active { background: color-mix(in srgb, currentColor 14%, transparent); border-radius: 12px; }
+.mh-yr-k { font: 600 15px var(--app-font); opacity: .75; margin-right: 44px; }
+.mh-yr-card h2 { margin: 6px 0 8px; font: 800 30px/1.15 var(--app-font); font-variation-settings: "ROND" 100; letter-spacing: -.2px; max-width: 92%; }
+.mh-yr-card p { margin: 0 0 18px; font: 400 16px/1.4 var(--app-font); opacity: .85; max-width: 94%; }
+.mh-yr-open { position: relative; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px; border: none; border-radius: 26px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font: 700 17px var(--app-font); cursor: pointer; transition: border-radius .35s var(--mp-spring-spatial), transform .35s var(--mp-spring-spatial); }
+.mh-yr-open:active { border-radius: 14px; transform: scale(.97); }
+@keyframes mhYrIn { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ===== Màn story ===== */
+body.yr-open { overflow: hidden; }
+#yr-overlay { position: fixed; inset: 0; z-index: 99990; display: flex; justify-content: center; background: var(--yr-bg); color: var(--yr-fg); font-family: var(--app-font); font-variation-settings: "ROND" 100; overflow: hidden; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; transition: background-color .55s ease, color .55s ease; animation: yrOpen .5s var(--mp-spring-spatial) both; }
+#yr-overlay.closing { animation: yrClose .26s ease-in both; pointer-events: none; }
+@keyframes yrOpen { from { opacity: 0; transform: translateY(5%) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes yrClose { to { opacity: 0; transform: scale(.96); } }
+@keyframes yrSpin { to { transform: rotate(360deg); } }
+
+#yr-overlay .yr-load { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; padding: 24px; }
+#yr-overlay .yr-load m3e-loader { color: var(--yr-fg); }
+#yr-overlay .yr-load p { margin: 0; font: 600 17px var(--app-font); color: var(--yr-sub); animation: yrFade 1.6s ease-in-out infinite alternate; }
+@keyframes yrFade { from { opacity: .55; } to { opacity: 1; } }
+
+#yr-overlay .yr-blob { position: absolute; right: -26%; bottom: -14%; width: 92vmin; max-width: 520px; aspect-ratio: 1; border-radius: 46% 54% 42% 58% / 52% 44% 56% 48%; background: var(--yr-blob); opacity: 0; transform: scale(.7) rotate(-20deg); transition: opacity .6s ease, transform .9s var(--mp-spring-spatial); pointer-events: none; }
+#yr-overlay.has-blob .yr-blob { opacity: 1; transform: none; }
+
+#yr-overlay .yr-story { position: relative; width: min(100%, 520px); height: 100%; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 14px) 0 calc(env(safe-area-inset-bottom, 0px) + 12px); box-sizing: border-box; }
+#yr-overlay .yr-bars { display: flex; gap: 6px; padding: 0 16px; position: relative; z-index: 3; }
+#yr-overlay .yr-seg { flex: 1; height: 5px; border-radius: 3px; background: var(--yr-chip); overflow: hidden; }
+#yr-overlay .yr-seg i { display: block; height: 100%; border-radius: 3px; background: var(--yr-fg); transform: scaleX(0); transform-origin: left; will-change: transform; }
+#yr-overlay .yr-top { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px 0; position: relative; z-index: 3; }
+#yr-overlay .yr-ib { width: 48px; height: 48px; border: none; border-radius: 24px; background: transparent; color: var(--yr-fg); display: grid; place-items: center; cursor: pointer; transition: border-radius .3s var(--mp-spring-spatial), background-color .2s; }
+#yr-overlay .yr-ib:active { background: var(--yr-chip); border-radius: 14px; }
+#yr-overlay .yr-ib .material-symbols-rounded { font-size: 28px; font-variation-settings: 'FILL' 1, 'wght' 600; }
+#yr-overlay .yr-stage { position: relative; flex: 1; min-height: 0; z-index: 2; }
+#yr-overlay .yr-tap { position: absolute; top: 118px; bottom: 0; z-index: 2; touch-action: manipulation; }
+#yr-overlay .yr-tap.l { left: 0; width: 32%; }
+#yr-overlay .yr-tap.r { right: 0; width: 68%; }
+#yr-overlay.is-last .yr-tap.r { display: none; }
+#yr-overlay.is-last .yr-tap.l { width: 14%; }
+
+/* Trang */
+#yr-overlay .yr-pg { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: 0 28px 24px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; animation: yrPgIn .55s var(--mp-spring-spatial) both; scrollbar-width: none; }
+#yr-overlay .yr-pg::-webkit-scrollbar { display: none; }
+#yr-overlay .yr-pg.back { animation-name: yrPgInBack; }
+#yr-overlay .yr-pg.out { animation: yrPgOut .34s ease-in both; pointer-events: none; }
+#yr-overlay .yr-pg.out.back { animation-name: yrPgOutBack; }
+@keyframes yrPgIn { from { opacity: 0; transform: translateX(7%); } to { opacity: 1; transform: none; } }
+@keyframes yrPgInBack { from { opacity: 0; transform: translateX(-7%); } to { opacity: 1; transform: none; } }
+@keyframes yrPgOut { to { opacity: 0; transform: translateX(-6%) scale(.98); } }
+@keyframes yrPgOutBack { to { opacity: 0; transform: translateX(6%) scale(.98); } }
+#yr-overlay .yr-p { display: flex; flex-direction: column; width: 100%; }
+#yr-overlay .yr-p.yr-center { align-items: center; text-align: center; }
+#yr-overlay .yr-p.tight { gap: 0; }
+#yr-overlay .yr-pg .a { opacity: 0; animation: yrRise .7s var(--mp-spring-spatial) both; animation-delay: calc(var(--i, 0) * 75ms + 120ms); }
+@keyframes yrRise { from { opacity: 0; transform: translateY(26px) scale(.96); } to { opacity: 1; transform: none; } }
+
+#yr-overlay .yr-kick { font: 700 20px var(--app-font); color: var(--yr-sub); margin-bottom: 26px; }
+#yr-overlay .yr-k { font: 700 22px/1.25 var(--app-font); color: var(--yr-sub); margin-bottom: 10px; }
+#yr-overlay .yr-center .yr-k { text-align: center; }
+#yr-overlay .yr-hero { position: relative; width: min(74vw, 330px); aspect-ratio: 1; display: grid; place-items: center; margin-bottom: 30px; }
+#yr-overlay .yr-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--yr-fg); animation: yrSpin 40s linear infinite; }
+#yr-overlay .yr-hero span { position: relative; font: 800 clamp(64px, 20vw, 96px) var(--app-font); font-variation-settings: "ROND" 100; color: var(--yr-bg); letter-spacing: -1px; }
+#yr-overlay .yr-h1 { margin: 0 0 14px; font: 800 clamp(38px, 11vw, 52px)/1.05 var(--app-font); letter-spacing: -.5px; }
+#yr-overlay .yr-h2 { margin: 18px 0 8px; font: 800 clamp(34px, 9.6vw, 46px)/1.06 var(--app-font); letter-spacing: -.3px; text-align: center; overflow-wrap: anywhere; }
+#yr-overlay .yr-h2.left { text-align: left; font-size: clamp(30px, 8.4vw, 42px); margin-top: 14px; }
+#yr-overlay .yr-h2.clamp { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: clamp(24px, 6.6vw, 30px); margin: 12px 0 4px; }
+#yr-overlay .yr-lead { font: 400 clamp(17px, 4.6vw, 21px)/1.4 var(--app-font); color: var(--yr-sub); margin: 0 0 6px; }
+#yr-overlay .yr-lead.left { text-align: left; }
+#yr-overlay .yr-lead.clamp1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 10px; }
+#yr-overlay .yr-center .yr-lead { text-align: center; max-width: 420px; }
+#yr-overlay .yr-hint { margin-top: 28px; display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 28px; background: var(--yr-chip); font: 700 19px var(--app-font); }
+#yr-overlay .yr-hint .material-symbols-rounded { font-size: 22px; animation: yrNudge 1.2s ease-in-out infinite; }
+@keyframes yrNudge { 50% { transform: translateX(5px); } }
+#yr-overlay .yr-big { font: 800 clamp(120px, 36vw, 176px)/.92 var(--app-font); font-variation-settings: "ROND" 100; letter-spacing: -2px; margin: 4px 0 6px; font-variant-numeric: tabular-nums; }
+#yr-overlay .yr-big.sm { font-size: clamp(54px, 16vw, 78px); letter-spacing: -1px; line-height: 1.04; overflow-wrap: anywhere; }
+#yr-overlay .yr-unit { font: 800 clamp(36px, 10vw, 48px)/1 var(--app-font); margin-bottom: 18px; }
+#yr-overlay .yr-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 14px; }
+#yr-overlay .yr-tile { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 16px 18px; min-height: 104px; border-radius: 26px; background: var(--yr-chip); }
+#yr-overlay .yr-tile span { font: 600 17px/1.2 var(--app-font); color: var(--yr-sub); }
+#yr-overlay .yr-tile b { font: 800 34px/1 var(--app-font); }
+#yr-overlay .yr-tile b.s { font-size: 19px; line-height: 1.15; }
+#yr-overlay .yr-tile small { font: 500 17px var(--app-font); color: var(--yr-sub); margin-top: -4px; }
+#yr-overlay .yr-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 14px; }
+#yr-overlay .yr-chips span, #yr-overlay .yr-chip { display: inline-flex; padding: 10px 20px; border-radius: 22px; background: var(--yr-chip); font: 700 20px var(--app-font); }
+#yr-overlay .yr-chip { margin-top: 18px; font-size: 18px; }
+#yr-overlay .yr-foot { margin: 16px 0 0; font: 400 clamp(17px, 4.5vw, 20px)/1.35 var(--app-font); color: var(--yr-sub); }
+
+/* Hàng xếp hạng */
+#yr-overlay .yr-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+#yr-overlay .yr-row { display: flex; align-items: center; gap: 14px; padding: 10px 16px 10px 18px; border-radius: 22px; background: var(--yr-chip); margin-top: 6px; }
+#yr-overlay .yr-rows .yr-row { margin-top: 0; }
+#yr-overlay .yr-row.hl { padding: 16px 18px; }
+#yr-overlay .yr-row > b { font: 800 22px var(--app-font); min-width: 18px; text-align: center; }
+#yr-overlay .yr-rank { display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; border-radius: 50%; background: var(--yr-bg); }
+#yr-overlay .yr-rc { width: 56px; height: 56px; min-width: 56px; border-radius: 16px; object-fit: cover; background: var(--yr-chip); }
+#yr-overlay .yr-rc.round { border-radius: 50%; }
+#yr-overlay .yr-rc.big { width: 76px; height: 76px; min-width: 76px; border-radius: 20px; }
+#yr-overlay .yr-nocover { display: grid; place-items: center; color: var(--yr-sub); font-size: 28px; font-variation-settings: 'FILL' 1; }
+#yr-overlay .yr-rt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+#yr-overlay .yr-rt i { font: 700 19px/1.2 var(--app-font); font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#yr-overlay .yr-rt em { font: 400 16px/1.25 var(--app-font); font-style: normal; color: var(--yr-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#yr-overlay .yr-rv { font: 800 20px var(--app-font); }
+#yr-overlay .yr-first { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 26px; background: var(--yr-chip); }
+#yr-overlay .yr-first .yr-rt i { font-size: 24px; }
+
+/* Biểu đồ tháng */
+#yr-overlay .yr-mbars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin-top: 30px; }
+#yr-overlay .yr-mcol { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#yr-overlay .yr-mbar { position: relative; width: 100%; height: min(38vh, 300px); border-radius: 14px; background: var(--yr-chip); overflow: hidden; }
+#yr-overlay .yr-mbar i { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; border-radius: 14px; background: color-mix(in srgb, var(--yr-fg) 45%, transparent); transform: scaleY(0); transform-origin: bottom; animation: yrGrow .9s var(--mp-spring-spatial) both; animation-delay: calc(var(--d) + 450ms); --h: 0; }
+#yr-overlay .yr-mcol.on .yr-mbar i { background: var(--yr-fg); }
+#yr-overlay .yr-mcol > span { font: 500 clamp(13px, 3.6vw, 18px) var(--app-font); color: var(--yr-sub); }
+#yr-overlay .yr-mcol.on > span { font-weight: 800; color: var(--yr-fg); }
+@keyframes yrGrow { to { transform: scaleY(var(--h)); } }
+
+/* Đồng hồ giờ nghe */
+#yr-overlay .yr-clock { position: relative; width: min(84vw, 360px); aspect-ratio: 1; margin: 22px 0 10px; }
+#yr-overlay .yr-clock > svg { width: 100%; height: 100%; overflow: visible; }
+#yr-overlay .yr-hb { fill: var(--yr-sub); opacity: .85; animation: yrBarIn .8s var(--mp-spring-spatial) both; animation-delay: calc(var(--d) + 400ms); }
+@keyframes yrBarIn { from { opacity: 0; } to { opacity: .85; } }
+#yr-overlay .yr-cl { position: absolute; font: 500 18px var(--app-font); font-style: normal; color: var(--yr-sub); }
+#yr-overlay .yr-cl.t { top: -26px; left: 50%; transform: translateX(-50%); }
+#yr-overlay .yr-cl.b { bottom: -26px; left: 50%; transform: translateX(-50%); }
+#yr-overlay .yr-cl.l { left: -34px; top: 50%; transform: translateY(-50%); }
+#yr-overlay .yr-cl.r { right: -34px; top: 50%; transform: translateY(-50%); }
+#yr-overlay .yr-clc { position: absolute; inset: 0; margin: auto; width: 28%; aspect-ratio: 1; display: grid; place-items: center; }
+#yr-overlay .yr-clc svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--yr-fg); opacity: .8; animation: yrSpin 30s linear infinite; }
+#yr-overlay .yr-clc span { position: relative; font-size: 44px; color: var(--yr-bg); font-variation-settings: 'FILL' 1; }
+
+/* Album / nghệ sĩ / bài hát */
+#yr-overlay .yr-stack { position: relative; width: min(66vw, 300px); aspect-ratio: 1; margin: 6px 0 20px 14px; }
+#yr-overlay .yr-stack-a, #yr-overlay .yr-stack-b { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 28px; object-fit: cover; background: var(--yr-chip); box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+#yr-overlay .yr-stack-b { transform: translateX(-16%) rotate(-9deg) scale(.94); opacity: .85; }
+#yr-overlay .yr-stack-a { animation: yrPop .9s var(--mp-spring-spatial) both; animation-delay: .35s; }
+@keyframes yrPop { from { transform: scale(.82) rotate(4deg); } to { transform: none; } }
+#yr-overlay .yr-cookie { width: min(58vw, 260px); aspect-ratio: 1; margin: 6px 0 14px 8px; clip-path: url(#yr-cookie); background: var(--yr-chip); }
+#yr-overlay .yr-cookie-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#yr-overlay .yr-vinyl { position: relative; width: min(60vw, 280px); aspect-ratio: 1; margin: 4px 0 10px 8px; }
+#yr-overlay .yr-vinyl-img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 26px; object-fit: cover; z-index: 1; background: var(--yr-chip); box-shadow: 0 10px 26px rgba(0, 0, 0, .2); }
+#yr-overlay .yr-disc { position: absolute; top: 4%; bottom: 4%; left: 30%; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle, #26262a 0 3px, #303036 3px 5px); transform: translateX(0); animation: yrDisc 1.2s var(--mp-spring-spatial) .6s both, yrSpin 6s linear 1.8s infinite; }
+@keyframes yrDisc { from { transform: translateX(-30%) rotate(0); } to { transform: translateX(32%) rotate(90deg); } }
+
+/* Tổng kết */
+#yr-overlay .yr-pg:has(.yr-sum) { justify-content: flex-start; padding-top: 4px; }
+#yr-overlay .yr-sum .yr-k { text-align: center; font-size: 24px; margin-bottom: 14px; }
+#yr-overlay .yr-card { padding: 22px 20px; border-radius: 36px; background: color-mix(in srgb, var(--yr-fg) 82%, var(--yr-bg)); color: var(--yr-bg); }
+#yr-overlay .yr-card-h { display: flex; align-items: center; gap: 12px; font: 700 18px var(--app-font); }
+#yr-overlay .yr-card-h svg { width: 38px; height: 38px; fill: var(--yr-bg); }
+#yr-overlay .yr-card h2 { margin: 10px 0 12px; font: 800 clamp(30px, 8.6vw, 38px)/1.1 var(--app-font); }
+#yr-overlay .yr-card-m { margin-bottom: 14px; }
+#yr-overlay .yr-card-m span { display: block; font: 500 20px var(--app-font); opacity: .8; }
+#yr-overlay .yr-card-m b { font: 800 66px/1 var(--app-font); letter-spacing: -1px; }
+#yr-overlay .yr-sitem { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 22px; background: color-mix(in srgb, var(--yr-bg) 18%, transparent); margin-top: 8px; }
+#yr-overlay .yr-sitem .yr-rt em { color: inherit; opacity: .78; font-size: 18px; }
+#yr-overlay .yr-sitem .yr-rt i { font-size: 18px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
+#yr-overlay .yr-card .yr-nocover { color: var(--yr-bg); }
+#yr-overlay .yr-acts { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+#yr-overlay .yr-btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; border-radius: 28px; border: 2px solid transparent; font: 700 19px var(--app-font); cursor: pointer; transition: border-radius .35s var(--mp-spring-spatial), transform .35s var(--mp-spring-spatial); color: var(--yr-fg); background: transparent; }
+#yr-overlay .yr-btn:active { border-radius: 16px; transform: scale(.98); }
+#yr-overlay .yr-btn.pri { background: color-mix(in srgb, var(--yr-fg) 78%, var(--yr-bg)); color: var(--yr-bg); }
+#yr-overlay .yr-btn.sec { background: var(--yr-chip); }
+#yr-overlay .yr-btn.out { border-color: color-mix(in srgb, var(--yr-fg) 40%, transparent); }
+#yr-overlay .yr-btn .material-symbols-rounded { font-size: 24px; }
+
+@media (prefers-reduced-motion: reduce) {
+    #yr-overlay, #yr-overlay * { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .mh-yr-card, .mh-yr-blob { animation: none !important; }
+}
+@media (max-height: 640px) {
+    #yr-overlay .yr-hero { width: min(54vw, 220px); margin-bottom: 18px; }
+    #yr-overlay .yr-big { font-size: clamp(90px, 28vw, 130px); }
+    #yr-overlay .yr-mbar { height: 26vh; }
+}

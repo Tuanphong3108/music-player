@@ -1391,6 +1391,8 @@
                 </div>
             </section>
 
+            ${window.__yearRecapCardHtml ? window.__yearRecapCardHtml() : ''}
+
             <section class="mh-card mh-daily-card">
                 <div class="mh-daily-head" id="mh-daily-head-open">
                     <div class="mh-daily-htxt">
@@ -1488,6 +1490,7 @@
                 if (tr) playList(mix.tracks, tr, false);
             });
         });
+        if (window.__yearRecapBindCard) window.__yearRecapBindCard(paneHome);
         paneHome.querySelector('#mh-daily-head-open')?.addEventListener('click', () => openSubpage('daily_mix'));
         paneHome.querySelector('#mh-open-daily-mix')?.addEventListener('click', () => openSubpage('daily_mix'));
         paneHome.querySelector('#mh-open-stats-card')?.addEventListener('click', () => openSubpage('stats'));
@@ -1717,9 +1720,15 @@
         return true;
     };
 
+    // Nguồn dữ liệu cho màn Recap năm (js/36-year-recap.js): toàn bộ lượt nghe + thư viện hiện tại (chỉ đọc)
+    window.__recapSource = function () {
+        return { events: getAllEvents(), pool: getPool(), meta: extractTrackMeta, keyOf: keyOf };
+    };
+
     // Mở thẻ Recap cho khoảng 'month' | 'year' (dùng từ trang Thống kê và từ menu Chia sẻ)
     window.__openListeningRecap = function (range) {
         range = range === 'year' ? 'year' : 'month';
+        if (range === 'year' && typeof window.__openYearRecap === 'function') return window.__openYearRecap();
         const st = computeStats(range);
         if (!st.totalPlays) { try { window.showToast && showToast(T('Chưa có dữ liệu nghe nhạc để tạo thẻ', 'No listening data yet'), 'info', 2500); } catch (e) {} return false; }
         const top = st.topSongs[0];

@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Thêm màn hình Bản nhìn lại cả năm (Recap) dạng story 10 trang: tổng số phút nghe, tháng và khung giờ nghe nhiều nhất, chuỗi ngày dài nhất, thể loại / album / nghệ sĩ / bài hát hàng đầu, kèm nút chia sẻ, phát mix tổng kết và lưu thành danh sách phát. Mở từ nút Tạo Recap ở Thống kê > Năm nay, và từ thẻ trên trang Home trong khoảng 20/12 đến hết tháng 1.",
+      "icon": "auto_awesome"
+    },
+    {
       "content": "Sửa lỗi thông báo khi đặt làm nhạc chuông / âm thông báo / báo thức bị hiện nguyên chữ \"{type}: ...\" do nối chuỗi thay vì thay thế biến {type}.",
       "icon": "bug_report"
     },
@@ -195,6 +199,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Added a full-year Recap story: 10 pages covering total minutes, your top month and listening hours, longest streak, and your top genre, album, artist and songs, with Share, Play recap mix and Save as playlist. Open it from Create Recap in Stats > Year to Date, or from the Home card shown from Dec 20 through the end of January.",
+      "icon": "auto_awesome"
+    },
     {
       "content": "Fixed the toast after setting a ringtone, notification, or alarm sound showing a literal \"{type}: ...\" string instead of replacing the {type} placeholder.",
       "icon": "bug_report"
