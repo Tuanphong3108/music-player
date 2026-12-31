@@ -1,2 +1,3 @@
-- Cập nhật hiệu năng: khởi động nhanh hơn (dời việc nặng sang lúc rảnh), bớt ghi dữ liệu và timer thừa khi app ở nền.
-- Thân thiện Tiết kiệm pin: khi bật Battery Saver của Android, app tự tắt hiệu ứng chuyển động, kính mờ, làm mờ ảnh bìa và visualizer; tắt Battery Saver thì tự trả lại.
+## Trình phát nhanh
+- Bỏ nút Bài kế (mở từ ngoài chỉ có 1 tệp, nút này luôn bị khoá).
+- Nút bên trái nút Phát/Tạm dừng đổi icon thành Phát lại từ đầu (Restart track), chức năng giữ nguyên.

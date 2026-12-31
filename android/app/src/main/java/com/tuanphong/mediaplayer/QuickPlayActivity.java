@@ -575,7 +575,7 @@ public class QuickPlayActivity extends Activity {
         ctrLp.topMargin = dp(20);
         playerPane.addView(ctr, ctrLp);
 
-        btnPrev = ctlButton(R.drawable.ic_qp_prev, cSecBtn, cOnSecBtn, 38);
+        btnPrev = ctlButton(R.drawable.ic_qp_restart, cSecBtn, cOnSecBtn, 38);
         btnPlay = ctlButton(R.drawable.ic_qp_pause, cPlayBtn, cOnPlayBtn, 26);
         btnPlayIcon = (ImageView) ((FrameLayout) btnPlay).getChildAt(0);
         btnNext = ctlButton(R.drawable.ic_qp_next, cSecBtn, cOnSecBtn, 38);
@@ -586,8 +586,8 @@ public class QuickPlayActivity extends Activity {
         ctr.addView(btnPrev, b1);
         ctr.addView(btnPlay, b2);
         ctr.addView(btnNext, b3);
-        btnNext.setAlpha(0.38f);   // Mở từ ngoài chỉ có 1 tệp, không có bài kế
-        btnNext.setEnabled(false);
+        btnNext.setVisibility(View.GONE);   // Mở từ ngoài chỉ có 1 tệp, không có bài kế -> ẩn hẳn
+        btnPrev.setContentDescription(tr("Phát lại từ đầu", "Restart track", "从头播放", "從頭播放"));
         btnPrev.setOnClickListener(v -> { player.seekTo(0); ended = false; if (!player.isPlaying()) player.play(); });
         btnPlay.setOnClickListener(v -> {
             if (ended || player.getPlaybackState() == Player.STATE_ENDED) { player.seekTo(0); ended = false; player.play(); return; }
