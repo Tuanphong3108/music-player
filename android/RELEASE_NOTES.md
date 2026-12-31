@@ -1,3 +1,2 @@
 ## Trình phát nhanh
-- Bỏ nút Bài kế (mở từ ngoài chỉ có 1 tệp, nút này luôn bị khoá).
-- Nút bên trái nút Phát/Tạm dừng đổi icon thành Phát lại từ đầu (Restart track), chức năng giữ nguyên.
+- Sửa: bản thường (Material 3 Expressive) hiện lại biểu tượng MD3E ở ô ảnh bìa khi bài không có ảnh; trước đó bị lấy nhầm biểu tượng của bản MD1.

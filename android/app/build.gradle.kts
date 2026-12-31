@@ -56,8 +56,9 @@ dependencies { implementation("androidx.webkit:webkit:1.11.0")
     implementation("androidx.mediarouter:mediarouter:1.7.0") }
 
 val copyMusicNoteRes by tasks.registering(Copy::class) {
-    from(rootProject.file("../music_note.png"))
+    // MD1 dùng music_note.png (hồng), bản thường dùng music_note_md3e.png; chọn lúc chạy theo BuildConfig.FLAVOR
+    from(rootProject.file("../music_note.png")) { rename { "ic_music_note_md1.png" } }
+    from(rootProject.file("../music_note_md3e.png")) { rename { "ic_music_note_std.png" } }
     into(layout.projectDirectory.dir("src/main/res/drawable-nodpi"))
-    rename { "ic_music_note.png" }
 }
 tasks.named("preBuild") { dependsOn(copyMusicNoteRes) }

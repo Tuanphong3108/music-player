@@ -508,7 +508,7 @@ public class QuickPlayActivity extends Activity {
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
         artBox.addView(art, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         artNote = new ImageView(this);
-        artNote.setImageResource(R.drawable.ic_music_note);
+        artNote.setImageResource("md1".equals(BuildConfig.FLAVOR) ? R.drawable.ic_music_note_md1 : R.drawable.ic_music_note_std);
         artNote.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int notePad = dp(20);
         artNote.setPadding(notePad, notePad, notePad, notePad);
