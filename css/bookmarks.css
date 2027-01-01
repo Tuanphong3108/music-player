@@ -50,3 +50,7 @@
 .bm-st-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
 .bm-st-t{font-size:calc(16px*var(--font-scale-factor,1));font-weight:700}
 .bm-st-d{font-size:calc(12px*var(--font-scale-factor,1));opacity:.6}
+/* Nút Thêm đánh dấu & Đánh dấu trong Song Sheet (khớp style MD3E của .ss-btn) */
+#ss-root .bm-ss-add,#ss-root .bm-ss-list{flex:1 1 0;border-radius:32px;background:var(--md-sys-color-surface-container-highest,var(--md-sys-color-surface-variant));color:var(--md-sys-color-on-surface-variant);transition:transform .12s ease,border-radius .2s ease}
+#ss-root .bm-ss-add{background:var(--md-sys-color-secondary-container,var(--md-sys-color-surface-variant));color:var(--md-sys-color-on-secondary-container,var(--md-sys-color-on-surface))}
+#ss-root .bm-ss-add:active,#ss-root .bm-ss-list:active{transform:scale(.96);border-radius:20px}
