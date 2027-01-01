@@ -3002,19 +3002,12 @@
                     currentIndex = snap.currentIndex;
                     const t = playlist[currentIndex];
                     const posSec = (isFinite(snap.time) && snap.time > 0) ? snap.time : 0;
-                    if (posSec > 0 && t && typeof t.url === 'string') {
-                        const m = /^https:\/\/appassets\.local\/f\/([^/?#]+)/.exec(t.url);
+                    if (posSec > 0 && t && typeof t.nativeStreamUrl === 'string') {
+                        const m = /^https:\/\/appassets\.local\/f\/([^/?#]+)/.exec(t.nativeStreamUrl);
                         if (m) window.__restoreHint = { id: m[1], ms: Math.round(posSec * 1000) };
                     }
-                    if (typeof loadTrack === 'function') loadTrack(currentIndex, false);
-                    if (posSec > 0.25 && audio) {
-                        const seekOnce = () => {
-                            try { audio.currentTime = posSec; } catch (e) {}
-                            try { audio.pause(); } catch (e) {}
-                        };
-                        if (audio.readyState >= 1) seekOnce();
-                        else audio.addEventListener('loadedmetadata', seekOnce, { once: true });
-                    }
+                    window.__restoreOnce = { play: false, pos: posSec };
+                    if (typeof playTrack === 'function') playTrack(currentIndex);
                 }
                 if (typeof updatePlaylistUI === 'function') updatePlaylistUI();
                 if (typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
