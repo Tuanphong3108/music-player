@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Đánh dấu trong bài chỉ có trên điện thoại; bản PC ẩn nút và màn hình Đánh dấu (Tiếp tục nghe bài dài vẫn dùng được ở Cài đặt > Chung).",
+      "icon": "bookmark"
+    },
+    {
       "content": "Các hình khối biến đổi (nền app, Recap, màn Bắt đầu, vòng tải, và Hình khối ở trình phát toàn màn hình) giờ vẽ bằng đường cong mượt nên không còn cạnh sắc.",
       "icon": "interests"
     },
@@ -207,6 +211,10 @@
     }
   ],
   "en": [
+    {
+      "content": "In-song Bookmarks are phone-only; the PC version hides the button and the Bookmarks screen (Resume long audio still works in Settings > General).",
+      "icon": "bookmark"
+    },
     {
       "content": "Morphing shapes (app background, Recap, Getting Started, the loader, and Shapes in the fullscreen player) are now drawn with smooth curves, so no more sharp edges.",
       "icon": "interests"

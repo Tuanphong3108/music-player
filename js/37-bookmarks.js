@@ -29,6 +29,8 @@
         var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
         return (h ? h + ':' + (m < 10 ? '0' : '') + m : m) + ':' + (s < 10 ? '0' : '') + s;
     }
+    // Đánh dấu chỉ dành cho điện thoại (giao diện m-ui); PC không có màn hình / nút / cài đặt Đánh dấu
+    function mobileUi() { return document.documentElement.classList.contains('m-ui'); }
     function getAudio() { return document.getElementById('audio-element'); }
     function keyOf(t) {
         try { if (window.__plApi && window.__plApi.key) return window.__plApi.key(t) || ''; } catch (e) { }
@@ -154,6 +156,7 @@
         else if (act === 'rename') askTitle(b.title, function (v) { b.title = v; saveBm(a); render(); }, T('Đổi tên đánh dấu', 'Rename bookmark'));
     }
     function openOverlay() {
+        if (!mobileUi()) return;
         buildOverlay(); render();
         requestAnimationFrame(function () { ov.classList.add('open'); });
         try { var c = document.getElementById('ss-root'); c && c.classList.contains('open') && window.__closeSongSheet && window.__closeSongSheet(); } catch (e) { }
@@ -182,6 +185,7 @@
     // ---------- Song Sheet: chèn hàng nút ----------
     var sheetTrack = null;
     function injectSheet() {
+        if (!mobileUi()) return;
         var root = document.getElementById('ss-root'); if (!root) return;
         var pane = root.querySelector('#ss-pane-options'); if (!pane) return;
         var old = pane.querySelector('.bm-ss-row'); if (old) old.remove();
@@ -227,8 +231,8 @@
         if (ex) { if (!force) return; ex.remove(); }
         var b = document.createElement('div'); b.id = 'bm-st-block';
         b.innerHTML =
-            '<div class="bm-st-head">' + esc(T('Đánh dấu và tiếp tục nghe', 'Bookmarks and resume')) + '</div>' +
-            rowHtml('bm-st-open', T('Đánh dấu', 'Bookmarks'), T('Xem và quản lý các đánh dấu trong bài', 'View and manage bookmarks inside songs'), '<button type="button" class="bm-st-btn" id="bm-st-open-btn">' + esc(T('Mở', 'Open')) + '</button>') +
+            '<div class="bm-st-head">' + esc(mobileUi() ? T('Đánh dấu và tiếp tục nghe', 'Bookmarks and resume') : T('Tiếp tục nghe', 'Resume')) + '</div>' +
+            (mobileUi() ? rowHtml('bm-st-open', T('Đánh dấu', 'Bookmarks'), T('Xem và quản lý các đánh dấu trong bài', 'View and manage bookmarks inside songs'), '<button type="button" class="bm-st-btn" id="bm-st-open-btn">' + esc(T('Mở', 'Open')) + '</button>') : '') +
             rowHtml('bm-st-mode', T('Tiếp tục nghe bài dài', 'Resume long audio'), T('Nhớ vị trí của podcast, sách nói, mix dài để nghe tiếp', 'Remember the position of podcasts, audiobooks and long mixes'),
                 selHtml('bm-sel-mode', [['off', T('Tắt', 'Off')], ['ask', T('Hỏi trước', 'Ask first')], ['auto', T('Tự động', 'Automatic')]], RS.mode)) +
             rowHtml('bm-st-min', T('Độ dài tối thiểu', 'Minimum length'), T('Chỉ áp dụng cho bài dài hơn mức này', 'Only for songs longer than this'),
@@ -236,7 +240,7 @@
             rowHtml('bm-st-rw', T('Tua lại khi tiếp tục', 'Rewind on resume'), T('Lùi lại một chút để bắt kịp nội dung', 'Step back a little to catch up'),
                 selHtml('bm-sel-rw', [0, 5, 10, 15, 30].map(function (s) { return [s, s + ' ' + T('giây', 'sec')]; }), RS.rewind), RS.mode === 'off');
         pane.appendChild(b);
-        b.querySelector('#bm-st-open-btn').addEventListener('click', openOverlay);
+        var ob = b.querySelector('#bm-st-open-btn'); if (ob) ob.addEventListener('click', openOverlay);
         function hook(id, fn) { var el = b.querySelector('#' + id); el.addEventListener('change', function () { fn(el.value); saveRs(); }); }
         hook('bm-sel-mode', function (v) { RS.mode = v; b.querySelector('#bm-st-min').hidden = b.querySelector('#bm-st-rw').hidden = v === 'off'; });
         hook('bm-sel-min', function (v) { RS.min = +v; });

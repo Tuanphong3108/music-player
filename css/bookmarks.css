@@ -54,3 +54,6 @@
 #ss-root .bm-ss-add,#ss-root .bm-ss-list{flex:1 1 0;border-radius:32px;background:var(--md-sys-color-surface-container-highest,var(--md-sys-color-surface-variant));color:var(--md-sys-color-on-surface-variant);transition:transform .12s ease,border-radius .2s ease}
 #ss-root .bm-ss-add{background:var(--md-sys-color-secondary-container,var(--md-sys-color-surface-variant));color:var(--md-sys-color-on-secondary-container,var(--md-sys-color-on-surface))}
 #ss-root .bm-ss-add:active,#ss-root .bm-ss-list:active{transform:scale(.96);border-radius:20px}
+
+/* Đánh dấu không có trên PC: ẩn nút trên thanh trên của trình phát */
+html:not(.m-ui) #m-player-bookmark-btn { display: none !important; }
