@@ -135,19 +135,17 @@
             controlsGroup.appendChild(moreBtn);
         }
 
-        // 5. Build floating popup menu for bottom "..." button
+        // 5. Build bottom sheet menu for bottom "..." button
         const backdrop = document.createElement('div');
         backdrop.id = 'm-dock-menu-backdrop';
         ['pointerdown', 'touchstart', 'mousedown'].forEach((ev) => {
             backdrop.addEventListener(ev, (e) => {
                 e.stopPropagation();
-                if (ev !== 'mousedown') e.preventDefault();
-            }, { passive: false });
+            }, { passive: true });
         });
         backdrop.addEventListener('click', (e) => {
             e.stopPropagation();
-            e.preventDefault();
-            closeDockMenu();
+            if (e.target === backdrop) closeDockMenu();
         });
 
         const menu = document.createElement('div');
