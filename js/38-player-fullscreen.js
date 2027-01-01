@@ -158,25 +158,27 @@
             }, { passive: true });
         });
         menu.innerHTML = [
+            '<div class="m-dock-sheet-grab" aria-hidden="true"></div>',
+            '<div class="m-dock-sheet-title">' + label('Tùy chọn khác', 'More options', '更多选项', '更多選項') + '</div>',
             '<button type="button" class="m-dock-menu-item" data-act="sleep">',
-            '  <span class="material-symbols-rounded">timer</span>',
+            '  <span class="m-dock-item-ic"><span class="material-symbols-rounded">timer</span></span>',
             '  <span>' + label('Hẹn giờ ngủ', 'Sleep timer', '睡眠定时', '睡眠定時') + '</span>',
             '  <span class="m-dock-item-sub" id="m-dock-sleep-badge"></span>',
             '</button>',
             '<button type="button" class="m-dock-menu-item" data-act="share">',
-            '  <span class="material-symbols-rounded">share</span>',
+            '  <span class="m-dock-item-ic"><span class="material-symbols-rounded">share</span></span>',
             '  <span>' + label('Chia sẻ', 'Share', '分享', '分享') + '</span>',
             '</button>',
             '<button type="button" class="m-dock-menu-item" data-act="eq">',
-            '  <span class="material-symbols-rounded">graphic_eq</span>',
+            '  <span class="m-dock-item-ic"><span class="material-symbols-rounded">graphic_eq</span></span>',
             '  <span>' + label('Bộ cân bằng', 'Equalizer', '均衡器', '等化器') + '</span>',
             '</button>',
             '<button type="button" class="m-dock-menu-item" data-act="fullscreen">',
-            '  <span class="material-symbols-rounded">fullscreen</span>',
+            '  <span class="m-dock-item-ic"><span class="material-symbols-rounded">fullscreen</span></span>',
             '  <span>' + label('Toàn màn hình', 'Fullscreen', '全屏', '全螢幕') + '</span>',
             '</button>',
             '<button type="button" class="m-dock-menu-item" data-act="playlist">',
-            '  <span class="material-symbols-rounded">playlist_add</span>',
+            '  <span class="m-dock-item-ic"><span class="material-symbols-rounded">playlist_add</span></span>',
             '  <span>' + label('Thêm vào danh sách phát', 'Add to playlist', '添加到播放列表', '新增至播放列表') + '</span>',
             '</button>'
         ].join('\n');
@@ -184,19 +186,32 @@
         document.body.appendChild(backdrop);
         document.body.appendChild(menu);
 
+        let dockCloseTimer = null;
         function openDockMenu() {
+            clearTimeout(dockCloseTimer);
             const badge = document.getElementById('sleep-badge');
             const outBadge = document.getElementById('m-dock-sleep-badge');
             if (outBadge) outBadge.textContent = badge ? (badge.textContent || '') : '';
             backdrop.classList.add('open');
             menu.classList.add('open');
             document.body.classList.add('m-dock-menu-open');
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    backdrop.classList.add('show');
+                    menu.classList.add('show');
+                });
+            });
         }
 
         function closeDockMenu() {
-            backdrop.classList.remove('open');
-            menu.classList.remove('open');
+            backdrop.classList.remove('show');
+            menu.classList.remove('show');
             document.body.classList.remove('m-dock-menu-open');
+            clearTimeout(dockCloseTimer);
+            dockCloseTimer = setTimeout(() => {
+                backdrop.classList.remove('open');
+                menu.classList.remove('open');
+            }, 320);
         }
 
         function toggleDockMenu() {
