@@ -661,6 +661,16 @@
                         <span class="material-symbols-rounded" slot="off-icon">close</span>
                     </md-switch>
                 </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="mixer.night">Chế độ ban đêm</span>
+                        <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="mixer.night_desc">Nén dải động mạnh hơn để giảm đoạn quá lớn và nghe rõ chi tiết nhỏ ở mức âm lượng thấp</span>
+                    </div>
+                    <md-switch icons id="mixer-night">
+                        <span class="material-symbols-rounded" slot="on-icon">check</span>
+                        <span class="material-symbols-rounded" slot="off-icon">close</span>
+                    </md-switch>
+                </div>
                 <div style="display: flex; justify-content: flex-start;">
                     <md-text-button id="mixer-reset-btn" type="button" data-i18n="mixer.reset" style="font-family: var(--app-font); --md-text-button-label-text-font: var(--app-font);">Đặt lại bộ cân bằng</md-text-button>
                 </div>
