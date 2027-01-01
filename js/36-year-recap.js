@@ -178,14 +178,19 @@
     }
 
     // ---------- Hình dạng ----------
+    // Đường cong Bézier mượt (Catmull-Rom) thay cho đa giác: không lộ cạnh ở kích thước lớn; mọi hình có cùng số lệnh nên biến hình (d:path) nội suy được
     function cookiePath(n, amp, steps, scale) {
-        var pts = [];
-        for (var i = 0; i < steps; i++) {
-            var a = (i / steps) * Math.PI * 2;
-            var r = 0.5 * (1 - amp * (1 - Math.cos(n * a)) / 2);
-            pts.push(((0.5 + r * Math.cos(a)) * scale).toFixed(3) + ',' + ((0.5 + r * Math.sin(a)) * scale).toFixed(3));
+        var N = 72, P = [], i, f = function (v) { return (Math.round(v * 10000) / 10000).toString(); };
+        for (i = 0; i < N; i++) {
+            var a = (i / N) * Math.PI * 2, r = 0.5 * (1 - amp * (1 - Math.cos(n * a)) / 2);
+            P.push([(0.5 + r * Math.cos(a)) * scale, (0.5 + r * Math.sin(a)) * scale]);
         }
-        return 'M' + pts.join('L') + 'Z';
+        var d = 'M' + f(P[0][0]) + ',' + f(P[0][1]);
+        for (i = 0; i < N; i++) {
+            var p0 = P[(i + N - 1) % N], p1 = P[i], p2 = P[(i + 1) % N], p3 = P[(i + 2) % N];
+            d += 'C' + f(p1[0] + (p2[0] - p0[0]) / 6) + ',' + f(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + f(p2[0] - (p3[0] - p1[0]) / 6) + ',' + f(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + f(p2[0]) + ',' + f(p2[1]);
+        }
+        return d + 'Z';
     }
     var COOKIE = cookiePath(12, 0.11, 180, 1);        // toạ độ 0..1 cho clipPath
     var COOKIE100 = cookiePath(12, 0.11, 180, 100);   // toạ độ 0..100 cho SVG viewBox 100

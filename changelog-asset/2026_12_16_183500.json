@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Các hình khối biến đổi (nền app, Recap, màn Bắt đầu, vòng tải, và Hình khối ở trình phát toàn màn hình) giờ vẽ bằng đường cong mượt nên không còn cạnh sắc.",
+      "icon": "interests"
+    },
+    {
       "content": "Trang trí theo mùa / sự kiện ở đầu màn hình giờ tự né thanh trạng thái (tuyết của Winter và Christmas vẫn phủ toàn màn hình).",
       "icon": "celebration"
     },
@@ -203,6 +207,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Morphing shapes (app background, Recap, Getting Started, the loader, and Shapes in the fullscreen player) are now drawn with smooth curves, so no more sharp edges.",
+      "icon": "interests"
+    },
     {
       "content": "Seasonal and event decorations at the top of the screen now stay below the status bar (Winter and Christmas snow still covers the whole screen).",
       "icon": "celebration"

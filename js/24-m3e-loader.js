@@ -32,12 +32,17 @@
         for (let k = 0; k < N; k++) out[k] = Math.max(0.05, a[k] + (b[k] - a[k]) * p);
         return out;
     }
-    function pathOf(r, scale, cx, cy) {
-        let d = '';
-        const dg = scale > 2 ? 1 : 2;
+    function pathOf(r, scale, cx, cy) {     // đường cong Catmull-Rom (Bézier) qua các điểm: mượt, không lộ cạnh; số lệnh cố định nên nội suy d:path được
+        const dg = scale > 2 ? 1 : 3, P = new Array(N);
         for (let k = 0; k < N; k++) {
             const t = k / N * TAU;
-            d += (k ? 'L' : 'M') + (cx + r[k] * scale * Math.cos(t)).toFixed(dg) + ' ' + (cy + r[k] * scale * Math.sin(t)).toFixed(dg);
+            P[k] = [cx + r[k] * scale * Math.cos(t), cy + r[k] * scale * Math.sin(t)];
+        }
+        const f = v => v.toFixed(dg);
+        let d = 'M' + f(P[0][0]) + ' ' + f(P[0][1]);
+        for (let k = 0; k < N; k++) {
+            const p0 = P[(k + N - 1) % N], p1 = P[k], p2 = P[(k + 1) % N], p3 = P[(k + 2) % N];
+            d += 'C' + f(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + f(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + f(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + f(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + f(p2[0]) + ' ' + f(p2[1]);
         }
         return d + 'Z';
     }

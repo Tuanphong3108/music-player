@@ -522,16 +522,21 @@
                     const cfg = layers[l];
                     ctx.fillStyle = `rgba(${r},${g},${b},${cfg.alpha})`;
                     ctx.beginPath();
-                    const steps = 120;
-                    for (let i = 0; i <= steps; i++) {
+                    // Bán kính lấy từ phổ tần đã làm mượt, đối xứng theo góc (liên tục ở chỗ nối), rồi nối bằng đường cong bậc hai nên không còn cạnh sắc
+                    const steps = 72, pts = new Array(steps);
+                    for (let i = 0; i < steps; i++) {
                         const a = (i / steps) * Math.PI * 2;
-                        const bin = smoothBins[i % smoothBins.length];
-                        const wave = Math.sin(a * cfg.lobes + timePhase * cfg.speed) * (cfg.amp + bass * 0.12 + bin * 0.08);
+                        const tt = Math.abs((i / steps) * 2 - 1) * (smoothBins.length - 1);
+                        const i0 = Math.floor(tt), i1 = Math.min(smoothBins.length - 1, i0 + 1), fr = tt - i0;
+                        const bin = smoothBins[i0] * (1 - fr) + smoothBins[i1] * fr;
+                        const wave = Math.sin(a * cfg.lobes + timePhase * cfg.speed) * (cfg.amp + bass * 0.12 + bin * 0.05);
                         const rad = baseR * (cfg.mul + wave);
-                        const px = cx + Math.cos(a) * rad;
-                        const py = cy + Math.sin(a) * rad;
-                        if (i === 0) ctx.moveTo(px, py);
-                        else ctx.lineTo(px, py);
+                        pts[i] = [cx + Math.cos(a) * rad, cy + Math.sin(a) * rad];
+                    }
+                    ctx.moveTo((pts[steps - 1][0] + pts[0][0]) / 2, (pts[steps - 1][1] + pts[0][1]) / 2);
+                    for (let i = 0; i < steps; i++) {
+                        const p1 = pts[i], p2 = pts[(i + 1) % steps];
+                        ctx.quadraticCurveTo(p1[0], p1[1], (p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2);
                     }
                     ctx.closePath();
                     ctx.fill();
