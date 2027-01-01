@@ -54,12 +54,10 @@ html.m-ui body.m-player-expanded .top-extra > div:has(> #sleep-btn) {
     display: none;
 }
 
-#m-dock-queue-btn,
 #m-dock-more-btn {
     display: none;
 }
 
-html.m-ui body.m-player-expanded #m-dock-queue-btn,
 html.m-ui body.m-player-expanded #m-dock-more-btn {
     display: inline-flex;
     align-items: center;
@@ -173,19 +171,19 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
     font-weight: 500;
 }
 
-/* --- 4. Mobile Player Visual Polish (6-col MD3E grid, preserving display: contents) --- */
+/* --- 4. Mobile Player Visual Polish (15-col MD3E grid for 3 transport + 5 dock buttons, preserving display: contents) --- */
 @media (max-width: 768px) {
     html.m-ui body.m-player-expanded .player-shell {
         display: grid !important;
-        grid-template-columns: repeat(6, 1fr) !important;
-        column-gap: 6px !important;
+        grid-template-columns: repeat(15, 1fr) !important;
+        column-gap: 4px !important;
         row-gap: 10px !important;
         grid-template-areas:
-            "info info info info info info"
-            "seek seek seek seek seek seek"
-            "time time time time time time"
-            "prev prev play play next next"
-            "shuf rep like lyric queue more" !important;
+            "info info info info info info info info info info info info info info info"
+            "seek seek seek seek seek seek seek seek seek seek seek seek seek seek seek"
+            "time time time time time time time time time time time time time time time"
+            "prev prev prev prev prev play play play play play next next next next next"
+            "shuf shuf shuf rep rep rep like like like lyric lyric lyric more more more" !important;
         align-items: center !important;
         width: 100% !important;
         box-sizing: border-box !important;
@@ -245,7 +243,7 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
         display: none !important;
     }
 
-    /* Bottom 6-button horizontal dock: Shuffle, Repeat, Heart, Lyrics, Queue, More */
+    /* Bottom 5-button horizontal dock: Shuffle, Repeat, Heart, Lyrics, More (Queue is in top bar) */
     html.m-ui body.m-player-expanded .player-shell #shuffle-btn {
         grid-area: shuf !important;
     }
@@ -262,9 +260,6 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
         margin: 0 !important;
         position: relative !important;
     }
-    html.m-ui body.m-player-expanded .player-shell #m-dock-queue-btn {
-        grid-area: queue !important;
-    }
     html.m-ui body.m-player-expanded .player-shell #m-dock-more-btn {
         grid-area: more !important;
     }
@@ -273,7 +268,6 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
     html.m-ui body.m-player-expanded .player-shell #repeat-btn,
     html.m-ui body.m-player-expanded .player-shell #like-btn,
     html.m-ui body.m-player-expanded .player-shell #lyric-btn,
-    html.m-ui body.m-player-expanded .player-shell #m-dock-queue-btn,
     html.m-ui body.m-player-expanded .player-shell #m-dock-more-btn {
         width: 100% !important;
         min-width: 0 !important;
