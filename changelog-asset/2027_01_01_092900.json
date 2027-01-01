@@ -2,6 +2,14 @@
   "date": "2027-01-01",
   "vi": [
     {
+      "content": "Chạm vào mốc thời gian kết thúc của bài hát để chuyển đổi giữa tổng thời lượng và thời gian còn lại dạng âm (ví dụ: -0:36); tự lưu tùy chọn và cập nhật trực tiếp khi tua.",
+      "icon": "schedule"
+    },
+    {
+      "content": "Bản nhìn lại cả năm (Recap): chia thời lượng nghe qua ranh giới giờ/ngày/tháng để tính chính xác Listening Clock và Ngày yêu thích; Lưu thành playlist sẽ tạo thẳng danh sách phát \"Bản nhìn lại <năm> của bạn\" kèm huy hiệu History (cùng vị trí icon AI) rồi đóng Recap và mở ngay playlist đó. Khi ở Recap: giữ sáng màn hình, tự phát bản mix theo chế độ lặp danh sách, khóa màu nhấn động theo bài, và khôi phục lại trạng thái cũ khi thoát.",
+      "icon": "auto_awesome"
+    },
+    {
       "content": "Trình phát & Fullscreen Visualizer: bỏ nút Hàng đợi (Queue) bị trùng ở thanh dưới cùng (cân lại thành 5 nút đều nhau: Trộn bài, Lặp lại, Yêu thích, Lyric, Thêm), nối nút Hẹn giờ ngủ trong menu 3 chấm về đúng Bottom Sheet hẹn giờ sẵn có của app, sửa hiệu ứng Fullscreen lấy trực tiếp FFT âm thanh thật giống sóng nhạc (kèm nảy ảnh bìa theo bass), và bổ sung style MD3E cho 2 nút Thêm đánh dấu / Đánh dấu trong Song Sheet.",
       "icon": "tune"
     },
@@ -43,6 +51,14 @@
     }
   ],
   "en": [
+    {
+      "content": "Tap the track's end timestamp to toggle between total duration and negative remaining time (e.g., -0:36); the preference is saved automatically and updates live while scrubbing.",
+      "icon": "schedule"
+    },
+    {
+      "content": "Year Recap: split listening duration across hour/day/month boundaries for accurate Listening Clock and Favorite Day stats; Save as playlist now directly creates \"Your Recap <year>\" with a History badge (in the same spot as the AI icon), closes Recap, and opens that playlist immediately. While viewing Recap: keep the screen awake, auto-play the recap mix in Repeat All mode, lock dynamic track accent colors, and restore your previous state on exit.",
+      "icon": "auto_awesome"
+    },
     {
       "content": "Player & Fullscreen Visualizer: removed the duplicate Queue button from the bottom dock (balanced into 5 equal buttons: Shuffle, Repeat, Like, Lyrics, More), wired Sleep timer inside the More menu to the app's native Sleep Timer bottom sheet, synced Fullscreen Visualizer animations directly to real audio FFT data (plus bass-reactive cover pulse), and added MD3E styling for the Add bookmark / Bookmarks buttons in the Song Sheet.",
       "icon": "tune"
