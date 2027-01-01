@@ -200,14 +200,15 @@
             } else if (act === 'fullscreen') {
                 openFullscreenViz();
             } else if (act === 'playlist') {
-                const ssPl = document.getElementById('ss-playlist');
-                if (ssPl) {
-                    ssPl.click();
-                } else if (typeof window.__openCurrentSongPlaylists === 'function') {
-                    window.__openCurrentSongPlaylists();
-                } else {
-                    const plBtn = document.getElementById('m-playlist-btn');
-                    if (plBtn) plBtn.click();
+                const track = (typeof playlist !== 'undefined' && typeof currentIndex === 'number')
+                    ? playlist[currentIndex]
+                    : null;
+                if (track && typeof window.__openPlaylistPicker === 'function') {
+                    window.__openPlaylistPicker([track]);
+                } else if (track && typeof window.__openCreatePlaylistFromTracks === 'function') {
+                    window.__openCreatePlaylistFromTracks([track]);
+                } else if (track && typeof window.__openSongSheet === 'function') {
+                    window.__openSongSheet(track);
                 }
             }
         });
