@@ -1143,25 +1143,46 @@
             }
         }
 
-        function triggerLyricCascade(lines, activeIdx, deltaPx) {
-            if (isLyricReduceMotion() || !lines.length || activeIdx < 0 || Math.abs(deltaPx) < 4) return;
+        function triggerLyricCascade(lines, activeIdx, deltaPx, prevScrollTop) {
+            if (isLyricReduceMotion() || !lines.length || activeIdx < 0 || deltaPx <= 4) return;
             if (lyricCascadeRaf) { cancelAnimationFrame(lyricCascadeRaf); lyricCascadeRaf = 0; }
-            const start = Math.max(0, activeIdx + 1);
-            const end = Math.min(lines.length - 1, activeIdx + LYRIC_CASCADE_MAX_LINES);
-            if (start > end) return;
-            const clampedDelta = Math.max(-LYRIC_CASCADE_MAX_PX, Math.min(LYRIC_CASCADE_MAX_PX, deltaPx));
+            for (let i = 0; i < lines.length; i++) {
+                lines[i].style.removeProperty('--cascade-y');
+            }
+            const overlayRect = lyricOverlay.getBoundingClientRect();
+            let visibleBottom = overlayRect.bottom;
+            const panel = document.getElementById('m-lyric-panel');
+            if (panel && document.body.classList.contains('m-lyric-ui')) {
+                const pr = panel.getBoundingClientRect();
+                if (pr.height > 0 && pr.top < visibleBottom) visibleBottom = pr.top;
+            }
+            const visibleHeight = Math.max(0, visibleBottom - overlayRect.top);
+            const enterThreshold = prevScrollTop + visibleHeight - 16;
+            const entering = [];
+            for (let i = activeIdx + 1; i < lines.length; i++) {
+                if (lines[i].offsetTop >= enterThreshold) {
+                    entering.push(lines[i]);
+                }
+            }
+            if (!entering.length) return;
+            const clampedDelta = Math.min(LYRIC_CASCADE_MAX_PX, deltaPx);
             const startTime = performance.now();
             const states = [];
-            for (let i = start; i <= end; i++) {
-                const order = i - activeIdx;
-                const initY = clampedDelta * Math.min(1, 0.28 + order * 0.12);
+            const STAGGER_STEP_MS = 55;
+            for (let idx = 0; idx < entering.length; idx++) {
+                const el = entering[idx];
+                const order = idx + 1;
+                // 3 dòng đầu mới vào khung hình trễ lần lượt; từ dòng thứ 4 trở đi trượt lên đồng bộ
+                const syncedOrder = Math.min(4, order);
+                const delay = syncedOrder * STAGGER_STEP_MS;
+                const initY = clampedDelta;
                 states.push({
-                    el: lines[i],
-                    delay: order * LYRIC_CASCADE_DELAY_MS,
+                    el,
+                    delay,
                     y: initY,
                     v: 0
                 });
-                lines[i].style.setProperty('--cascade-y', `${initY.toFixed(1)}px`);
+                el.style.setProperty('--cascade-y', `${initY.toFixed(1)}px`);
             }
             let lastTs = startTime;
             function step(now) {
@@ -1396,8 +1417,13 @@
                 const isHeld = Date.now() < lyricUserHoldUntil;
                 if (activeIdx !== -1 && !isHeld && lines[activeIdx]) {
                     const newActive = lines[activeIdx];
+                    const prevScrollTop = lyricOverlay.scrollTop;
                     const targetOffset = newActive.offsetTop - lyricOverlay.clientHeight / 2 + newActive.clientHeight / 2;
                     const instant = lyricNeedsInitialSnap || prevIdx === -1;
+                    const deltaPx = targetOffset - prevScrollTop;
+                    if (!instant && deltaPx > 4) {
+                        triggerLyricCascade(lines, activeIdx, deltaPx, prevScrollTop);
+                    }
                     animateLyricScrollTo(targetOffset, instant);
                     lyricNeedsInitialSnap = false;
                 }
@@ -1589,13 +1615,20 @@
             document.body.appendChild(ov);
             const sizeInput = ov.querySelector('#lm-font-size');
             const sizeVal = ov.querySelector('#lm-font-val');
+            const syncSliderPct = (v) => {
+                if (!sizeInput) return;
+                const pct = ((v - 70) / 80) * 100;
+                sizeInput.style.setProperty('--lm-pct', `${Math.max(0, Math.min(100, pct)).toFixed(1)}%`);
+            };
             const setFontScale = (v) => {
                 lyricFontScale = Math.min(150, Math.max(70, Math.round(v)));
                 if (sizeInput) sizeInput.value = String(lyricFontScale);
+                syncSliderPct(lyricFontScale);
                 if (sizeVal) sizeVal.textContent = lyricFontScale + '%';
                 try { localStorage.setItem('lyric_font_scale', String(lyricFontScale)); } catch (e) {}
                 applyLyricFontScale();
             };
+            syncSliderPct(lyricFontScale);
             if (sizeInput) sizeInput.addEventListener('input', () => setFontScale(parseInt(sizeInput.value, 10) || 100));
             if (sizeVal) sizeVal.addEventListener('click', () => setFontScale(100));
             const sw = ov.querySelector('#lm-awake'); sw.selected = lyricKeepAwake;
