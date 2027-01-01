@@ -2062,6 +2062,7 @@
     window.__recreateDailyMixFromHistory = function (opts) {
         return recreateDailyMixFromHistory(Object.assign({ manual: true, rotateLayout: true }, opts || {}));
     };
+    window.__getDailyMix = getDailyMix;
     window.__handleMobileHomeAiBack = function () {
         if (aiSheetOpen && aiScrim && aiScrim.classList.contains('open')) {
             if (!aiGenerating) closeAiSheet();
