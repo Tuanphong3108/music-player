@@ -34,12 +34,13 @@
             if (e.target === o) { closeMenu(); return; }
             var b = e.target.closest('[data-sm]'); if (!b || b.disabled) return;
             var id = b.dataset.sm; closeMenu();
+            if (id === 'file') {
+                if (onShareFile) onShareFile();
+                else window.__shareCurrentFile && window.__shareCurrentFile();
+                return;
+            }
             setTimeout(function () {
-                if (id === 'file') {
-                    if (onShareFile) onShareFile();
-                    else window.__shareCurrentFile && window.__shareCurrentFile();
-                }
-                else if (id === 'stats') { window.__openTrackRecap && window.__openTrackRecap(); }
+                if (id === 'stats') { window.__openTrackRecap && window.__openTrackRecap(); }
                 else if (id === 'lyric') { window.__openLyricCard && window.__openLyricCard(); }
             }, 120);
         });
