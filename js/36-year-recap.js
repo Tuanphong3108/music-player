@@ -117,15 +117,32 @@
         topCover(artists, function (x, s) { var e = songMeta.get(s.k); return e && String(e.ar || 'Unknown Artist').toLowerCase() === x.id; });
         topCover(albums, function (x, s) { var e = songMeta.get(s.k); return e && String(e.al || 'Unknown Album').toLowerCase() === x.id; });
 
-        // Theo tháng / giờ / thứ
+        // Theo tháng / giờ / thứ (tách thời lượng qua ranh giới giờ, ngày, tháng)
         var months = new Array(12).fill(0), hours = new Array(24).fill(0), wdays = new Array(7).fill(0);
         var dayMap = new Map();
         ev.forEach(function (e) {
-            var d = new Date(e.ts);
-            months[d.getMonth()] += e.sec; hours[d.getHours()] += e.sec; wdays[d.getDay()] += e.sec;
-            var di = dayIndex(d), c = dayMap.get(di);
-            if (!c) { c = { di: di, date: d, sec: 0 }; dayMap.set(di, c); }
-            c.sec += e.sec;
+            var cur = e.ts, remain = Math.max(0, e.sec);
+            if (remain <= 0) {
+                var d0 = new Date(cur), di0 = dayIndex(d0);
+                if (!dayMap.has(di0)) dayMap.set(di0, { di: di0, date: new Date(d0.getFullYear(), d0.getMonth(), d0.getDate()), sec: 0 });
+                return;
+            }
+            while (remain > 0 && cur < end) {
+                var cd = new Date(cur);
+                var nextHour = new Date(cd.getFullYear(), cd.getMonth(), cd.getDate(), cd.getHours() + 1, 0, 0, 0).getTime();
+                if (nextHour <= cur) nextHour = cur + 3600000;
+                var segEnd = Math.min(nextHour, end);
+                var chunkSec = Math.min(remain, (segEnd - cur) / 1000);
+                if (chunkSec <= 0) break;
+                months[cd.getMonth()] += chunkSec;
+                hours[cd.getHours()] += chunkSec;
+                wdays[cd.getDay()] += chunkSec;
+                var di = dayIndex(cd), c = dayMap.get(di);
+                if (!c) { c = { di: di, date: new Date(cd.getFullYear(), cd.getMonth(), cd.getDate()), sec: 0 }; dayMap.set(di, c); }
+                c.sec += chunkSec;
+                cur = segEnd;
+                remain -= chunkSec;
+            }
         });
         var bestMonth = 0; months.forEach(function (v, i) { if (v > months[bestMonth]) bestMonth = i; });
         var bestWday = 0; wdays.forEach(function (v, i) { if (v > wdays[bestWday]) bestWday = i; });
