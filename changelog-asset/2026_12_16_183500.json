@@ -2,26 +2,6 @@
   "date": "2026-12-16",
   "vi": [
     {
-      "content": "Collage \"Mix của bạn\" ở Home giờ có chuyển động như PixelPlayer: ô cookie xoay quanh tâm trong khi ảnh đứng yên, ô tròn và viên thuốc thở nhẹ, squircle biến hình qua lại với hình tròn, ô thẻ lắc nhẹ, và các ô hiện lần lượt khi mở. Tự dừng khi mở trình phát lớn hoặc bật tiết kiệm pin.",
-      "icon": "animation"
-    },
-    {
-      "content": "Thêm Đánh dấu trong bài: mở tùy chọn bài đang phát > Thêm đánh dấu để lưu đúng giây, xem gom theo bài ở màn hình Đánh dấu và bấm để nhảy tới. Thêm Tiếp tục nghe bài dài (Cài đặt > Chung): nhớ vị trí podcast, sách nói, mix dài và hỏi hoặc tự động tiếp tục lần sau.",
-      "icon": "bookmark"
-    },
-    {
-      "content": "Thêm màn hình Bản nhìn lại cả năm (Recap) dạng story 10 trang: tổng số phút nghe, tháng và khung giờ nghe nhiều nhất, chuỗi ngày dài nhất, thể loại / album / nghệ sĩ / bài hát hàng đầu, kèm nút chia sẻ, phát mix tổng kết và lưu thành danh sách phát. Mở từ nút Tạo Recap ở Thống kê > Năm nay, và từ thẻ trên trang Home trong khoảng 20/12 đến hết tháng 1.",
-      "icon": "auto_awesome"
-    },
-    {
-      "content": "Sửa lỗi thông báo khi đặt làm nhạc chuông / âm thông báo / báo thức bị hiện nguyên chữ \"{type}: ...\" do nối chuỗi thay vì thay thế biến {type}.",
-      "icon": "bug_report"
-    },
-    {
-      "content": "Trình chỉnh sửa Metadata: kiểm tra trạng thái thư viện ID3Writer, buffer tệp âm thanh và ảnh bìa APIC trước khi ghi, đồng thời hiển thị nguyên nhân lỗi cụ thể trong hộp thoại Lỗi thay vì thông báo chung chung.",
-      "icon": "bug_report"
-    },
-    {
       "content": "Thêm hỗ trợ ngôn ngữ Tiếng Trung (Giản thể - 简体中文) và Tiếng Trung (Phồn thể - 繁體中文) cho giao diện web, Getting Started, About, What's New, thông báo phát nhạc và widget Android, kèm tự động nhận diện ngôn ngữ hệ thống tiếng Trung.",
       "icon": "translate"
     },
@@ -207,26 +187,6 @@
     }
   ],
   "en": [
-    {
-      "content": "The Home \"Your Mix\" collage now moves like PixelPlayer: cookie tiles spin while the artwork stays upright, circles and pills breathe, squircles morph to circles, cards sway, and tiles appear one by one. It pauses when the full player is open or Battery Saver is on.",
-      "icon": "animation"
-    },
-    {
-      "content": "Added in-song Bookmarks: open the playing song options > Add bookmark to save the exact second, browse them grouped by song and tap to jump. Added Resume long audio (Settings > General): remembers the position of podcasts, audiobooks and long mixes and asks or automatically resumes next time.",
-      "icon": "bookmark"
-    },
-    {
-      "content": "Added a full-year Recap story: 10 pages covering total minutes, your top month and listening hours, longest streak, and your top genre, album, artist and songs, with Share, Play recap mix and Save as playlist. Open it from Create Recap in Stats > Year to Date, or from the Home card shown from Dec 20 through the end of January.",
-      "icon": "auto_awesome"
-    },
-    {
-      "content": "Fixed the toast after setting a ringtone, notification, or alarm sound showing a literal \"{type}: ...\" string instead of replacing the {type} placeholder.",
-      "icon": "bug_report"
-    },
-    {
-      "content": "Metadata Editor: validate ID3Writer availability, audio file buffer, and APIC cover image before writing, and display the actual error detail inside the Error dialog instead of a generic message.",
-      "icon": "bug_report"
-    },
     {
       "content": "Added Simplified Chinese (简体中文) and Traditional Chinese (繁體中文) support across the web UI, Getting Started, About, What's New, playback notification controls, and Android widget strings, with automatic Chinese system language detection.",
       "icon": "translate"
