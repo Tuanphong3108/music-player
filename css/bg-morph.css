@@ -21,6 +21,5 @@ html:not(.has-wallpaper):not(.no-bg-morph) body { background: transparent; }
     100% { transform: translate3d(-50%, -50%, 0) rotate(360deg) scale(1.00, 1.00); }
 }
 html.has-wallpaper #app-morph-bg, html.no-bg-morph #app-morph-bg { display: none; }
-body.m-player-expanded #app-morph-bg .amb, body.m-player-expanded #app-morph-bg .amb path { animation-play-state: paused; }
 html.reduce-motion #app-morph-bg .amb, html.reduce-motion #app-morph-bg .amb path { animation: none; }
 @media (prefers-reduced-motion: reduce) { #app-morph-bg .amb, #app-morph-bg .amb path { animation: none; } }
