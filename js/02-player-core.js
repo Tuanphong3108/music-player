@@ -2387,7 +2387,10 @@
                 bgPreview.style.backgroundImage = 'none';
             }
 
-            refreshDynamicAccent(track, !(restoreOpts && !restoreOpts.play));
+            if (!window.__yrLockAccent) {
+                refreshDynamicAccent(track, !(restoreOpts && !restoreOpts.play));
+            }
+            window.__refreshDynamicAccent = refreshDynamicAccent;
 
             if (customPipWindow) {
                 const pipLyricEl = customPipWindow.document.getElementById('pip-lyric');
