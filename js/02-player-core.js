@@ -1576,10 +1576,28 @@
             ov.innerHTML = '<div class="lm-sheet" role="dialog" aria-modal="true"><div class="lm-grab"></div>'
                 + '<h2>' + lyricTr('lyric.align', 'Căn lề lời bài hát') + '</h2>'
                 + '<div class="lm-aligns" role="radiogroup">' + opts.map(o => '<button type="button" class="lm-al' + (lyricAlign === o[0] ? ' on' : '') + '" data-a="' + o[0] + '" role="radio" aria-checked="' + (lyricAlign === o[0]) + '"><span class="material-symbols-rounded">' + o[1] + '</span><small>' + lyricTr(o[2], o[3]) + '</small></button>').join('') + '</div>'
+                + '<div class="lm-item lm-size-card">'
+                +   '<span class="lm-ic material-symbols-rounded">format_size</span>'
+                +   '<div class="lm-size-body">'
+                +     '<div class="lm-size-head"><b>' + lyricTr('lyric.font_size', 'Cỡ chữ lời bài hát') + '</b><button type="button" class="lm-size-val" id="lm-font-val" title="Đặt lại 100%">' + lyricFontScale + '%</button></div>'
+                +     '<input type="range" class="lm-size-slider" id="lm-font-size" min="70" max="150" step="5" value="' + lyricFontScale + '" aria-label="' + lyricTr('lyric.font_size', 'Cỡ chữ lời bài hát') + '">'
+                +   '</div>'
+                + '</div>'
                 + '<button type="button" class="lm-item" id="lm-search"><span class="lm-ic material-symbols-rounded">search</span><span class="lm-tx"><b>' + lyricTr('lyric.search', 'Tìm lời') + '</b></span></button>'
                 + '<div class="lm-item lm-sw"><span class="lm-ic material-symbols-rounded">screen_lock_portrait</span><span class="lm-tx"><b>' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '</b><small>' + lyricTr('lyric.keep_awake_desc', 'Màn hình không tự tắt khi đang xem lời bài hát') + '</small></span><md-switch icons id="lm-awake" aria-label="' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '"><span class="material-symbols-rounded" slot="on-icon">check</span><span class="material-symbols-rounded" slot="off-icon">close</span></md-switch></div>'
                 + '</div>';
             document.body.appendChild(ov);
+            const sizeInput = ov.querySelector('#lm-font-size');
+            const sizeVal = ov.querySelector('#lm-font-val');
+            const setFontScale = (v) => {
+                lyricFontScale = Math.min(150, Math.max(70, Math.round(v)));
+                if (sizeInput) sizeInput.value = String(lyricFontScale);
+                if (sizeVal) sizeVal.textContent = lyricFontScale + '%';
+                try { localStorage.setItem('lyric_font_scale', String(lyricFontScale)); } catch (e) {}
+                applyLyricFontScale();
+            };
+            if (sizeInput) sizeInput.addEventListener('input', () => setFontScale(parseInt(sizeInput.value, 10) || 100));
+            if (sizeVal) sizeVal.addEventListener('click', () => setFontScale(100));
             const sw = ov.querySelector('#lm-awake'); sw.selected = lyricKeepAwake;
             sw.addEventListener('change', () => {
                 lyricKeepAwake = !!sw.selected;
@@ -1593,6 +1611,7 @@
                 ov.querySelectorAll('.lm-al').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
             }));
             const close = (cb) => { ov.classList.remove('show'); setTimeout(() => { ov.remove(); if (typeof cb === 'function') cb(); }, 260); };
+            ov.__closeLm = close;
             ov.addEventListener('click', e => { if (e.target === ov) close(); });
             ov.querySelector('#lm-search').addEventListener('click', () => close(() => { try { openLyricSearchFromView(); } catch (e) {} }));
             requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('show')));
