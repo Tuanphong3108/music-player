@@ -1,7 +1,7 @@
         // --- BỘ TRỘN ÂM THANH (Web Audio): preamp -> EQ 5 dải -> mono -> nén -> cân bằng L/R -> analyser -> loa ---
         const MIXER_FREQS = [60, 230, 910, 3600, 14000];
         const MIXER_PRESETS = { flat: [0,0,0,0,0], bass: [7,4,0,0,0], treble: [0,0,0,4,7], vocal: [-2,0,4,3,0], rock: [5,3,-2,2,5], pop: [-1,2,4,2,-1] };
-        const MIXER_DEFAULT = { preamp: 0, eqOn: true, eq: [0,0,0,0,0], preset: 'flat', balance: 0, mono: false, comp: false };
+        const MIXER_DEFAULT = { preamp: 0, eqOn: true, eq: [0,0,0,0,0], preset: 'flat', balance: 0, mono: false, comp: false, night: false };
         let mixer = (() => {
             try { const o = JSON.parse(localStorage.getItem('settings_mixer') || 'null'); if (o && typeof o === 'object') return Object.assign({}, MIXER_DEFAULT, o, { eq: (Array.isArray(o.eq) && o.eq.length === 5) ? o.eq.map(Number) : [0,0,0,0,0] }); } catch (e) {}
             return JSON.parse(JSON.stringify(MIXER_DEFAULT));
@@ -14,18 +14,24 @@
                 eq: MIXER_FREQS.map((f, i) => { const b = audioCtx.createBiquadFilter(); b.type = i === 0 ? 'lowshelf' : i === 4 ? 'highshelf' : 'peaking'; b.frequency.value = f; b.Q.value = 1; return b; }),
                 mono: audioCtx.createGain(),
                 comp: audioCtx.createDynamicsCompressor(),
+                night: audioCtx.createDynamicsCompressor(),
+                nightGain: audioCtx.createGain(),
                 pan: audioCtx.createStereoPanner() };
             mx.mono.channelCount = 1; mx.mono.channelCountMode = 'explicit'; mx.mono.channelInterpretation = 'speakers';
+            mx.night.threshold.value = -34; mx.night.knee.value = 18; mx.night.ratio.value = 8;
+            mx.night.attack.value = 0.005; mx.night.release.value = 0.35;
+            mx.nightGain.gain.value = Math.pow(10, 4 / 20);
             mixerApply();
         }
         function mixerApply() {
             if (!mx) return;
-            const nodes = [mx.source, mx.pre, ...mx.eq, mx.mono, mx.comp, mx.pan, analyser];
+            const nodes = [mx.source, mx.pre, ...mx.eq, mx.mono, mx.comp, mx.night, mx.nightGain, mx.pan, analyser];
             nodes.forEach(n => { try { n.disconnect(); } catch (e) {} });
             const chain = [mx.source, mx.pre];
             if (mixer.eqOn) chain.push(...mx.eq);
             if (mixer.mono) chain.push(mx.mono);
             if (mixer.comp) chain.push(mx.comp);
+            if (mixer.night) chain.push(mx.night, mx.nightGain);
             chain.push(mx.pan, analyser);
             for (let i = 0; i < chain.length - 1; i++) chain[i].connect(chain[i + 1]);
             analyser.connect(audioCtx.destination);
@@ -35,7 +41,7 @@
         }
         // Trên điện thoại, video đi qua AudioContext (EQ/analyser) làm lệch tiếng + giật hình. Nếu Mixer đang để mặc định
         // thì bỏ hẳn chuỗi Web Audio cho video, để thẻ <video> tự phát bằng đường âm thanh gốc của hệ thống.
-        function mixerIsDefault() { return (!mixer.eqOn || mixer.eq.every(g => !g)) && !mixer.mono && !mixer.comp && !mixer.preamp && !mixer.balance; }
+        function mixerIsDefault() { return (!mixer.eqOn || mixer.eq.every(g => !g)) && !mixer.mono && !mixer.comp && !mixer.night && !mixer.preamp && !mixer.balance; }
         function initVisualizer() {
             if (audioCtx) return;
             if (document.documentElement.classList.contains('m-ui')) {
