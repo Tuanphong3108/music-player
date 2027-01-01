@@ -2,6 +2,10 @@
   "date": "2027-01-01",
   "vi": [
     {
+      "content": "Trình phát & Fullscreen Visualizer: bỏ nút Hàng đợi (Queue) bị trùng ở thanh dưới cùng (cân lại thành 5 nút đều nhau: Trộn bài, Lặp lại, Yêu thích, Lyric, Thêm), nối nút Hẹn giờ ngủ trong menu 3 chấm về đúng Bottom Sheet hẹn giờ sẵn có của app, sửa hiệu ứng Fullscreen lấy trực tiếp FFT âm thanh thật giống sóng nhạc (kèm nảy ảnh bìa theo bass), và bổ sung style MD3E cho 2 nút Thêm đánh dấu / Đánh dấu trong Song Sheet.",
+      "icon": "tune"
+    },
+    {
       "content": "Thêm Chế độ ban đêm (Night Mode compressor) trong Cài đặt > Bộ cân bằng: nén dải động mạnh hơn (threshold -34 dB, ratio 8:1, bù +4 dB) giúp giảm đoạn quá lớn và nghe rõ chi tiết nhỏ khi mở âm lượng thấp.",
       "icon": "bedtime"
     },
@@ -39,6 +43,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Player & Fullscreen Visualizer: removed the duplicate Queue button from the bottom dock (balanced into 5 equal buttons: Shuffle, Repeat, Like, Lyrics, More), wired Sleep timer inside the More menu to the app's native Sleep Timer bottom sheet, synced Fullscreen Visualizer animations directly to real audio FFT data (plus bass-reactive cover pulse), and added MD3E styling for the Add bookmark / Bookmarks buttons in the Song Sheet.",
+      "icon": "tune"
+    },
     {
       "content": "Added Night mode compressor in Settings > Equalizer: stronger dynamic compression (-34 dB threshold, 8:1 ratio, +4 dB makeup gain) to tame loud peaks and keep quiet details audible at low volume.",
       "icon": "bedtime"
