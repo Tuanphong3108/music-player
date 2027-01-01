@@ -55,6 +55,7 @@
     <link rel="stylesheet" href="css/year-recap.css">
     <link rel="stylesheet" href="css/bookmarks.css">
     <link rel="stylesheet" href="css/collage-motion.css">
+    <link rel="stylesheet" href="css/player-fs.css">
     <script>
     if (window.__MD1) {
         document.write('<link rel="stylesheet" href="css/md1.css">');
@@ -315,7 +316,7 @@
                     <button class="st-tab" data-tab="library"><span class="material-symbols-rounded">library_music</span><span data-i18n="settings.cat_library">Quản lý nhạc</span></button>
                     <button class="st-tab" data-tab="appearance"><span class="material-symbols-rounded">palette</span><span data-i18n="settings.cat_appearance">Giao diện</span></button>
                     <button class="st-tab" data-tab="lyrics"><span class="material-symbols-rounded">lyrics</span><span data-i18n="settings.cat_lyrics">Lyric</span></button>
-                    <button class="st-tab" data-tab="mixer"><span class="material-symbols-rounded">equalizer</span><span data-i18n="settings.cat_mixer">Bộ trộn âm thanh</span></button>
+                    <button class="st-tab" data-tab="mixer"><span class="material-symbols-rounded">equalizer</span><span data-i18n="settings.cat_mixer">Bộ cân bằng</span></button>
                     <button class="st-tab" data-tab="performance"><span class="material-symbols-rounded">speed</span><span data-i18n="settings.cat_performance">Hiệu năng & hiệu ứng</span></button>
                     <button class="st-tab" data-tab="a11y"><span class="material-symbols-rounded">accessibility_new</span><span data-i18n="settings.cat_a11y">Hỗ trợ tiếp cận</span></button>
                     <div class="st-tab-spacer"></div>
@@ -587,7 +588,7 @@
                 </div>
                 </div>
                 <div class="st-pane" data-pane="mixer">
-                    <h3 class="st-pane-title" data-i18n="settings.cat_mixer">Bộ trộn âm thanh</h3>
+                    <h3 class="st-pane-title" data-i18n="settings.cat_mixer">Bộ cân bằng</h3>
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
                     <div style="display: flex; flex-direction: column; gap: 4px;">
                         <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="mixer.preamp">Khuếch đại âm lượng (Preamp)</span>
@@ -661,7 +662,7 @@
                     </md-switch>
                 </div>
                 <div style="display: flex; justify-content: flex-start;">
-                    <md-text-button id="mixer-reset-btn" type="button" data-i18n="mixer.reset" style="font-family: var(--app-font); --md-text-button-label-text-font: var(--app-font);">Đặt lại bộ trộn âm thanh</md-text-button>
+                    <md-text-button id="mixer-reset-btn" type="button" data-i18n="mixer.reset" style="font-family: var(--app-font); --md-text-button-label-text-font: var(--app-font);">Đặt lại bộ cân bằng</md-text-button>
                 </div>
                 </div>
                 <div class="st-pane" data-pane="performance">
@@ -3087,6 +3088,7 @@
     <script src="js/35-peer-sync.js"></script>
     <script src="js/36-year-recap.js"></script>
     <script src="js/37-bookmarks.js"></script>
+    <script src="js/38-player-fullscreen.js"></script>
     <script src="js/md1.js"></script>
 
     <!--
