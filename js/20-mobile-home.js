@@ -1839,7 +1839,11 @@
                 </div>
             </div>
 
-            ${(statsRange === 'month' || statsRange === 'year') && st.totalPlays > 0 ? `<button type="button" class="mh-recap-btn" id="mh-st-recap"><span class="material-symbols-rounded">auto_awesome</span>${esc(T('Tạo thẻ Recap', 'Create Recap card', '生成 Recap 卡片', '產生 Recap 卡片'))}</button>` : ''}
+            ${(() => {
+                const ySeason = statsRange === 'year' && window.__yearRecapSeasonYear ? window.__yearRecapSeasonYear() : 0;
+                if (ySeason) return `<button type="button" class="mh-recap-btn" id="mh-st-recap"><span class="material-symbols-rounded">auto_awesome</span>${esc(T('Tạo Recap ' + ySeason, 'Create ' + ySeason + ' Recap', '生成 ' + ySeason + ' Recap', '產生 ' + ySeason + ' Recap'))}</button>`;
+                return (statsRange === 'month' || statsRange === 'year') && st.totalPlays > 0 ? `<button type="button" class="mh-recap-btn" id="mh-st-recap"><span class="material-symbols-rounded">auto_awesome</span>${esc(T('Tạo thẻ Recap', 'Create Recap card', '生成 Recap 卡片', '產生 Recap 卡片'))}</button>` : '';
+            })()}
 
             <div class="mh-sec-head">
                 <h2>${esc(T('Dòng thời gian nghe', 'Listening timeline', '听歌时间线', '聽歌時間線'))}</h2>

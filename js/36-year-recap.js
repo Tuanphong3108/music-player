@@ -498,6 +498,9 @@
         } else if (typeof s.prevRepeat === 'number' && window.__mcpPlayerApi && typeof window.__mcpPlayerApi.setRepeat === 'function') {
             try { window.__mcpPlayerApi.setRepeat(s.prevRepeat); } catch (e) {}
         }
+        if (s.prevShuffle && window.__mcpPlayerApi && typeof window.__mcpPlayerApi.setShuffle === 'function') {
+            try { window.__mcpPlayerApi.setShuffle(true); } catch (e) {}
+        }
         try {
             if (typeof window.__refreshDynamicAccent === 'function') {
                 var cur = (typeof playlist !== 'undefined' && typeof currentIndex === 'number') ? playlist[currentIndex] : null;
@@ -586,7 +589,7 @@
 
     async function open(year) {
         if (S) return false;
-        year = Number(year) || new Date().getFullYear();
+        year = Number(year) || seasonYear() || new Date().getFullYear();
         try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
         var o = document.createElement('div');
         o.id = 'yr-overlay'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Recap'); o.tabIndex = -1;
@@ -658,6 +661,14 @@
             if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === ' ') { e.preventDefault(); setPaused(!S.paused); }
         });
         try {
+            // Tắt Shuffle trong lúc xem Recap (Daily Remix phát đúng thứ tự); trạng thái cũ được khôi phục khi đóng
+            var api0 = window.__mcpPlayerApi;
+            if (api0 && typeof api0.captureSnapshot === 'function' && typeof api0.setShuffle === 'function') {
+                S.prevShuffle = !!api0.captureSnapshot().isShuffle;
+                if (S.prevShuffle) api0.setShuffle(false);
+            }
+        } catch (e) {}
+        try {
             var isPlaying = document.body.classList.contains('is-playing') || (typeof audio !== 'undefined' && audio && !audio.paused);
             var hasTrack = (typeof playlist !== 'undefined' && Array.isArray(playlist) && typeof currentIndex === 'number' && currentIndex >= 0 && currentIndex < playlist.length && !!playlist[currentIndex]);
             if ((!isPlaying || !hasTrack) && typeof window.__getDailyMix === 'function' && window.__plApi && typeof window.__plApi.replaceAndPlay === 'function') {
@@ -681,6 +692,8 @@
     }
     function applyPaletteInit(o) { applyPalette(o, 0); }
 
+    // Năm đang trong mùa Recap (20/12 -> hết tháng 1 năm sau), 0 nếu không; nút Tạo Recap ở Thống kê dùng để giữ Recap năm trước tới hết tháng 1
+    window.__yearRecapSeasonYear = function () { return seasonYear(); };
     window.__openYearRecap = function (year) { open(year); return true; };
     window.__closeYearRecap = function () { return close(); };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S && !document.getElementById('rc-overlay') && close()) e.stopPropagation(); }, true);
