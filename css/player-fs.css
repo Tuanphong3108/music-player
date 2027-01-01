@@ -33,10 +33,6 @@ html.m-ui #m-more-btn.m-gear-open .material-symbols-rounded {
 }
 
 #m-player-bookmark-btn {
-    display: none;
-}
-
-html.m-ui body.m-player-expanded #m-player-bookmark-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
