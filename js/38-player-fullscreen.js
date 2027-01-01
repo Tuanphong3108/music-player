@@ -5,28 +5,33 @@
     const MODE_KEY = 'mp_fs_viz_mode';
     const IDLE_MS = 5000;
     const MODES = [
-        { id: 'aurora', icon: 'auto_awesome', vi: 'Cực quang', en: 'Aurora' },
-        { id: 'particles', icon: 'grain', vi: 'Hạt', en: 'Particles' },
-        { id: 'shapes', icon: 'hexagon', vi: 'Hình khối', en: 'Shapes' },
-        { id: 'bars', icon: 'equalizer', vi: 'Cột', en: 'Bars' },
-        { id: 'wave', icon: 'graphic_eq', vi: 'Sóng', en: 'Wave' }
+        { id: 'aurora', icon: 'auto_awesome', vi: 'Cực quang', en: 'Aurora', cn: '极光', tw: '極光' },
+        { id: 'particles', icon: 'grain', vi: 'Hạt', en: 'Particles', cn: '粒子', tw: '粒子' },
+        { id: 'shapes', icon: 'hexagon', vi: 'Hình khối', en: 'Shapes', cn: '几何图形', tw: '幾何圖形' },
+        { id: 'bars', icon: 'equalizer', vi: 'Cột', en: 'Bars', cn: '频谱柱', tw: '頻譜柱' },
+        { id: 'wave', icon: 'graphic_eq', vi: 'Sóng', en: 'Wave', cn: '声波', tw: '聲波' }
     ];
 
-    function isEn() {
+    function curLang() {
         try {
-            const lang = document.documentElement.lang || localStorage.getItem('mp_lang') || 'vi';
-            return String(lang).toLowerCase().startsWith('en');
+            return localStorage.getItem('settings_language') || document.documentElement.lang || localStorage.getItem('mp_lang') || 'vi';
         } catch (e) {
-            return false;
+            return 'vi';
         }
     }
 
     function modeLabel(m) {
-        return isEn() ? m.en : m.vi;
+        const l = curLang();
+        if (l === 'zh-TW') return m.tw || m.en;
+        if (/^zh/i.test(l)) return m.cn || m.en;
+        return /^en/i.test(l) ? m.en : m.vi;
     }
 
-    function label(vi, en) {
-        return isEn() ? en : vi;
+    function label(vi, en, cn, tw) {
+        const l = curLang();
+        if (l === 'zh-TW') return tw !== undefined ? tw : (window.__phrase ? window.__phrase(vi, en) : en);
+        if (/^zh/i.test(l)) return cn !== undefined ? cn : (window.__phrase ? window.__phrase(vi, en) : en);
+        return /^en/i.test(l) ? en : vi;
     }
 
     function init() {
@@ -35,7 +40,7 @@
         if (mMoreBtn) {
             const ico = mMoreBtn.querySelector('.material-symbols-rounded');
             if (ico) ico.textContent = 'settings';
-            mMoreBtn.title = label('Cài đặt & khác', 'Settings & more');
+            mMoreBtn.title = label('Cài đặt & khác', 'Settings & more', '设置与更多', '設定與更多');
             mMoreBtn.addEventListener('click', () => {
                 setTimeout(() => {
                     mMoreBtn.classList.toggle('m-gear-open', document.body.classList.contains('m-more-open'));
@@ -54,7 +59,7 @@
             bmBtn.type = 'button';
             bmBtn.id = 'm-player-bookmark-btn';
             bmBtn.className = 'btn-m3';
-            bmBtn.title = label('Đánh dấu', 'Bookmarks');
+            bmBtn.title = label('Đánh dấu', 'Bookmarks', '书签', '書籤');
             bmBtn.innerHTML = '<span class="material-symbols-rounded" style="font-variation-settings:\'FILL\' 1">bookmark</span>';
             bmBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -121,7 +126,7 @@
             moreBtn.type = 'button';
             moreBtn.id = 'm-dock-more-btn';
             moreBtn.className = 'btn-m3 m-only';
-            moreBtn.title = label('Tùy chọn khác', 'More options');
+            moreBtn.title = label('Tùy chọn khác', 'More options', '更多选项', '更多選項');
             moreBtn.innerHTML = '<span class="material-symbols-rounded" style="font-size:22px;">more_horiz</span>';
             moreBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -155,24 +160,24 @@
         menu.innerHTML = [
             '<button type="button" class="m-dock-menu-item" data-act="sleep">',
             '  <span class="material-symbols-rounded">timer</span>',
-            '  <span>' + label('Hẹn giờ ngủ', 'Sleep timer') + '</span>',
+            '  <span>' + label('Hẹn giờ ngủ', 'Sleep timer', '睡眠定时', '睡眠定時') + '</span>',
             '  <span class="m-dock-item-sub" id="m-dock-sleep-badge"></span>',
             '</button>',
             '<button type="button" class="m-dock-menu-item" data-act="share">',
             '  <span class="material-symbols-rounded">share</span>',
-            '  <span>' + label('Chia sẻ', 'Share') + '</span>',
+            '  <span>' + label('Chia sẻ', 'Share', '分享', '分享') + '</span>',
             '</button>',
             '<button type="button" class="m-dock-menu-item" data-act="eq">',
             '  <span class="material-symbols-rounded">graphic_eq</span>',
-            '  <span>' + label('Bộ cân bằng', 'Equalizer') + '</span>',
+            '  <span>' + label('Bộ cân bằng', 'Equalizer', '均衡器', '等化器') + '</span>',
             '</button>',
             '<button type="button" class="m-dock-menu-item" data-act="fullscreen">',
             '  <span class="material-symbols-rounded">fullscreen</span>',
-            '  <span>' + label('Toàn màn hình', 'Fullscreen') + '</span>',
+            '  <span>' + label('Toàn màn hình', 'Fullscreen', '全屏', '全螢幕') + '</span>',
             '</button>',
             '<button type="button" class="m-dock-menu-item" data-act="playlist">',
             '  <span class="material-symbols-rounded">playlist_add</span>',
-            '  <span>' + label('Thêm vào danh sách phát', 'Add to playlist') + '</span>',
+            '  <span>' + label('Thêm vào danh sách phát', 'Add to playlist', '添加到播放列表', '新增至播放列表') + '</span>',
             '</button>'
         ].join('\n');
 
