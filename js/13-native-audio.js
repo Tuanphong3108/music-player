@@ -563,7 +563,7 @@
             const sig = JSON.stringify(mixer);
             if (!force && sig === mixSig) return;
             mixSig = sig;
-            AB.nativeAudioMixer(JSON.stringify({ pre: mixer.preamp || 0, eqOn: !!mixer.eqOn, eq: mixer.eq, mono: !!mixer.mono, comp: !!mixer.comp, balance: mixer.balance || 0 }));
+            AB.nativeAudioMixer(JSON.stringify({ pre: mixer.preamp || 0, eqOn: !!mixer.eqOn, eq: mixer.eq, mono: !!mixer.mono, comp: !!mixer.comp, night: !!mixer.night, balance: mixer.balance || 0 }));
         } catch (e) {}
     }
     // Mixer chỉ đổi qua giao diện: không cần so sánh khi app ở nền; quay lại thì ép đồng bộ một lần
