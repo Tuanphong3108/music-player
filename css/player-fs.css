@@ -483,11 +483,14 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
 }
 
 #m-fs-lyric {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: calc(50% + min(24vw, 100px) + 20px);
     font-size: 17px;
     font-weight: 700;
     line-height: 1.45;
     text-align: center;
-    max-width: 88vw;
     min-height: 24px;
     color: rgba(255, 255, 255, 0.92);
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
