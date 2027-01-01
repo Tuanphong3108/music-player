@@ -400,8 +400,12 @@
         S.idx = idx; S.prog = 0; S.last = !!page.last;
         applyPalette(o, idx);
         o.classList.toggle('is-last', S.last);
-        var old = stage.querySelector('.yr-pg');
-        if (old) { old.classList.add('out'); old.classList.toggle('back', dir < 0); setTimeout(function () { old.remove(); }, 380); }
+        stage.querySelectorAll('.yr-pg').forEach(function (prev) {
+            if (prev.classList.contains('out')) { prev.remove(); return; }
+            prev.classList.add('out');
+            prev.classList.toggle('back', dir < 0);
+            setTimeout(function () { if (prev.parentNode) prev.remove(); }, 380);
+        });
         var pg = document.createElement('div');
         pg.className = 'yr-pg' + (dir < 0 ? ' back' : '');
         pg.innerHTML = page.html();
