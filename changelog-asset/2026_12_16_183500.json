@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Nền app có hình khối biến đổi và trôi chậm khi chưa đặt hình nền tùy chỉnh. Tắt được ở Cài đặt > Giao diện > Nền hình biến đổi.",
+      "icon": "gradient"
+    },
+    {
       "content": "Mini player: ảnh bìa giờ là hình tròn, bao quanh là vòng tròn tiến độ (không sóng). Màn Bắt đầu cũng có hình nền biến đổi và xoay chậm, dời chỗ theo từng bước, giống nền của Recap.",
       "icon": "donut_large"
     },
@@ -195,6 +199,10 @@
     }
   ],
   "en": [
+    {
+      "content": "The app background now has slowly drifting, morphing shapes when no custom wallpaper is set. Turn it off in Settings > Appearance > Morphing background.",
+      "icon": "gradient"
+    },
     {
       "content": "Mini player: the cover art is now a circle with a progress ring around it (no wave). Getting Started also gets a slowly spinning, morphing background shape that moves with each step, like the Recap background.",
       "icon": "donut_large"
