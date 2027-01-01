@@ -114,22 +114,9 @@
             } catch (e) {}
         }
 
-        // 4. Add Queue & "..." buttons to bottom dock (.controls-group)
+        // 4. Add "..." button to bottom dock (.controls-group); Queue is already in the top bar
         const controlsGroup = document.querySelector('.player-shell .controls-group');
         if (controlsGroup && !document.getElementById('m-dock-more-btn')) {
-            const qBtn = document.createElement('button');
-            qBtn.type = 'button';
-            qBtn.id = 'm-dock-queue-btn';
-            qBtn.className = 'btn-m3 m-only';
-            qBtn.title = label('Hàng đợi', 'Queue');
-            qBtn.innerHTML = '<span class="material-symbols-rounded" style="font-size:20px;">queue_music</span>';
-            qBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const plBtn = document.getElementById('m-playlist-btn');
-                if (plBtn) plBtn.click();
-            });
-            controlsGroup.appendChild(qBtn);
-
             const moreBtn = document.createElement('button');
             moreBtn.type = 'button';
             moreBtn.id = 'm-dock-more-btn';
