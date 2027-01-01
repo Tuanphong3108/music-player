@@ -8,8 +8,12 @@ html.m-ui #setting-fs-lyric {
     display: inline-flex !important;
 }
 
+html.is-android-app .st-pane div:has(> md-switch#setting-wake-lock),
+html.is-android-app .st-pane div:has(> md-switch#setting-fs-lyric),
 html.is-android-app .st-pane div:has(> #setting-wake-lock),
 html.is-android-app .st-pane div:has(> #setting-fs-lyric),
+html.m-ui .st-pane div:has(> md-switch#setting-wake-lock),
+html.m-ui .st-pane div:has(> md-switch#setting-fs-lyric),
 html.m-ui .st-pane div:has(> #setting-wake-lock),
 html.m-ui .st-pane div:has(> #setting-fs-lyric) {
     display: flex !important;
@@ -199,23 +203,128 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
     color: var(--md-sys-color-on-primary, #111);
 }
 
-/* --- 4. Mobile Player Visual Polish (matching MD3E reference screenshots) --- */
+/* --- 4. Mobile Player Visual Polish (6-col MD3E grid, preserving display: contents) --- */
 @media (max-width: 768px) {
-    html.m-ui body.m-player-expanded .player-shell .controls-group {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
+    html.m-ui body.m-player-expanded .player-shell {
+        display: grid !important;
+        grid-template-columns: repeat(6, 1fr) !important;
+        column-gap: 6px !important;
+        row-gap: 10px !important;
+        grid-template-areas:
+            "info info info info info info"
+            "seek seek seek seek seek seek"
+            "time time time time time time"
+            "prev prev play play next next"
+            "shuf rep like lyric queue more" !important;
+        align-items: center !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
     }
 
-    html.m-ui body.m-player-expanded .player-shell #prev-btn,
-    html.m-ui body.m-player-expanded .player-shell #next-btn {
-        border-radius: 999px;
+    html.m-ui body.m-player-expanded .player-shell .controls-group {
+        display: contents !important;
+    }
+
+    html.m-ui body.m-player-expanded .player-shell .track-info {
+        grid-area: info !important;
+        min-width: 0 !important;
+    }
+
+    html.m-ui body.m-player-expanded .player-shell .track-name-text {
+        padding-right: 0 !important;
+    }
+
+    html.m-ui body.m-player-expanded .player-shell .seek-container {
+        grid-area: seek !important;
+        width: 100% !important;
+    }
+
+    html.m-ui body.m-player-expanded .player-shell .time-labels {
+        grid-area: time !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+
+    html.m-ui body.m-player-expanded .player-shell #prev-btn {
+        grid-area: prev !important;
+        width: 100% !important;
+        height: 68px !important;
+        border-radius: 999px !important;
     }
 
     html.m-ui body.m-player-expanded .player-shell #play-btn {
-        border-radius: 26px;
+        grid-area: play !important;
+        width: 100% !important;
+        height: 78px !important;
+        border-radius: 26px !important;
+        justify-self: stretch !important;
+    }
+
+    html.m-ui body.m-player-expanded .player-shell #next-btn {
+        grid-area: next !important;
+        width: 100% !important;
+        height: 68px !important;
+        border-radius: 999px !important;
+    }
+
+    /* Hide speed button wrapper (1x) in portrait 6-button dock */
+    html.m-ui body.m-player-expanded .player-shell .controls-group > div {
+        display: none !important;
+    }
+
+    /* Bottom 6-button horizontal dock: Shuffle, Repeat, Heart, Lyrics, Queue, More */
+    html.m-ui body.m-player-expanded .player-shell #shuffle-btn {
+        grid-area: shuf !important;
+    }
+    html.m-ui body.m-player-expanded .player-shell #repeat-btn {
+        grid-area: rep !important;
+    }
+    html.m-ui body.m-player-expanded .player-shell #like-btn {
+        grid-area: like !important;
+        margin: 0 !important;
+        position: static !important;
+    }
+    html.m-ui body.m-player-expanded .player-shell #lyric-btn {
+        grid-area: lyric !important;
+        margin: 0 !important;
+        position: relative !important;
+    }
+    html.m-ui body.m-player-expanded .player-shell #m-dock-queue-btn {
+        grid-area: queue !important;
+    }
+    html.m-ui body.m-player-expanded .player-shell #m-dock-more-btn {
+        grid-area: more !important;
+    }
+
+    html.m-ui body.m-player-expanded .player-shell #shuffle-btn,
+    html.m-ui body.m-player-expanded .player-shell #repeat-btn,
+    html.m-ui body.m-player-expanded .player-shell #like-btn,
+    html.m-ui body.m-player-expanded .player-shell #lyric-btn,
+    html.m-ui body.m-player-expanded .player-shell #m-dock-queue-btn,
+    html.m-ui body.m-player-expanded .player-shell #m-dock-more-btn {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 48px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        justify-self: stretch !important;
+        border-radius: 16px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: var(--md-sys-color-surface-variant, rgba(255, 255, 255, 0.1)) !important;
+        color: var(--md-sys-color-on-surface, #fff) !important;
+        box-shadow: none !important;
+    }
+
+    html.m-ui body.m-player-expanded .player-shell #shuffle-btn.active,
+    html.m-ui body.m-player-expanded .player-shell #repeat-btn.active {
+        border-radius: 999px !important;
+        background: var(--md-sys-color-primary-container, #d2d4d8) !important;
+        color: var(--md-sys-color-on-primary-container, #151517) !important;
     }
 }
 
