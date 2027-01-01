@@ -538,7 +538,11 @@
                 } else showToast(tr2('share.unsupported', 'Trình duyệt này chưa hỗ trợ chia sẻ tệp'), 'share');
             } catch (e) {
                 if (isMobileUI) closeShareSheet();
-                if (e && e.name !== 'AbortError') showToast(tr2('share.failed', 'Không chia sẻ được tệp này') + (window.AndroidBridge ? ' (' + e + ')' : ''), 'error');
+                if (e && e.name !== 'AbortError') {
+                    console.error('[share]', e);
+                    const detail = window.AndroidBridge ? ' (' + e + ')' : (e && e.name ? ' (' + e.name + ')' : '');
+                    showToast(tr2('share.failed', 'Không chia sẻ được tệp này') + detail, 'error');
+                }
             }
         }
         window.__shareCurrentFile = shareCurrentFile;
