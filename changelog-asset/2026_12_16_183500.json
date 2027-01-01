@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Thêm Đánh dấu trong bài: mở tùy chọn bài đang phát > Thêm đánh dấu để lưu đúng giây, xem gom theo bài ở màn hình Đánh dấu và bấm để nhảy tới. Thêm Tiếp tục nghe bài dài (Cài đặt > Chung): nhớ vị trí podcast, sách nói, mix dài và hỏi hoặc tự động tiếp tục lần sau.",
+      "icon": "bookmark"
+    },
+    {
       "content": "Thêm màn hình Bản nhìn lại cả năm (Recap) dạng story 10 trang: tổng số phút nghe, tháng và khung giờ nghe nhiều nhất, chuỗi ngày dài nhất, thể loại / album / nghệ sĩ / bài hát hàng đầu, kèm nút chia sẻ, phát mix tổng kết và lưu thành danh sách phát. Mở từ nút Tạo Recap ở Thống kê > Năm nay, và từ thẻ trên trang Home trong khoảng 20/12 đến hết tháng 1.",
       "icon": "auto_awesome"
     },
@@ -199,6 +203,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Added in-song Bookmarks: open the playing song options > Add bookmark to save the exact second, browse them grouped by song and tap to jump. Added Resume long audio (Settings > General): remembers the position of podcasts, audiobooks and long mixes and asks or automatically resumes next time.",
+      "icon": "bookmark"
+    },
     {
       "content": "Added a full-year Recap story: 10 pages covering total minutes, your top month and listening hours, longest streak, and your top genre, album, artist and songs, with Share, Play recap mix and Save as playlist. Open it from Create Recap in Stats > Year to Date, or from the Home card shown from Dec 20 through the end of January.",
       "icon": "auto_awesome"

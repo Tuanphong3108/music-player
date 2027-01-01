@@ -47,7 +47,7 @@
     window.__openShareMenu = openMenu;
     // Nút Back của Android: đóng lớp trên cùng trong nhóm chia sẻ (menu, Recap, Lyric Card)
     window.__closeShareLayers = function () {
-        return closeMenu() || (window.__closeRecapCard && window.__closeRecapCard()) || (window.__closeLyricCard && window.__closeLyricCard()) || (window.__closeYearRecap && window.__closeYearRecap()) || false;
+        return closeMenu() || (window.__closeRecapCard && window.__closeRecapCard()) || (window.__closeLyricCard && window.__closeLyricCard()) || (window.__closeYearRecap && window.__closeYearRecap()) || (window.__closeBookmarks && window.__closeBookmarks()) || false;
     };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closeMenu()) e.stopPropagation(); }, true);
 })();
