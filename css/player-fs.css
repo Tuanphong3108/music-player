@@ -42,9 +42,8 @@ html.m-ui body.m-player-expanded #m-player-bookmark-btn {
     justify-content: center;
 }
 
-/* Move Share & Sleep Timer out of top-right mobile dropdown into bottom dock "..." menu */
+/* Move Share & Sleep Timer out of top-right mobile dropdown into bottom dock "..." menu (keep #sleep-menu visible when triggered) */
 html.m-ui body.m-player-expanded .top-extra #sleep-btn,
-html.m-ui body.m-player-expanded .top-extra #sleep-menu,
 html.m-ui body.m-player-expanded .top-extra #share-btn,
 html.m-ui body.m-player-expanded .top-extra > div:has(> #sleep-btn) {
     display: none !important;
@@ -172,35 +171,6 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
     font-size: 12px;
     opacity: 0.6;
     font-weight: 500;
-}
-
-.m-dock-sleep-sub {
-    display: none;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 4px 10px 8px;
-}
-
-.m-dock-sleep-sub.open {
-    display: flex;
-}
-
-.m-dock-sleep-chip {
-    appearance: none;
-    border: 1px solid var(--playlist-border, rgba(255, 255, 255, 0.16));
-    background: var(--md-sys-color-surface-container-highest, rgba(255, 255, 255, 0.08));
-    color: inherit;
-    font-family: var(--app-font, inherit);
-    font-size: 12px;
-    font-weight: 600;
-    padding: 6px 10px;
-    border-radius: 999px;
-    cursor: pointer;
-}
-
-.m-dock-sleep-chip:active {
-    background: var(--md-sys-color-primary, #c8d2ff);
-    color: var(--md-sys-color-on-primary, #111);
 }
 
 /* --- 4. Mobile Player Visual Polish (6-col MD3E grid, preserving display: contents) --- */
