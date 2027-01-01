@@ -133,10 +133,25 @@
         // 5. Build floating popup menu for bottom "..." button
         const backdrop = document.createElement('div');
         backdrop.id = 'm-dock-menu-backdrop';
-        backdrop.addEventListener('click', closeDockMenu);
+        ['pointerdown', 'touchstart', 'mousedown'].forEach((ev) => {
+            backdrop.addEventListener(ev, (e) => {
+                e.stopPropagation();
+                if (ev !== 'mousedown') e.preventDefault();
+            }, { passive: false });
+        });
+        backdrop.addEventListener('click', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            closeDockMenu();
+        });
 
         const menu = document.createElement('div');
         menu.id = 'm-dock-menu';
+        ['pointerdown', 'touchstart', 'mousedown'].forEach((ev) => {
+            menu.addEventListener(ev, (e) => {
+                e.stopPropagation();
+            }, { passive: true });
+        });
         menu.innerHTML = [
             '<button type="button" class="m-dock-menu-item" data-act="sleep">',
             '  <span class="material-symbols-rounded">timer</span>',
@@ -170,11 +185,13 @@
             if (outBadge) outBadge.textContent = badge ? (badge.textContent || '') : '';
             backdrop.classList.add('open');
             menu.classList.add('open');
+            document.body.classList.add('m-dock-menu-open');
         }
 
         function closeDockMenu() {
             backdrop.classList.remove('open');
             menu.classList.remove('open');
+            document.body.classList.remove('m-dock-menu-open');
         }
 
         function toggleDockMenu() {
