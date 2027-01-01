@@ -124,6 +124,8 @@
             "mixer.mono_desc": "Merge the left and right channels into one, useful when using a single earbud",
             "mixer.compressor": "Normalize volume",
             "mixer.compressor_desc": "Squeezes the gap between quiet and loud parts and helps prevent distortion when boosting",
+            "mixer.night": "Night mode",
+            "mixer.night_desc": "Stronger dynamic compression to tame loud peaks and keep quiet details audible at low volume",
             "mixer.reset": "Reset equalizer",
             'metaeditor.lrc_title': '🔍 Find lyrics (lrclib.net)', 'metaeditor.lrc_placeholder': 'Song, artist...',
             'metaeditor.lrc_hint': 'Type a song name to find lyrics.', 'metaeditor.lrc_searching': 'Searching...',
@@ -618,12 +620,12 @@
             const $ = id => document.getElementById(id);
             const fmtDb = v => (v > 0 ? '+' : '') + v + ' dB';
             const fmtBal = v => v === 0 ? 'C' : (v < 0 ? 'L ' + (-v) : 'R ' + v);
-            const preS = $('mixer-preamp'), balS = $('mixer-balance'), eqOn = $('mixer-eq-on'), monoS = $('mixer-mono'), compS = $('mixer-comp'), presetS = $('mixer-preset');
+            const preS = $('mixer-preamp'), balS = $('mixer-balance'), eqOn = $('mixer-eq-on'), monoS = $('mixer-mono'), compS = $('mixer-comp'), nightS = $('mixer-night'), presetS = $('mixer-preset');
             const eqS = [0,1,2,3,4].map(i => $('mixer-eq-' + i));
             function sync() {
                 preS.value = mixer.preamp; $('mixer-preamp-val').textContent = fmtDb(mixer.preamp);
                 balS.value = mixer.balance; $('mixer-balance-val').textContent = fmtBal(mixer.balance);
-                eqOn.selected = mixer.eqOn; monoS.selected = mixer.mono; compS.selected = mixer.comp;
+                eqOn.selected = mixer.eqOn; monoS.selected = mixer.mono; compS.selected = mixer.comp; if (nightS) nightS.selected = !!mixer.night;
                 eqS.forEach((sl, i) => { sl.value = mixer.eq[i]; $('mixer-eq-' + i + '-val').textContent = fmtDb(mixer.eq[i]); sl.disabled = !mixer.eqOn; });
                 $('mixer-bands').style.opacity = mixer.eqOn ? '' : '.45';
                 presetS.disabled = !mixer.eqOn;
@@ -643,6 +645,7 @@
             eqOn.addEventListener('change', () => { mixer.eqOn = eqOn.selected; sync(); changed(); });
             monoS.addEventListener('change', () => { mixer.mono = monoS.selected; changed(); });
             compS.addEventListener('change', () => { mixer.comp = compS.selected; changed(); });
+            if (nightS) nightS.addEventListener('change', () => { mixer.night = nightS.selected; changed(); });
             presetS.addEventListener('change', () => {
                 const v = presetS.value;
                 if (MIXER_PRESETS[v]) { mixer.eq = MIXER_PRESETS[v].slice(); mixer.preset = v; sync(); changed(); }
