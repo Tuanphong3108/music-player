@@ -276,7 +276,7 @@
         let idleTimer = null;
         let wakeLock = null;
         let timePhase = 0;
-        let fftData = new Uint8Array(64);
+        let fftData = new Uint8Array(128);
         let smoothBins = new Float32Array(32);
 
         const particles = Array.from({ length: 48 }, () => ({
@@ -388,15 +388,21 @@
                     got = true;
                 } catch (e) {}
             }
-            let sum = 0;
-            const n = smoothBins.length;
             const audioEl = document.getElementById('audio-element');
             const isPlaying = audioEl && !audioEl.paused;
+            // Fallback sang dataArray toàn cục nếu khung hiện tại chưa đọc được trực tiếp từ analyser
+            const src = (got && fftData.some(v => v > 0))
+                ? fftData
+                : ((typeof dataArray !== 'undefined' && dataArray && dataArray.length) ? dataArray : fftData);
+            const hasSignal = got || src.some(v => v > 0);
+            let sum = 0;
+            const n = smoothBins.length;
             for (let i = 0; i < n; i++) {
                 // Nhóm dải tần thấp→cao đều nhau theo phổ nhạc thật (tập trung 72% dải đầu cho độ nảy rõ)
-                const idx = Math.min(fftData.length - 1, Math.floor((i / n) * fftData.length * 0.72));
-                const target = (got && isPlaying) ? (fftData[idx] / 255) : 0;
-                const k = target > smoothBins[i] ? 0.44 : 0.18;
+                const idx = Math.min(src.length - 1, Math.floor((i / n) * src.length * 0.72));
+                const raw = (hasSignal && isPlaying) ? (src[idx] / 255) : 0;
+                const target = Math.min(1, raw * 1.35);
+                const k = target > smoothBins[i] ? 0.48 : 0.18;
                 smoothBins[i] += (target - smoothBins[i]) * k;
                 sum += smoothBins[i];
             }
