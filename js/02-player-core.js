@@ -2961,6 +2961,65 @@
                 if (typeof window.__syncNativeRepeat === 'function') window.__syncNativeRepeat(repeatMode);
                 if (typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
                 return repeatMode === 2 ? 'one' : (repeatMode === 1 ? 'all' : 'off');
+            },
+            captureSnapshot: () => ({
+                playlist: Array.isArray(playlist) ? playlist.slice() : [],
+                currentIndex: (typeof currentIndex === 'number') ? currentIndex : -1,
+                time: (audio && isFinite(audio.currentTime)) ? audio.currentTime : 0,
+                isShuffle: !!isShuffle,
+                repeatMode: Number(repeatMode) || 0,
+                shuffleOrder: Array.isArray(shuffleOrder) ? shuffleOrder.slice() : [],
+                shuffleInitialized: !!shuffleInitialized
+            }),
+            restoreSnapshot: (snap) => {
+                if (!snap) return false;
+                try { if (audio && typeof audio.pause === 'function') audio.pause(); } catch (e) {}
+                isShuffle = !!snap.isShuffle;
+                repeatMode = Number(snap.repeatMode) || 0;
+                shuffleOrder = Array.isArray(snap.shuffleOrder) ? snap.shuffleOrder.slice() : [];
+                shuffleInitialized = !!snap.shuffleInitialized;
+                const shBtn = document.getElementById('shuffle-btn');
+                if (shBtn) shBtn.classList.toggle('active', isShuffle);
+                const rb = document.getElementById('repeat-btn');
+                if (rb) {
+                    rb.classList.toggle('active', repeatMode > 0);
+                    rb.classList.toggle('repeat-one', repeatMode === 2);
+                    const ic = rb.querySelector('.material-symbols-rounded');
+                    if (ic) ic.textContent = repeatMode === 2 ? 'repeat_one' : 'repeat';
+                }
+                const list = Array.isArray(snap.playlist) ? snap.playlist.slice() : [];
+                playlist.length = 0;
+                for (let i = 0; i < list.length; i++) playlist.push(list[i]);
+                if (!playlist.length || snap.currentIndex < 0 || snap.currentIndex >= playlist.length) {
+                    currentIndex = -1;
+                    try {
+                        if (window.AndroidBridge && typeof window.AndroidBridge.nativeAudioStop === 'function') {
+                            window.AndroidBridge.nativeAudioStop();
+                        }
+                    } catch (e) {}
+                    try { audio.removeAttribute('src'); audio.load(); } catch (e) {}
+                } else {
+                    currentIndex = snap.currentIndex;
+                    const t = playlist[currentIndex];
+                    const posSec = (isFinite(snap.time) && snap.time > 0) ? snap.time : 0;
+                    if (posSec > 0 && t && typeof t.url === 'string') {
+                        const m = /^https:\/\/appassets\.local\/f\/([^/?#]+)/.exec(t.url);
+                        if (m) window.__restoreHint = { id: m[1], ms: Math.round(posSec * 1000) };
+                    }
+                    if (typeof loadTrack === 'function') loadTrack(currentIndex, false);
+                    if (posSec > 0.25 && audio) {
+                        const seekOnce = () => {
+                            try { audio.currentTime = posSec; } catch (e) {}
+                            try { audio.pause(); } catch (e) {}
+                        };
+                        if (audio.readyState >= 1) seekOnce();
+                        else audio.addEventListener('loadedmetadata', seekOnce, { once: true });
+                    }
+                }
+                if (typeof updatePlaylistUI === 'function') updatePlaylistUI();
+                if (typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
+                if (typeof savePlaybackState === 'function') savePlaybackState();
+                return true;
             }
         };
 
