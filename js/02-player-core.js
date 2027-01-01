@@ -526,6 +526,15 @@
                     }
                     return;
                 }
+                const MAX_WEB_SHARE_BYTES = 50 * 1024 * 1024;
+                if (track.file && track.file.size > MAX_WEB_SHARE_BYTES) {
+                    const sizeMb = (track.file.size / (1024 * 1024)).toFixed(1);
+                    const msg = window.__phrase
+                        ? window.__phrase(`Tệp quá lớn để chia sẻ qua trình duyệt (${sizeMb} MB / tối đa 50 MB)`, `File is too large to share via browser (${sizeMb} MB / max 50 MB)`)
+                        : `Tệp quá lớn để chia sẻ qua trình duyệt (${sizeMb} MB / tối đa 50 MB)`;
+                    showToast(msg, 'error', 5000);
+                    return;
+                }
                 const data = { files: [track.file], title: track.name || fileName };
                 if (navigator.canShare && navigator.canShare(data)) {
                     if (isMobileUI) openShareSheet('preparing');
