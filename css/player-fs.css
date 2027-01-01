@@ -285,7 +285,8 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
     }
 
     html.m-ui body.m-player-expanded .player-shell #shuffle-btn.active,
-    html.m-ui body.m-player-expanded .player-shell #repeat-btn.active {
+    html.m-ui body.m-player-expanded .player-shell #repeat-btn.active,
+    html.m-ui body.m-player-expanded .player-shell #like-btn.liked {
         border-radius: 999px !important;
         background: var(--md-sys-color-primary-container, #d2d4d8) !important;
         color: var(--md-sys-color-on-primary-container, #151517) !important;
