@@ -1077,7 +1077,7 @@
         }
 
         // --- PixelPlayer-inspired Lyric Motion Engine (spring scroll, cascade, user-scroll hold, distance focus) ---
-        const LYRIC_SCROLL_STIFFNESS = 130;
+        const LYRIC_SCROLL_STIFFNESS = 78;
         const LYRIC_USER_HOLD_MS = 4000;
         const LYRIC_CASCADE_DELAY_MS = 35;
         const LYRIC_CASCADE_MAX_LINES = 6;
@@ -1398,9 +1398,6 @@
                     const newActive = lines[activeIdx];
                     const targetOffset = newActive.offsetTop - lyricOverlay.clientHeight / 2 + newActive.clientHeight / 2;
                     const instant = lyricNeedsInitialSnap || prevIdx === -1;
-                    if (!instant) {
-                        triggerLyricCascade(lines, activeIdx, targetOffset - lyricOverlay.scrollTop);
-                    }
                     animateLyricScrollTo(targetOffset, instant);
                     lyricNeedsInitialSnap = false;
                 }
@@ -1554,6 +1551,13 @@
         new MutationObserver(syncLyricAwake).observe(document.body, { attributes: true, attributeFilter: ['class'] });
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncLyricAwake(); });
         syncLyricAwake();
+
+        if (!document.getElementById('m-lyric-top-fade')) {
+            const topFade = document.createElement('div');
+            topFade.id = 'm-lyric-top-fade';
+            topFade.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(topFade);
+        }
 
         function openLyricMoreSheet() {
             if (document.getElementById('lm-overlay')) return;
