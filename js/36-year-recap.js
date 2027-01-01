@@ -361,6 +361,24 @@
 
     // ---------- Màn hình story ----------
     var S = null; // phiên đang mở
+    var yrWakeLock = null;
+
+    function yrAcquireWakeLock() {
+        try {
+            if (!S || !('wakeLock' in navigator) || yrWakeLock) return;
+            navigator.wakeLock.request('screen').then(function (wl) {
+                if (!S) { try { wl.release(); } catch (e) {} return; }
+                yrWakeLock = wl;
+                wl.addEventListener('release', function () { yrWakeLock = null; });
+            }).catch(function () {});
+        } catch (e) {}
+    }
+    function yrReleaseWakeLock() {
+        if (yrWakeLock) {
+            try { yrWakeLock.release(); } catch (e) {}
+            yrWakeLock = null;
+        }
+    }
 
     function setBackgroundBlocked(b) {
         document.body.classList.toggle('yr-open', !!b);
@@ -455,10 +473,20 @@
         var o = S.el, s = S;
         cancelAnimationFrame(s.raf);
         document.removeEventListener('visibilitychange', s.vis);
+        yrReleaseWakeLock();
+        window.__yrLockAccent = false;
         try { var m = document.getElementById('theme-meta'); if (m && s.prevTheme) m.setAttribute('content', s.prevTheme); } catch (e) {}
         if (s.prevPlayback && window.__mcpPlayerApi && typeof window.__mcpPlayerApi.restoreSnapshot === 'function') {
             try { window.__mcpPlayerApi.restoreSnapshot(s.prevPlayback); } catch (e) {}
+        } else if (typeof s.prevRepeat === 'number' && window.__mcpPlayerApi && typeof window.__mcpPlayerApi.setRepeat === 'function') {
+            try { window.__mcpPlayerApi.setRepeat(s.prevRepeat); } catch (e) {}
         }
+        try {
+            if (typeof window.__refreshDynamicAccent === 'function') {
+                var cur = (typeof playlist !== 'undefined' && typeof currentIndex === 'number') ? playlist[currentIndex] : null;
+                if (cur) window.__refreshDynamicAccent(cur, false);
+            }
+        } catch (e) {}
         S = null;
         o.classList.add('closing');
         setTimeout(function () { o.remove(); if (!document.getElementById('yr-overlay')) setTimeout(function () { if (!document.getElementById('yr-overlay')) setBackgroundBlocked(false); }, 120); }, reduceMotion() ? 0 : 260);
@@ -506,6 +534,8 @@
         ensureKeyframes();
         document.body.appendChild(o);
         S = { el: o, loading: true, pages: [], idx: 0, prog: 0 };
+        window.__yrLockAccent = true;
+        yrAcquireWakeLock();
         setBackgroundBlocked(true);
         ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { o.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
         try { o.focus({ preventScroll: true }); } catch (e) {}
@@ -542,7 +572,7 @@
             '<div class="yr-tap l" data-yr="prev"></div><div class="yr-tap r" data-yr="next"></div></div>';
         o.classList.add('ready');
         S.loading = false; S.pages = pages; S.D = D; S.fills = Array.prototype.slice.call(o.querySelectorAll('.yr-seg i'));
-        S.vis = function () { S.lastT = 0; }; document.addEventListener('visibilitychange', S.vis);
+        S.vis = function () { S.lastT = 0; if (document.visibilityState === 'visible') yrAcquireWakeLock(); }; document.addEventListener('visibilitychange', S.vis);
 
         o.addEventListener('click', function (e) {
             var b = e.target.closest('[data-yr]'); if (!b || !S) return;
@@ -574,6 +604,10 @@
                 if (mixTracks.length) {
                     if (window.__mcpPlayerApi && typeof window.__mcpPlayerApi.captureSnapshot === 'function') {
                         S.prevPlayback = window.__mcpPlayerApi.captureSnapshot();
+                        S.prevRepeat = S.prevPlayback.repeatMode;
+                    }
+                    if (window.__mcpPlayerApi && typeof window.__mcpPlayerApi.setRepeat === 'function') {
+                        window.__mcpPlayerApi.setRepeat('all');
                     }
                     window.__plApi.replaceAndPlay(mixTracks, mixTracks[0]);
                 }
