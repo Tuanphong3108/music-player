@@ -95,7 +95,7 @@
         } catch (e) {}
         window.__tr = k => (typeof currentLangDict !== 'undefined' && currentLangDict) ? currentLangDict[platKey(currentLangDict, k)] : undefined;
         const EN_FALLBACK = {
-            'contextmenu.cut': 'Cut', 'contextmenu.copy': 'Copy', 'contextmenu.paste': 'Paste', 'contextmenu.select_all': 'Select all', 'contextmenu.play_pause': 'Play / Pause', 'contextmenu.add_media': 'Add music / video', 'contextmenu.fullscreen': 'Fullscreen', 'contextmenu.share_current': 'Share current playing file', 'contextmenu.quick_settings': 'Quick Settings', 'topbar.share': 'Share', 'share.no_file': 'No file is playing to share', 'share.unsupported': 'This browser does not support sharing files', 'share.failed': 'Could not share this file',
+            'contextmenu.cut': 'Cut', 'contextmenu.copy': 'Copy', 'contextmenu.paste': 'Paste', 'contextmenu.select_all': 'Select all', 'contextmenu.play_pause': 'Play / Pause', 'contextmenu.add_media': 'Add music / video', 'contextmenu.fullscreen': 'Fullscreen', 'contextmenu.share_current': 'Share current playing file', 'contextmenu.quick_settings': 'Quick Settings', 'topbar.share': 'Share', 'share.no_file': 'No file is playing to share', 'share.unsupported': 'This browser does not support sharing files', 'share.failed': 'Could not share this file', 'share.too_large': 'File is too large to share via browser ({size} MB / max 50 MB)',
             "player.error_title": "Playback error",
             "player.error_code": "Error code: {code}",
             "player.error_desc": "“{name}” may not be supported. Playback may experience some issues.",
