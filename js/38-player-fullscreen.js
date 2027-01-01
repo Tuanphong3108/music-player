@@ -53,7 +53,7 @@
             const bmBtn = document.createElement('button');
             bmBtn.type = 'button';
             bmBtn.id = 'm-player-bookmark-btn';
-            bmBtn.className = 'btn-m3 m-only';
+            bmBtn.className = 'btn-m3';
             bmBtn.title = label('Đánh dấu', 'Bookmarks');
             bmBtn.innerHTML = '<span class="material-symbols-rounded" style="font-variation-settings:\'FILL\' 1">bookmark</span>';
             bmBtn.addEventListener('click', (e) => {
