@@ -86,9 +86,10 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
 #m-dock-menu-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 4100;
+    z-index: 4990;
     display: none;
     background: transparent;
+    touch-action: none;
 }
 
 #m-dock-menu-backdrop.open {
@@ -99,7 +100,7 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
     position: fixed;
     right: 16px;
     bottom: calc(92px + env(safe-area-inset-bottom, 0px));
-    z-index: 4101;
+    z-index: 4991;
     min-width: 248px;
     max-width: calc(100vw - 32px);
     padding: 8px;
@@ -117,6 +118,15 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
 
 #m-dock-menu.open {
     display: flex;
+}
+
+/* Chặn chạm xuyên xuống thanh seek và các nút phía sau khi mở menu 3 chấm / menu cài đặt */
+body.m-dock-menu-open .seek-container,
+body.m-dock-menu-open #seek-slider,
+body.m-dock-menu-open .player-shell .controls-group,
+body.m-more-open .seek-container,
+body.m-more-open #seek-slider {
+    pointer-events: none !important;
 }
 
 @keyframes mDockPopIn {
