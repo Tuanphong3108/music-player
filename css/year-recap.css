@@ -123,15 +123,15 @@ body.yr-open { overflow: hidden; }
 @keyframes yrGrow { to { transform: scaleY(var(--h)); } }
 
 /* Đồng hồ giờ nghe */
-#yr-overlay .yr-clock { position: relative; width: min(84vw, 360px); aspect-ratio: 1; margin: 22px 0 10px; }
+#yr-overlay .yr-clock { position: relative; width: min(56vw, 240px); aspect-ratio: 1; margin: 36px auto 34px; }
 #yr-overlay .yr-clock > svg { width: 100%; height: 100%; overflow: visible; }
 #yr-overlay .yr-hb { fill: var(--yr-sub); opacity: .85; animation: yrBarIn .8s var(--mp-spring-spatial) both; animation-delay: calc(var(--d) + 400ms); }
 @keyframes yrBarIn { from { opacity: 0; } to { opacity: .85; } }
-#yr-overlay .yr-cl { position: absolute; font: 500 18px var(--app-font); font-style: normal; color: var(--yr-sub); }
-#yr-overlay .yr-cl.t { top: -26px; left: 50%; transform: translateX(-50%); }
-#yr-overlay .yr-cl.b { bottom: -26px; left: 50%; transform: translateX(-50%); }
-#yr-overlay .yr-cl.l { left: -34px; top: 50%; transform: translateY(-50%); }
-#yr-overlay .yr-cl.r { right: -34px; top: 50%; transform: translateY(-50%); }
+#yr-overlay .yr-cl { position: absolute; font: 600 13px var(--app-font); font-style: normal; color: var(--yr-sub); white-space: nowrap; }
+#yr-overlay .yr-cl.t { bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); }
+#yr-overlay .yr-cl.b { top: calc(100% + 8px); left: 50%; transform: translateX(-50%); }
+#yr-overlay .yr-cl.l { right: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
+#yr-overlay .yr-cl.r { left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
 #yr-overlay .yr-clc { position: absolute; inset: 0; margin: auto; width: 28%; aspect-ratio: 1; display: grid; place-items: center; }
 #yr-overlay .yr-clc svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--yr-fg); opacity: .8; animation: yrSpin 30s linear infinite; }
 #yr-overlay .yr-clc span { position: relative; font-size: 44px; color: var(--yr-bg); font-variation-settings: 'FILL' 1; }
