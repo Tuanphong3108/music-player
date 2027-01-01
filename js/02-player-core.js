@@ -494,7 +494,7 @@
                     if (!err) return;
                     if (err !== 'NOT_FOUND') {
                         if (isMobileUI) closeShareSheet();
-                        showToast('Chia sẻ lỗi: ' + err, 'error');
+                        showToast(window.__phrase('Chia sẻ lỗi: ', 'Share error: ') + err, 'error');
                         return;
                     }
                 }
@@ -519,7 +519,7 @@
                         const err = AndroidBridge.shareChunk(sid, btoa(bin), o + CH >= f.size, f.name || 'media', f.type || '');
                         if (err) {
                             if (isMobileUI) closeShareSheet();
-                            showToast('Chia sẻ lỗi: ' + err, 'error');
+                            showToast(window.__phrase('Chia sẻ lỗi: ', 'Share error: ') + err, 'error');
                             return;
                         }
                         if (f.size === 0) break;
@@ -741,7 +741,7 @@
                 upgradedFs = !!(await handleFilesInner(files, opts));
             } catch (err) {
                 console.error('Lỗi nạp tệp trong handleFiles:', err);
-                if (typeof showToast === 'function') showToast('Không nạp được tệp: ' + (err && err.message ? err.message : String(err)), 'error', 4000);
+                if (typeof showToast === 'function') showToast(window.__phrase('Không nạp được tệp: ', 'Could not load file: ') + (err && err.message ? err.message : String(err)), 'error', 4000);
             } finally {
                 if (playlist.length > before || upgradedFs) { if (typeof addBtnDone === 'function') addBtnDone(); }
                 else { if (typeof addBtnCancel === 'function') addBtnCancel(); }
