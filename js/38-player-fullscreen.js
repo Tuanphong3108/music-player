@@ -217,6 +217,177 @@
             else openDockMenu();
         }
 
+        window.__isDockMenuOpen = () => menu.classList.contains('open');
+        window.__closeDockMenu = closeDockMenu;
+
+        // Wire #m-dock-menu and #lm-overlay into Back button & Predictive Back without modifying js/05-android-bridge.js
+        (function hookSheetBackAndPb() {
+            const closeLmOverlay = () => {
+                const lm = document.getElementById('lm-overlay');
+                if (!lm) return false;
+                if (typeof lm.__closeLm === 'function') {
+                    lm.__closeLm();
+                } else {
+                    lm.classList.remove('show');
+                    setTimeout(() => { try { lm.remove(); } catch (e) {} }, 260);
+                }
+                return true;
+            };
+
+            const origCloseSongSheet = window.__closeSongSheet;
+            window.__closeSongSheet = function () {
+                if (menu.classList.contains('open')) {
+                    closeDockMenu();
+                    return true;
+                }
+                if (document.getElementById('lm-overlay')) {
+                    closeLmOverlay();
+                    return true;
+                }
+                return typeof origCloseSongSheet === 'function' ? origCloseSongSheet.apply(this, arguments) : false;
+            };
+
+            // Predictive Back interception for #m-dock-menu and #lm-overlay
+            let pbTarget = null;
+            let pbAutoT = 0;
+            let pbGotProg = false;
+            let pbResetT = 0;
+
+            const clearPbInline = (t) => {
+                if (!t) return;
+                if (t.sheet) {
+                    t.sheet.style.transition = '';
+                    t.sheet.style.transform = '';
+                    t.sheet.style.transformOrigin = '';
+                    t.sheet.style.willChange = '';
+                }
+                if (t.scrim) {
+                    t.scrim.style.transition = '';
+                    t.scrim.style.opacity = '';
+                    t.scrim.style.willChange = '';
+                }
+            };
+
+            const getActiveSheetPb = () => {
+                if (menu.classList.contains('open')) {
+                    return { kind: 'dock', sheet: menu, scrim: backdrop };
+                }
+                const lm = document.getElementById('lm-overlay');
+                const lmSheet = lm && lm.querySelector('.lm-sheet');
+                if (lm && lmSheet) {
+                    return { kind: 'lyric', sheet: lmSheet, scrim: lm };
+                }
+                return null;
+            };
+
+            const installPbHooks = () => {
+                if (window.__dockPbHooked) return;
+                if (typeof window.__pbStart !== 'function' || typeof window.__pbProgress !== 'function') return;
+                window.__dockPbHooked = true;
+                const origStart = window.__pbStart;
+                const origProgress = window.__pbProgress;
+                const origCancel = window.__pbCancel;
+                const origCommit = window.__pbCommit;
+
+                const applyProg = (p, auto) => {
+                    if (!pbTarget) return;
+                    if (!auto) {
+                        pbGotProg = true;
+                        if (pbTarget.sheet) pbTarget.sheet.style.transition = 'none';
+                        if (pbTarget.scrim) pbTarget.scrim.style.transition = 'none';
+                    }
+                    const k = Math.min(1, Math.max(0, Number(p) || 0));
+                    if (pbTarget.sheet) {
+                        pbTarget.sheet.style.transform = 'scale(' + (1 - 0.1 * k).toFixed(3) + ')';
+                    }
+                    if (pbTarget.scrim) {
+                        pbTarget.scrim.style.opacity = (1 - 0.6 * k).toFixed(3);
+                    }
+                };
+
+                window.__pbStart = function () {
+                    clearTimeout(pbAutoT);
+                    clearTimeout(pbResetT);
+                    if (pbTarget) { clearPbInline(pbTarget); pbTarget = null; }
+                    pbGotProg = false;
+                    const active = getActiveSheetPb();
+                    if (!active) {
+                        return origStart.apply(this, arguments);
+                    }
+                    pbTarget = active;
+                    if (pbTarget.sheet) {
+                        pbTarget.sheet.style.transformOrigin = '50% 100%';
+                        pbTarget.sheet.style.willChange = 'transform';
+                        pbTarget.sheet.style.transition = 'none';
+                    }
+                    if (pbTarget.scrim) {
+                        pbTarget.scrim.style.willChange = 'opacity';
+                        pbTarget.scrim.style.transition = 'none';
+                    }
+                    pbAutoT = setTimeout(() => {
+                        if (pbGotProg || !pbTarget) return;
+                        const tr = 'transform .25s cubic-bezier(.2,0,0,1), opacity .25s ease';
+                        if (pbTarget.sheet) pbTarget.sheet.style.transition = tr;
+                        if (pbTarget.scrim) pbTarget.scrim.style.transition = tr;
+                        applyProg(0.6, true);
+                    }, 90);
+                };
+
+                window.__pbProgress = function (p, auto) {
+                    if (pbTarget) {
+                        applyProg(p, auto);
+                        return;
+                    }
+                    return origProgress.apply(this, arguments);
+                };
+
+                window.__pbCancel = function () {
+                    clearTimeout(pbAutoT);
+                    if (pbTarget) {
+                        const t = pbTarget;
+                        pbTarget = null;
+                        if (t.sheet) {
+                            t.sheet.style.transition = 'transform .3s cubic-bezier(.2,0,0,1)';
+                            t.sheet.style.transform = '';
+                        }
+                        if (t.scrim) {
+                            t.scrim.style.transition = 'opacity .3s ease';
+                            t.scrim.style.opacity = '';
+                        }
+                        pbResetT = setTimeout(() => clearPbInline(t), 340);
+                        return;
+                    }
+                    return typeof origCancel === 'function' ? origCancel.apply(this, arguments) : undefined;
+                };
+
+                window.__pbCommit = function () {
+                    clearTimeout(pbAutoT);
+                    if (pbTarget) {
+                        const t = pbTarget;
+                        pbTarget = null;
+                        if (t.sheet) {
+                            t.sheet.style.transition = 'transform .28s cubic-bezier(.3,0,.8,.15)';
+                            t.sheet.style.transform = 'translateY(100%)';
+                        }
+                        if (t.scrim) {
+                            t.scrim.style.transition = 'opacity .28s ease';
+                            t.scrim.style.opacity = '0';
+                        }
+                        pbResetT = setTimeout(() => {
+                            clearPbInline(t);
+                            if (t.kind === 'dock') closeDockMenu();
+                            else if (t.kind === 'lyric') closeLmOverlay();
+                        }, 180);
+                        return;
+                    }
+                    return typeof origCommit === 'function' ? origCommit.apply(this, arguments) : undefined;
+                };
+            };
+
+            installPbHooks();
+            setTimeout(installPbHooks, 400);
+        })();
+
         menu.addEventListener('click', (e) => {
             const item = e.target.closest('.m-dock-menu-item');
             if (!item) return;
