@@ -133,6 +133,36 @@
             });
         }
 
+        let showRemainingTime = (() => {
+            try { return localStorage.getItem('mp_show_remaining_time') === '1'; } catch (e) { return false; }
+        })();
+        function renderDurationEl(curS, durS) {
+            const el = document.getElementById('duration');
+            if (!el) return;
+            if (showRemainingTime && isFinite(durS) && durS > 0) {
+                const rem = Math.max(0, durS - (isFinite(curS) ? Math.max(0, curS) : 0));
+                el.innerText = '-' + formatTime(rem, durS);
+            } else {
+                el.innerText = formatTime(durS, durS);
+            }
+        }
+        (function bindDurationToggle() {
+            const el = document.getElementById('duration');
+            if (!el || el.__remBound) return;
+            el.__remBound = true;
+            el.style.cursor = 'pointer';
+            el.style.userSelect = 'none';
+            el.style.webkitTapHighlightColor = 'transparent';
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showRemainingTime = !showRemainingTime;
+                try { localStorage.setItem('mp_show_remaining_time', showRemainingTime ? '1' : '0'); } catch (err) {}
+                renderDurationEl(audio.currentTime, audio.duration);
+            });
+        })();
+        audio.addEventListener('loadedmetadata', () => renderDurationEl(audio.currentTime, audio.duration));
+        audio.addEventListener('durationchange', () => renderDurationEl(audio.currentTime, audio.duration));
+
         let seekDragging = false;
         audio.addEventListener('timeupdate', () => {
             if (audio.currentTime > 0.5) window.__lastPos = audio.currentTime;
@@ -142,8 +172,8 @@
                 seekSlider.value = (audio.currentTime / audio.duration) * 100 || 0;
                 updateSliderFill(seekSlider);
                 document.getElementById('current-time').innerText = formatTime(audio.currentTime, audio.duration);
+                renderDurationEl(audio.currentTime, audio.duration);
             }
-            document.getElementById('duration').innerText = formatTime(audio.duration, audio.duration);
             updatePipSeek();
             syncLyrics();
         });
@@ -196,7 +226,9 @@
                 seekSlider.value = pct;
                 updateSliderFill(seekSlider);
                 if (isFinite(audio.duration) && audio.duration > 0) {
-                    document.getElementById('current-time').innerText = formatTime((pct / 100) * audio.duration, audio.duration);
+                    const previewCur = (pct / 100) * audio.duration;
+                    document.getElementById('current-time').innerText = formatTime(previewCur, audio.duration);
+                    renderDurationEl(previewCur, audio.duration);
                 }
                 seekSlider.dispatchEvent(new Event('input', { bubbles: false }));
             };
