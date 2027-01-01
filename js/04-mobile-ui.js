@@ -380,7 +380,7 @@
                         if (typeof artPlaceholder !== 'undefined' && artPlaceholder) artPlaceholder.classList.add('hidden');
                         if (typeof bgPreview !== 'undefined' && bgPreview) bgPreview.style.backgroundImage = `url(${cur.cover})`;
                     }
-                    if (typeof refreshDynamicAccent === 'function') refreshDynamicAccent(cur);
+                    if (typeof refreshDynamicAccent === 'function' && !window.__yrLockAccent) refreshDynamicAccent(cur);
                     if (typeof updateFsUI === 'function') updateFsUI();
                     if (typeof updateMediaSession === 'function') updateMediaSession();
                     syncMobileMiniPlayer();
