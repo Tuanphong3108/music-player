@@ -55,6 +55,7 @@
     <link rel="stylesheet" href="css/year-recap.css">
     <link rel="stylesheet" href="css/bookmarks.css">
     <link rel="stylesheet" href="css/collage-motion.css">
+    <link rel="stylesheet" href="css/mini-ring.css">
     <link rel="stylesheet" href="css/player-fs.css">
     <script>
     if (window.__MD1) {
@@ -2139,8 +2140,11 @@
     </div>
 
     <div id="m-mini-player" class="m-only" role="region" aria-label="Mini Player">
-        <div class="m-mini-art" id="m-mini-art">
-            <span class="material-symbols-rounded">music_note</span>
+        <div class="m-mini-artwrap">
+            <svg class="m-mini-ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="trk" cx="24" cy="24" r="21.5"/><circle class="prg" id="m-mini-ring-prg" cx="24" cy="24" r="21.5" pathLength="100"/></svg>
+            <div class="m-mini-art" id="m-mini-art">
+                <span class="material-symbols-rounded">music_note</span>
+            </div>
         </div>
         <div class="m-mini-info">
             <div class="m-mini-title" id="m-mini-title">Media Player</div>
@@ -3099,6 +3103,7 @@
     <script src="js/36-year-recap.js"></script>
     <script src="js/37-bookmarks.js"></script>
     <script src="js/38-player-fullscreen.js"></script>
+    <script src="js/39-mini-ring.js"></script>
     <script src="js/md1.js"></script>
 
     <!--

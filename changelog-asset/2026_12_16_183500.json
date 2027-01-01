@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Mini player: ảnh bìa giờ là hình tròn, bao quanh là vòng tròn tiến độ (không sóng). Màn Bắt đầu cũng có hình nền biến đổi và xoay chậm, dời chỗ theo từng bước, giống nền của Recap.",
+      "icon": "donut_large"
+    },
+    {
       "content": "Vào Recap thì Shuffle tự tắt và được bật lại khi thoát. Nút Tạo Recap ở Thống kê > Năm giờ luôn mở Recap của năm vừa qua từ 20/12 đến hết tháng 1 (nút ghi rõ năm, ví dụ Tạo Recap 2026), kể cả khi năm mới chưa có lượt nghe nào.",
       "icon": "auto_awesome"
     },
@@ -191,6 +195,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Mini player: the cover art is now a circle with a progress ring around it (no wave). Getting Started also gets a slowly spinning, morphing background shape that moves with each step, like the Recap background.",
+      "icon": "donut_large"
+    },
     {
       "content": "Opening Recap now turns Shuffle off and restores it when you leave. The Create Recap button in Stats > Year keeps opening last year's Recap from Dec 20 through the end of January (labelled with the year, e.g. Create 2026 Recap), even before the new year has any listening.",
       "icon": "auto_awesome"
