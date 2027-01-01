@@ -276,6 +276,7 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
         margin: 0 !important;
         justify-self: stretch !important;
         border-radius: 16px !important;
+        transition: border-radius 0.28s var(--mp-spring-spatial, cubic-bezier(0.2, 0.9, 0.2, 1)), background-color 0.22s ease, color 0.22s ease, transform 0.14s ease !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -284,10 +285,19 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
         box-shadow: none !important;
     }
 
+    html.m-ui body.m-player-expanded .player-shell #shuffle-btn:active,
+    html.m-ui body.m-player-expanded .player-shell #repeat-btn:active,
+    html.m-ui body.m-player-expanded .player-shell #like-btn:active,
+    html.m-ui body.m-player-expanded .player-shell #lyric-btn:active,
+    html.m-ui body.m-player-expanded .player-shell #m-dock-more-btn:active {
+        transform: scale(0.94) !important;
+        border-radius: 16px !important;
+    }
+
     html.m-ui body.m-player-expanded .player-shell #shuffle-btn.active,
     html.m-ui body.m-player-expanded .player-shell #repeat-btn.active,
     html.m-ui body.m-player-expanded .player-shell #like-btn.liked {
-        border-radius: 999px !important;
+        border-radius: 24px !important;
         background: var(--md-sys-color-primary-container, #d2d4d8) !important;
         color: var(--md-sys-color-on-primary-container, #151517) !important;
     }
