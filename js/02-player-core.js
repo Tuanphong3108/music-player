@@ -529,9 +529,7 @@
                 const MAX_WEB_SHARE_BYTES = 50 * 1024 * 1024;
                 if (track.file && track.file.size > MAX_WEB_SHARE_BYTES) {
                     const sizeMb = (track.file.size / (1024 * 1024)).toFixed(1);
-                    const msg = window.__phrase
-                        ? window.__phrase(`Tệp quá lớn để chia sẻ qua trình duyệt (${sizeMb} MB / tối đa 50 MB)`, `File is too large to share via browser (${sizeMb} MB / max 50 MB)`)
-                        : `Tệp quá lớn để chia sẻ qua trình duyệt (${sizeMb} MB / tối đa 50 MB)`;
+                    const msg = tr2('share.too_large', 'Tệp quá lớn để chia sẻ qua trình duyệt ({size} MB / tối đa 50 MB)').replace('{size}', sizeMb);
                     showToast(msg, 'error', 5000);
                     return;
                 }
