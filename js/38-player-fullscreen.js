@@ -427,7 +427,7 @@
             const w = window.innerWidth;
             const h = window.innerHeight;
             const cx = w / 2;
-            const cy = h * 0.48;
+            const cy = h * 0.5;
             const energy = sampleFft();
             const bass = (smoothBins[0] + smoothBins[1] + smoothBins[2] + smoothBins[3]) / 4;
             const [r, g, b] = getAccentRGB();
