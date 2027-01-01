@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Trang trí theo mùa / sự kiện ở đầu màn hình giờ tự né thanh trạng thái (tuyết của Winter và Christmas vẫn phủ toàn màn hình).",
+      "icon": "celebration"
+    },
+    {
       "content": "Nền app có hình khối biến đổi và trôi chậm khi chưa đặt hình nền tùy chỉnh. Tắt được ở Cài đặt > Giao diện > Nền hình biến đổi.",
       "icon": "gradient"
     },
@@ -199,6 +203,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Seasonal and event decorations at the top of the screen now stay below the status bar (Winter and Christmas snow still covers the whole screen).",
+      "icon": "celebration"
+    },
     {
       "content": "The app background now has slowly drifting, morphing shapes when no custom wallpaper is set. Turn it off in Settings > Appearance > Morphing background.",
       "icon": "gradient"

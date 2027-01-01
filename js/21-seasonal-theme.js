@@ -168,7 +168,8 @@
     // Mỗi giao diện = một bộ trang trí vẽ bằng SVG ở mép trên trang (dây đèn, cờ, đèn lồng, cành hoa, mạng nhện...) + (tuỳ dịp) hạt nhỏ rơi.
     // Chỉ là lớp trang trí: pointer-events none, nằm dưới hộp thoại/menu; tự đứng yên khi bật Giảm chuyển động.
     const css = `
-    #seasonal-deco { position: fixed; top: 0; left: 0; width: 100%; height: 130px; pointer-events: none; z-index: 900; overflow: hidden; contain: layout paint; }
+    #seasonal-deco { position: fixed; top: var(--sat, env(safe-area-inset-top, 0px)); left: 0; width: 100%; height: 130px; pointer-events: none; z-index: 900; overflow: hidden; contain: layout paint; }
+    #seasonal-deco.snowcap { top: 0; }
     #seasonal-deco svg { display: block; width: 100%; height: 100%; overflow: visible; }
     #seasonal-deco .sw { transform-box: fill-box; transform-origin: 50% 0; animation: sdSway var(--d,5s) ease-in-out var(--dl,0s) infinite alternate; }
     #seasonal-deco .tw { animation: sdTwinkle var(--d,2.4s) ease-in-out var(--dl,0s) infinite alternate; }
@@ -335,6 +336,7 @@
             decoEl = document.createElement('div');
             decoEl.id = 'seasonal-deco';
             decoEl.setAttribute('aria-hidden', 'true');
+            if (theme.id === 'winter') decoEl.classList.add('snowcap');   // tuyết phủ mép trên màn hình thì giữ nguyên; các trang trí khác né thanh trạng thái
             decoEl.style.height = Math.round(130 * k) + 'px';
             const iw = Math.round(W / k);
             decoEl.innerHTML = `<svg viewBox="0 0 ${iw} 130" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg">${builder(iw, light)}</svg>`;
