@@ -437,15 +437,14 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
 }
 
 .m-fs-center {
-    position: relative;
+    position: absolute;
+    inset: 0;
     z-index: 3;
-    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 12px 24px;
-    gap: 20px;
+    padding: 0 24px;
     pointer-events: none;
 }
 
@@ -460,6 +459,7 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
     display: flex;
     align-items: center;
     justify-content: center;
+    transform-origin: center center;
 }
 
 .m-fs-art-wrap img {
