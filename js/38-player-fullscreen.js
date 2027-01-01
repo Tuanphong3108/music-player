@@ -156,15 +156,6 @@
             '  <span>' + label('Hẹn giờ ngủ', 'Sleep timer') + '</span>',
             '  <span class="m-dock-item-sub" id="m-dock-sleep-badge"></span>',
             '</button>',
-            '<div class="m-dock-sleep-sub" id="m-dock-sleep-sub">',
-            '  <button type="button" class="m-dock-sleep-chip" data-sleep="off">' + label('Tắt', 'Off') + '</button>',
-            '  <button type="button" class="m-dock-sleep-chip" data-sleep="15">15p</button>',
-            '  <button type="button" class="m-dock-sleep-chip" data-sleep="30">30p</button>',
-            '  <button type="button" class="m-dock-sleep-chip" data-sleep="45">45p</button>',
-            '  <button type="button" class="m-dock-sleep-chip" data-sleep="60">1h</button>',
-            '  <button type="button" class="m-dock-sleep-chip" data-sleep="120">2h</button>',
-            '  <button type="button" class="m-dock-sleep-chip" data-sleep="custom">' + label('Tùy chỉnh', 'Custom') + '</button>',
-            '</div>',
             '<button type="button" class="m-dock-menu-item" data-act="share">',
             '  <span class="material-symbols-rounded">share</span>',
             '  <span>' + label('Chia sẻ', 'Share') + '</span>',
@@ -197,8 +188,6 @@
         function closeDockMenu() {
             backdrop.classList.remove('open');
             menu.classList.remove('open');
-            const sub = document.getElementById('m-dock-sleep-sub');
-            if (sub) sub.classList.remove('open');
         }
 
         function toggleDockMenu() {
@@ -207,24 +196,14 @@
         }
 
         menu.addEventListener('click', (e) => {
-            const chip = e.target.closest('.m-dock-sleep-chip');
-            if (chip) {
-                const val = chip.getAttribute('data-sleep');
-                const target = document.querySelector('#sleep-menu md-menu-item[data-sleep="' + val + '"]');
-                if (target) target.click();
-                closeDockMenu();
-                return;
-            }
             const item = e.target.closest('.m-dock-menu-item');
             if (!item) return;
             const act = item.getAttribute('data-act');
-            if (act === 'sleep') {
-                const sub = document.getElementById('m-dock-sleep-sub');
-                if (sub) sub.classList.toggle('open');
-                return;
-            }
             closeDockMenu();
-            if (act === 'share') {
+            if (act === 'sleep') {
+                const sleepBtn = document.getElementById('sleep-btn');
+                if (sleepBtn) sleepBtn.click();
+            } else if (act === 'share') {
                 const shareBtn = document.getElementById('share-btn');
                 if (shareBtn) shareBtn.click();
             } else if (act === 'eq') {
@@ -405,18 +384,19 @@
 
         function sampleFft() {
             let got = false;
+            // Dùng đúng nguồn FFT của app (js/03-audio-engine.js): ưu tiên __nativeFft trên Android, fallback analyser toàn cục
+            const an = (typeof analyser !== 'undefined' && analyser) ? analyser : (window.analyser || null);
+            if (an && an.frequencyBinCount && fftData.length !== an.frequencyBinCount) {
+                fftData = new Uint8Array(an.frequencyBinCount);
+            }
             if (typeof window.__nativeFft === 'function') {
                 try {
-                    const ok = window.__nativeFft(fftData);
-                    if (ok !== false) got = true;
+                    if (window.__nativeFft(fftData)) got = true;
                 } catch (e) {}
             }
-            if (!got && window.analyser && typeof window.analyser.getByteFrequencyData === 'function') {
+            if (!got && an && typeof an.getByteFrequencyData === 'function') {
                 try {
-                    if (window.analyser.frequencyBinCount && fftData.length !== window.analyser.frequencyBinCount) {
-                        fftData = new Uint8Array(Math.min(128, window.analyser.frequencyBinCount));
-                    }
-                    window.analyser.getByteFrequencyData(fftData);
+                    an.getByteFrequencyData(fftData);
                     got = true;
                 } catch (e) {}
             }
@@ -425,14 +405,11 @@
             const audioEl = document.getElementById('audio-element');
             const isPlaying = audioEl && !audioEl.paused;
             for (let i = 0; i < n; i++) {
-                const idx = Math.floor((i / n) * fftData.length);
-                let target = got ? (fftData[idx] / 255) : 0;
-                if (target < 0.02 && isPlaying) {
-                    target = 0.08 + 0.14 * Math.abs(Math.sin(timePhase * 1.9 + i * 0.45));
-                } else if (!isPlaying) {
-                    target *= 0.25;
-                }
-                smoothBins[i] += (target - smoothBins[i]) * 0.22;
+                // Nhóm dải tần thấp→cao đều nhau theo phổ nhạc thật (tập trung 72% dải đầu cho độ nảy rõ)
+                const idx = Math.min(fftData.length - 1, Math.floor((i / n) * fftData.length * 0.72));
+                const target = (got && isPlaying) ? (fftData[idx] / 255) : 0;
+                const k = target > smoothBins[i] ? 0.44 : 0.18;
+                smoothBins[i] += (target - smoothBins[i]) * k;
                 sum += smoothBins[i];
             }
             return sum / n;
@@ -460,6 +437,11 @@
             const energy = sampleFft();
             const bass = (smoothBins[0] + smoothBins[1] + smoothBins[2] + smoothBins[3]) / 4;
             const [r, g, b] = getAccentRGB();
+            // Cho ảnh bìa tròn nảy nhẹ theo nhịp bass thật
+            if (artWrap) {
+                const artScale = 1 + bass * 0.12;
+                artWrap.style.transform = 'scale(' + artScale.toFixed(4) + ')';
+            }
 
             ctx.fillStyle = '#121214';
             ctx.fillRect(0, 0, w, h);
@@ -591,6 +573,11 @@
         }
 
         function openFullscreenViz() {
+            // Đảm bảo bộ phân tích âm thanh (Web Audio) đã khởi tạo giống sóng nhạc của app
+            try {
+                if (typeof initVisualizer === 'function') initVisualizer();
+                if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            } catch (e) {}
             resizeCanvas();
             fs.classList.add('open');
             document.body.classList.add('m-fs-open');
