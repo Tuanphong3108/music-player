@@ -264,7 +264,13 @@
     function showSnack(au, rec) {
         hideSnack();
         var s = document.createElement('div'); s.className = 'bm-snack';
-        s.innerHTML = '<span class="bm-sn-t">' + esc(T('Tiếp tục từ ', 'Resume from ') + fmt(rec.p) + '?') + '</span><button type="button" data-x="0">' + esc(T('Bắt đầu lại', 'Start over')) + '</button><button type="button" data-x="1" class="pri">' + esc(T('Tiếp tục', 'Resume')) + '</button>';
+        s.setAttribute('role', 'status'); s.setAttribute('aria-live', 'polite');
+        s.innerHTML = '<span class="material-symbols-rounded bm-sn-ic" aria-hidden="true">history</span>' +
+            '<span class="bm-sn-t">' + esc(T('Tiếp tục từ ', 'Resume from ') + fmt(rec.p) + '?') + '</span>' +
+            '<div class="bm-sn-act">' +
+            '<button type="button" data-x="0">' + esc(T('Bắt đầu lại', 'Start over')) + '</button>' +
+            '<button type="button" data-x="1" class="pri">' + esc(T('Tiếp tục', 'Resume')) + '</button>' +
+            '</div>';
         document.body.appendChild(s); snack = s;
         requestAnimationFrame(function () { s.classList.add('open'); });
         s.addEventListener('click', function (e) {
