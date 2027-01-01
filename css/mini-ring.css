@@ -7,11 +7,7 @@ html.m-ui .m-mini-ring .trk { stroke: color-mix(in srgb, var(--md-sys-color-on-p
 html.m-ui .m-mini-ring .prg { stroke: var(--md-sys-color-primary); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--mini-prog, 0)); transition: stroke-dashoffset .3s linear; }
 html.reduce-motion .m-mini-ring .prg { transition: none; }
 
-/* Bản PC: thanh trình phát dưới cùng */
-html:not(.m-ui) .pc-artwrap { position: relative; width: 56px; height: 56px; flex-shrink: 0; display: grid; place-items: center; }
-html:not(.m-ui) .pc-artwrap .mini-art { width: 44px; height: 44px; border-radius: 50%; }
-html:not(.m-ui) .pc-artwrap .m-mini-ring { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; pointer-events: none; overflow: visible; }
-html:not(.m-ui) .pc-artwrap .m-mini-ring circle { fill: none; stroke-width: 2.6; }
-html:not(.m-ui) .pc-artwrap .m-mini-ring .trk { stroke: color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent); }
-html:not(.m-ui) .pc-artwrap .m-mini-ring .prg { stroke: var(--md-sys-color-primary); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--mini-prog, 0)); transition: stroke-dashoffset .3s linear; }
+/* Bản PC: giữ ảnh bìa vuông bo góc như cũ, không có vòng tiến độ (PC đã có thanh seek) */
+html:not(.m-ui) .pc-artwrap { display: contents; }
+html:not(.m-ui) .pc-artwrap .m-mini-ring { display: none; }
 html.m-ui .pc-artwrap { display: none; }
