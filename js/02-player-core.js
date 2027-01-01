@@ -1532,6 +1532,15 @@
         try { lyricAlign = localStorage.getItem('lyric_align') || 'center'; } catch (e) {}
         let lyricKeepAwake = true; // mặc định bật
         try { lyricKeepAwake = localStorage.getItem('lyric_keep_awake') !== 'false'; } catch (e) {}
+        let lyricFontScale = 100;
+        try {
+            const rawFs = parseInt(localStorage.getItem('lyric_font_scale') || '100', 10);
+            if (Number.isFinite(rawFs)) lyricFontScale = Math.min(150, Math.max(70, rawFs));
+        } catch (e) {}
+        function applyLyricFontScale() {
+            document.documentElement.style.setProperty('--lyric-font-scale', (lyricFontScale / 100).toFixed(2));
+        }
+        applyLyricFontScale();
         function applyLyricAlign() {
             ['left', 'center', 'right', 'justify'].forEach(a => document.body.classList.toggle('lyric-align-' + a, lyricAlign === a));
         }
