@@ -260,10 +260,20 @@
                 afternoon: [T('Nhịp buổi chiều', 'Afternoon groover'), T('Âm nhạc tiếp thêm năng lượng cho bạn giữa ngày. Buổi chiều là lúc bạn nghe nhiều nhất.', 'Music keeps you going through the day. Afternoons are when you listen most.')],
                 evening: [T('Hồn buổi tối', 'Evening soul'), T('Bạn thư giãn cùng âm nhạc khi ngày dần tắt. Buổi tối là thời gian nghe nhạc chủ yếu của bạn.', 'You unwind with music as the day fades. Evenings are when you listen most.')],
                 night: [T('Cú đêm', 'Night owl'), T('Càng khuya bạn càng hợp với âm nhạc. Ban đêm là thời gian nghe nhạc chủ yếu của bạn.', 'The later it gets, the better the music. Nights are when you listen most.')] }[D.persona.id];
+            var use24h = (function () {
+                try {
+                    var opts = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions();
+                    if (opts && (opts.hourCycle === 'h23' || opts.hourCycle === 'h24')) return true;
+                    if (opts && (opts.hourCycle === 'h11' || opts.hourCycle === 'h12')) return false;
+                    if (opts && typeof opts.hour12 === 'boolean') return !opts.hour12;
+                } catch (e) {}
+                return lang() === 'vi';
+            })();
+            var clLbl = use24h ? ['00:00', '06:00', '12:00', '18:00'] : ['12 AM', '6 AM', '12 PM', '6 PM'];
             return '<div class="yr-p yr-center">' +
                 '<div class="yr-k a">' + T('Đồng hồ nghe nhạc của bạn', 'Your listening clock') + '</div>' +
                 '<div class="yr-clock a"><svg viewBox="-170 -170 340 340" aria-hidden="true">' + bars + '</svg>' +
-                '<i class="yr-cl t">' + T('00 giờ', '12 AM') + '</i><i class="yr-cl r">' + T('06 giờ', '6 AM') + '</i><i class="yr-cl b">' + T('12 giờ', '12 PM') + '</i><i class="yr-cl l">' + T('18 giờ', '6 PM') + '</i>' +
+                '<i class="yr-cl t">' + clLbl[0] + '</i><i class="yr-cl r">' + clLbl[1] + '</i><i class="yr-cl b">' + clLbl[2] + '</i><i class="yr-cl l">' + clLbl[3] + '</i>' +
                 '<div class="yr-clc"><svg viewBox="0 0 100 100"><path d="' + COOKIE100 + '"/></svg><span class="material-symbols-rounded">' + D.persona.icon + '</span></div></div>' +
                 '<h2 class="yr-h2 a">' + esc(per[0]) + '</h2><p class="yr-lead a">' + esc(per[1]) + '</p>' +
                 '<div class="yr-chip a">' + T('Ngày yêu thích: ', 'Favourite day: ') + esc(wdayName(D.bestWday)) + '</div></div>';
