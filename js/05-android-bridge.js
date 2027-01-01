@@ -1763,7 +1763,7 @@
                 };
                 paint();
                 window.addEventListener('mp-language-changed', paint);
-                updBanner.querySelector('.swu-go').addEventListener('click', () => { swReloading = true; location.reload(); });
+                updBanner.querySelector('.swu-go').addEventListener('click', () => { swReloading = true; if (window.__reloadWithOverlay) window.__reloadWithOverlay(); else location.reload(); });
                 updBanner.querySelector('.swu-x').addEventListener('click', () => { updBanner.classList.remove('show'); setTimeout(() => { if (updBanner) { updBanner.remove(); } }, 300); });
                 document.body.appendChild(updBanner);
                 requestAnimationFrame(() => requestAnimationFrame(() => updBanner && updBanner.classList.add('show')));

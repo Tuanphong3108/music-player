@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Bấm Tải lại (ở thông báo cập nhật và Developer Console) giờ hiện lớp phủ kèm icon loading ở giữa trước khi tải lại.",
+      "icon": "refresh"
+    },
+    {
       "content": "Đánh dấu trong bài chỉ có trên điện thoại; bản PC ẩn nút và màn hình Đánh dấu (Tiếp tục nghe bài dài vẫn dùng được ở Cài đặt > Chung).",
       "icon": "bookmark"
     },
@@ -211,6 +215,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Tapping Reload (in the update toast and Developer Console) now shows an overlay with a loading icon in the centre before reloading.",
+      "icon": "refresh"
+    },
     {
       "content": "In-song Bookmarks are phone-only; the PC version hides the button and the Bookmarks screen (Resume long audio still works in Settings > General).",
       "icon": "bookmark"
@@ -422,6 +430,34 @@
   ],
   "zh-CN": [
     {
+      "content": "点击“重新加载”（更新提示和开发者控制台中）后，会先在屏幕中央显示带加载图标的遮罩，然后再重新加载。",
+      "icon": "refresh"
+    },
+    {
+      "content": "歌曲内书签仅限手机使用；PC 版隐藏书签按钮和书签界面（“继续收听长音频”仍可在 设置 > 常规 中使用）。",
+      "icon": "bookmark"
+    },
+    {
+      "content": "所有变形图形（应用背景、Recap、新手引导、加载圈以及全屏播放器的“图形”）现在都用平滑曲线绘制，不再有尖锐的边角。",
+      "icon": "interests"
+    },
+    {
+      "content": "屏幕顶部的季节/节日装饰现在会自动避开状态栏（冬季和圣诞节的雪花仍覆盖整个屏幕）。",
+      "icon": "celebration"
+    },
+    {
+      "content": "未设置自定义壁纸时，应用背景会出现缓慢旋转、变形的图形。可在 设置 > 外观 > 变形背景 中关闭。",
+      "icon": "gradient"
+    },
+    {
+      "content": "迷你播放器：封面现在是圆形，周围环绕着圆形进度环（无波浪）。新手引导页也加入了缓慢旋转、变形的背景图形，并随步骤移动，与 Recap 背景一致。",
+      "icon": "donut_large"
+    },
+    {
+      "content": "进入 Recap 时会自动关闭随机播放，退出后恢复。统计 > 年度 中的“生成 Recap”按钮在 12 月 20 日至 1 月底会一直打开上一年的 Recap（按钮标明年份，如“生成 2026 Recap”），即使新的一年还没有收听记录。",
+      "icon": "auto_awesome"
+    },
+    {
       "content": "新增简体中文 (zh-CN) 与繁体中文 (zh-TW) 支持，覆盖网页界面、新手引导 (Getting Started)、关于、更新日志、播放通知栏与 Android 小部件文案，并支持自动识别系统中文语言。",
       "icon": "translate"
     },
@@ -459,6 +495,34 @@
     }
   ],
   "zh-TW": [
+    {
+      "content": "點擊「重新載入」（更新提示與開發者主控台中）後，會先在畫面中央顯示帶載入圖示的遮罩，然後再重新載入。",
+      "icon": "refresh"
+    },
+    {
+      "content": "歌曲內書籤僅限手機使用；PC 版隱藏書籤按鈕與書籤介面（「繼續收聽長音訊」仍可在 設定 > 一般 中使用）。",
+      "icon": "bookmark"
+    },
+    {
+      "content": "所有變形圖形（應用背景、Recap、新手引導、載入圈以及全螢幕播放器的「圖形」）現在都以平滑曲線繪製，不再有尖銳的邊角。",
+      "icon": "interests"
+    },
+    {
+      "content": "畫面頂部的季節/節慶裝飾現在會自動避開狀態列（冬季與聖誕節的雪花仍覆蓋整個畫面）。",
+      "icon": "celebration"
+    },
+    {
+      "content": "未設定自訂桌布時，應用背景會出現緩慢旋轉、變形的圖形。可在 設定 > 外觀 > 變形背景 中關閉。",
+      "icon": "gradient"
+    },
+    {
+      "content": "迷你播放器：封面現在是圓形，周圍環繞著圓形進度環（無波浪）。新手引導頁也加入了緩慢旋轉、變形的背景圖形，並隨步驟移動，與 Recap 背景一致。",
+      "icon": "donut_large"
+    },
+    {
+      "content": "進入 Recap 時會自動關閉隨機播放，退出後恢復。統計 > 年度 中的「產生 Recap」按鈕在 12 月 20 日至 1 月底會一直開啟上一年的 Recap（按鈕標明年份，如「產生 2026 Recap」），即使新的一年還沒有收聽紀錄。",
+      "icon": "auto_awesome"
+    },
     {
       "content": "新增簡體中文 (zh-CN) 與繁體中文 (zh-TW) 支援，涵蓋網頁介面、新手引導 (Getting Started)、關於、更新日誌、播放通知列與 Android 小工具文案，並支援自動識別系統中文語言。",
       "icon": "translate"

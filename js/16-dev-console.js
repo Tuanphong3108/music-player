@@ -95,8 +95,12 @@
     }
 
     async function clearCacheAndReload() {
-        try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch (e) {}
-        try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
+        const clear = async () => {
+            try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch (e) {}
+            try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
+        };
+        if (window.__reloadWithOverlay) return window.__reloadWithOverlay(clear);
+        await clear();
         location.reload();
     }
 
@@ -209,7 +213,7 @@
             if (navigator.share) { try { await navigator.share({ title: 'Media Player diagnostics', text: t }); return; } catch (e) {} }
             copyText(t);
         });
-        btn('refresh', 'dev.reload', 'Tải lại trang', () => location.reload());
+        btn('refresh', 'dev.reload', 'Tải lại trang', () => { if (window.__reloadWithOverlay) window.__reloadWithOverlay(); else location.reload(); });
         btn('cleaning_services', 'dev.clear_reload', 'Xóa cache & tải lại', () => clearCacheAndReload());
         btn('restart_alt', 'dev.reset', 'Đặt lại cài đặt Developer', () => { resetDevSettings(); show(T('dev.reset_done', 'Đã đặt lại cài đặt Developer về mặc định.')); }, 'danger');
         host.insertBefore(info, host.firstChild); host.insertBefore(grid, info.nextSibling); host.appendChild(out);
