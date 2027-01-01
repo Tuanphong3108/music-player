@@ -1618,13 +1618,16 @@
                         + `<span class="material-symbols-rounded" style="position:absolute;font-size:${Math.round(S * 0.36)}px;color:#111;font-variation-settings:'FILL' 1;">${iconName || 'music_note'}</span>`;
                 }
 
-                // Playlist do AI tạo: icon Gemini nằm trước tên
+                // Playlist do AI tạo: icon Gemini nằm trước tên; playlist Recap: icon history nằm cùng vị trí
                 const isAiPl = (pl) => !!(pl && (pl.ai || String(pl.id || '').startsWith('pl_ai_')));
+                const isRecapPl = (pl) => !!(pl && (pl.recap || String(pl.id || '').startsWith('pl_recap_')));
                 let __gmnN = 0;
                 const GEMINI_SVG = (px) => { const gid = 'gmnG' + (++__gmnN); return `<svg class="m-ai-badge" width="${px}" height="${px}" viewBox="0 0 28 28" aria-label="Gemini" role="img" style="flex:none;vertical-align:-3px;margin-right:6px;"><defs><linearGradient id="${gid}" x1="4" y1="24" x2="24" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4285f4"/><stop offset=".55" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient></defs><path fill="url(#${gid})" d="M14 0C14.6 7.6 20.4 13.4 28 14 20.4 14.6 14.6 20.4 14 28 13.4 20.4 7.6 14.6 0 14 7.6 13.4 13.4 7.6 14 0Z"/></svg>`; };
+                const RECAP_BADGE = (px) => `<span class="material-symbols-rounded m-recap-badge" aria-label="Recap" role="img" style="flex:none;font-size:${px}px;vertical-align:-3px;margin-right:6px;">history</span>`;
                 function setPlTitle(el, pl) {
                     el.textContent = pl.name;
                     if (isAiPl(pl)) el.insertAdjacentHTML('afterbegin', GEMINI_SVG(16));
+                    else if (isRecapPl(pl)) el.insertAdjacentHTML('afterbegin', RECAP_BADGE(18));
                 }
                 function renderPlCoverHtml(pl, size, tracks) {
                     const S = size || 56;
