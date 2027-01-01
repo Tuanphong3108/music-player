@@ -3,8 +3,8 @@
 /* body có nền đặc sẽ vẽ đè lên lớp z-index âm -> bỏ nền body khi nền biến đổi đang bật (lớp này tự mang màu surface) */
 html:not(.has-wallpaper):not(.no-bg-morph) body { background: transparent; }
 #app-morph-bg .amb { position: absolute; aspect-ratio: 1; translate: -50% -50%; will-change: transform; }
-#app-morph-bg .amb.a { width: min(130vmax, 900px); left: 82%; top: 16%; fill: color-mix(in srgb, var(--md-sys-color-primary) 9%, transparent); animation: ambSpin 70s linear infinite; }
-#app-morph-bg .amb.b { width: min(90vmax, 620px); left: 8%; top: 88%; fill: color-mix(in srgb, var(--md-sys-color-primary) 7%, transparent); animation: ambSpin 90s linear infinite reverse; }
+#app-morph-bg .amb.a { width: clamp(300px, calc(36vw + 36vh), 1200px); left: 82%; top: 16%; fill: color-mix(in srgb, var(--md-sys-color-primary) 9%, transparent); animation: ambSpin 70s linear infinite; }
+#app-morph-bg .amb.b { width: clamp(220px, calc(26vw + 26vh), 880px); left: 8%; top: 88%; fill: color-mix(in srgb, var(--md-sys-color-primary) 7%, transparent); animation: ambSpin 90s linear infinite reverse; }
 #app-morph-bg .amb path { animation: ambMorph 20s ease-in-out infinite; }
 #app-morph-bg .amb.b path { animation-duration: 26s; animation-delay: -9s; }
 @keyframes ambSpin { to { transform: rotate(360deg); } }
