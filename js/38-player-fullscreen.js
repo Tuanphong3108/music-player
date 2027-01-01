@@ -328,15 +328,25 @@
                 fsPlayIcon.textContent = playIcon.textContent.trim() === 'pause' ? 'pause' : 'play_arrow';
             }
 
-            // Fullscreen lyric line gated by #setting-fs-lyric
+            // Fullscreen lyric line gated by #setting-fs-lyric or settings.fsLyricEnabled
             const fsLyricSwitch = document.getElementById('setting-fs-lyric');
-            const showLyric = fsLyricSwitch ? !!fsLyricSwitch.selected : false;
+            const showLyric = fsLyricSwitch
+                ? !!(fsLyricSwitch.selected || fsLyricSwitch.checked)
+                : (typeof settings !== 'undefined' && settings && !!settings.fsLyricEnabled);
             if (showLyric) {
-                const activeLine = document.querySelector('#lyric-overlay .lyric-line.active')
-                    || document.getElementById('fs-lyric')
-                    || document.getElementById('top-active-lyric');
-                fsLyricEl.textContent = activeLine ? (activeLine.textContent || '').trim() : '';
-                fsLyricEl.classList.add('enabled');
+                const candidates = [
+                    document.querySelector('#lyric-overlay .lyric-line.active'),
+                    document.querySelector('#m-lyric-list .m-lyric-line.active'),
+                    document.getElementById('top-active-lyric'),
+                    document.getElementById('fs-lyric')
+                ];
+                let lyricText = '';
+                for (let i = 0; i < candidates.length; i++) {
+                    const txt = candidates[i] ? (candidates[i].textContent || '').trim() : '';
+                    if (txt) { lyricText = txt; break; }
+                }
+                fsLyricEl.textContent = lyricText;
+                fsLyricEl.classList.toggle('enabled', !!lyricText);
             } else {
                 fsLyricEl.classList.remove('enabled');
                 fsLyricEl.textContent = '';
@@ -654,7 +664,13 @@
             if (e.key === 'Escape' && fs.classList.contains('open')) closeFullscreenViz();
         });
 
-        // Keep FS info & audio quality pill updated cleanly
+        // Keep FS info & audio quality pill updated cleanly (sync on timeupdate for real-time lyrics)
+        const audioElForFs = document.getElementById('audio-element');
+        if (audioElForFs) {
+            audioElForFs.addEventListener('timeupdate', () => {
+                if (fs.classList.contains('open')) syncFsInfo();
+            }, { passive: true });
+        }
         setInterval(() => {
             updateQualityPill();
             if (fs.classList.contains('open')) syncFsInfo();
