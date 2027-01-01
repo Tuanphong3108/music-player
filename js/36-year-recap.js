@@ -534,8 +534,53 @@
             if (S) S.prevPlayback = null;
             if (window.__plApi && window.__plApi.replaceAndPlay) { window.__plApi.replaceAndPlay(tracks, tracks[0]); toast(T('Đang phát mix tổng kết (' + tracks.length + ' bài)', 'Playing recap mix (' + tracks.length + ' songs)')); }
         } else if (act === 'save') {
-            if (typeof window.__openPlaylistPicker === 'function') window.__openPlaylistPicker(tracks);
-            else if (typeof window.__openCreatePlaylistFromTracks === 'function') window.__openCreatePlaylistFromTracks(tracks);
+            var api = window.__plApi;
+            if (api && typeof api.load === 'function' && typeof api.save === 'function') {
+                var plName = T('Bản nhìn lại ' + D.year + ' của bạn', 'Your Recap ' + D.year);
+                var plId = 'pl_recap_' + D.year;
+                var keyFn = api.key || function (t) { return String((t && (t.nativeLocation || t.rawName || t.name)) || '').toLowerCase(); };
+                var trackKeys = [], seenK = new Set();
+                tracks.forEach(function (t) {
+                    var k = keyFn(t);
+                    if (k && !seenK.has(k)) { seenK.add(k); trackKeys.push(k); }
+                });
+                var pls = api.load();
+                var existing = pls.find(function (x) { return x && x.id === plId; });
+                if (existing) {
+                    existing.name = plName;
+                    existing.recap = true;
+                    existing.mode = 'manual';
+                    existing.trackKeys = trackKeys;
+                } else {
+                    pls.unshift({
+                        id: plId,
+                        name: plName,
+                        mode: 'manual',
+                        recap: true,
+                        coverType: 'default',
+                        coverImage: '',
+                        iconBg: '#93c5fd',
+                        iconName: 'history',
+                        iconShape: 'circle',
+                        starSides: 5,
+                        starCurve: 0.15,
+                        starRot: 0,
+                        starScale: 1,
+                        trackKeys: trackKeys
+                    });
+                }
+                api.save(pls);
+                if (typeof api.rerender === 'function') api.rerender();
+                toast(T('Đã lưu danh sách phát "' + plName + '"', 'Saved playlist "' + plName + '"'));
+                close();
+                if (typeof window.__setMobileNav === 'function') {
+                    window.__setMobileNav('playlists', plId);
+                }
+            } else if (typeof window.__openPlaylistPicker === 'function') {
+                window.__openPlaylistPicker(tracks);
+            } else if (typeof window.__openCreatePlaylistFromTracks === 'function') {
+                window.__openCreatePlaylistFromTracks(tracks);
+            }
         }
     }
 
