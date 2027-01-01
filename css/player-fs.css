@@ -82,13 +82,14 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
     justify-content: center;
 }
 
-/* Floating popup menu for bottom dock "..." button */
+/* M3 Expressive Bottom Sheet for bottom dock "..." button */
 #m-dock-menu-backdrop {
     position: fixed;
     inset: 0;
     z-index: 4990;
     display: none;
-    background: transparent;
+    background: rgba(0, 0, 0, 0);
+    transition: background 0.25s ease;
     touch-action: none;
 }
 
@@ -96,28 +97,63 @@ html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
     display: block;
 }
 
+#m-dock-menu-backdrop.show {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+html:not(.no-glass) #m-dock-menu-backdrop.show {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
 #m-dock-menu {
     position: fixed;
-    right: 16px;
-    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 4991;
-    min-width: 248px;
-    max-width: calc(100vw - 32px);
-    padding: 8px;
-    border-radius: 22px;
-    background: var(--md-sys-color-surface-container-high, #1e1f22);
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    max-height: 82vh;
+    overflow-y: auto;
+    padding: 12px 16px calc(20px + var(--safe-b, env(safe-area-inset-bottom, 0px)));
+    border-radius: 28px 28px 0 0;
+    background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface, #1e1f22));
     color: var(--md-sys-color-on-surface, #f2f2f2);
-    border: 1px solid var(--playlist-border, rgba(255, 255, 255, 0.1));
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.42);
     display: none;
     flex-direction: column;
-    gap: 2px;
-    transform-origin: bottom right;
-    animation: mDockPopIn 0.2s cubic-bezier(0.2, 0.9, 0.2, 1);
+    gap: 4px;
+    transform: translateY(100%);
+    transition: transform 0.42s var(--mp-spring-page, cubic-bezier(0.2, 0.9, 0.2, 1));
+    box-sizing: border-box;
 }
 
 #m-dock-menu.open {
     display: flex;
+}
+
+#m-dock-menu.show {
+    transform: translateY(0);
+}
+
+.m-dock-sheet-grab {
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0.3;
+    margin: 0 auto 10px;
+    flex-shrink: 0;
+}
+
+.m-dock-sheet-title {
+    font-family: var(--app-font, inherit);
+    font-size: calc(18px * var(--font-scale-factor, 1));
+    font-weight: 700;
+    padding: 2px 8px 10px;
+    color: var(--md-sys-color-on-surface, #f2f2f2);
 }
 
 /* Chặn chạm xuyên xuống thanh seek và các nút phía sau khi mở menu 3 chấm / menu cài đặt */
@@ -129,52 +165,54 @@ body.m-more-open #seek-slider {
     pointer-events: none !important;
 }
 
-@keyframes mDockPopIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.94);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
 .m-dock-menu-item {
     appearance: none;
     border: none;
-    background: transparent;
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent);
     color: inherit;
     font-family: var(--app-font, inherit);
-    font-size: 14.5px;
+    font-size: calc(15.5px * var(--font-scale-factor, 1));
     font-weight: 600;
-    padding: 12px 14px;
-    border-radius: 14px;
+    padding: 12px 16px;
+    border-radius: 18px;
     display: flex;
     align-items: center;
     gap: 14px;
     text-align: left;
     cursor: pointer;
     width: 100%;
-    transition: background 0.16s ease, transform 0.12s ease;
+    transition: background 0.16s ease, transform 0.12s ease, border-radius 0.2s ease;
+    box-sizing: border-box;
 }
 
 .m-dock-menu-item:active {
-    background: var(--md-sys-color-secondary-container, rgba(255, 255, 255, 0.12));
+    background: var(--md-sys-color-secondary-container, rgba(255, 255, 255, 0.14));
+    border-radius: 14px;
     transform: scale(0.985);
 }
 
-.m-dock-menu-item .material-symbols-rounded {
+.m-dock-item-ic {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: var(--md-sys-color-secondary-container, rgba(255, 255, 255, 0.12));
+    color: var(--md-sys-color-on-secondary-container, var(--md-sys-color-primary, #fff));
+}
+
+.m-dock-item-ic .material-symbols-rounded {
     font-size: 21px;
-    opacity: 0.9;
+    opacity: 1;
     flex-shrink: 0;
 }
 
 .m-dock-menu-item .m-dock-item-sub {
     margin-left: auto;
-    font-size: 12px;
-    opacity: 0.6;
-    font-weight: 500;
+    font-size: 12.5px;
+    opacity: 0.7;
+    font-weight: 600;
 }
 
 /* --- 4. Mobile Player Visual Polish (15-col MD3E grid for 3 transport + 5 dock buttons, preserving display: contents) --- */
