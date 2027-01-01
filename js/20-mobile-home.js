@@ -33,6 +33,7 @@
     let view = 'main'; // 'main' | 'daily_mix' | 'stats'
 
     function pickNextCollageLayout() {
+        window.__mhCollageEnter = true;
         collageSeed = ((collageSeed * 1664525 + 1013904223) ^ (Date.now() & 0xffff)) >>> 0;
         cachedCollageItems = null;
     }
@@ -1361,6 +1362,7 @@
             collageTracks.push(mix.tracks[i] || (mix.tracks.length ? mix.tracks[i % mix.tracks.length] : null));
         }
         const collageLayout = generateDynamicCollage(5, collageSeed);
+        const collageEnter = window.__mhCollageEnter !== false; window.__mhCollageEnter = false;
         const top4 = mix.tracks.slice(0, 4);
         const topTrack = stats.topSongs[0];
         const maxMonthSec = Math.max(1, ...stats.months.map(m => m.sec));
@@ -1378,13 +1380,13 @@
                     </button>
                 </div>
 
-                <div class="mh-collage mh-collage-dyn" id="mh-hero-collage" aria-label="Daily Mix">
+                <div class="mh-collage mh-collage-dyn${collageEnter ? ' mh-col-enter' : ''}" id="mh-hero-collage" aria-label="Daily Mix">
                     ${collageTracks.map((tr, i) => {
                         const it = collageLayout[i];
-                        const itemStyle = `left:${it.leftPct}%;top:${it.topPct}%;width:${it.widthPct}%;height:${it.heightPct}%;z-index:${it.z};${it.rot ? `transform:rotate(${it.rot}deg);` : ''}`;
+                        const itemStyle = `--i:${i};left:${it.leftPct}%;top:${it.topPct}%;width:${it.widthPct}%;height:${it.heightPct}%;z-index:${it.z};${it.rot ? `transform:rotate(${it.rot}deg);` : ''}`;
                         const innerStyle = it.counterRot ? `--mh-crot:${-it.rot}deg;` : '';
                         return `
-                    <div class="mh-col-item ${it.cls}${it.counterRot ? ' has-crot' : ''}" style="${itemStyle}" role="button" tabindex="0" data-mh-collage-idx="${i}" data-mh-k="${esc(tr ? (keyOf(tr) || '') : '')}" title="${esc(tr ? trackTitle(tr) : '')}">
+                    <div class="mh-col-item ${it.cls}${it.counterRot ? ' has-crot' : ''}${i % 2 ? ' mh-ccw' : ''}" style="${itemStyle}" role="button" tabindex="0" data-mh-collage-idx="${i}" data-mh-k="${esc(tr ? (keyOf(tr) || '') : '')}" title="${esc(tr ? trackTitle(tr) : '')}">
                         <div class="mh-col-inner" style="${innerStyle}">${artImgOrIcon(tr, it.iconSize)}</div>
                     </div>`;
                     }).join('')}

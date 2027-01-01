@@ -1,0 +1,47 @@
+/* Chuyển động cho collage "Mix của bạn" ở Home (theo PixelPlayer):
+ * - Cookie: mặt nạ xoay quanh tâm, ảnh đứng yên (xoay ngược lại), các ô xen kẽ chiều quay.
+ * - Hình tròn / viên thuốc: "thở" nhẹ (thu tối đa 6%, không bao giờ phình ra ngoài ô).
+ * - Squircle: biến hình qua lại với hình tròn. Thẻ: lắc nhẹ vài độ.
+ * - Khi mở: từng ô hiện dần và lớn lên theo thứ tự (so le 55ms).
+ * Tự dừng khi mở trình phát lớn, chế độ tiết kiệm pin hoặc giảm chuyển động. Chỉ animate transform / scale / border-radius, không đụng bố cục. */
+.mh-col-inner { --mh-ph: calc(var(--i, 0) * -2.3s); will-change: transform; }
+
+@keyframes mhColSpin { to { rotate: 360deg; } }
+@keyframes mhColSpinCounter { to { rotate: -360deg; } }
+@keyframes mhColBreathe { 0%, 100% { scale: 1; } 50% { scale: .94; } }
+@keyframes mhColSway { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
+@keyframes mhColMorph { 0%, 18%, 100% { border-radius: 28%; } 50%, 68% { border-radius: 50%; } }
+@keyframes mhColEnter { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+
+.mh-shape-cookie6 .mh-col-inner,
+.mh-shape-cookie8 .mh-col-inner { animation: mhColSpin 30s linear infinite; animation-delay: var(--mh-ph); }
+.mh-shape-cookie6 .mh-col-inner > *,
+.mh-shape-cookie8 .mh-col-inner > * { animation: mhColSpinCounter 30s linear infinite; animation-delay: var(--mh-ph); }
+.mh-col-item.mh-ccw .mh-col-inner { animation-direction: reverse; }
+.mh-col-item.mh-ccw .mh-col-inner > * { animation-direction: reverse; }
+.mh-shape-cookie8 .mh-col-inner,
+.mh-shape-cookie8 .mh-col-inner > * { animation-duration: 38s; }
+
+.mh-shape-circle .mh-col-inner,
+.mh-shape-pill .mh-col-inner { animation: mhColBreathe 7s ease-in-out infinite; animation-delay: var(--mh-ph); }
+.mh-shape-squircle .mh-col-inner { animation: mhColMorph 7s ease-in-out infinite; animation-delay: var(--mh-ph); }
+.mh-shape-card .mh-col-inner { animation: mhColSway 8s ease-in-out infinite; animation-delay: var(--mh-ph); }
+
+/* Vào màn hình */
+.mh-collage.mh-col-enter .mh-col-item { animation: mhColEnter .55s var(--mp-spring-spatial, cubic-bezier(.2, .9, .3, 1)) backwards; animation-delay: calc(var(--i, 0) * 55ms); }
+
+/* Dừng khi không cần */
+body.m-player-expanded .mh-col-inner,
+body.m-player-expanded .mh-col-inner > *,
+html.power-saver .mh-col-inner,
+html.power-saver .mh-col-inner > *,
+html.reduce-motion .mh-col-inner,
+html.reduce-motion .mh-col-inner > * { animation-play-state: paused; }
+html.power-saver .mh-col-inner,
+html.power-saver .mh-col-inner > *,
+html.reduce-motion .mh-col-inner,
+html.reduce-motion .mh-col-inner > *,
+html.reduce-motion .mh-collage.mh-col-enter .mh-col-item { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    .mh-col-inner, .mh-col-inner > *, .mh-collage.mh-col-enter .mh-col-item { animation: none; }
+}
