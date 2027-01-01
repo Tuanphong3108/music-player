@@ -1,0 +1,503 @@
+/* Player redesign & Immersive Fullscreen Visualizer (MD3E) */
+
+/* --- 1. Re-show Fullscreen settings on Android --- */
+html.is-android-app #setting-wake-lock,
+html.is-android-app #setting-fs-lyric,
+html.m-ui #setting-wake-lock,
+html.m-ui #setting-fs-lyric {
+    display: inline-flex !important;
+}
+
+html.is-android-app .st-pane div:has(> #setting-wake-lock),
+html.is-android-app .st-pane div:has(> #setting-fs-lyric),
+html.m-ui .st-pane div:has(> #setting-wake-lock),
+html.m-ui .st-pane div:has(> #setting-fs-lyric) {
+    display: flex !important;
+}
+
+/* --- 2. Mobile Top Bar: Settings gear rotation + Bookmark button --- */
+html.m-ui #m-more-btn .material-symbols-rounded {
+    transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+html.m-ui body.m-more-open #m-more-btn .material-symbols-rounded,
+html.m-ui #m-more-btn.m-gear-open .material-symbols-rounded {
+    transform: rotate(90deg);
+}
+
+#m-player-bookmark-btn {
+    display: none;
+}
+
+html.m-ui body.m-player-expanded #m-player-bookmark-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Move Share & Sleep Timer out of top-right mobile dropdown into bottom dock "..." menu */
+html.m-ui body.m-player-expanded .top-extra #sleep-btn,
+html.m-ui body.m-player-expanded .top-extra #sleep-menu,
+html.m-ui body.m-player-expanded .top-extra #share-btn,
+html.m-ui body.m-player-expanded .top-extra > div:has(> #sleep-btn) {
+    display: none !important;
+}
+
+/* --- 3. Bottom action dock & floating "..." popup menu --- */
+#m-player-dock-extras {
+    display: none;
+}
+
+#m-dock-queue-btn,
+#m-dock-more-btn {
+    display: none;
+}
+
+html.m-ui body.m-player-expanded #m-dock-queue-btn,
+html.m-ui body.m-player-expanded #m-dock-more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Quality badge centered between #current-time and #duration on expanded mobile player */
+#m-audio-quality-pill {
+    display: none;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--md-sys-color-surface-container-highest, rgba(255, 255, 255, 0.12));
+    color: var(--md-sys-color-on-surface-variant, rgba(255, 255, 255, 0.78));
+    white-space: nowrap;
+    max-width: 62%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html.m-ui body.m-player-expanded #m-audio-quality-pill.has-quality {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Floating popup menu for bottom dock "..." button */
+#m-dock-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 4100;
+    display: none;
+    background: transparent;
+}
+
+#m-dock-menu-backdrop.open {
+    display: block;
+}
+
+#m-dock-menu {
+    position: fixed;
+    right: 16px;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    z-index: 4101;
+    min-width: 248px;
+    max-width: calc(100vw - 32px);
+    padding: 8px;
+    border-radius: 22px;
+    background: var(--md-sys-color-surface-container-high, #1e1f22);
+    color: var(--md-sys-color-on-surface, #f2f2f2);
+    border: 1px solid var(--playlist-border, rgba(255, 255, 255, 0.1));
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    transform-origin: bottom right;
+    animation: mDockPopIn 0.2s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+#m-dock-menu.open {
+    display: flex;
+}
+
+@keyframes mDockPopIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.m-dock-menu-item {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: var(--app-font, inherit);
+    font-size: 14.5px;
+    font-weight: 600;
+    padding: 12px 14px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.m-dock-menu-item:active {
+    background: var(--md-sys-color-secondary-container, rgba(255, 255, 255, 0.12));
+    transform: scale(0.985);
+}
+
+.m-dock-menu-item .material-symbols-rounded {
+    font-size: 21px;
+    opacity: 0.9;
+    flex-shrink: 0;
+}
+
+.m-dock-menu-item .m-dock-item-sub {
+    margin-left: auto;
+    font-size: 12px;
+    opacity: 0.6;
+    font-weight: 500;
+}
+
+.m-dock-sleep-sub {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px 10px 8px;
+}
+
+.m-dock-sleep-sub.open {
+    display: flex;
+}
+
+.m-dock-sleep-chip {
+    appearance: none;
+    border: 1px solid var(--playlist-border, rgba(255, 255, 255, 0.16));
+    background: var(--md-sys-color-surface-container-highest, rgba(255, 255, 255, 0.08));
+    color: inherit;
+    font-family: var(--app-font, inherit);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.m-dock-sleep-chip:active {
+    background: var(--md-sys-color-primary, #c8d2ff);
+    color: var(--md-sys-color-on-primary, #111);
+}
+
+/* --- 4. Mobile Player Visual Polish (matching MD3E reference screenshots) --- */
+@media (max-width: 768px) {
+    html.m-ui body.m-player-expanded .player-shell .controls-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    html.m-ui body.m-player-expanded .player-shell #prev-btn,
+    html.m-ui body.m-player-expanded .player-shell #next-btn {
+        border-radius: 999px;
+    }
+
+    html.m-ui body.m-player-expanded .player-shell #play-btn {
+        border-radius: 26px;
+    }
+}
+
+/* --- 5. Immersive Fullscreen Visualizer Overlay --- */
+#m-fs-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 5200;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #121214;
+    color: #fff;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+}
+
+#m-fs-overlay.open {
+    display: flex;
+}
+
+#m-fs-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.m-fs-top {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 12px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.m-fs-back-btn {
+    appearance: none;
+    border: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.m-fs-back-btn:active {
+    transform: scale(0.93);
+}
+
+.m-fs-mode-wrap {
+    position: relative;
+}
+
+.m-fs-mode-pill {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-family: var(--app-font, inherit);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.m-fs-mode-pill .material-symbols-rounded {
+    font-size: 18px;
+}
+
+.m-fs-mode-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 170px;
+    padding: 6px;
+    border-radius: 18px;
+    background: rgba(24, 24, 28, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 6;
+}
+
+.m-fs-mode-menu.open {
+    display: flex;
+}
+
+.m-fs-mode-opt {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-family: var(--app-font, inherit);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 10px 12px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.m-fs-mode-opt.active {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.m-fs-mode-opt .material-symbols-rounded {
+    font-size: 18px;
+    opacity: 0.9;
+}
+
+.m-fs-center {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    gap: 20px;
+    pointer-events: none;
+}
+
+.m-fs-art-wrap {
+    width: min(48vw, 200px);
+    height: min(48vw, 200px);
+    border-radius: 999px;
+    overflow: hidden;
+    background: #1f2023;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.m-fs-art-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+
+.m-fs-art-wrap.has-img img {
+    display: block;
+}
+
+.m-fs-art-wrap.has-img .m-fs-art-ph {
+    display: none;
+}
+
+.m-fs-art-ph .material-symbols-rounded {
+    font-size: 56px;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+#m-fs-lyric {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.45;
+    text-align: center;
+    max-width: 88vw;
+    min-height: 24px;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+    display: none;
+}
+
+#m-fs-lyric.enabled {
+    display: block;
+}
+
+.m-fs-card {
+    position: relative;
+    z-index: 4;
+    margin: 0 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    padding: 20px 20px 22px;
+    border-radius: 30px;
+    background: rgba(16, 16, 18, 0.62);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+#m-fs-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#m-fs-artist {
+    margin: 4px 0 18px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.68);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.m-fs-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+}
+
+.m-fs-ctl-btn {
+    appearance: none;
+    border: none;
+    width: 54px;
+    height: 54px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.m-fs-ctl-btn:active {
+    transform: scale(0.92);
+}
+
+.m-fs-ctl-btn .material-symbols-rounded {
+    font-size: 26px;
+}
+
+.m-fs-ctl-play {
+    width: 68px;
+    height: 68px;
+    background: var(--md-sys-color-primary-container, #d2d4d8);
+    color: var(--md-sys-color-on-primary-container, #151517);
+}
+
+.m-fs-ctl-play .material-symbols-rounded {
+    font-size: 34px;
+    font-variation-settings: 'FILL' 1;
+}
+
+/* 5s idle auto-hide */
+#m-fs-overlay.m-fs-idle .m-fs-top {
+    opacity: 0;
+    transform: translateY(-16px);
+    pointer-events: none;
+}
+
+#m-fs-overlay.m-fs-idle .m-fs-card {
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+}
