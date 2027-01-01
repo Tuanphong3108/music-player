@@ -456,6 +456,9 @@
         cancelAnimationFrame(s.raf);
         document.removeEventListener('visibilitychange', s.vis);
         try { var m = document.getElementById('theme-meta'); if (m && s.prevTheme) m.setAttribute('content', s.prevTheme); } catch (e) {}
+        if (s.prevPlayback && window.__mcpPlayerApi && typeof window.__mcpPlayerApi.restoreSnapshot === 'function') {
+            try { window.__mcpPlayerApi.restoreSnapshot(s.prevPlayback); } catch (e) {}
+        }
         S = null;
         o.classList.add('closing');
         setTimeout(function () { o.remove(); if (!document.getElementById('yr-overlay')) setTimeout(function () { if (!document.getElementById('yr-overlay')) setBackgroundBlocked(false); }, 120); }, reduceMotion() ? 0 : 260);
@@ -483,6 +486,7 @@
         var tracks = summaryTracks(D, 30);
         if (!tracks.length) { toast(T('Không còn bài nào của bản tổng kết trong thư viện', 'None of the recap tracks are in your library anymore')); return; }
         if (act === 'mix') {
+            if (S) S.prevPlayback = null;
             if (window.__plApi && window.__plApi.replaceAndPlay) { window.__plApi.replaceAndPlay(tracks, tracks[0]); toast(T('Đang phát mix tổng kết (' + tracks.length + ' bài)', 'Playing recap mix (' + tracks.length + ' songs)')); }
         } else if (act === 'save') {
             if (typeof window.__openPlaylistPicker === 'function') window.__openPlaylistPicker(tracks);
@@ -561,6 +565,20 @@
         o.addEventListener('keydown', function (e) {
             if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === ' ') { e.preventDefault(); setPaused(!S.paused); }
         });
+        try {
+            var isPlaying = document.body.classList.contains('is-playing') || (typeof audio !== 'undefined' && audio && !audio.paused);
+            var hasTrack = (typeof playlist !== 'undefined' && Array.isArray(playlist) && typeof currentIndex === 'number' && currentIndex >= 0 && currentIndex < playlist.length && !!playlist[currentIndex]);
+            if ((!isPlaying || !hasTrack) && typeof window.__getDailyMix === 'function' && window.__plApi && typeof window.__plApi.replaceAndPlay === 'function') {
+                var mix = window.__getDailyMix();
+                var mixTracks = (mix && Array.isArray(mix.tracks)) ? mix.tracks.filter(Boolean) : [];
+                if (mixTracks.length) {
+                    if (window.__mcpPlayerApi && typeof window.__mcpPlayerApi.captureSnapshot === 'function') {
+                        S.prevPlayback = window.__mcpPlayerApi.captureSnapshot();
+                    }
+                    window.__plApi.replaceAndPlay(mixTracks, mixTracks[0]);
+                }
+            }
+        } catch (e) {}
         show(0, 1);
         S.lastT = 0; S.raf = requestAnimationFrame(tick);
         return true;
