@@ -572,7 +572,10 @@
     a.addEventListener('loadstart', () => { if (isNative()) syncMixer(true); });
     let vizSent = null;
     function vizWanted() {
-        try { return isNative() && !N.paused && !document.hidden && !!(settings && settings.perf && settings.perf.visualizer); } catch (e) { return false; }
+        try {
+            const fsOpen = document.body && document.body.classList.contains('m-fs-open');
+            return isNative() && !N.paused && !document.hidden && (fsOpen || !!(settings && settings.perf && settings.perf.visualizer));
+        } catch (e) { return false; }
     }
     window.__nativeFft = function (arr) {
         if (!vizWanted()) { if (vizSent) { vizSent = false; try { AB.nativeAudioViz(false); } catch (e) {} } return false; }
