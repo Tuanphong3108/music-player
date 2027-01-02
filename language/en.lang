@@ -1130,6 +1130,7 @@ lyric.align_left=Left
 lyric.align_center=Center
 lyric.align_right=Right
 lyric.align_justify=Justify
+lyric.more_settings=More settings
 
 ## --- Radio ---
 radio.genre_news=News
