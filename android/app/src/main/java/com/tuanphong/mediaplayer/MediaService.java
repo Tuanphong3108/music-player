@@ -63,6 +63,7 @@ public class MediaService extends Service {
     private long buffered = 0;
     private boolean artDirty = false;
     private boolean seekable = true;
+    private boolean isRadio = false;
     private long stamp = 0;   // elapsedRealtime tại thời điểm trang chụp vị trí -> vị trí hệ thống nội suy chính xác, không trễ theo độ trễ IPC
 
     @Override
@@ -146,7 +147,8 @@ public class MediaService extends Service {
             fgHandler.postDelayed(graceRecheck, TRANSITION_GRACE_MS + 250);
         }
         boolean sk = o.optBoolean("seekable", true);
-        boolean metaChanged = trackChanged || titleChanged || !ns.equals(state) || (d > 0 && d != dur) || (sk != seekable);
+        boolean metaChanged = trackChanged || titleChanged || !ns.equals(state) || (d > 0 && d != dur) || (sk != seekable) || isRadio;
+        isRadio = false;
         seekable = sk;
         if (idChanged) {
             curTrackId = incomingId;
@@ -444,17 +446,24 @@ public class MediaService extends Service {
             boolean metaChanged;
             String t = nz(i.getStringExtra("title")), ar = nz(i.getStringExtra("artist"));
             long d = i.getLongExtra("dur", 0);
+            long incomingBuf = i.getLongExtra("buf", 0);
+            boolean r = i.getBooleanExtra("radio", false) || incomingBuf == -1L;
             if (ns.isEmpty()) ns = i.getBooleanExtra("playing", false) ? "playing" : "paused";   // APK/bản trang cũ chỉ gửi playing
-            metaChanged = !t.equals(title) || !ar.equals(artist) || d != dur || !ns.equals(state);
+            metaChanged = !t.equals(title) || !ar.equals(artist) || d != dur || !ns.equals(state) || (r != isRadio);
+            if (r && !isRadio) {
+                art = null;
+                artDirty = true;
+            }
+            isRadio = r;
             state = ns;
-            seekable = true;
+            seekable = !r;
             playing = "playing".equals(ns) || "buffering".equals(ns);
             holdWake(playing);
-            title = t; artist = ar; dur = d;
-            pos = i.getLongExtra("pos", 0);
-            buffered = i.getLongExtra("buf", 0);
+            title = t; artist = ar; dur = r ? 0 : d;
+            pos = r ? 0 : i.getLongExtra("pos", 0);
+            buffered = r ? 0 : incomingBuf;
             stamp = i.getLongExtra("stamp", 0);
-            speed = i.getFloatExtra("speed", playing ? 1f : 0f);
+            speed = (playing && !r) ? i.getFloatExtra("speed", 1f) : 0f;
             if (!metaChanged && !artDirty && session != null && session.isActive()) { publishPlaybackOnly(); return START_NOT_STICKY; }
         }
         publish();
@@ -464,6 +473,7 @@ public class MediaService extends Service {
     private void clearSession() {
         playing = false;
         seekable = true;
+        isRadio = false;
         holdWake(false);
         MediaWidgetProvider.savePlaybackState(this, false, "", "", "", 0);
         QueueWidgetProvider.clearQueue(this);
@@ -547,9 +557,11 @@ public class MediaService extends Service {
     /** Chỉ cập nhật PlaybackState (mỗi giây): không dựng lại thông báo, vị trí + thời điểm chụp + tốc độ + bộ đệm đều chính xác. */
     private void publishPlaybackOnly() {
         if (session == null) return;
-        long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
-                | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP;
-        if (seekable) actions |= PlaybackState.ACTION_SEEK_TO;
+        long actions = isRadio
+                ? (PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP)
+                : (PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
+                        | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP);
+        if (!isRadio && seekable) actions |= PlaybackState.ACTION_SEEK_TO;
         int st;
         switch (state) {
             case "playing": st = PlaybackState.STATE_PLAYING; break;
@@ -558,9 +570,9 @@ public class MediaService extends Service {
             case "ended": st = PlaybackState.STATE_PAUSED; break;   // hết bài: giữ ở cuối bài, vẫn bấm Phát lại được từ thanh điều khiển hệ thống
             default: st = PlaybackState.STATE_PAUSED;
         }
-        long p = pos;
-        if (dur > 0) p = Math.max(0, Math.min(p, dur));
-        float sp = (st == PlaybackState.STATE_PLAYING) ? (speed > 0f ? speed : 1f) : 0f;
+        long p = isRadio ? 0L : pos;
+        if (!isRadio && dur > 0) p = Math.max(0, Math.min(p, dur));
+        float sp = (!isRadio && st == PlaybackState.STATE_PLAYING) ? (speed > 0f ? speed : 1f) : 0f;
         long when = stamp > 0 ? stamp : SystemClock.elapsedRealtime();
         PlaybackState.Builder pb = new PlaybackState.Builder()
                 .setActions(actions)
@@ -579,8 +591,12 @@ public class MediaService extends Service {
         if (session != null && !session.isActive()) session.setActive(true);
         MediaMetadata.Builder mb = new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
-                .putLong(MediaMetadata.METADATA_KEY_DURATION, dur);
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist);
+        if (isRadio) {
+            mb.putString(MediaMetadata.METADATA_KEY_ALBUM, "LIVE RADIO");
+        } else {
+            mb.putLong(MediaMetadata.METADATA_KEY_DURATION, dur);
+        }
         if (art != null && !art.isRecycled()) {
             mb.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art);
             mb.putBitmap(MediaMetadata.METADATA_KEY_ART, art);
@@ -602,12 +618,18 @@ public class MediaService extends Service {
                 .setContentIntent(open)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-                .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2))
-                .addAction(android.R.drawable.ic_media_previous, tr("Trước", "Previous", "上一首", "上一首"), act("prev"))
-                .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
-                        playing ? tr("Dừng", "Pause", "暂停", "暫停") : tr("Phát", "Play", "播放", "播放"), act("toggle"))
-                .addAction(android.R.drawable.ic_media_next, tr("Sau", "Next", "下一首", "下一首"), act("next"));
+                .setVisibility(Notification.VISIBILITY_PUBLIC);
+        if (isRadio) {
+            b.setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0))
+                    .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
+                            playing ? tr("Dừng", "Pause", "暂停", "暫停") : tr("Phát", "Play", "播放", "播放"), act("toggle"));
+        } else {
+            b.setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2))
+                    .addAction(android.R.drawable.ic_media_previous, tr("Trước", "Previous", "上一首", "上一首"), act("prev"))
+                    .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
+                            playing ? tr("Dừng", "Pause", "暂停", "暫停") : tr("Phát", "Play", "播放", "播放"), act("toggle"))
+                    .addAction(android.R.drawable.ic_media_next, tr("Sau", "Next", "下一首", "下一首"), act("next"));
+        }
         if (art != null && !art.isRecycled()) b.setLargeIcon(art);
         Notification n = b.build();
         // Android 12+ có thể từ chối startForeground khi app đang ở nền (ForegroundServiceStartNotAllowedException) -> không để làm sập app
