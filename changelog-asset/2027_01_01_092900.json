@@ -2,6 +2,10 @@
   "date": "2027-01-01",
   "vi": [
     {
+      "content": "Làm mới màn hình tạo Playlist bằng AI (Smart Mix) theo phong cách Material 3 Expressive của PixelPlayer: nền mesh gradient động, sân khấu dot-wave với 4 orb biến hình khi đang tạo, ô nhập kết nối bất đối xứng tự co cỡ chữ, 3 hàng chip gợi ý xáo trộn theo nhóm (Feeling, Nghệ sĩ trong thư viện, Era, Hoạt động), tùy chọn Chỉ bài đã thích (md-switch gốc), và thêm pill Tùy chỉnh (Custom) ở Độ dài danh sách phát trượt mở ô nhập Tối thiểu / Tối đa (đủ 4 ngôn ngữ vi, en, zh-CN, zh-TW).",
+      "icon": "auto_awesome"
+    },
+    {
       "content": "Bổ sung bản dịch còn thiếu cho nút Media / Radio ở thanh trên PC, tiêu đề trang Radio và nhãn Cỡ chữ lời bài hát trong menu tùy chọn lời bài hát (đủ 4 ngôn ngữ vi, en, zh-CN, zh-TW). Khi đổi ngôn ngữ, ứng dụng sẽ hiện hộp thoại theo ngôn ngữ vừa chọn yêu cầu tải lại; bấm Tải lại sẽ hiện lớp phủ màn hình chờ trước khi tải lại trang.",
       "icon": "translate"
     },
@@ -103,6 +107,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Redesigned the AI Playlist composer (Smart Mix) in PixelPlayer's Material 3 Expressive style: dynamic mesh atmosphere, dot-wave thinking stage with 4 morphing orbs, connected asymmetric prompt box with auto-scaling font, 3 staggered suggestion rows shuffled across Feeling, library Artists, Eras, and Activities, a Liked songs only native md-switch, and a new Custom playlist length pill that slides open Min / Max inputs (localized across vi, en, zh-CN, zh-TW).",
+      "icon": "auto_awesome"
+    },
     {
       "content": "Completed missing translations for the PC top-bar Media / Radio tabs, the Radio view heading, and the Lyrics font size label inside the Lyrics Options menu across all 4 languages (vi, en, zh-CN, zh-TW). Changing the language now shows a confirmation dialog in the newly selected language asking to reload the app; confirming displays the loading overlay before reloading.",
       "icon": "translate"
@@ -206,6 +214,10 @@
   ],
   "zh-CN": [
     {
+      "content": "采用 PixelPlayer 的 Material 3 Expressive 风格重新设计 AI 播放列表创建界面（Smart Mix）：动态网格氛围背景、带 4 个变形光球的点波思考舞台、可自动缩放字体的不对称连接输入框、按心情/曲库艺术家/年代/活动分组随机排列的 3 行交错建议胶囊、仅已喜欢歌曲原生 md-switch 开关，以及全新的「自定义」播放列表长度胶囊，点击后平滑展开最少 / 最多输入框（支持 vi、en、zh-CN、zh-TW 四种语言）。",
+      "icon": "auto_awesome"
+    },
+    {
       "content": "补全 PC 顶部栏 Media / Radio 标签、Radio 页面标题以及歌词选项菜单中歌词字号标签在全部 4 种语言（vi、en、zh-CN、zh-TW）下缺失的翻译。切换语言后现在会以新选择的语言弹出确认对话框并提示重新加载应用；确认后先显示加载遮罩再刷新。",
       "icon": "translate"
     },
@@ -307,6 +319,10 @@
     }
   ],
   "zh-TW": [
+    {
+      "content": "採用 PixelPlayer 的 Material 3 Expressive 風格重新設計 AI 播放清單建立介面（Smart Mix）：動態網格氛圍背景、帶 4 個變形光球的點波思考舞台、可自動縮放字型的不對稱連接輸入框、依心情/音樂庫演出者/年代/活動分組隨機排列的 3 列交錯建議膠囊、僅已喜歡歌曲原生 md-switch 開關，以及全新的「自訂」播放清單長度膠囊，點擊後平滑展開最少 / 最多輸入框（支援 vi、en、zh-CN、zh-TW 四種語言）。",
+      "icon": "auto_awesome"
+    },
     {
       "content": "補全 PC 頂部列 Media / Radio 分頁、Radio 頁面標題以及歌詞選項選單中歌詞字號標籤在全部 4 種語言（vi、en、zh-CN、zh-TW）下缺失的翻譯。切換語言後現在會以新選擇的語言彈出確認對話方塊並提示重新載入應用程式；確認後先顯示載入遮罩再重新整理。",
       "icon": "translate"
