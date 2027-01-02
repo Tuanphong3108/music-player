@@ -168,27 +168,8 @@ body.lys-blur-off .lys-prev-box.upcoming .lys-prev-line {
     filter: none;
 }
 
-/* --- Hiệu ứng Word Highlight trên Live Preview --- */
-@keyframes lysSweepDemo {
-    0% { background-position: 100% 0; }
-    100% { background-position: 0% 0; }
-}
-@keyframes lysFadeDemo {
-    0%, 15% { opacity: 0.42; }
-    55%, 100% { opacity: 1; }
-}
-body.lys-hl-sweep .lys-prev-box.active:not(.lys-effect-stroke) .lys-prev-line {
-    background: linear-gradient(90deg, var(--md-sys-color-on-primary-container, #fff) 0%, var(--md-sys-color-on-primary-container, #fff) 48%, rgba(255,255,255,0.45) 58%, rgba(255,255,255,0.45) 100%);
-    background-size: 220% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: lysSweepDemo 2.8s ease-in-out infinite alternate;
-}
-body.lys-hl-fade .lys-prev-box.active:not(.lys-effect-stroke) .lys-prev-line {
-    animation: lysFadeDemo 2.4s ease-in-out infinite alternate;
-}
-body.lys-hl-instant .lys-prev-box.active .lys-prev-line {
+/* --- Hiệu ứng nổi bật tức thì trên Live Preview --- */
+.lys-prev-box.active .lys-prev-line {
     animation: none;
 }
 
@@ -293,44 +274,12 @@ body.lys-blur-on #m-lyric-list .m-lyric-line[data-dist="5"] {
     filter: blur(calc(1.6px * var(--lys-blur-mult, 2))) !important;
 }
 
-/* Làm nổi bật từ (trên dòng active thật ở mọi màn) */
-@keyframes lysActiveSweep {
-    0% { background-position: 100% 0; }
-    100% { background-position: 0% 0; }
-}
-@keyframes lysActiveFadeIn {
-    0% { opacity: 0.35; }
-    100% { opacity: 1; }
-}
-body.lys-hl-sweep:not(.lys-active-stroke) #lyric-overlay .lyric-line.active:not(.static),
-body.lys-hl-sweep:not(.lys-active-stroke) #m-lyric-list .m-lyric-line.active:not(.static) {
-    transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease;
-}
-body.lys-hl-sweep:not(.lys-active-stroke) #lyric-overlay .lyric-line.active:not(.static) .lyric-orig,
-body.lys-hl-sweep:not(.lys-active-stroke) #m-lyric-list .m-lyric-line.active:not(.static) .lyric-orig,
-body.lys-hl-sweep:not(.lys-active-stroke) #top-active-lyric .lyric-orig,
-body.lys-hl-sweep:not(.lys-active-stroke) #fs-lyric .lyric-orig,
-body.lys-hl-sweep:not(.lys-active-stroke) #m-fs-lyric .m-fs-lyric-orig {
-    background: linear-gradient(90deg, var(--md-sys-color-primary, #fff) 0%, var(--md-sys-color-primary, #fff) 48%, color-mix(in srgb, var(--md-sys-color-on-surface, #fff) 45%, transparent) 60%, color-mix(in srgb, var(--md-sys-color-on-surface, #fff) 45%, transparent) 100%);
-    background-size: 220% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: lysActiveSweep 2.6s ease-in-out infinite alternate;
-}
-body.lys-hl-fade:not(.lys-active-stroke) #lyric-overlay .lyric-line.active:not(.static),
-body.lys-hl-fade:not(.lys-active-stroke) #m-lyric-list .m-lyric-line.active:not(.static),
-body.lys-hl-fade:not(.lys-active-stroke) #top-active-lyric,
-body.lys-hl-fade:not(.lys-active-stroke) #fs-lyric,
-body.lys-hl-fade:not(.lys-active-stroke) #m-fs-lyric {
-    transition: opacity 0.45s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.35s ease;
-    animation: lysActiveFadeIn 0.45s ease both;
-}
-body.lys-hl-instant #lyric-overlay .lyric-line.active:not(.static),
-body.lys-hl-instant #m-lyric-list .m-lyric-line.active:not(.static),
-body.lys-hl-instant #top-active-lyric,
-body.lys-hl-instant #fs-lyric,
-body.lys-hl-instant #m-fs-lyric {
+/* Làm nổi bật tức thì (không trễ animation trên dòng active ở mọi màn) */
+#lyric-overlay .lyric-line.active:not(.static),
+#m-lyric-list .m-lyric-line.active:not(.static),
+#top-active-lyric,
+#fs-lyric,
+#m-fs-lyric {
     transition: none !important;
     animation: none !important;
 }
