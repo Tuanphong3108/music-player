@@ -1599,6 +1599,25 @@
             document.body.appendChild(topFade);
         }
 
+        function openLyricSettingsTab() {
+            try {
+                if (typeof openSettings === 'function') {
+                    openSettings();
+                } else {
+                    const sb = document.getElementById('settings-btn') || document.getElementById('m-settings-btn');
+                    if (sb) sb.click();
+                }
+            } catch (e) {}
+            const activateTab = () => {
+                const tab = document.querySelector('.st-tab[data-tab="lyrics"]');
+                if (tab) {
+                    tab.click();
+                    try { tab.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+                }
+            };
+            requestAnimationFrame(() => setTimeout(activateTab, 40));
+        }
+
         function openLyricMoreSheet() {
             if (document.getElementById('lm-overlay')) return;
             const ov = document.createElement('div');
@@ -1616,6 +1635,7 @@
                 + '</div>'
                 + '<button type="button" class="lm-item" id="lm-search"><span class="lm-ic material-symbols-rounded">search</span><span class="lm-tx"><b>' + lyricTr('lyric.search', 'Tìm lời') + '</b></span></button>'
                 + '<div class="lm-item lm-sw"><span class="lm-ic material-symbols-rounded">screen_lock_portrait</span><span class="lm-tx"><b>' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '</b><small>' + lyricTr('lyric.keep_awake_desc', 'Màn hình không tự tắt khi đang xem lời bài hát') + '</small></span><md-switch icons id="lm-awake" aria-label="' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '"><span class="material-symbols-rounded" slot="on-icon">check</span><span class="material-symbols-rounded" slot="off-icon">close</span></md-switch></div>'
+                + '<button type="button" class="lm-item lm-more-settings" id="lm-more-settings"><span class="lm-ic material-symbols-rounded">settings</span><span class="lm-tx"><b>' + lyricTr('lyric.more_settings', 'Nhiều cài đặt hơn') + '</b></span><span class="material-symbols-rounded" style="margin-left:auto;opacity:.7;font-size:20px;">chevron_right</span></button>'
                 + '</div>';
             document.body.appendChild(ov);
             const sizeInput = ov.querySelector('#lm-font-size');
@@ -1653,6 +1673,8 @@
             ov.__closeLm = close;
             ov.addEventListener('click', e => { if (e.target === ov) close(); });
             ov.querySelector('#lm-search').addEventListener('click', () => close(() => { try { openLyricSearchFromView(); } catch (e) {} }));
+            const lmMoreSettings = ov.querySelector('#lm-more-settings');
+            if (lmMoreSettings) lmMoreSettings.addEventListener('click', () => close(() => { openLyricSettingsTab(); }));
             requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('show')));
         }
 
@@ -1709,7 +1731,8 @@
                     +   '</div>'
                     + '</div>'
                     + '<button type="button" class="lm-item" id="pc-lm-search"><span class="lm-ic material-symbols-rounded">search</span><span class="lm-tx"><b>' + lyricTr('lyric.search', 'Tìm lời') + '</b></span></button>'
-                    + '<div class="lm-item lm-sw"><span class="lm-ic material-symbols-rounded">screen_lock_portrait</span><span class="lm-tx"><b>' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '</b><small>' + lyricTr('lyric.keep_awake_desc', 'Màn hình không tự tắt khi đang xem lời bài hát') + '</small></span><md-switch icons id="pc-lm-awake" aria-label="' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '"><span class="material-symbols-rounded" slot="on-icon">check</span><span class="material-symbols-rounded" slot="off-icon">close</span></md-switch></div>';
+                    + '<div class="lm-item lm-sw"><span class="lm-ic material-symbols-rounded">screen_lock_portrait</span><span class="lm-tx"><b>' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '</b><small>' + lyricTr('lyric.keep_awake_desc', 'Màn hình không tự tắt khi đang xem lời bài hát') + '</small></span><md-switch icons id="pc-lm-awake" aria-label="' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '"><span class="material-symbols-rounded" slot="on-icon">check</span><span class="material-symbols-rounded" slot="off-icon">close</span></md-switch></div>'
+                    + '<button type="button" class="lm-item lm-more-settings" id="pc-lm-more-settings"><span class="lm-ic material-symbols-rounded">settings</span><span class="lm-tx"><b>' + lyricTr('lyric.more_settings', 'Nhiều cài đặt hơn') + '</b></span><span class="material-symbols-rounded" style="margin-left:auto;opacity:.7;font-size:20px;">chevron_right</span></button>';
                 plCard.appendChild(panel);
 
                 sizeInput = panel.querySelector('#pc-lm-font-size');
@@ -1746,6 +1769,8 @@
 
                 const searchBtn = panel.querySelector('#pc-lm-search');
                 if (searchBtn) searchBtn.addEventListener('click', () => { try { openLyricSearchFromView(); } catch (e) {} });
+                const moreSettingsBtn = panel.querySelector('#pc-lm-more-settings');
+                if (moreSettingsBtn) moreSettingsBtn.addEventListener('click', () => { setPcLyricMenuOpen(false); openLyricSettingsTab(); });
                 return panel;
             };
 
