@@ -2,6 +2,10 @@
   "date": "2027-01-01",
   "vi": [
     {
+      "content": "Thêm nút \"Nhiều cài đặt hơn\" (kèm biểu tượng mũi tên phải) ở cuối menu Tùy chọn lời bài hát trên cả Android và PC để mở thẳng tab Cài đặt > Lời bài hát; bổ sung bản dịch đầy đủ cho cả 4 ngôn ngữ (vi, en, zh-CN, zh-TW).",
+      "icon": "settings"
+    },
+    {
       "content": "Chuẩn hóa nút Đặt lại phông chữ lời bài hát và Xóa toàn bộ lời bài hát đã nhập sang nút Material Outlined chuẩn (màu đỏ cảnh báo cho thao tác xóa), đồng thời chỉnh tiêu đề nhóm tab Lời bài hát trên PC thành chữ in hoa mờ đồng nhất với tab Chung.",
       "icon": "tune"
     },
@@ -91,6 +95,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Added a \"More settings\" button (with a right chevron icon) at the bottom of the Lyrics Options menu on both Android and PC to jump straight to Settings > Lyrics, localized across all 4 languages (vi, en, zh-CN, zh-TW).",
+      "icon": "settings"
+    },
     {
       "content": "Replaced the Lyrics tab reset rows with standard Material outlined buttons (with error styling for Delete all imported lyrics) and matched PC section headers to the uppercase muted style used in Settings > General.",
       "icon": "tune"
