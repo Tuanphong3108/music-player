@@ -484,6 +484,7 @@
         if (!('mediaSession' in navigator)) return;
         const ms = navigator.mediaSession;
         if (!active || !state.currentStation) {
+            try { if (typeof updateMediaSession === 'function') updateMediaSession(); } catch (e) {}
             try { if (typeof syncMediaSessionState === 'function') syncMediaSessionState(); } catch (e) {}
             return;
         }
