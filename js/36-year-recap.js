@@ -195,12 +195,7 @@
     var COOKIE = cookiePath(12, 0.11, 180, 1);        // toạ độ 0..1 cho clipPath
     var COOKIE100 = cookiePath(12, 0.11, 180, 100);   // toạ độ 0..100 cho SVG viewBox 100
     var MORPH = [cookiePath(10, 0.2, 160, 100), cookiePath(12, 0.1, 160, 100), cookiePath(8, 0.34, 160, 100), cookiePath(9, 0.13, 160, 100)];
-    function ensureKeyframes() {
-        if (document.getElementById('yr-kf')) return;
-        var st = document.createElement('style'); st.id = 'yr-kf';
-        st.textContent = '@keyframes yrMorph{0%,100%{d:path("' + MORPH[0] + '")}25%{d:path("' + MORPH[1] + '")}50%{d:path("' + MORPH[2] + '")}75%{d:path("' + MORPH[3] + '")}}';
-        document.head.appendChild(st);
-    }
+    function ensureKeyframes() { /* hình nền Recap chỉ dùng transform (GPU), không còn keyframes d:path */ }
     function backdropHtml() { return '<svg class="yr-bd" viewBox="0 0 100 100" aria-hidden="true"><path d="' + MORPH[0] + '"/></svg>'; }
     function initials(name) {
         var w = String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (x) { return x.charAt(0).toUpperCase(); }).join('');
@@ -412,7 +407,7 @@
         o.style.setProperty('--yr-bg', p[0]);
         o.style.setProperty('--yr-fg', p[1]);
         var bd = BACKDROPS[idx % BACKDROPS.length];
-        o.style.setProperty('--bd-x', bd[0] + '%'); o.style.setProperty('--bd-y', bd[1] + '%');
+        o.style.setProperty('--bd-x', bd[0]); o.style.setProperty('--bd-y', bd[1]);
         try {
             var m = document.getElementById('theme-meta');
             if (m) {

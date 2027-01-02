@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Hoạt ảnh hình khối (collage Home, nền Recap, màn Bắt đầu) giờ chỉ dùng transform nên được GPU vẽ, mượt hơn và nhẹ pin hơn. Có công tắc Hoạt ảnh hình khối ở Cài đặt > Giao diện để tắt.",
+      "icon": "speed"
+    },
+    {
       "content": "Bấm Tải lại (ở thông báo cập nhật và Developer Console) giờ hiện lớp phủ kèm icon loading ở giữa trước khi tải lại.",
       "icon": "refresh"
     },
@@ -215,6 +219,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Shape animations (Home collage, Recap background, Getting Started) now use transform only, so they are drawn on the GPU: smoother and lighter on battery. There is a Shape animations switch in Settings > Appearance to turn them off.",
+      "icon": "speed"
+    },
     {
       "content": "Tapping Reload (in the update toast and Developer Console) now shows an overlay with a loading icon in the centre before reloading.",
       "icon": "refresh"
@@ -430,6 +438,10 @@
   ],
   "zh-CN": [
     {
+      "content": "图形动画（主页拼贴、Recap 背景、新手引导）现在只使用 transform，由 GPU 绘制，更流畅也更省电。可在 设置 > 外观 > 图形动画 中关闭。",
+      "icon": "speed"
+    },
+    {
       "content": "点击“重新加载”（更新提示和开发者控制台中）后，会先在屏幕中央显示带加载图标的遮罩，然后再重新加载。",
       "icon": "refresh"
     },
@@ -495,6 +507,10 @@
     }
   ],
   "zh-TW": [
+    {
+      "content": "圖形動畫（主頁拼貼、Recap 背景、新手引導）現在只使用 transform，由 GPU 繪製，更流暢也更省電。可在 設定 > 外觀 > 圖形動畫 中關閉。",
+      "icon": "speed"
+    },
     {
       "content": "點擊「重新載入」（更新提示與開發者主控台中）後，會先在畫面中央顯示帶載入圖示的遮罩，然後再重新載入。",
       "icon": "refresh"

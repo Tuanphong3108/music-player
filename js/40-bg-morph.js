@@ -10,7 +10,9 @@
     }
     function T(vi, en) { var l = lang(); if (l === 'vi') return vi; if (l === 'en') return en; return window.__phrase ? window.__phrase(vi, en) : en; }
     function on() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
-    function apply() { root.classList.toggle('no-bg-morph', !on()); }
+    var KEY2 = 'settings_shape_anim';
+    function shapeOn() { try { return localStorage.getItem(KEY2) !== '0'; } catch (e) { return true; } }
+    function apply() { root.classList.toggle('no-bg-morph', !on()); root.classList.toggle('no-shape-anim', !shapeOn()); }
     function path(i) { return '<path d="' + P[i] + '"/>'; }
     function build() {
         if (document.getElementById('app-morph-bg')) return;
@@ -24,7 +26,7 @@
         var anchor = document.getElementById('wallpaper-setting');
         if (!anchor) return;
         var ex = document.getElementById('bg-morph-row');
-        if (ex) { if (!force) return; ex.remove(); }
+        if (ex) { if (!force) return; ex.remove(); var ex2 = document.getElementById('shape-anim-row'); if (ex2) ex2.remove(); }
         var row = document.createElement('div');
         row.id = 'bg-morph-row';
         row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:24px;padding:20px 0;border-bottom:1px solid var(--playlist-border);';
@@ -32,6 +34,17 @@
             '<span style="font-size:calc(12px * var(--font-scale-factor, 1));opacity:.6;">' + T('Hình khối chuyển động nhẹ ở nền app khi chưa dùng hình nền tùy chỉnh', 'Softly moving shapes behind the app when no custom wallpaper is set') + '</span></div>' +
             '<md-switch icons id="setting-bg-morph"><span class="material-symbols-rounded" slot="on-icon">check</span><span class="material-symbols-rounded" slot="off-icon">close</span></md-switch>';
         anchor.parentNode.insertBefore(row, anchor);
+        // Hoạt ảnh hình khối (collage Home, nền Recap, màn Bắt đầu): đều vẽ bằng GPU compositor (chỉ transform), công tắc này tắt hẳn chúng
+        var r2 = document.createElement('div');
+        r2.id = 'shape-anim-row';
+        r2.style.cssText = row.style.cssText;
+        r2.innerHTML = '<div style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:calc(16px * var(--font-scale-factor, 1));font-weight:700;">' + T('Hoạt ảnh hình khối', 'Shape animations') + '</span>' +
+            '<span style="font-size:calc(12px * var(--font-scale-factor, 1));opacity:.6;">' + T('Xoay, thở, trượt của hình khối ở Home, Recap và màn Bắt đầu (vẽ bằng GPU cho mượt). Tắt để tiết kiệm pin', 'Spinning, breathing and sliding shapes on Home, Recap and Getting Started (GPU-rendered for smoothness). Turn off to save battery') + '</span></div>' +
+            '<md-switch icons id="setting-shape-anim"><span class="material-symbols-rounded" slot="on-icon">check</span><span class="material-symbols-rounded" slot="off-icon">close</span></md-switch>';
+        anchor.parentNode.insertBefore(r2, anchor);
+        var sw2 = r2.querySelector('#setting-shape-anim');
+        sw2.selected = shapeOn();
+        sw2.addEventListener('change', function () { try { localStorage.setItem(KEY2, sw2.selected ? '1' : '0'); } catch (e) { } apply(); });
         var sw = row.querySelector('#setting-bg-morph');
         sw.selected = on();
         sw.addEventListener('change', function () { try { localStorage.setItem(KEY, sw.selected ? '1' : '0'); } catch (e) { } apply(); });

@@ -1,7 +1,7 @@
 /* Chuyển động cho collage "Mix của bạn" ở Home (theo PixelPlayer):
  * - Cookie: mặt nạ xoay quanh tâm, ảnh đứng yên (xoay ngược lại), các ô xen kẽ chiều quay.
  * - Hình tròn / viên thuốc: "thở" nhẹ (thu tối đa 6%, không bao giờ phình ra ngoài ô).
- * - Squircle: biến hình qua lại với hình tròn. Thẻ: lắc nhẹ vài độ.
+ * - Squircle: co giãn nhẹ hai trục (chỉ transform, vẽ trên GPU). Thẻ: lắc nhẹ vài độ.
  * - Khi mở: từng ô hiện dần và lớn lên theo thứ tự (so le 55ms).
  * Tự dừng khi mở trình phát lớn, chế độ tiết kiệm pin hoặc giảm chuyển động. Chỉ animate transform / scale / border-radius, không đụng bố cục. */
 .mh-col-inner { --mh-ph: calc(var(--i, 0) * -2.3s); will-change: transform; }
@@ -10,7 +10,7 @@
 @keyframes mhColSpinCounter { to { rotate: -360deg; } }
 @keyframes mhColBreathe { 0%, 100% { scale: 1; } 50% { scale: .94; } }
 @keyframes mhColSway { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
-@keyframes mhColMorph { 0%, 18%, 100% { border-radius: 28%; } 50%, 68% { border-radius: 50%; } }
+@keyframes mhColPulse { 0%, 100% { scale: 1 1; } 30% { scale: 1.05 .95; } 65% { scale: .95 1.05; } }
 @keyframes mhColEnter { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
 
 .mh-shape-cookie6 .mh-col-inner,
@@ -24,7 +24,7 @@
 
 .mh-shape-circle .mh-col-inner,
 .mh-shape-pill .mh-col-inner { animation: mhColBreathe 7s ease-in-out infinite; animation-delay: var(--mh-ph); }
-.mh-shape-squircle .mh-col-inner { animation: mhColMorph 7s ease-in-out infinite; animation-delay: var(--mh-ph); }
+.mh-shape-squircle .mh-col-inner { animation: mhColPulse 7s ease-in-out infinite; animation-delay: var(--mh-ph); }
 .mh-shape-card .mh-col-inner { animation: mhColSway 8s ease-in-out infinite; animation-delay: var(--mh-ph); }
 
 /* Vào màn hình */
@@ -45,3 +45,6 @@ html.reduce-motion .mh-collage.mh-col-enter .mh-col-item { animation: none; }
 @media (prefers-reduced-motion: reduce) {
     .mh-col-inner, .mh-col-inner > *, .mh-collage.mh-col-enter .mh-col-item { animation: none; }
 }
+
+/* Công tắc Cài đặt > Giao diện > Hoạt ảnh hình khối */
+html.no-shape-anim .mh-col-inner, html.no-shape-anim .mh-col-inner > *, html.no-shape-anim .mh-collage.mh-col-enter .mh-col-item { animation: none !important; }

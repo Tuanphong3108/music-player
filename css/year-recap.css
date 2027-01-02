@@ -26,8 +26,10 @@ body.yr-open { overflow: hidden; }
 #yr-overlay .yr-load p { margin: 0; font: 600 17px var(--app-font); color: var(--yr-sub); animation: yrFade 1.6s ease-in-out infinite alternate; }
 @keyframes yrFade { from { opacity: .55; } to { opacity: 1; } }
 
-#yr-overlay .yr-bd { position: absolute; left: var(--bd-x, 58%); top: var(--bd-y, 56%); width: min(130vmin, 640px); aspect-ratio: 1; fill: var(--yr-blob); pointer-events: none; z-index: 0; animation: yrSpin 40s linear infinite; transition: left 1.1s var(--mp-spring-spatial), top 1.1s var(--mp-spring-spatial); will-change: transform; }
-#yr-overlay .yr-bd path { animation: yrMorph 18s ease-in-out infinite; }
+/* Chỉ animate transform / scale / translate (vẽ trên GPU compositor): xoay + thở + trượt sang vị trí mới theo từng trang, không còn đổi left/top hay d:path */
+#yr-overlay .yr-bd { position: absolute; left: 50%; top: 50%; width: min(130vmin, 640px); aspect-ratio: 1; fill: var(--yr-blob); pointer-events: none; z-index: 0; animation: yrSpin 40s linear infinite, yrBreath 18s ease-in-out infinite; translate: calc((var(--bd-x, 58) - 50) * 1vw - 50%) calc((var(--bd-y, 56) - 50) * 1vh - 50%); transition: translate 1.1s var(--mp-spring-spatial); will-change: transform, translate; backface-visibility: hidden; }
+@keyframes yrBreath { 0%, 100% { scale: 1 1; } 25% { scale: 1.07 .94; } 50% { scale: .95 1.06; } 75% { scale: 1.05 .96; } }
+html.no-shape-anim #yr-overlay .yr-bd { animation: none; }
 #yr-overlay .yr-story { position: relative; z-index: 1; width: min(100%, 520px); height: 100%; display: flex; flex-direction: column; padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 14px) 0 calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 12px); box-sizing: border-box; }
 #yr-overlay .yr-bars { display: flex; gap: 4px; padding: 0 16px; position: relative; z-index: 3; }
 #yr-overlay .yr-seg { flex: 1; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--yr-fg) 30%, transparent); overflow: hidden; }
