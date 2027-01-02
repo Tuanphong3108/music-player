@@ -8,6 +8,7 @@
     width: 100%;
 }
 /* Hide global floating + FAB when inside Playlist Detail so it never overlaps the Search FAB */
+body:has(#m-pane-pl-detail.active) #mp-fab-menu,
 body:has(#m-pane-pl-detail.active) #m-fab-menu,
 body:has(#m-pane-pl-detail.active) #m-fab-btn,
 body:has(#m-pane-pl-detail.active) .m-fab-menu,
