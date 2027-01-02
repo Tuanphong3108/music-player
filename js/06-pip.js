@@ -6,7 +6,35 @@
             if (!customPipWindow) return;
             const container = customPipWindow.document.getElementById('pip-playlist-container');
             if (!container) return;
+            const hdrTitle = customPipWindow.document.querySelector('.pip-playlist-header > span');
             container.innerHTML = '';
+
+            if (window.__radioActive && window.__radioPip) {
+                const rs = window.__radioPip.getState();
+                if (hdrTitle) hdrTitle.textContent = 'Hàng đợi Radio';
+                const list = rs.list || [];
+                list.forEach((st, idx) => {
+                    const isCur = rs.station && ((st.stationuuid && st.stationuuid === rs.station.stationuuid) || (st.url_resolved && st.url_resolved === rs.station.url_resolved) || st.name === rs.station.name);
+                    const item = customPipWindow.document.createElement('div');
+                    item.className = `pip-song-item ${isCur ? 'active' : ''}`;
+                    const icon = isCur && rs.isPlaying ? 'graphic_eq' : 'radio';
+                    const safeName = String(st.name || 'Radio').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    const sub = rs.formatSubtitle ? rs.formatSubtitle(st) : (st.country || 'LIVE RADIO');
+                    const safeSub = String(sub).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    item.innerHTML = `
+                        <span class="material-symbols-rounded" style="font-size: 18px">${icon}</span>
+                        <div class="pip-song-info">
+                            <div class="pip-song-name">${safeName}</div>
+                            <div class="pip-song-artist">${safeSub}</div>
+                        </div>
+                    `;
+                    item.onclick = () => window.__radioPip.playAt(idx);
+                    container.appendChild(item);
+                });
+                return;
+            }
+
+            if (hdrTitle) hdrTitle.textContent = (typeof currentLangDict !== 'undefined' && currentLangDict['pip.playlist']) || 'Hàng đợi';
             playlist.forEach((track, index) => {
                 const item = customPipWindow.document.createElement('div');
                 item.className = `pip-song-item ${index === currentIndex ? 'active' : ''}`;
@@ -37,6 +65,14 @@
             if (!customPipWindow) return;
             const d = customPipWindow.document, sk = d.getElementById('pip-seek');
             if (!sk) return;
+            if (window.__radioActive) {
+                sk.value = 0;
+                sk.disabled = true;
+                const cur = d.getElementById('pip-cur');
+                if (cur) cur.innerText = 'LIVE';
+                return;
+            }
+            sk.disabled = false;
             if (!pipSeeking) sk.value = audio.duration ? (audio.currentTime / audio.duration) * 1000 : 0;
             d.getElementById('pip-cur').innerText = formatTime(audio.currentTime, audio.duration);
             d.getElementById('pip-dur').innerText = formatTime(audio.duration, audio.duration);
@@ -87,6 +123,36 @@
             const repeatBtn = doc.getElementById('pip-repeat-btn');
             const repeatBadge = doc.getElementById('pip-repeat-badge');
             const pipLyricEl = doc.getElementById('pip-lyric');
+            const pipSeekEl = doc.getElementById('pip-seek');
+            const pipCurEl = doc.getElementById('pip-cur');
+
+            const isRadio = !!(window.__radioActive && window.__radioPip);
+            doc.body.classList.toggle('radio-playing', isRadio);
+
+            if (isRadio) {
+                const rs = window.__radioPip.getState();
+                const st = rs.station;
+                titleEl.innerText = (st && st.name) || 'Radio';
+                artistEl.innerText = ((st && st.country) || 'LIVE RADIO').toUpperCase();
+                if (rs.faviconUrl) {
+                    bgEl.style.backgroundImage = `url(${rs.faviconUrl})`;
+                    bgEl.innerHTML = '';
+                } else {
+                    bgEl.style.backgroundImage = 'none';
+                    bgEl.innerHTML = '<span class="material-symbols-rounded" style="font-size: 120px; color: rgba(255,255,255,0.15)">radio</span>';
+                }
+                playSpan.innerText = rs.isPlaying ? 'pause' : 'play_arrow';
+                if (pipSeekEl) { pipSeekEl.value = 0; pipSeekEl.disabled = true; }
+                if (pipCurEl) pipCurEl.innerText = 'LIVE';
+                if (pipLyricEl) pipLyricEl.style.display = 'none';
+                const playlistSection = doc.getElementById('pip-playlist-section');
+                if (playlistSection && playlistSection.style.display !== 'none') {
+                    renderPipPlaylist();
+                }
+                return;
+            }
+
+            if (pipSeekEl) pipSeekEl.disabled = false;
 
             if (track) {
                 titleEl.innerText = track.name;
@@ -264,6 +330,24 @@
                     body.pip-video:not(.pip-expanded) .pip-header, body.pip-video:not(.pip-expanded) .pip-controls, body.pip-video:not(.pip-expanded) .pip-seek { opacity: 0; transition: opacity .25s; }
                     body.pip-video:not(.pip-expanded):hover .pip-header, body.pip-video:not(.pip-expanded):hover .pip-controls, body.pip-video:not(.pip-expanded):hover .pip-seek { opacity: 1; }
                     body.pip-video:not(.pip-expanded) .pip-lyric { justify-content: flex-end; margin: 0 0 4px; pointer-events: none; }
+                    body.radio-playing #pip-shuffle-btn,
+                    body.radio-playing #pip-repeat-btn,
+                    body.radio-playing #pip-prev-btn,
+                    body.radio-playing #pip-next-btn,
+                    body.radio-playing #pip-dur,
+                    body.radio-playing #pip-lyric { display: none !important; }
+                    body.radio-playing .pip-seek-wrap,
+                    body.radio-playing #pip-seek { pointer-events: none !important; opacity: 0.35; }
+                    body.radio-playing #pip-cur {
+                        display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px;
+                        border-radius: 999px; background: rgba(239,68,68,0.22); color: #ff6b6b;
+                        font-size: 11px; font-weight: 800; letter-spacing: 0.06em; opacity: 1;
+                    }
+                    body.radio-playing #pip-cur::before {
+                        content: ''; width: 6px; height: 6px; border-radius: 50%; background: #ff4d4f;
+                        animation: pipRadioLivePulse 1.4s ease-in-out infinite;
+                    }
+                    @keyframes pipRadioLivePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
                     .pip-playlist-section {
                         flex: 1; display: none; flex-direction: column; position: relative; z-index: 2;
                         background: rgba(0, 0, 0, 0.4); border-top: 1px solid rgba(255,255,255,0.1);
@@ -477,6 +561,7 @@
                 customPipWindow.addEventListener('pointerup', endPipDrag);
                 customPipWindow.addEventListener('blur', () => { endPipDrag(); hidePipSeekHover(); });
                 pipSeekEl.addEventListener('input', () => {
+                    if (window.__radioActive) { pipSeekEl.value = 0; return; }
                     if (audio.duration) audio.currentTime = (pipSeekEl.value / 1000) * audio.duration;
                     pipDoc.getElementById('pip-cur').innerText = formatTime(audio.currentTime, audio.duration);
                 });
