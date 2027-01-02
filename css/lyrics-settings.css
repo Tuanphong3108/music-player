@@ -14,83 +14,10 @@
     --lys-active-style: normal;
 }
 
-/* --- Layout trong tab Cài đặt -> Lời bài hát --- */
-.st-pane[data-pane="lyrics"] {
-    gap: 10px !important;
-}
-.lys-sec-hdr {
-    font-size: calc(13px * var(--font-scale-factor, 1));
-    font-weight: 700;
-    color: var(--md-sys-color-primary);
-    letter-spacing: 0.2px;
-    margin: 14px 4px 2px;
-}
-.lys-sec-hdr:first-of-type {
-    margin-top: 2px;
-}
-.lys-card {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 16px;
-    border-radius: 22px;
-    background: var(--md-sys-color-surface-container-low, rgba(255, 255, 255, 0.05));
-    border: 1px solid color-mix(in srgb, var(--playlist-border, rgba(255, 255, 255, 0.12)) 55%, transparent);
-    transition: background 0.18s ease, transform 0.14s ease;
-}
-.lys-card.lys-card-stack {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-}
-.lys-card.lys-card-btn {
-    cursor: pointer;
-    user-select: none;
-}
-.lys-card.lys-card-btn:hover {
-    background: var(--md-sys-color-surface-container, rgba(255, 255, 255, 0.09));
-}
-.lys-card.lys-card-btn:active {
-    transform: scale(0.988);
-}
-.lys-card.lys-disabled {
+/* --- Layout trong tab Cài đặt -> Lời bài hát (dùng layout chuẩn của app trên PC & Mobile) --- */
+.lys-disabled {
     opacity: 0.45;
     pointer-events: none;
-}
-.lys-ic {
-    font-size: 22px;
-    color: var(--md-sys-color-on-surface-variant, currentColor);
-    opacity: 0.85;
-    flex-shrink: 0;
-}
-.lys-row-head {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-}
-.lys-tx {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    flex: 1;
-    min-width: 0;
-}
-.lys-title-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-.lys-title {
-    font-size: calc(15.5px * var(--font-scale-factor, 1));
-    font-weight: 700;
-    line-height: 1.25;
-}
-.lys-desc {
-    font-size: calc(12px * var(--font-scale-factor, 1));
-    opacity: 0.66;
-    line-height: 1.38;
 }
 .lys-badge {
     display: inline-flex;
@@ -103,46 +30,42 @@
     color: var(--md-sys-color-on-secondary-container, currentColor);
     font-variant-numeric: tabular-nums;
 }
-.lys-card .m3-select {
+.lys-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.lys-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     flex-shrink: 0;
-    min-width: 168px;
 }
-.lys-card md-switch {
-    flex-shrink: 0;
+.lys-slider-wrap md-slider {
+    width: 200px;
+    --md-slider-active-track-color: var(--md-sys-color-primary);
+    --md-slider-handle-color: var(--md-sys-color-primary);
+    --md-slider-label-container-color: var(--md-sys-color-primary);
+    --md-slider-label-label-text-color: var(--md-sys-color-on-primary);
+    --md-slider-inactive-track-color: var(--md-sys-color-surface-variant);
 }
-.lys-card md-slider {
+html.m-ui .lys-slider-wrap {
     width: 100%;
-    --md-slider-active-track-height: 12px;
-    --md-slider-inactive-track-height: 12px;
-    --md-slider-handle-height: 28px;
+    margin-top: 4px;
 }
-
-/* Trên PC khi không có .m-ui, để select thoáng hơn trên card dọc */
-html:not(.m-ui) .lys-card-select {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-}
-html:not(.m-ui) .lys-card-select .m3-select {
+html.m-ui .lys-slider-wrap md-slider {
     width: 100%;
-    min-width: 0;
-}
-
-/* Trên Mobile: nút pill tròn đen như PixelPlayer */
-html.m-ui .lys-card-select {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-}
-html.m-ui .lys-card-select .st-pill {
-    align-self: flex-start;
-    margin-left: 36px;
+    flex: 1;
 }
 
 /* --- Live Preview Card (2 ô: Dòng sắp tới & Dòng hiện tại) --- */
 .lys-preview-card {
-    padding: 16px;
-    gap: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 0 20px 0;
+    border-bottom: 1px solid var(--playlist-border);
 }
 .lys-prev-box {
     border-radius: 18px;
