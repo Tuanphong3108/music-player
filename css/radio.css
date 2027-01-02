@@ -712,6 +712,30 @@ body.radio-playing .m-mini-ring {
     display: none !important;
 }
 
+@media (max-width: 768px) {
+    html.m-ui body.m-player-expanded.radio-playing .player-shell {
+        grid-template-areas:
+            "info info info info info info info info info info info info info info info"
+            "time time time time time time time time time time time time time time time"
+            "play play play play play play play play play play play play play play play"
+            "like like like like like like like like more more more more more more more" !important;
+    }
+
+    html.m-ui body.m-player-expanded.radio-playing .player-shell #play-btn {
+        max-width: 140px !important;
+        justify-self: center !important;
+    }
+
+    html.m-ui body.m-player-expanded.radio-playing .player-shell #shuffle-btn,
+    html.m-ui body.m-player-expanded.radio-playing .player-shell #repeat-btn,
+    html.m-ui body.m-player-expanded.radio-playing .player-shell #lyric-btn,
+    html.m-ui body.m-player-expanded.radio-playing .player-shell #prev-btn,
+    html.m-ui body.m-player-expanded.radio-playing .player-shell #next-btn,
+    html.m-ui body.m-player-expanded.radio-playing .player-shell #m-audio-quality-pill {
+        display: none !important;
+    }
+}
+
 body.radio-playing #more-info-btn,
 body.radio-playing #like-btn {
     opacity: 1 !important;
