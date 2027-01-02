@@ -784,6 +784,16 @@
             clearSleep();
             try { if (typeof window.__statsSleepPause === 'function') window.__statsSleepPause(); } catch (e) {}
             try { audio.pause(); } catch (e) {}
+            try {
+                if (window.__radioActive && window.__radioPip && typeof window.__radioPip.pause === 'function') {
+                    window.__radioPip.pause();
+                } else {
+                    const r1 = document.getElementById('radio-audio-element');
+                    const r2 = document.getElementById('radio-audio-viz');
+                    if (r1) r1.pause();
+                    if (r2) r2.pause();
+                }
+            } catch (e) {}
             // Hiện hộp thoại (không tự ẩn như toast) để người dùng biết vì sao nhạc tự dừng
             const txt = st && st.type === 'tracks'
                 ? slT('sleep.fired_tracks', 'Nhạc đã tự tạm dừng vì hẹn giờ sau {n} bài đã hoàn thành.').replace('{n}', st.total)
@@ -796,6 +806,11 @@
         window.__showNativeSleepEndedNotice = function (type, total) {
             try {
                 clearSleep(false, true);
+                try {
+                    if (window.__radioActive && window.__radioPip && typeof window.__radioPip.pause === 'function') {
+                        window.__radioPip.pause();
+                    }
+                } catch (e) {}
                 const val = Math.max(1, Number(total) || 1);
                 if (document.hidden) {
                     // App đang chạy ở nền / khóa màn hình: KHÔNG gọi consumeSleepEndedNotice() để giữ nguyên thông báo hệ thống Android; đợi người dùng mở lại app mới hiện hộp thoại và dọn thông báo
