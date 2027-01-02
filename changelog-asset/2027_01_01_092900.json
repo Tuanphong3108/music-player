@@ -2,6 +2,10 @@
   "date": "2027-01-01",
   "vi": [
     {
+      "content": "Bổ sung bản dịch còn thiếu cho nút Media / Radio ở thanh trên PC, tiêu đề trang Radio và nhãn Cỡ chữ lời bài hát trong menu tùy chọn lời bài hát (đủ 4 ngôn ngữ vi, en, zh-CN, zh-TW). Khi đổi ngôn ngữ, ứng dụng sẽ hiện hộp thoại theo ngôn ngữ vừa chọn yêu cầu tải lại; bấm Tải lại sẽ hiện lớp phủ màn hình chờ trước khi tải lại trang.",
+      "icon": "translate"
+    },
+    {
       "content": "Bổ sung đầy đủ bản dịch đa ngôn ngữ (vi, en, zh-CN, zh-TW) cho toàn bộ mục cài đặt và tùy chọn trong tab Cài đặt > Lời bài hát (Xem trước, Độ rõ & Chuyển động, phông chữ, độ đậm, hiệu ứng, LRCLIB, ưu tiên nguồn lời, xử lý lỗi lời nhúng và nút đặt lại).",
       "icon": "translate"
     },
@@ -99,6 +103,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Completed missing translations for the PC top-bar Media / Radio tabs, the Radio view heading, and the Lyrics font size label inside the Lyrics Options menu across all 4 languages (vi, en, zh-CN, zh-TW). Changing the language now shows a confirmation dialog in the newly selected language asking to reload the app; confirming displays the loading overlay before reloading.",
+      "icon": "translate"
+    },
     {
       "content": "Added complete localization across all 4 languages (vi, en, zh-CN, zh-TW) for every setting and dropdown option in Settings > Lyrics (Preview, Clarity & Motion, fonts, weights, effects, LRCLIB, priority order, embedded error handling, and reset actions).",
       "icon": "translate"
