@@ -283,38 +283,8 @@ html.m-ui .sab-handle {
     margin-top: 2px;
     line-height: 1.35;
 }
-.sab-switch {
-    position: relative;
-    width: 52px;
-    height: 32px;
-    border-radius: 999px;
-    background: transparent;
-    border: 2px solid var(--md-sys-color-outline, #85929e);
-    flex: 0 0 52px;
-    transition: background-color .18s ease, border-color .18s ease;
-    box-sizing: border-box;
-}
-.sab-switch::after {
-    content: '';
-    position: absolute;
-    left: 5px;
-    top: 50%;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--md-sys-color-outline, #85929e);
-    transform: translateY(-50%);
-    transition: transform .2s cubic-bezier(.2,0,0,1), width .16s ease, height .16s ease, background-color .18s ease;
-}
-.sab-toggle-card.on .sab-switch {
-    background: var(--md-sys-color-primary, #92d5f5);
-    border-color: var(--md-sys-color-primary, #92d5f5);
-}
-.sab-toggle-card.on .sab-switch::after {
-    width: 22px;
-    height: 22px;
-    background: var(--md-sys-color-on-primary, #00344a);
-    transform: translate(18px, -50%);
+.sab-toggle-card md-switch {
+    flex: 0 0 auto;
 }
 
 /* A-B Repeat section */
