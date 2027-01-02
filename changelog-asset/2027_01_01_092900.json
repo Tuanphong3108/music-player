@@ -2,6 +2,14 @@
   "date": "2027-01-01",
   "vi": [
     {
+      "content": "Sửa lỗi tab Radio bị trống khi mở lại ứng dụng trên Android: tự động tải và hiển thị danh sách đài ngay khi tab Radio được khôi phục làm tab hoạt động.",
+      "icon": "bug_report"
+    },
+    {
+      "content": "Đồng bộ Widget Android theo trạng thái phát Radio trực tiếp (LIVE): ẩn nút Trước / Sau / Trộn bài / Lặp lại và thanh tiến trình, hiển thị nhãn LIVE, xóa ảnh bìa và hàng đợi nhạc cũ.",
+      "icon": "widgets"
+    },
+    {
       "content": "Đồng bộ MediaSession cho Radio trên cả web/PC và Android: đẩy thông tin đài lên thay vì bài nhạc, ẩn nút Trước / Sau và thanh tiến trình, chỉ giữ nút Phát / Tạm dừng; đồng thời tự nhả trình phát native khi bật đài trên Android và khôi phục lại đầy đủ điều khiển khi quay về phát nhạc.",
       "icon": "radio"
     },
@@ -59,6 +67,14 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed Radio tab staying blank when restored on Android app startup: stations now load and render immediately whenever the Radio pane becomes active.",
+      "icon": "bug_report"
+    },
+    {
+      "content": "Synced Android home-screen widgets with LIVE Radio playback: hides Previous / Next / Shuffle / Repeat and the progress bar, shows a LIVE badge, and clears stale music artwork and queue.",
+      "icon": "widgets"
+    },
     {
       "content": "Synced MediaSession for Radio on both web/PC and Android: pushes station info instead of local track metadata, hides Previous / Next and the seek bar, keeps only Play / Pause, releases the Android native player when starting a station, and restores full controls when returning to music.",
       "icon": "radio"
