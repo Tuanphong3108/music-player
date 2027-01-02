@@ -219,11 +219,14 @@
     window.addEventListener('mp-language-changed', function () { setTimeout(function () { injectSheet(); injectSettings(true); render(); }, 50); });
 
     // ---------- Cài đặt ----------
-    function selHtml(id, opts, val) {
-        return '<md-outlined-select id="' + id + '" class="m3-select">' + opts.map(function (o) { return '<md-select-option value="' + o[0] + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '><div slot="headline">' + esc(o[1]) + '</div></md-select-option>'; }).join('') + '</md-outlined-select>';
+    function chipsHtml(id, opts, val) {
+        return '<div class="bm-st-chips" id="' + id + '">' + opts.map(function (o) {
+            var active = String(o[0]) === String(val);
+            return '<button type="button" class="bm-st-chip' + (active ? ' active' : '') + '" data-val="' + esc(o[0]) + '">' + esc(o[1]) + '</button>';
+        }).join('') + '</div>';
     }
-    function rowHtml(id, title, desc, ctl, hidden) {
-        return '<div class="bm-st-row" id="' + id + '"' + (hidden ? ' hidden' : '') + '><div class="bm-st-txt"><span class="bm-st-t">' + esc(title) + '</span><span class="bm-st-d">' + esc(desc) + '</span></div>' + ctl + '</div>';
+    function rowHtml(id, title, desc, ctl, hidden, col) {
+        return '<div class="bm-st-row' + (col ? ' bm-st-col' : '') + '" id="' + id + '"' + (hidden ? ' hidden' : '') + '><div class="bm-st-txt"><span class="bm-st-t">' + esc(title) + '</span><span class="bm-st-d">' + esc(desc) + '</span></div>' + ctl + '</div>';
     }
     function injectSettings(force) {
         var pane = document.querySelector('.st-pane[data-pane="general"]'); if (!pane) return;
@@ -234,14 +237,25 @@
             '<div class="bm-st-head">' + esc(mobileUi() ? T('Đánh dấu và tiếp tục nghe', 'Bookmarks and resume') : T('Tiếp tục nghe', 'Resume')) + '</div>' +
             (mobileUi() ? rowHtml('bm-st-open', T('Đánh dấu', 'Bookmarks'), T('Xem và quản lý các đánh dấu trong bài', 'View and manage bookmarks inside songs'), '<button type="button" class="bm-st-btn" id="bm-st-open-btn">' + esc(T('Mở', 'Open')) + '</button>') : '') +
             rowHtml('bm-st-mode', T('Tiếp tục nghe bài dài', 'Resume long audio'), T('Nhớ vị trí của podcast, sách nói, mix dài để nghe tiếp', 'Remember the position of podcasts, audiobooks and long mixes'),
-                selHtml('bm-sel-mode', [['off', T('Tắt', 'Off')], ['ask', T('Hỏi trước', 'Ask first')], ['auto', T('Tự động', 'Automatic')]], RS.mode)) +
+                chipsHtml('bm-sel-mode', [['off', T('Tắt', 'Off')], ['ask', T('Hỏi trước', 'Ask first')], ['auto', T('Tự động', 'Automatic')]], RS.mode), false, true) +
             rowHtml('bm-st-min', T('Độ dài tối thiểu', 'Minimum length'), T('Chỉ áp dụng cho bài dài hơn mức này', 'Only for songs longer than this'),
-                selHtml('bm-sel-min', [10, 20, 30, 45, 60, 90, 120].map(function (m) { return [m, m + ' ' + T('phút', 'min')]; }), RS.min), RS.mode === 'off') +
+                chipsHtml('bm-sel-min', [10, 20, 30, 45, 60, 90, 120].map(function (m) { return [m, m + ' ' + T('phút', 'min')]; }), RS.min), RS.mode === 'off', true) +
             rowHtml('bm-st-rw', T('Tua lại khi tiếp tục', 'Rewind on resume'), T('Lùi lại một chút để bắt kịp nội dung', 'Step back a little to catch up'),
-                selHtml('bm-sel-rw', [0, 5, 10, 15, 30].map(function (s) { return [s, s + ' ' + T('giây', 'sec')]; }), RS.rewind), RS.mode === 'off');
+                chipsHtml('bm-sel-rw', [0, 5, 10, 15, 30].map(function (s) { return [s, s + ' ' + T('giây', 'sec')]; }), RS.rewind), RS.mode === 'off', true);
         pane.appendChild(b);
         var ob = b.querySelector('#bm-st-open-btn'); if (ob) ob.addEventListener('click', openOverlay);
-        function hook(id, fn) { var el = b.querySelector('#' + id); el.addEventListener('change', function () { fn(el.value); saveRs(); }); }
+        function hook(id, fn) {
+            var wrap = b.querySelector('#' + id);
+            if (!wrap) return;
+            wrap.addEventListener('click', function (e) {
+                var btn = e.target && e.target.closest ? e.target.closest('.bm-st-chip') : null;
+                if (!btn) return;
+                var val = btn.dataset.val;
+                wrap.querySelectorAll('.bm-st-chip').forEach(function (c) { c.classList.toggle('active', c === btn); });
+                fn(val);
+                saveRs();
+            });
+        }
         hook('bm-sel-mode', function (v) { RS.mode = v; b.querySelector('#bm-st-min').hidden = b.querySelector('#bm-st-rw').hidden = v === 'off'; });
         hook('bm-sel-min', function (v) { RS.min = +v; });
         hook('bm-sel-rw', function (v) { RS.rewind = +v; });
