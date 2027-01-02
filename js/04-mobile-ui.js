@@ -1137,7 +1137,7 @@
                         mMiniArt.classList.toggle('is-scanning', nextScan);
                     }
                 }
-                if (mMiniPlay) {
+                if (mMiniPlay && !window.__radioActive) {
                     const isLoading = !!(tr && (tr._metaLoading || (audio.currentSrc && !audio.ended && (audio.seeking || (!audio.paused && audio.readyState < 3) || (tr.canOpen === false && !audio.paused)))));
                     if (mMiniCache.loading !== isLoading) {
                         mMiniCache.loading = isLoading;

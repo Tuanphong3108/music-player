@@ -66,15 +66,40 @@
         currentIdx: -1,
         currentStation: null,
         isPlaying: false,
+        loading: false,
         errorMsg: ''
     };
 
     // Dedicated <audio> element (bypasses Web Audio AudioContext so CORS-less streams still play audio!)
-    const radioAudio = document.createElement('audio');
-    radioAudio.id = 'radio-audio-element';
-    radioAudio.preload = 'none';
-    radioAudio.style.display = 'none';
-    document.body.appendChild(radioAudio);
+    function makeRadioEl(id, cors) {
+        const el = document.createElement('audio');
+        el.id = id;
+        el.preload = 'none';
+        el.style.display = 'none';
+        if (cors) el.crossOrigin = 'anonymous';
+        document.body.appendChild(el);
+        return el;
+    }
+    // plainAudio: phát mọi luồng (kể cả không có CORS) nhưng KHÔNG đưa qua Web Audio.
+    // vizAudio: yêu cầu CORS để đi qua Web Audio (analyser) -> sóng nhạc/visualizer nảy theo đài; nếu đài không cho CORS thì tự lùi về plainAudio.
+    const plainAudio = makeRadioEl('radio-audio-element', false);
+    const vizAudio = makeRadioEl('radio-audio-viz', true);
+    let radioAudio = vizAudio;
+    let vizSrcNode = null;
+    let vizFellBack = false;
+    const otherRadioEl = () => (radioAudio === vizAudio ? plainAudio : vizAudio);
+    function releaseEl(el) { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} }
+    function ensureRadioGraph() {
+        if (vizSrcNode) return;
+        try {
+            if (typeof audioCtx === 'undefined' || !audioCtx) { if (typeof initVisualizer === 'function') initVisualizer(); }
+            if (typeof audioCtx === 'undefined' || !audioCtx || typeof mx === 'undefined' || !mx || !mx.pre) return;
+            vizSrcNode = audioCtx.createMediaElementSource(vizAudio);
+            vizSrcNode.connect(mx.pre);
+        } catch (e) {}
+    }
+    function resumeRadioCtx() { try { if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {} }
+    Object.defineProperty(window, '__radioIsPlaying', { get: function () { return !!(window.__radioActive && state.isPlaying && !radioAudio.paused); } });
 
     window.__radioActive = false;
 
@@ -355,6 +380,7 @@
         const iconName = state.isPlaying ? 'pause' : 'play_arrow';
         if (playIcon) playIcon.textContent = iconName;
         if (mMiniPlayIcon) mMiniPlayIcon.textContent = iconName;
+        applyRadioLoadingUi();
 
         // Clear previous track's background cover and lyrics
         const bgPrev = document.getElementById('bg-preview');
@@ -530,7 +556,8 @@
         if (!window.__radioActive) return;
         window.__radioActive = false;
         state.isPlaying = false;
-        try { radioAudio.pause(); } catch (e) {}
+        try { plainAudio.pause(); vizAudio.pause(); } catch (e) {}
+        setRadioLoading(false);
         document.body.classList.remove('radio-playing');
         const seekEl = document.getElementById('seek-slider');
         if (seekEl) seekEl.disabled = false;
@@ -688,16 +715,28 @@
         const volEl = document.getElementById('volume-slider');
         if (volEl) radioAudio.volume = Math.max(0, Math.min(1, Number(volEl.value) / 100));
 
+        // Mỗi đài: thử đường có CORS (để sóng nhạc bắt được âm thanh) trước, lỗi thì lùi về đường thường
+        vizFellBack = false;
+        releaseEl(plainAudio);
+        radioAudio = vizAudio;
+        radioAudio.volume = volEl ? Math.max(0, Math.min(1, Number(volEl.value) / 100)) : 1;
+        ensureRadioGraph();
+        resumeRadioCtx();
         radioAudio.src = url;
         state.isPlaying = true;
+        setRadioLoading(true);
+        setTimeout(applyRadioLoadingUi, 80);
         pushRecent(st);
         syncPlayerBarForRadio();
         renderAll();
 
         const p = radioAudio.play();
         if (p && typeof p.catch === 'function') {
-            p.catch(() => {
+            p.catch((err) => {
+                // Lỗi CORS / bị ngắt do chuyển sang đường dự phòng sẽ được xử lý ở sự kiện error
+                if (err && (err.name === 'NotSupportedError' || err.name === 'AbortError') && (vizFellBack || radioAudio === vizAudio)) return;
                 state.isPlaying = false;
+                setRadioLoading(false);
                 syncPlayerBarForRadio();
                 showNotice(R('radio.err_play', 'Không phát được đài này (có thể đài đang ngoại tuyến)'), 'error');
             });
@@ -708,6 +747,8 @@
         if (!window.__radioActive || !state.currentStation) return;
         if (radioAudio.paused) {
             state.isPlaying = true;
+            resumeRadioCtx();
+            setRadioLoading(true);
             syncPlayerBarForRadio();
             radioAudio.play().catch(() => {
                 state.isPlaying = false;
@@ -729,14 +770,50 @@
         playStation(state.activeList[idx], state.activeList);
     }
 
-    radioAudio.addEventListener('playing', () => { state.isPlaying = true; syncPlayerBarForRadio(); });
-    radioAudio.addEventListener('pause', () => { if (window.__radioActive) { state.isPlaying = false; syncPlayerBarForRadio(); } });
-    radioAudio.addEventListener('error', () => {
+    // Trạng thái đang tải (giống nhạc local): icon loading ở nút Play/Pause + Mini Player, kể cả khi đài đang phát mà bị đứt quãng tải lại
+    function applyRadioLoadingUi() {
+        const on = !!(state.loading && window.__radioActive);
+        try { if (typeof setPlayBtnLoading === 'function') setPlayBtnLoading(on); } catch (e) {}
+        const mp = document.getElementById('m-mini-play');
+        if (mp) mp.classList.toggle('is-loading', on);
+    }
+    function setRadioLoading(v) {
+        state.loading = !!v;
+        applyRadioLoadingUi();
+    }
+    function bindRadioEl(el) {
+        const mine = () => el === radioAudio;
+        el.addEventListener('playing', () => { if (!mine()) return; state.isPlaying = true; setRadioLoading(false); syncPlayerBarForRadio(); });
+        el.addEventListener('pause', () => { if (!mine()) return; setRadioLoading(false); if (window.__radioActive) { state.isPlaying = false; syncPlayerBarForRadio(); } });
+        el.addEventListener('loadstart', () => { if (mine() && window.__radioActive && el.src) setRadioLoading(true); });
+        el.addEventListener('waiting', () => { if (mine() && window.__radioActive && !el.paused) setRadioLoading(true); });
+        el.addEventListener('error', () => {
+            if (!mine()) return;
+            // Đài không cho CORS -> phát bằng phần tử thường (không có sóng nhạc nhưng vẫn nghe được)
+            if (el === vizAudio && !vizFellBack && window.__radioActive && el.getAttribute('src')) {
+                vizFellBack = true;
+                const url = el.getAttribute('src');
+                const vol = el.volume;
+                releaseEl(vizAudio);
+                radioAudio = plainAudio;
+                radioAudio.volume = vol;
+                radioAudio.src = url;
+                setRadioLoading(true);
+                radioAudio.play().catch(() => { state.isPlaying = false; setRadioLoading(false); syncPlayerBarForRadio(); });
+                return;
+            }
+            onRadioStreamError();
+        });
+    }
+    bindRadioEl(plainAudio);
+    bindRadioEl(vizAudio);
+    function onRadioStreamError() {
+        setRadioLoading(false);
         if (!window.__radioActive) return;
         state.isPlaying = false;
         syncPlayerBarForRadio();
         showNotice(R('radio.err_stream', 'Luồng Radio bị gián đoạn hoặc không hỗ trợ'), 'error');
-    });
+    }
 
     // Capture-phase interceptors on player buttons when Radio mode is active
     const interceptClick = (id, fn) => {

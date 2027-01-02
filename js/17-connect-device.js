@@ -70,7 +70,7 @@
             }
         }
     }
-    const playing = () => { try { return typeof audio !== 'undefined' && audio && !audio.paused && !audio.ended; } catch (e) { return false; } };
+    const playing = () => { try { if (window.__radioActive) return !!window.__radioIsPlaying; return typeof audio !== 'undefined' && audio && !audio.paused && !audio.ended; } catch (e) { return false; } };
     const kindIcon = { speaker: 'smartphone', bluetooth: 'bluetooth_audio', wired: 'headphones', usb: 'usb', hdmi: 'tv', hearing: 'hearing' };
     function devName(d) {
         if (d.kind === 'speaker') return d.name || T('cd.speaker', 'Loa ngoài');

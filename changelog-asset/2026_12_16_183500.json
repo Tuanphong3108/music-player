@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Radio: hiện icon loading ở nút Phát/Tạm dừng và Mini Player khi đài đang tải (kể cả khi đang phát mà bị đứt quãng); Kết nối thiết bị hiện đúng trạng thái đang phát; sóng nhạc và visualizer (cả Fullscreen Android) nảy theo âm thanh của đài",
+      "icon": "graphic_eq"
+    },
+    {
       "content": "Android: tạm dừng Radio rồi bấm Phát trên thông báo / màn hình khóa / Widget giờ tiếp tục Radio, không còn nhảy sang nhạc local",
       "icon": "radio"
     },
@@ -243,6 +247,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Radio: a loading indicator now shows on the Play/Pause button and Mini Player while a station loads (including mid-stream rebuffering); Connect devices shows the correct playing state; the waveform and visualizers (incl. Android fullscreen) now react to the station audio",
+      "icon": "graphic_eq"
+    },
     {
       "content": "Android: after pausing Radio, pressing Play on the notification / lock screen / widget now resumes Radio instead of jumping to local music",
       "icon": "radio"
@@ -486,6 +494,10 @@
   ],
   "zh-CN": [
     {
+      "content": "电台：电台加载时（包括播放中途缓冲）播放/暂停按钮和迷你播放器会显示加载图标；连接设备显示正确的播放状态；声波和可视化效果（含 Android 全屏）会随电台声音跳动",
+      "icon": "graphic_eq"
+    },
+    {
       "content": "Android：暂停电台后，在通知栏/锁屏/小组件点击播放将继续播放电台，而不再跳到本地音乐",
       "icon": "radio"
     },
@@ -579,6 +591,10 @@
     }
   ],
   "zh-TW": [
+    {
+      "content": "電台：電台載入時（包括播放中途緩衝）播放／暫停按鈕與迷你播放器會顯示載入圖示；連接裝置顯示正確的播放狀態；聲波與視覺化效果（含 Android 全螢幕）會隨電台聲音跳動",
+      "icon": "graphic_eq"
+    },
     {
       "content": "Android：暫停電台後，在通知／鎖定畫面／小工具按播放會繼續播放電台，不再跳到本機音樂",
       "icon": "radio"

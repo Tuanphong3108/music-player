@@ -108,7 +108,7 @@
             // không chỉ ẩn bằng CSS (ẩn bằng CSS vẫn tốn CPU vẽ ở dưới nếu không chặn ở đây)
             if (!settings.perf.visualizer) return;
             // Đang xem video (canvas bị ẩn) / tab ẩn / không phát -> khỏi phân tích + vẽ; trên điện thoại chỉ vẽ ~30fps
-            if (document.hidden || document.body.classList.contains('has-video') || audio.paused) return;
+            if (document.hidden || document.body.classList.contains('has-video') || (window.__radioActive ? !window.__radioIsPlaying : audio.paused)) return;
             if (document.documentElement.classList.contains('m-ui') && (vizFrame & 1)) { vizFrame++; return; }
             // Bài do app phát (ExoPlayer): phổ tần lấy từ app; bài phát bằng thẻ audio thường vẫn dùng analyser của Web Audio
             if (!(window.__nativeFft && window.__nativeFft(dataArray))) analyser.getByteFrequencyData(dataArray);

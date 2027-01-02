@@ -639,7 +639,7 @@
                 } catch (e) {}
             }
             const audioEl = document.getElementById('audio-element');
-            const isPlaying = audioEl && !audioEl.paused;
+            const isPlaying = window.__radioActive ? !!window.__radioIsPlaying : (audioEl && !audioEl.paused);
             // Fallback sang dataArray toàn cục nếu khung hiện tại chưa đọc được trực tiếp từ analyser
             const src = (got && fftData.some(v => v > 0))
                 ? fftData
