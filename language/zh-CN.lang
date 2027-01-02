@@ -1125,6 +1125,7 @@ lyric.align_left=左对齐
 lyric.align_center=居中
 lyric.align_right=右对齐
 lyric.align_justify=两端对齐
+lyric.more_settings=更多设置
 
 ## --- Radio ---
 radio.genre_news=新闻
