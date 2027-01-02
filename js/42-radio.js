@@ -1,0 +1,864 @@
+/* ===== RADIO MODULE (Radio Browser API, Android + PC) ===== */
+(function initRadioModule() {
+    'use strict';
+
+    const API_MIRRORS = [
+        'https://de1.api.radio-browser.info',
+        'https://at1.api.radio-browser.info',
+        'https://nl1.api.radio-browser.info',
+        'https://fr1.api.radio-browser.info'
+    ];
+    const LS_RECENT = 'mp_radio_recent_v1';
+    const LS_FAVS = 'mp_radio_favs_v1';
+    const LS_COUNTRY = 'mp_radio_country_v1';
+    const LS_COUNTRY_NAME = 'mp_radio_country_name_v1';
+
+    const GENRES = [
+        { tag: 'pop', label: 'Pop' },
+        { tag: 'rock', label: 'Rock' },
+        { tag: 'news', label: 'Tin tức' },
+        { tag: 'talk', label: 'Trò chuyện' },
+        { tag: 'jazz', label: 'Jazz' },
+        { tag: 'lofi', label: 'Lo-fi' },
+        { tag: 'classical', label: 'Cổ điển' },
+        { tag: 'electronic', label: 'Điện tử' },
+        { tag: 'ballad', label: 'Ballad' }
+    ];
+
+    const isHttpsPage = location.protocol === 'https:';
+    let workingMirror = null;
+
+    function loadJson(key, fallback) {
+        try {
+            const v = JSON.parse(localStorage.getItem(key) || 'null');
+            return v === null ? fallback : v;
+        } catch (e) { return fallback; }
+    }
+    function saveJson(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    const state = {
+        countryCode: localStorage.getItem(LS_COUNTRY) || 'VN',
+        countryName: localStorage.getItem(LS_COUNTRY_NAME) || 'Việt Nam',
+        selectedGenre: '',
+        searchQuery: '',
+        popularExpanded: false,
+        trendingExpanded: false,
+        topExpanded: false,
+        topOffset: 0,
+        recent: loadJson(LS_RECENT, []),
+        favs: loadJson(LS_FAVS, []),
+        popularStations: [],
+        trendingStations: [],
+        topStations: [],
+        searchStations: [],
+        countries: [],
+        countriesLoaded: false,
+        loadedOnce: false,
+        loadingMain: false,
+        loadingSearch: false,
+        activeList: [],
+        currentIdx: -1,
+        currentStation: null,
+        isPlaying: false,
+        errorMsg: ''
+    };
+
+    // Dedicated <audio> element (bypasses Web Audio AudioContext so CORS-less streams still play audio!)
+    const radioAudio = document.createElement('audio');
+    radioAudio.id = 'radio-audio-element';
+    radioAudio.preload = 'none';
+    radioAudio.style.display = 'none';
+    document.body.appendChild(radioAudio);
+
+    window.__radioActive = false;
+
+    function esc(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function pickStreamUrl(st) {
+        if (!st) return '';
+        const a = String(st.url_resolved || '').trim();
+        const b = String(st.url || '').trim();
+        if (isHttpsPage) {
+            if (a.startsWith('https://')) return a;
+            if (b.startsWith('https://')) return b;
+        }
+        return a || b;
+    }
+
+    function stationId(st) {
+        return st ? (st.stationuuid || st.url_resolved || st.url || st.name || '') : '';
+    }
+
+    function isFav(st) {
+        const id = stationId(st);
+        return state.favs.some(x => stationId(x) === id);
+    }
+
+    function formatSubtitle(st) {
+        const parts = [];
+        if (st.country) parts.push(st.country);
+        if (st.tags) {
+            const t = String(st.tags).split(',').map(s => s.trim()).filter(Boolean).slice(0, 2).join(', ');
+            if (t) parts.push(t);
+        }
+        const tech = [];
+        if (st.codec && st.codec !== 'UNKNOWN') tech.push(st.codec);
+        if (st.bitrate && Number(st.bitrate) > 0) tech.push(st.bitrate + ' kbps');
+        if (tech.length) parts.push(tech.join(' '));
+        return parts.join(' · ') || 'Radio trực tiếp';
+    }
+
+    function countryDisplayName(code, fallback) {
+        try {
+            const dn = new Intl.DisplayNames(['vi'], { type: 'region' });
+            const out = dn.of(String(code || '').toUpperCase());
+            if (out) return out;
+        } catch (e) {}
+        return fallback || code || '';
+    }
+
+    function showNotice(msg, icon) {
+        if (typeof showToast === 'function') showToast(msg, icon || 'radio');
+    }
+
+    // Fetch helper with mirror fallback and timeout
+    async function apiFetch(pathAndQuery) {
+        const mirrors = workingMirror
+            ? [workingMirror, ...API_MIRRORS.filter(m => m !== workingMirror)]
+            : API_MIRRORS;
+        let lastErr = null;
+        for (const base of mirrors) {
+            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : 0;
+            try {
+                const res = await fetch(base + pathAndQuery, {
+                    signal: ctrl ? ctrl.signal : undefined,
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                workingMirror = base;
+                return data;
+            } catch (e) {
+                lastErr = e;
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
+        throw lastErr || new Error('Radio API unavailable');
+    }
+
+    function httpsParam() {
+        return isHttpsPage ? '&is_https=true' : '';
+    }
+
+    async function loadMainSections() {
+        if (state.loadingMain) return;
+        state.loadingMain = true;
+        state.errorMsg = '';
+        renderAll();
+        try {
+            const cc = encodeURIComponent(state.countryCode);
+            const [pop, trend, top] = await Promise.all([
+                apiFetch(`/json/stations/bycountrycodeexact/${cc}?hidebroken=true&order=votes&reverse=true&limit=24${httpsParam()}`),
+                apiFetch(`/json/stations/topvote/24?hidebroken=true${httpsParam()}`),
+                apiFetch(`/json/stations/topclick/24?hidebroken=true${httpsParam()}`)
+            ]);
+            state.popularStations = Array.isArray(pop) ? pop : [];
+            state.trendingStations = Array.isArray(trend) ? trend : [];
+            state.topStations = Array.isArray(top) ? top : [];
+            state.topOffset = state.topStations.length;
+            state.loadedOnce = true;
+        } catch (e) {
+            state.errorMsg = 'Không tải được danh sách đài. Vui lòng kiểm tra mạng và thử lại.';
+        } finally {
+            state.loadingMain = false;
+            renderAll();
+        }
+    }
+
+    async function loadPopularOnly() {
+        try {
+            const cc = encodeURIComponent(state.countryCode);
+            const pop = await apiFetch(`/json/stations/bycountrycodeexact/${cc}?hidebroken=true&order=votes&reverse=true&limit=24${httpsParam()}`);
+            state.popularStations = Array.isArray(pop) ? pop : [];
+        } catch (e) {
+            showNotice('Không tải được đài của quốc gia này', 'error');
+        }
+        renderAll();
+    }
+
+    async function loadMoreTop() {
+        try {
+            const more = await apiFetch(`/json/stations/topclick/20?offset=${state.topOffset}&hidebroken=true${httpsParam()}`);
+            if (Array.isArray(more) && more.length) {
+                const seen = new Set(state.topStations.map(stationId));
+                more.forEach(s => { if (!seen.has(stationId(s))) state.topStations.push(s); });
+                state.topOffset += more.length;
+                state.topExpanded = true;
+            }
+        } catch (e) {
+            showNotice('Không tải thêm được đài', 'error');
+        }
+        renderAll();
+    }
+
+    let searchSeq = 0;
+    async function runSearchOrGenre() {
+        const q = state.searchQuery.trim();
+        const tag = state.selectedGenre;
+        if (!q && !tag) {
+            state.searchStations = [];
+            state.loadingSearch = false;
+            renderAll();
+            return;
+        }
+        const seq = ++searchSeq;
+        state.loadingSearch = true;
+        renderAll();
+        try {
+            let url = `/json/stations/search?hidebroken=true&order=clickcount&reverse=true&limit=36${httpsParam()}`;
+            if (q) url += `&name=${encodeURIComponent(q)}`;
+            if (tag) url += `&tag=${encodeURIComponent(tag)}`;
+            const rows = await apiFetch(url);
+            if (seq !== searchSeq) return;
+            state.searchStations = Array.isArray(rows) ? rows : [];
+        } catch (e) {
+            if (seq !== searchSeq) return;
+            state.searchStations = [];
+            showNotice('Lỗi khi tìm đài Radio', 'error');
+        } finally {
+            if (seq === searchSeq) {
+                state.loadingSearch = false;
+                renderAll();
+            }
+        }
+    }
+
+    async function ensureCountries() {
+        if (state.countriesLoaded && state.countries.length) return;
+        try {
+            const rows = await apiFetch('/json/countries?order=name&hidebroken=true');
+            if (Array.isArray(rows)) {
+                state.countries = rows
+                    .filter(c => c.iso_3166_1 && Number(c.stationcount) > 0)
+                    .map(c => ({
+                        code: String(c.iso_3166_1).toUpperCase(),
+                        name: countryDisplayName(c.iso_3166_1, c.name),
+                        rawName: c.name || '',
+                        count: Number(c.stationcount) || 0
+                    }))
+                    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+                state.countriesLoaded = true;
+            }
+        } catch (e) {
+            showNotice('Không tải được danh sách quốc gia', 'error');
+        }
+    }
+
+    // --- Playback control (safe separation from local Web Audio / AudioContext) ---
+    function syncPlayerBarForRadio() {
+        const st = state.currentStation;
+        if (!window.__radioActive || !st) return;
+        const nameEl = document.getElementById('track-name');
+        const artistEl = document.getElementById('track-artist');
+        const curEl = document.getElementById('current-time');
+        const durEl = document.getElementById('duration');
+        const artImg = document.getElementById('art-img');
+        const artPh = document.getElementById('art-placeholder');
+        const playBtn = document.getElementById('play-btn');
+        const playIcon = playBtn && playBtn.querySelector('.material-symbols-rounded');
+        const mMiniTitle = document.getElementById('m-mini-title');
+        const mMiniArtist = document.getElementById('m-mini-artist');
+        const mMiniPlay = document.getElementById('m-mini-play');
+        const mMiniPlayIcon = mMiniPlay && mMiniPlay.querySelector('.material-symbols-rounded');
+
+        if (nameEl) nameEl.textContent = st.name || 'Radio';
+        if (artistEl) artistEl.textContent = (st.country || 'LIVE RADIO').toUpperCase();
+        if (curEl) curEl.textContent = state.isPlaying ? 'ĐANG PHÁT' : 'TẠM DỪNG';
+        if (durEl) durEl.textContent = 'LIVE';
+        if (mMiniTitle) mMiniTitle.textContent = st.name || 'Radio';
+        if (mMiniArtist) mMiniArtist.textContent = st.country || 'LIVE RADIO';
+
+        const iconName = state.isPlaying ? 'pause' : 'play_arrow';
+        if (playIcon) playIcon.textContent = iconName;
+        if (mMiniPlayIcon) mMiniPlayIcon.textContent = iconName;
+
+        const favUrl = (st.favicon || '').trim();
+        const safeFav = isHttpsPage && favUrl.startsWith('http://') ? '' : favUrl;
+        if (artImg && artPh) {
+            if (safeFav) {
+                artImg.src = safeFav;
+                artImg.classList.remove('hidden');
+                artPh.classList.add('hidden');
+                artImg.onerror = () => {
+                    artImg.classList.add('hidden');
+                    artPh.classList.remove('hidden');
+                    artPh.textContent = 'radio';
+                };
+            } else {
+                artImg.classList.add('hidden');
+                artPh.classList.remove('hidden');
+                artPh.textContent = 'radio';
+            }
+        }
+    }
+
+    function stopRadioMode(silent) {
+        if (!window.__radioActive) return;
+        window.__radioActive = false;
+        state.isPlaying = false;
+        try { radioAudio.pause(); } catch (e) {}
+        document.body.classList.remove('radio-playing');
+        const artPh = document.getElementById('art-placeholder');
+        if (artPh && artPh.textContent === 'radio') artPh.textContent = 'music_note';
+        if (!silent) renderAll();
+    }
+    window.__stopRadioMode = stopRadioMode;
+
+    // Pause radio automatically whenever local #audio-element starts playing
+    const localAudio = document.getElementById('audio-element');
+    if (localAudio) {
+        localAudio.addEventListener('play', () => {
+            if (window.__radioActive) stopRadioMode(false);
+        });
+    }
+
+    function pushRecent(st) {
+        const id = stationId(st);
+        const slim = {
+            stationuuid: st.stationuuid || '',
+            name: st.name || 'Radio',
+            url: st.url || '',
+            url_resolved: st.url_resolved || '',
+            favicon: st.favicon || '',
+            country: st.country || '',
+            countrycode: st.countrycode || '',
+            tags: st.tags || '',
+            codec: st.codec || '',
+            bitrate: st.bitrate || 0
+        };
+        state.recent = [slim, ...state.recent.filter(x => stationId(x) !== id)].slice(0, 20);
+        saveJson(LS_RECENT, state.recent);
+    }
+
+    function toggleFav(st) {
+        const id = stationId(st);
+        if (isFav(st)) {
+            state.favs = state.favs.filter(x => stationId(x) !== id);
+            showNotice('Đã bỏ khỏi đài yêu thích', 'heart_broken');
+        } else {
+            state.favs = [{
+                stationuuid: st.stationuuid || '',
+                name: st.name || 'Radio',
+                url: st.url || '',
+                url_resolved: st.url_resolved || '',
+                favicon: st.favicon || '',
+                country: st.country || '',
+                countrycode: st.countrycode || '',
+                tags: st.tags || '',
+                codec: st.codec || '',
+                bitrate: st.bitrate || 0
+            }, ...state.favs];
+            showNotice('Đã thêm vào đài yêu thích', 'favorite');
+        }
+        saveJson(LS_FAVS, state.favs);
+        renderAll();
+    }
+
+    function playStation(st, listContext) {
+        if (!st) return;
+        const url = pickStreamUrl(st);
+        if (!url) {
+            showNotice('Đài này không có đường dẫn phát hợp lệ', 'error');
+            return;
+        }
+        if (isHttpsPage && url.startsWith('http://')) {
+            showNotice('Trình duyệt chặn luồng HTTP trên trang HTTPS. Hãy chọn đài khác có HTTPS.', 'lock');
+            return;
+        }
+
+        // Stop local player if running
+        try { if (localAudio && !localAudio.paused) localAudio.pause(); } catch (e) {}
+
+        window.__radioActive = true;
+        document.body.classList.add('radio-playing', 'm-mini-visible');
+        state.currentStation = st;
+        if (Array.isArray(listContext) && listContext.length) {
+            state.activeList = listContext;
+            state.currentIdx = listContext.findIndex(x => stationId(x) === stationId(st));
+        }
+
+        // Sync volume from main slider
+        const volEl = document.getElementById('volume-slider');
+        if (volEl) radioAudio.volume = Math.max(0, Math.min(1, Number(volEl.value) / 100));
+
+        radioAudio.src = url;
+        state.isPlaying = true;
+        pushRecent(st);
+        syncPlayerBarForRadio();
+        renderAll();
+
+        const p = radioAudio.play();
+        if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+                state.isPlaying = false;
+                syncPlayerBarForRadio();
+                showNotice('Không phát được đài này (có thể đài đang ngoại tuyến)', 'error');
+            });
+        }
+    }
+
+    function toggleRadioPlayPause() {
+        if (!window.__radioActive || !state.currentStation) return;
+        if (radioAudio.paused) {
+            state.isPlaying = true;
+            syncPlayerBarForRadio();
+            radioAudio.play().catch(() => {
+                state.isPlaying = false;
+                syncPlayerBarForRadio();
+                showNotice('Không phát lại được đài', 'error');
+            });
+        } else {
+            radioAudio.pause();
+            state.isPlaying = false;
+            syncPlayerBarForRadio();
+        }
+    }
+
+    function stepRadioStation(delta) {
+        if (!window.__radioActive || !state.activeList.length) return;
+        let idx = state.currentIdx;
+        if (idx < 0) idx = 0;
+        idx = (idx + delta + state.activeList.length) % state.activeList.length;
+        playStation(state.activeList[idx], state.activeList);
+    }
+
+    radioAudio.addEventListener('playing', () => { state.isPlaying = true; syncPlayerBarForRadio(); });
+    radioAudio.addEventListener('pause', () => { if (window.__radioActive) { state.isPlaying = false; syncPlayerBarForRadio(); } });
+    radioAudio.addEventListener('error', () => {
+        if (!window.__radioActive) return;
+        state.isPlaying = false;
+        syncPlayerBarForRadio();
+        showNotice('Luồng Radio bị gián đoạn hoặc không hỗ trợ', 'error');
+    });
+
+    // Capture-phase interceptors on player buttons when Radio mode is active
+    const interceptClick = (id, fn) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', (e) => {
+            if (!window.__radioActive) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            fn();
+        }, true);
+    };
+    interceptClick('play-btn', toggleRadioPlayPause);
+    interceptClick('m-mini-play', toggleRadioPlayPause);
+    interceptClick('prev-btn', () => stepRadioStation(-1));
+    interceptClick('m-mini-prev', () => stepRadioStation(-1));
+    interceptClick('next-btn', () => stepRadioStation(1));
+    interceptClick('m-mini-next', () => stepRadioStation(1));
+    interceptClick('duration', () => {});
+
+    // Keep volume synced
+    const volSlider = document.getElementById('volume-slider');
+    if (volSlider) {
+        volSlider.addEventListener('input', (e) => {
+            radioAudio.volume = Math.max(0, Math.min(1, Number(e.target.value) / 100));
+        });
+    }
+    const muteBtn = document.getElementById('mute-btn');
+    if (muteBtn) {
+        muteBtn.addEventListener('click', () => {
+            setTimeout(() => {
+                if (volSlider) radioAudio.volume = Math.max(0, Math.min(1, Number(volSlider.value) / 100));
+            }, 0);
+        });
+    }
+
+    // --- Country picker modal / bottom sheet ---
+    let countryOverlay = null;
+    function ensureCountryOverlay() {
+        if (countryOverlay) return countryOverlay;
+        countryOverlay = document.createElement('div');
+        countryOverlay.id = 'radio-country-overlay';
+        countryOverlay.className = 'cl-overlay';
+        countryOverlay.innerHTML = `
+            <div class="cl-dialog radio-country-dialog" role="dialog" aria-modal="true">
+                <div class="rc-sheet-handle"></div>
+                <div class="rc-head">
+                    <h3>Chọn quốc gia</h3>
+                    <button type="button" class="btn-m3" id="rc-close-btn" title="Đóng"><span class="material-symbols-rounded">close</span></button>
+                </div>
+                <div class="rc-search-box">
+                    <div class="radio-search-wrap" style="max-width:none;">
+                        <span class="material-symbols-rounded">search</span>
+                        <input type="text" class="radio-search-input" id="rc-search-input" placeholder="Tìm kiếm quốc gia">
+                    </div>
+                </div>
+                <div class="rc-list" id="rc-country-list"></div>
+            </div>
+        `;
+        document.body.appendChild(countryOverlay);
+        countryOverlay.addEventListener('click', (e) => {
+            if (e.target === countryOverlay) closeCountryPicker();
+        });
+        countryOverlay.querySelector('#rc-close-btn').addEventListener('click', closeCountryPicker);
+        const inp = countryOverlay.querySelector('#rc-search-input');
+        inp.addEventListener('input', () => renderCountryList(inp.value));
+        return countryOverlay;
+    }
+
+    function renderCountryList(filterText) {
+        if (!countryOverlay) return;
+        const list = countryOverlay.querySelector('#rc-country-list');
+        if (!state.countriesLoaded) {
+            list.innerHTML = '<div class="radio-loading"><m3e-loader style="--md-circular-progress-size:36px;"></m3e-loader></div>';
+            return;
+        }
+        const q = String(filterText || '').trim().toLowerCase();
+        const rows = q
+            ? state.countries.filter(c =>
+                c.name.toLowerCase().includes(q) ||
+                c.rawName.toLowerCase().includes(q) ||
+                c.code.toLowerCase().includes(q))
+            : state.countries;
+        if (!rows.length) {
+            list.innerHTML = '<div class="radio-empty">Không tìm thấy quốc gia phù hợp.</div>';
+            return;
+        }
+        list.innerHTML = rows.map(c => `
+            <button type="button" class="rc-item${c.code === state.countryCode ? ' active' : ''}" data-cc="${esc(c.code)}" data-name="${esc(c.name)}">
+                <span class="rc-item-name">${esc(c.name)}</span>
+                <span class="rc-item-count">${c.count} đài</span>
+            </button>
+        `).join('');
+        list.querySelectorAll('.rc-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.countryCode = btn.dataset.cc;
+                state.countryName = btn.dataset.name;
+                localStorage.setItem(LS_COUNTRY, state.countryCode);
+                localStorage.setItem(LS_COUNTRY_NAME, state.countryName);
+                closeCountryPicker();
+                loadPopularOnly();
+            });
+        });
+    }
+
+    async function openCountryPicker() {
+        const ov = ensureCountryOverlay();
+        ov.classList.add('open');
+        const inp = ov.querySelector('#rc-search-input');
+        inp.value = '';
+        renderCountryList('');
+        await ensureCountries();
+        renderCountryList(inp.value);
+    }
+
+    function closeCountryPicker() {
+        if (countryOverlay) countryOverlay.classList.remove('open');
+    }
+
+    // --- DOM Rendering (shared template for both PC and Android containers) ---
+    function stationArtHtml(st, imgCls) {
+        const fav = (st.favicon || '').trim();
+        const ok = fav && !(isHttpsPage && fav.startsWith('http://'));
+        return ok
+            ? `<img src="${esc(fav)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="${imgCls || ''}" onerror="this.remove();">`
+            + `<span class="material-symbols-rounded" style="position:relative;">radio</span>`
+            : `<span class="material-symbols-rounded">radio</span>`;
+    }
+
+    function renderStationArtSafe(st) {
+        const fav = (st.favicon || '').trim();
+        const ok = fav && !(isHttpsPage && fav.startsWith('http://'));
+        if (!ok) return '<span class="material-symbols-rounded">radio</span>';
+        return `<img src="${esc(fav)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--md-sys-color-secondary-container);" onerror="this.remove();"><span class="material-symbols-rounded">radio</span>`;
+    }
+
+    function buildStationRow(st, idx, listKey) {
+        const playing = window.__radioActive && state.currentStation && stationId(state.currentStation) === stationId(st);
+        const fav = isFav(st);
+        return `
+            <div class="radio-card${playing ? ' playing' : ''}" data-list="${listKey}" data-idx="${idx}" role="button" tabindex="0">
+                <div class="radio-card-art">${renderStationArtSafe(st)}</div>
+                <div class="radio-card-info">
+                    <div class="radio-card-title">${esc(st.name || 'Radio')}</div>
+                    <div class="radio-card-sub">${esc(formatSubtitle(st))}</div>
+                </div>
+                <div class="radio-card-actions">
+                    <button type="button" class="radio-icon-btn${fav ? ' fav-on' : ''}" data-act="fav" title="Yêu thích">
+                        <span class="material-symbols-rounded">favorite</span>
+                    </button>
+                    <button type="button" class="radio-icon-btn" data-act="copy" title="Sao chép link stream">
+                        <span class="material-symbols-rounded">content_copy</span>
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function buildRadioHtml() {
+        const recentHtml = state.recent.length
+            ? `<div class="radio-section">
+                <div class="radio-sec-head"><h3 class="radio-sec-title">Phát gần đây</h3></div>
+                <div class="radio-recent-row">
+                    ${state.recent.map((st, i) => {
+                        const playing = window.__radioActive && state.currentStation && stationId(state.currentStation) === stationId(st);
+                        return `<button type="button" class="radio-recent-card${playing ? ' playing' : ''}" data-list="recent" data-idx="${i}">
+                            <div class="radio-recent-art">${renderStationArtSafe(st)}</div>
+                            <span class="radio-recent-name">${esc(st.name)}</span>
+                        </button>`;
+                    }).join('')}
+                </div>
+            </div>`
+            : '';
+
+        const genresHtml = `
+            <div class="radio-section">
+                <div class="radio-sec-head"><h3 class="radio-sec-title">Thể loại</h3></div>
+                <div class="radio-genres-row">
+                    ${GENRES.map(g => `<button type="button" class="radio-genre-chip${state.selectedGenre === g.tag ? ' active' : ''}" data-tag="${esc(g.tag)}">${esc(g.label)}</button>`).join('')}
+                </div>
+            </div>
+        `;
+
+        const filtering = !!(state.searchQuery.trim() || state.selectedGenre);
+        let bodyHtml = '';
+        if (filtering) {
+            if (state.loadingSearch) {
+                bodyHtml = '<div class="radio-loading"><m3e-loader style="--md-circular-progress-size:40px;"></m3e-loader></div>';
+            } else if (!state.searchStations.length) {
+                bodyHtml = '<div class="radio-empty">Không tìm thấy đài Radio nào phù hợp.</div>';
+            } else {
+                const label = state.selectedGenre
+                    ? `Kết quả thể loại ${GENRES.find(g => g.tag === state.selectedGenre)?.label || state.selectedGenre}`
+                    : 'Kết quả tìm kiếm';
+                bodyHtml = `<div class="radio-section">
+                    <div class="radio-sec-head"><h3 class="radio-sec-title">${esc(label)}</h3></div>
+                    <div class="radio-list">${state.searchStations.map((st, i) => buildStationRow(st, i, 'search')).join('')}</div>
+                </div>`;
+            }
+        } else if (state.loadingMain && !state.loadedOnce) {
+            bodyHtml = '<div class="radio-loading"><m3e-loader style="--md-circular-progress-size:44px;"></m3e-loader></div>';
+        } else if (state.errorMsg && !state.loadedOnce) {
+            bodyHtml = `<div class="radio-empty">${esc(state.errorMsg)} <button type="button" class="radio-text-btn" data-act="retry" style="margin-left:0;">Thử lại</button></div>`;
+        } else {
+            const favsHtml = state.favs.length
+                ? `<div class="radio-section">
+                    <div class="radio-sec-head"><h3 class="radio-sec-title">Yêu thích</h3></div>
+                    <div class="radio-list">${state.favs.map((st, i) => buildStationRow(st, i, 'favs')).join('')}</div>
+                </div>`
+                : '';
+
+            const popShow = state.popularExpanded ? state.popularStations : state.popularStations.slice(0, 8);
+            const popHtml = `<div class="radio-section">
+                <div class="radio-sec-head">
+                    <h3 class="radio-sec-title">Phổ biến tại ${esc(state.countryName)}</h3>
+                    <button type="button" class="radio-country-pill" data-act="country">
+                        <span class="material-symbols-rounded">public</span>
+                        <span>${esc(state.countryCode)}</span>
+                    </button>
+                </div>
+                ${popShow.length
+                    ? `<div class="radio-list">${popShow.map((st, i) => buildStationRow(st, i, 'popular')).join('')}</div>`
+                    : `<div class="radio-empty">Chưa có đài phù hợp cho quốc gia này.</div>`}
+                ${state.popularStations.length > 8
+                    ? `<button type="button" class="radio-text-btn" data-act="toggle-pop">${state.popularExpanded ? 'Thu gọn' : 'Xem thêm'}</button>`
+                    : ''}
+            </div>`;
+
+            const trendShow = state.trendingExpanded ? state.trendingStations : state.trendingStations.slice(0, 8);
+            const trendHtml = `<div class="radio-section">
+                <div class="radio-sec-head"><h3 class="radio-sec-title">Thịnh hành hiện nay</h3></div>
+                <div class="radio-list">${trendShow.map((st, i) => buildStationRow(st, i, 'trending')).join('')}</div>
+                ${state.trendingStations.length > 8
+                    ? `<button type="button" class="radio-text-btn" data-act="toggle-trend">${state.trendingExpanded ? 'Thu gọn' : 'Xem thêm'}</button>`
+                    : ''}
+            </div>`;
+
+            const topShow = state.topExpanded ? state.topStations : state.topStations.slice(0, 8);
+            const topHtml = `<div class="radio-section">
+                <div class="radio-sec-head"><h3 class="radio-sec-title">Nghe nhiều nhất</h3></div>
+                <div class="radio-list">${topShow.map((st, i) => buildStationRow(st, i, 'top')).join('')}</div>
+                <button type="button" class="radio-text-btn" data-act="more-top">Xem thêm</button>
+            </div>`;
+
+            bodyHtml = favsHtml + popHtml + trendHtml + topHtml;
+        }
+
+        return `
+            <div class="radio-header">
+                <h2 class="radio-title">Radio</h2>
+                <p class="radio-subtitle">Các đài trực tiếp từ khắp thế giới</p>
+            </div>
+            <div class="radio-search-wrap">
+                <span class="material-symbols-rounded">search</span>
+                <input type="text" class="radio-search-input" data-role="radio-search" placeholder="Tìm kiếm đài" value="${esc(state.searchQuery)}">
+                <button type="button" class="radio-search-clear${state.searchQuery ? ' show' : ''}" data-act="clear-search" title="Xóa tìm kiếm">
+                    <span class="material-symbols-rounded" style="font-size:18px;">close</span>
+                </button>
+            </div>
+            ${recentHtml}
+            ${genresHtml}
+            ${bodyHtml}
+            <div class="radio-credit">
+                Danh mục đài do <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser (radio-browser.info)</a> cung cấp, một dự án cộng đồng miễn phí.
+            </div>
+        `;
+    }
+
+    function getListByKey(key) {
+        if (key === 'recent') return state.recent;
+        if (key === 'favs') return state.favs;
+        if (key === 'popular') return state.popularStations;
+        if (key === 'trending') return state.trendingStations;
+        if (key === 'top') return state.topStations;
+        if (key === 'search') return state.searchStations;
+        return [];
+    }
+
+    let searchTimer = 0;
+    function bindRadioContainer(root) {
+        if (!root) return;
+        const searchInp = root.querySelector('[data-role="radio-search"]');
+        if (searchInp) {
+            searchInp.addEventListener('input', () => {
+                state.searchQuery = searchInp.value;
+                const clr = root.querySelector('[data-act="clear-search"]');
+                if (clr) clr.classList.toggle('show', !!state.searchQuery);
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(runSearchOrGenre, 350);
+            });
+        }
+        const clearBtn = root.querySelector('[data-act="clear-search"]');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                state.searchQuery = '';
+                runSearchOrGenre();
+            });
+        }
+        root.querySelectorAll('.radio-genre-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                const tag = chip.dataset.tag || '';
+                state.selectedGenre = state.selectedGenre === tag ? '' : tag;
+                runSearchOrGenre();
+            });
+        });
+        const countryBtn = root.querySelector('[data-act="country"]');
+        if (countryBtn) countryBtn.addEventListener('click', openCountryPicker);
+        const retryBtn = root.querySelector('[data-act="retry"]');
+        if (retryBtn) retryBtn.addEventListener('click', loadMainSections);
+        const togglePop = root.querySelector('[data-act="toggle-pop"]');
+        if (togglePop) togglePop.addEventListener('click', () => { state.popularExpanded = !state.popularExpanded; renderAll(); });
+        const toggleTrend = root.querySelector('[data-act="toggle-trend"]');
+        if (toggleTrend) toggleTrend.addEventListener('click', () => { state.trendingExpanded = !state.trendingExpanded; renderAll(); });
+        const moreTop = root.querySelector('[data-act="more-top"]');
+        if (moreTop) moreTop.addEventListener('click', loadMoreTop);
+
+        root.querySelectorAll('[data-list][data-idx]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                const actBtn = e.target.closest('[data-act]');
+                const list = getListByKey(el.dataset.list);
+                const st = list[Number(el.dataset.idx)];
+                if (!st) return;
+                if (actBtn) {
+                    e.stopPropagation();
+                    if (actBtn.dataset.act === 'fav') {
+                        toggleFav(st);
+                    } else if (actBtn.dataset.act === 'copy') {
+                        const u = pickStreamUrl(st);
+                        if (u && navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(u).then(() => showNotice('Đã sao chép đường dẫn stream', 'content_copy')).catch(() => {});
+                        }
+                    }
+                    return;
+                }
+                playStation(st, list);
+            });
+        });
+    }
+
+    function renderInto(host) {
+        if (!host) return;
+        const activeInp = host.querySelector('[data-role="radio-search"]');
+        const keepFocus = activeInp && document.activeElement === activeInp;
+        const selStart = keepFocus ? activeInp.selectionStart : 0;
+        const prevScroll = host.firstElementChild ? host.firstElementChild.scrollTop : 0;
+        host.innerHTML = `<div class="radio-root">${buildRadioHtml()}</div>`;
+        bindRadioContainer(host.firstElementChild);
+        if (host.firstElementChild) host.firstElementChild.scrollTop = prevScroll;
+        if (keepFocus) {
+            const ni = host.querySelector('[data-role="radio-search"]');
+            if (ni) {
+                ni.focus();
+                try { ni.setSelectionRange(selStart, selStart); } catch (e) {}
+            }
+        }
+    }
+
+    const pcView = document.getElementById('pc-radio-view');
+    const mobilePane = document.getElementById('m-pane-radio');
+
+    function renderAll() {
+        const isPcOpen = document.body.classList.contains('pc-radio-open');
+        const isMobOpen = mobilePane && mobilePane.classList.contains('active');
+        if (isPcOpen && pcView) renderInto(pcView);
+        if (isMobOpen && mobilePane) renderInto(mobilePane);
+    }
+
+    function ensureLoaded() {
+        if (!state.loadedOnce && !state.loadingMain) loadMainSections();
+        else renderAll();
+    }
+
+    // --- PC top-bar mode switch (Tab 1: Media, Tab 2: Radio) ---
+    const pcTabs = document.getElementById('pc-mode-tabs');
+    if (pcTabs) {
+        pcTabs.querySelectorAll('.pc-mode-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mode = btn.dataset.mode;
+                pcTabs.querySelectorAll('.pc-mode-tab').forEach(b => {
+                    const on = b === btn;
+                    b.classList.toggle('active', on);
+                    b.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                const openRadio = mode === 'radio';
+                document.body.classList.toggle('pc-radio-open', openRadio);
+                if (openRadio) ensureLoaded();
+            });
+        });
+    }
+
+    // --- Android #m-lib-tabs integration (next to Playlists tab) ---
+    const mLibTabs = document.getElementById('m-lib-tabs');
+    if (mLibTabs && mobilePane) {
+        const radioTab = mLibTabs.querySelector('.m-lib-tab[data-mlib="radio"]');
+        if (radioTab) {
+            mLibTabs.addEventListener('click', (e) => {
+                const btn = e.target.closest('.m-lib-tab');
+                if (!btn) return;
+                const isRadio = btn.dataset.mlib === 'radio';
+                if (isRadio) {
+                    mLibTabs.querySelectorAll('.m-lib-tab').forEach(t => t.classList.toggle('active', t === btn));
+                    document.querySelectorAll('#m-library-home .m-lib-pane').forEach(p => {
+                        p.classList.toggle('active', p === mobilePane);
+                    });
+                    ensureLoaded();
+                } else {
+                    mobilePane.classList.remove('active');
+                }
+            });
+        }
+    }
+})();
