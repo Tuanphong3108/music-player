@@ -728,6 +728,7 @@ body.radio-playing .m-dock-menu-item[data-act="speed"],
 body.radio-playing #speed-ab-root,
 body.radio-playing #top-active-lyric,
 body.radio-playing #lyric-overlay,
+body.radio-playing #drop-zone,
 body.radio-playing .m-mini-ring {
     display: none !important;
 }
