@@ -27,14 +27,14 @@
     };
 
     const FONT_PRESETS = {
-        app:     { family: "var(--app-font, 'Google Sans Flex', sans-serif)", style: 'normal' },
-        system:  { family: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", style: 'normal' },
-        compact: { family: "var(--app-font, 'Google Sans Flex', sans-serif)", style: 'normal' },
-        wide:    { family: "var(--app-font, 'Google Sans Flex', sans-serif)", style: 'normal' },
-        narrow:  { family: "'Arial Narrow', var(--app-font, 'Google Sans Flex', sans-serif)", style: 'normal' },
-        italic:  { family: "var(--app-font, 'Google Sans Flex', sans-serif)", style: 'italic' },
-        poster:  { family: "'Impact', 'Arial Black', var(--app-font, sans-serif)", style: 'normal' },
-        tall:    { family: "'Trebuchet MS', var(--app-font, 'Google Sans Flex', sans-serif)", style: 'normal' }
+        app:     { family: "var(--app-font, 'Google Sans Flex', sans-serif)", style: 'normal', ls: 'normal', stretch: 'normal' },
+        system:  { family: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", style: 'normal', ls: 'normal', stretch: 'normal' },
+        compact: { family: "var(--app-font, 'Google Sans Flex', sans-serif)", style: 'normal', ls: '-0.03em', stretch: 'condensed' },
+        wide:    { family: "var(--app-font, 'Google Sans Flex', sans-serif)", style: 'normal', ls: '0.07em', stretch: 'expanded' },
+        narrow:  { family: "'Arial Narrow', var(--app-font, 'Google Sans Flex', sans-serif)", style: 'normal', ls: '-0.015em', stretch: 'condensed' },
+        italic:  { family: "var(--app-font, 'Google Sans Flex', sans-serif)", style: 'italic', ls: 'normal', stretch: 'normal' },
+        poster:  { family: "'Impact', 'Arial Black', var(--app-font, sans-serif)", style: 'normal', ls: '0.02em', stretch: 'normal' },
+        tall:    { family: "'Trebuchet MS', var(--app-font, 'Google Sans Flex', sans-serif)", style: 'normal', ls: '0.01em', stretch: 'semi-condensed' }
     };
 
     const tr = (k, fallback) => {
@@ -98,24 +98,26 @@
         }
     }
 
-    function applyFontVars(prefix, presetKey, weightKey, defaultWeight) {
+    function applyFontVarsTo(root, prefix, presetKey, weightKey, defaultWeight) {
         const p = FONT_PRESETS[presetKey] || FONT_PRESETS.app;
-        const root = document.documentElement.style;
         root.setProperty(`--lys-${prefix}-font`, p.family);
         root.setProperty(`--lys-${prefix}-style`, p.style);
+        root.setProperty(`--lys-${prefix}-ls`, p.ls || 'normal');
+        root.setProperty(`--lys-${prefix}-stretch`, p.stretch || 'normal');
         const w = (weightKey && weightKey !== 'auto') ? String(weightKey) : String(defaultWeight);
         root.setProperty(`--lys-${prefix}-weight`, w);
     }
 
-    function applyToDOM() {
-        const root = document.documentElement.style;
-        const body = document.body;
+    function applyVarsAndClassesToDoc(doc) {
+        if (!doc || !doc.documentElement || !doc.body) return;
+        const root = doc.documentElement.style;
+        const body = doc.body;
         root.setProperty('--lys-base-sp', `${cfg.fontSizeSp}px`);
         root.setProperty('--lys-active-extra-sp', `${cfg.activeExtraSp}px`);
         root.setProperty('--lys-blur-mult', String(Number(cfg.blurAmount).toFixed(1)));
 
-        applyFontVars('upcoming', cfg.upcomingFont, cfg.upcomingWeight, 600);
-        applyFontVars('active', cfg.activeFont, cfg.activeWeight, 800);
+        applyFontVarsTo(root, 'upcoming', cfg.upcomingFont, cfg.upcomingWeight, 600);
+        applyFontVarsTo(root, 'active', cfg.activeFont, cfg.activeWeight, 800);
 
         body.classList.toggle('lys-blur-on', !!cfg.blurEnabled);
         body.classList.toggle('lys-blur-off', !cfg.blurEnabled);
@@ -127,6 +129,52 @@
 
         body.classList.remove('lys-hl-sweep', 'lys-hl-fade', 'lys-hl-instant');
         body.classList.add('lys-hl-' + (cfg.wordHighlight || 'sweep'));
+
+        if (doc !== document && doc.head) {
+            let st = doc.getElementById('lys-pip-style');
+            if (!st) {
+                st = doc.createElement('style');
+                st.id = 'lys-pip-style';
+                doc.head.appendChild(st);
+            }
+            st.textContent =
+                '@keyframes lysPipSweep{0%{background-position:100% 0}100%{background-position:0% 0}}' +
+                '@keyframes lysPipFade{0%{opacity:.35}100%{opacity:1}}' +
+                '#pip-lyric{' +
+                    'font-family:var(--lys-active-font) !important;' +
+                    'font-weight:var(--lys-active-weight) !important;' +
+                    'font-style:var(--lys-active-style) !important;' +
+                    'letter-spacing:var(--lys-active-ls,normal) !important;' +
+                    'font-stretch:var(--lys-active-stretch,normal) !important;' +
+                    'font-size:clamp(12px,calc((var(--lys-base-sp,22px) + var(--lys-active-extra-sp,0px)) * 0.72),30px) !important;' +
+                '}' +
+                'body.lys-active-stroke #pip-lyric .lyric-orig,' +
+                'body.lys-active-stroke #pip-lyric{' +
+                    'color:transparent !important;' +
+                    '-webkit-text-stroke:1.1px var(--pip-primary,#D0BCFF) !important;' +
+                '}' +
+                'body.lys-hl-sweep:not(.lys-active-stroke) #pip-lyric .lyric-orig{' +
+                    'background:linear-gradient(90deg,var(--pip-primary,#D0BCFF) 0%,var(--pip-primary,#D0BCFF) 46%,rgba(255,255,255,.45) 60%,rgba(255,255,255,.45) 100%);' +
+                    'background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;' +
+                    'animation:lysPipSweep 2.6s ease-in-out infinite alternate;' +
+                '}' +
+                'body.lys-hl-fade:not(.lys-active-stroke) #pip-lyric .lyric-orig{animation:lysPipFade .45s ease both;}' +
+                'body.lys-hl-instant #pip-lyric .lyric-orig{animation:none !important;transition:none !important;}' +
+                'body.lys-backing-on #pip-lyric .lyric-bg-vocal{display:block;font-size:.68em;font-weight:500;opacity:.72;margin-top:2px;line-height:1.25;}' +
+                'body.lys-backing-off #pip-lyric .lyric-bg-vocal{display:inline;font-size:inherit;opacity:inherit;margin-top:0;}';
+        }
+    }
+
+    function applyToDOM() {
+        applyVarsAndClassesToDoc(document);
+
+        // Đồng bộ sang cửa sổ Document PiP nếu đang mở
+        try {
+            const pipWin = (typeof customPipWindow !== 'undefined' && customPipWindow) ? customPipWindow : window.customPipWindow;
+            if (pipWin && !pipWin.closed && pipWin.document) {
+                applyVarsAndClassesToDoc(pipWin.document);
+            }
+        } catch (e) {}
 
         const prevUp = document.getElementById('lys-prev-upcoming-box');
         const prevAct = document.getElementById('lys-prev-active-box');
@@ -143,6 +191,8 @@
         const extraVal = document.getElementById('lys-active-extra-val');
         if (extraVal) extraVal.textContent = `+${cfg.activeExtraSp} sp`;
     }
+
+    window.__syncLyricsSettingsToDoc = applyVarsAndClassesToDoc;
 
     async function fetchOnlineLyrics(track) {
         if (!track || !cfg.lrclibEnabled) return '';
