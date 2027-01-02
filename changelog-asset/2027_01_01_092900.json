@@ -2,6 +2,10 @@
   "date": "2027-01-01",
   "vi": [
     {
+      "content": "Làm mới toàn diện tab Cài đặt > Lời bài hát cho cả PC và Android theo phong cách M3E: thêm Xem trước trực tiếp (Dòng sắp tới & Dòng hiện tại), thanh trượt cỡ chữ (sp), làm nổi bật từ (Lướt chuyển màu / Mờ dần / Tức thì), bố cục song ca (v1:, v2:), hát bè thu nhỏ trong ngoặc, giữ sáng màn hình, hiệu ứng và cường độ làm mờ dòng không hoạt động, tùy chỉnh riêng phông chữ / độ đậm / hiệu ứng (Tô đầy / Viền) và cỡ chữ thêm cho dòng hiện tại, nút đặt lại phông chữ, tích hợp lời bài hát trực tuyến từ LRCLIB (ưu tiên lời nhúng / trực tuyến / LRC cục bộ, hành động khi không đọc được lời nhúng) và nút xóa toàn bộ lời đã nhập; giữ nguyên 3 công tắc hiển thị lời sẵn có và bỏ mục cài đặt lời trùng lặp trong Quản lý nhạc.",
+      "icon": "lyrics"
+    },
+    {
       "content": "Sửa lỗi nút Trộn bài, Lặp lại và Lyric vẫn hiện ở thanh dưới trình phát Android khi phát Radio trực tiếp: ghi đè độ ưu tiên CSS và căn lại bố cục còn nút Yêu thích và Thêm (…). ",
       "icon": "bug_report"
     },
@@ -75,6 +79,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Redesigned Settings > Lyrics for both PC and Android in Material 3 Expressive style: added Live Preview (Upcoming & Current line), font size slider (sp), word highlight mode (Sweep / Fade / Instant), duet layout (v1:, v2:), backing vocals styling, keep-screen-awake toggle, inactive line blur toggle & intensity slider, independent font / weight / effect (Fill / Stroke) and active-line extra size controls, reset lyric font button, online LRCLIB lookup & priority order (Embedded / Online / Local LRC), embedded-error fallback setting, and reset imported lyrics action; preserved the 3 existing display toggles and removed duplicate lyrics settings from Library Management.",
+      "icon": "lyrics"
+    },
     {
       "content": "Fixed Shuffle, Repeat, and Lyrics buttons still showing on the Android expanded player dock during LIVE Radio playback: raised CSS specificity and rebalanced the bottom row to Like and More (…).",
       "icon": "bug_report"
