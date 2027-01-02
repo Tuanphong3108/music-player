@@ -374,6 +374,17 @@
 
         if (nameEl) nameEl.textContent = st.name || 'Radio';
         if (artistEl) artistEl.textContent = (st.country || 'LIVE RADIO').toUpperCase();
+        {
+            const nc = document.getElementById('name-container');
+            const nw = document.getElementById('track-name-wrapper');
+            if (nc) nc.classList.remove('is-scrolling');
+            if (nw) {
+                nw.style.animationDuration = '';
+                nw.style.animation = '';
+                nw.querySelectorAll('.clone').forEach(c => c.remove());
+            }
+            if (typeof applyMarquee === 'function') { try { applyMarquee(); } catch (e) {} }
+        }
         if (curEl) curEl.textContent = 'LIVE';
         if (seekEl) { seekEl.disabled = true; seekEl.value = 0; }
         if (infoBtn) infoBtn.disabled = false;
@@ -585,6 +596,7 @@
             } catch (e) {}
         }
         restoreLocalTrackUI();
+        if (typeof applyMarquee === 'function') { try { applyMarquee(); } catch (e) {} }
         renderPcRadioQueue();
         syncRadioMediaSession(false);
         if (typeof updatePiPUI === 'function') { try { updatePiPUI(); } catch (e) {} }
