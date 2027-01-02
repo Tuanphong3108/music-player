@@ -657,6 +657,14 @@ html.m-ui .rc-sheet-handle {
 }
 
 /* --- LIVE state on player bar --- */
+body.radio-playing .time-labels {
+    opacity: 1 !important;
+}
+
+html:not(.m-ui) body.radio-playing .time-labels {
+    justify-content: flex-end !important;
+}
+
 body.radio-playing .seek-container,
 body.radio-playing #seek-slider {
     display: none !important;
@@ -669,15 +677,25 @@ body.radio-playing #duration {
 body.radio-playing #current-time {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 2px 9px;
+    gap: 6px;
+    padding: 3px 10px;
     border-radius: 999px;
-    background: rgba(239, 68, 68, 0.18);
-    color: #ff6b6b;
-    font-size: 0.72rem;
+    background: rgba(239, 68, 68, 0.24);
+    border: 1px solid rgba(255, 92, 99, 0.48);
+    color: #ff5c63;
+    font-family: var(--app-font, sans-serif);
+    font-size: 0.74rem;
     font-weight: 800;
+    line-height: 1.2;
     letter-spacing: 0.06em;
     pointer-events: none;
+}
+
+html:not(.m-ui) body.radio-playing #current-time {
+    background: rgba(239, 68, 68, 0.28);
+    border-color: rgba(255, 92, 99, 0.62);
+    color: #ff4d4f;
+    box-shadow: 0 2px 10px rgba(239, 68, 68, 0.22);
 }
 
 body.radio-playing #current-time::before {
