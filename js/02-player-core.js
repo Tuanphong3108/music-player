@@ -1657,6 +1657,125 @@
             requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('show')));
         }
 
+        // ===== Màn hình Lyric (PC): nút 3 chấm góc trên trái -> trượt menu tùy chọn vào vị trí Hàng đợi =====
+        (function () {
+            const moreBtn = document.getElementById('pc-lyric-more-btn');
+            const plCard = document.getElementById('playlist-card');
+            if (!moreBtn || !plCard) return;
+
+            let panel = null;
+            let sizeInput = null;
+            let sizeVal = null;
+            let awakeSw = null;
+
+            const syncSliderPct = (v) => {
+                if (!sizeInput) return;
+                const pct = ((v - 70) / 80) * 100;
+                sizeInput.style.setProperty('--lm-pct', `${Math.max(0, Math.min(100, pct)).toFixed(1)}%`);
+            };
+
+            const syncPcMenuState = () => {
+                if (!panel) return;
+                panel.querySelectorAll('.lm-al').forEach(x => {
+                    const on = x.dataset.a === lyricAlign;
+                    x.classList.toggle('on', on);
+                    x.setAttribute('aria-checked', on);
+                });
+                if (sizeInput) sizeInput.value = String(lyricFontScale);
+                syncSliderPct(lyricFontScale);
+                if (sizeVal) sizeVal.textContent = lyricFontScale + '%';
+                if (awakeSw) awakeSw.selected = lyricKeepAwake;
+            };
+
+            const ensurePcMenuPanel = () => {
+                if (panel && panel.isConnected) return panel;
+                panel = document.createElement('div');
+                panel.id = 'pc-lyric-menu-panel';
+                panel.className = 'pc-lyric-menu-panel';
+                panel.setAttribute('role', 'region');
+                panel.setAttribute('aria-label', lyricTr('lyric.more', 'Tùy chọn lời bài hát'));
+                const opts = [
+                    ['left', 'format_align_left', 'lyric.align_left', 'Căn trái'],
+                    ['center', 'format_align_center', 'lyric.align_center', 'Giữa'],
+                    ['right', 'format_align_right', 'lyric.align_right', 'Căn phải'],
+                    ['justify', 'format_align_justify', 'lyric.align_justify', 'Căn đều']
+                ];
+                panel.innerHTML = '<h2>' + lyricTr('lyric.align', 'Căn lề lời bài hát') + '</h2>'
+                    + '<div class="lm-aligns" role="radiogroup">' + opts.map(o => '<button type="button" class="lm-al' + (lyricAlign === o[0] ? ' on' : '') + '" data-a="' + o[0] + '" role="radio" aria-checked="' + (lyricAlign === o[0]) + '"><span class="material-symbols-rounded">' + o[1] + '</span><small>' + lyricTr(o[2], o[3]) + '</small></button>').join('') + '</div>'
+                    + '<div class="lm-item lm-size-card">'
+                    +   '<span class="lm-ic material-symbols-rounded">format_size</span>'
+                    +   '<div class="lm-size-body">'
+                    +     '<div class="lm-size-head"><b>' + lyricTr('lyric.font_size', 'Cỡ chữ lời bài hát') + '</b><button type="button" class="lm-size-val" id="pc-lm-font-val" title="Đặt lại 100%">' + lyricFontScale + '%</button></div>'
+                    +     '<input type="range" class="lm-size-slider" id="pc-lm-font-size" min="70" max="150" step="5" value="' + lyricFontScale + '" aria-label="' + lyricTr('lyric.font_size', 'Cỡ chữ lời bài hát') + '">'
+                    +   '</div>'
+                    + '</div>'
+                    + '<button type="button" class="lm-item" id="pc-lm-search"><span class="lm-ic material-symbols-rounded">search</span><span class="lm-tx"><b>' + lyricTr('lyric.search', 'Tìm lời') + '</b></span></button>'
+                    + '<div class="lm-item lm-sw"><span class="lm-ic material-symbols-rounded">screen_lock_portrait</span><span class="lm-tx"><b>' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '</b><small>' + lyricTr('lyric.keep_awake_desc', 'Màn hình không tự tắt khi đang xem lời bài hát') + '</small></span><md-switch icons id="pc-lm-awake" aria-label="' + lyricTr('lyric.keep_awake', 'Giữ màn hình sáng') + '"><span class="material-symbols-rounded" slot="on-icon">check</span><span class="material-symbols-rounded" slot="off-icon">close</span></md-switch></div>';
+                plCard.appendChild(panel);
+
+                sizeInput = panel.querySelector('#pc-lm-font-size');
+                sizeVal = panel.querySelector('#pc-lm-font-val');
+                awakeSw = panel.querySelector('#pc-lm-awake');
+
+                const setFontScale = (v) => {
+                    lyricFontScale = Math.min(150, Math.max(70, Math.round(v)));
+                    if (sizeInput) sizeInput.value = String(lyricFontScale);
+                    syncSliderPct(lyricFontScale);
+                    if (sizeVal) sizeVal.textContent = lyricFontScale + '%';
+                    try { localStorage.setItem('lyric_font_scale', String(lyricFontScale)); } catch (e) {}
+                    applyLyricFontScale();
+                };
+                syncSliderPct(lyricFontScale);
+                if (sizeInput) sizeInput.addEventListener('input', () => setFontScale(parseInt(sizeInput.value, 10) || 100));
+                if (sizeVal) sizeVal.addEventListener('click', () => setFontScale(100));
+
+                if (awakeSw) {
+                    awakeSw.selected = lyricKeepAwake;
+                    awakeSw.addEventListener('change', () => {
+                        lyricKeepAwake = !!awakeSw.selected;
+                        try { localStorage.setItem('lyric_keep_awake', String(lyricKeepAwake)); } catch (e) {}
+                        syncLyricAwake();
+                    });
+                }
+
+                panel.querySelectorAll('.lm-al').forEach(b => b.addEventListener('click', () => {
+                    lyricAlign = b.dataset.a;
+                    try { localStorage.setItem('lyric_align', lyricAlign); } catch (e) {}
+                    applyLyricAlign();
+                    syncPcMenuState();
+                }));
+
+                const searchBtn = panel.querySelector('#pc-lm-search');
+                if (searchBtn) searchBtn.addEventListener('click', () => { try { openLyricSearchFromView(); } catch (e) {} });
+                return panel;
+            };
+
+            const setPcLyricMenuOpen = (open) => {
+                if (document.documentElement.classList.contains('m-ui')) return;
+                const want = !!open;
+                if (want) {
+                    ensurePcMenuPanel();
+                    syncPcMenuState();
+                    if (plCard.classList.contains('collapsed') && typeof togglePlaylist === 'function') {
+                        togglePlaylist();
+                    }
+                }
+                document.body.classList.toggle('pc-lyric-menu-open', want);
+                moreBtn.setAttribute('aria-expanded', String(want));
+            };
+
+            moreBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setPcLyricMenuOpen(!document.body.classList.contains('pc-lyric-menu-open'));
+            });
+
+            new MutationObserver(() => {
+                if (document.body.classList.contains('pc-lyric-menu-open') && (!document.body.classList.contains('lyrics-open') || document.body.classList.contains('fullscreen-active'))) {
+                    setPcLyricMenuOpen(false);
+                }
+            }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        })();
+
         // Thanh tìm kiếm trong Lyric View -> mở Metadata Editor + giao diện tìm lời
         let openLrcSearchPending = false;
         function openLyricSearchFromView() {
