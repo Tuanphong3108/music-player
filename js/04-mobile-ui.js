@@ -2307,6 +2307,165 @@
                 let pldRemoveMode = false;
                 let pldReorderMode = false;
                 let pldSortAsc = true;
+                let pldSearchQuery = '';
+                let pldSearchOpen = false;
+                const pldSortMem = new Map();
+                const pldCurrentTracks = new Map();
+                let pldPlayingId = null;
+
+                function pldLangPick(vi, en, cn, tw) {
+                    const curL = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
+                    return curL === 'zh-TW' ? tw : curL === 'zh-CN' ? cn : /^en/i.test(curL) ? en : vi;
+                }
+                function pldNormText(s) {
+                    const str = String(s || '').toLowerCase();
+                    if (typeof removeVietnameseTones === 'function') return removeVietnameseTones(str);
+                    return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+                }
+                function pldFormatTotalDur(tracks) {
+                    let sec = 0;
+                    (tracks || []).forEach(t => { if (t && isFinite(t.duration) && t.duration > 0) sec += t.duration; });
+                    sec = Math.round(sec);
+                    if (sec <= 0) return '';
+                    const h = Math.floor(sec / 3600);
+                    const m = Math.floor((sec % 3600) / 60);
+                    if (h > 0) {
+                        return m > 0
+                            ? pldLangPick(`${h} giờ ${m} phút`, `${h} hr ${m} min`, `${h} 小时 ${m} 分钟`, `${h} 小時 ${m} 分鐘`)
+                            : pldLangPick(`${h} giờ`, `${h} hr`, `${h} 小时`, `${h} 小時`);
+                    }
+                    const mins = Math.max(1, m);
+                    return pldLangPick(`${mins} phút`, `${mins} min`, `${mins} 分钟`, `${mins} 分鐘`);
+                }
+                function pldGetSortState(pl) {
+                    if (pl && pl.mode === 'manual' && pl.sortBy) {
+                        return { by: pl.sortBy, asc: pl.sortAsc !== false };
+                    }
+                    const mem = pl && pldSortMem.get(pl.id);
+                    if (mem) return mem;
+                    return { by: 'default', asc: true };
+                }
+                function pldSortTracks(tracks, by, asc) {
+                    const arr = (tracks || []).slice();
+                    if (by === 'default') return asc ? arr : arr.reverse();
+                    const dir = asc ? 1 : -1;
+                    const cmpStr = (a, b) => String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+                    arr.sort((a, b) => {
+                        if (!a || !b) return 0;
+                        if (by === 'title') return dir * cmpStr(a.name, b.name);
+                        if (by === 'artist') return dir * (cmpStr(a.artist, b.artist) || cmpStr(a.name, b.name));
+                        if (by === 'album') return dir * (cmpStr(a.album, b.album) || cmpStr(a.name, b.name));
+                        if (by === 'duration') return dir * ((Number(a.duration) || 0) - (Number(b.duration) || 0));
+                        if (by === 'dateAdded') return dir * ((Number(a.addedAt || a.file?.lastModified) || 0) - (Number(b.addedAt || b.file?.lastModified) || 0));
+                        if (by === 'dateModified') return dir * ((Number(a.file?.lastModified) || 0) - (Number(b.file?.lastModified) || 0));
+                        return 0;
+                    });
+                    return arr;
+                }
+                function pldIsCurrentPlActive() {
+                    if (!openedPlId || !paneDetail?.classList.contains('active')) return false;
+                    const t = playlist[currentIndex] || null;
+                    if (!t) return false;
+                    if (pldPlayingId && pldPlayingId === openedPlId) return true;
+                    const tracks = pldCurrentTracks.get(openedPlId) || [];
+                    const k = trackKeyOf(t);
+                    return !!k && tracks.some(x => x && trackKeyOf(x) === k);
+                }
+                function pldSyncPlayButton() {
+                    const playBtn = document.getElementById('m-pl-detail-play');
+                    const playIco = document.getElementById('m-pl-detail-play-ico');
+                    const playTxt = document.getElementById('m-pl-detail-play-txt');
+                    if (!paneDetail) return;
+                    const isActive = pldIsCurrentPlActive();
+                    const isPlaying = isActive && audio && !audio.paused && !audio.ended;
+                    const isPaused = isActive && !isPlaying;
+                    paneDetail.classList.toggle('has-active-track', isActive);
+                    paneDetail.classList.toggle('is-playing', isPlaying);
+                    paneDetail.classList.toggle('is-paused', isPaused);
+                    if (playBtn) {
+                        playBtn.classList.toggle('is-playing', isPlaying);
+                        playBtn.classList.toggle('is-paused', isPaused);
+                    }
+                    if (playIco) playIco.textContent = isPlaying ? 'pause' : 'play_arrow';
+                    if (playTxt) {
+                        playTxt.textContent = isPlaying
+                            ? pldLangPick('Tạm dừng', 'Pause', '暂停', '暫停')
+                            : isPaused
+                                ? pldLangPick('Tiếp tục', 'Resume', '继续', '繼續')
+                                : pldLangPick('Phát', 'Play', '播放', '播放');
+                    }
+                }
+                function openPldSortSheet(pl) {
+                    let backdrop = document.getElementById('m-pld-sort-backdrop');
+                    if (!backdrop) {
+                        backdrop = document.createElement('div');
+                        backdrop.id = 'm-pld-sort-backdrop';
+                        backdrop.className = 'm-pld-sort-backdrop';
+                        backdrop.innerHTML =
+                            '<div class="m-pld-sort-sheet" role="dialog" aria-modal="true">' +
+                            '<div class="m-pld-sort-handle"></div>' +
+                            '<h4 class="m-pld-sort-title" id="m-pld-sort-title"></h4>' +
+                            '<button type="button" class="m-pld-sort-dir" id="m-pld-sort-dir-btn">' +
+                            '<span class="m-pld-sort-dir-ico"><span class="material-symbols-rounded" id="m-pld-sort-dir-ico">arrow_upward</span></span>' +
+                            '<span><div class="m-pld-sort-dir-lbl" id="m-pld-sort-dir-lbl"></div><div class="m-pld-sort-dir-val" id="m-pld-sort-dir-val"></div></span>' +
+                            '</button>' +
+                            '<div class="m-pld-sort-options" id="m-pld-sort-options"></div>' +
+                            '</div>';
+                        backdrop.addEventListener('click', (e) => {
+                            if (e.target === backdrop) backdrop.classList.remove('open');
+                        });
+                        document.body.appendChild(backdrop);
+                    }
+                    const state = pldGetSortState(pl);
+                    const opts = [
+                        { id: 'default', label: pldLangPick('Thứ tự mặc định', 'Default order', '默认顺序', '預設順序') },
+                        { id: 'title', label: pldLangPick('Tiêu đề', 'Title', '标题', '標題') },
+                        { id: 'artist', label: pldLangPick('Nghệ sĩ', 'Artist', '艺术家', '演出者') },
+                        { id: 'album', label: pldLangPick('Album', 'Album', '专辑', '專輯') },
+                        { id: 'dateAdded', label: pldLangPick('Ngày thêm', 'Date added', '添加日期', '新增日期') },
+                        { id: 'dateModified', label: pldLangPick('Ngày sửa đổi', 'Date modified', '修改日期', '修改日期') },
+                        { id: 'duration', label: pldLangPick('Thời lượng', 'Duration', '时长', '時長') }
+                    ];
+                    const applySort = (by, asc) => {
+                        pldSortAsc = asc;
+                        pldSortMem.set(pl.id, { by, asc });
+                        if (pl.mode === 'manual') {
+                            const pls = loadPls();
+                            const cur = pls.find(x => x.id === pl.id);
+                            if (cur) { cur.sortBy = by; cur.sortAsc = asc; savePls(pls); }
+                        }
+                        backdrop.classList.remove('open');
+                        openPlaylistDetail(pl.id, true);
+                    };
+                    const titleEl = backdrop.querySelector('#m-pld-sort-title');
+                    if (titleEl) titleEl.textContent = pldLangPick('Sắp xếp bài hát', 'Sort songs', '歌曲排序', '排序歌曲');
+                    const dirLbl = backdrop.querySelector('#m-pld-sort-dir-lbl');
+                    const dirVal = backdrop.querySelector('#m-pld-sort-dir-val');
+                    const dirIco = backdrop.querySelector('#m-pld-sort-dir-ico');
+                    if (dirLbl) dirLbl.textContent = pldLangPick('Thứ tự', 'Order', '顺序', '順序');
+                    if (dirVal) {
+                        dirVal.textContent = state.by === 'default'
+                            ? (state.asc ? pldLangPick('Thứ tự ban đầu', 'Original order', '原始顺序', '原始順序') : pldLangPick('Đảo ngược thứ tự', 'Reversed order', '倒序', '倒序'))
+                            : (state.asc ? pldLangPick('Tăng dần', 'Ascending', '升序', '升冪') : pldLangPick('Giảm dần', 'Descending', '降序', '降冪'));
+                    }
+                    if (dirIco) dirIco.textContent = state.asc ? 'arrow_upward' : 'arrow_downward';
+                    const dirBtn = backdrop.querySelector('#m-pld-sort-dir-btn');
+                    if (dirBtn) dirBtn.onclick = () => applySort(state.by, !state.asc);
+                    const optsEl = backdrop.querySelector('#m-pld-sort-options');
+                    if (optsEl) {
+                        optsEl.innerHTML = '';
+                        opts.forEach(o => {
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'm-pld-sort-opt' + (state.by === o.id ? ' selected' : '');
+                            btn.innerHTML = '<span></span><span class="m-pld-sort-radio"></span>';
+                            btn.querySelector('span').textContent = o.label;
+                            btn.onclick = () => applySort(o.id, state.by === o.id ? !state.asc : true);
+                            optsEl.appendChild(btn);
+                        });
+                    }
+                    backdrop.classList.add('open');
+                }
 
                 // Cập nhật bài đang phát (sáng) trong chi tiết danh sách phát mà không cần dựng lại
                 window.__syncPldActive = function () {
@@ -2317,9 +2476,10 @@
                         if (!listEl) return;
                         listEl.querySelectorAll('.m-lib-item[data-key]').forEach(r => r.classList.toggle('active', !!k && r.dataset.key === k));
                     });
+                    pldSyncPlayButton();
                 };
-                // Đổi bài (kể cả tự chuyển bài khi đang ở tab khác) -> cập nhật ngay
-                ['loadedmetadata', 'play', 'emptied'].forEach(ev => audio.addEventListener(ev, () => window.__syncPldActive()));
+                // Đổi bài hoặc phát/tạm dừng -> cập nhật ngay
+                ['loadedmetadata', 'play', 'pause', 'emptied'].forEach(ev => audio.addEventListener(ev, () => window.__syncPldActive()));
 
 
                 // Kéo-thả sắp xếp bài trong danh sách phát (giống hàng đợi tạm): bài đang kéo chạy theo ngón tay, các bài khác tự né ra
@@ -2428,14 +2588,24 @@
                     const wasAnyDetailOpen = !!openedPlId && paneDetail?.classList.contains('active');
                     // Vẽ lại chính danh sách đang mở (xoá / di chuyển bài...) thì giữ nguyên vị trí cuộn
                     if (!plDetailList.__scrollMemBound) {
-                        // Nhớ vị trí cuộn liên tục: nhiều lần vẽ lại liên tiếp (lưu -> rerender) không làm mất vị trí vì danh sách bị xoá/clamp về 0
+                        // Nhớ vị trí cuộn liên tục + thu gọn header khi kéo lên
                         plDetailList.__scrollMemBound = true;
                         plDetailList.addEventListener('scroll', () => {
                             if (plDetailList.childElementCount > 0 && plDetailList.scrollHeight > plDetailList.clientHeight) plScrollMem = { id: openedPlId, top: plDetailList.scrollTop };
+                            if (paneDetail) paneDetail.classList.toggle('is-scrolled', plDetailList.scrollTop > 36);
                         }, { passive: true });
                     }
                     const keepPlScroll = (openedPlId === plId) ? Math.max(plScrollMem.id === plId ? plScrollMem.top : 0, plDetailList.childElementCount > 0 ? plDetailList.scrollTop : 0) : 0;
-                    if (openedPlId !== plId) plScrollMem = { id: plId, top: 0 };
+                    if (openedPlId !== plId) {
+                        plScrollMem = { id: plId, top: 0 };
+                        pldSearchQuery = '';
+                        pldSearchOpen = false;
+                        paneDetail?.classList.remove('is-scrolled', 'is-searching');
+                        const sInp = document.getElementById('m-pl-detail-search-input');
+                        if (sInp) sInp.value = '';
+                        const sClr = document.getElementById('m-pl-detail-search-clear');
+                        if (sClr) sClr.style.display = 'none';
+                    }
                     openedPlId = plId;
                     detailReturnTab = pl.mode === 'virtual' ? (pl.returnTab || 'artists') : 'playlists';
                     if (!keepModes) { pldRemoveMode = false; pldReorderMode = false; }
@@ -2484,24 +2654,38 @@
                         tabsEl?.style.setProperty('display', 'none');
                     }
                     if (plDetailTitle) setPlTitle(plDetailTitle, pl);
+                    const topTitleEl = document.getElementById('m-pl-detail-top-title');
+                    if (topTitleEl) setPlTitle(topTitleEl, pl);
                     const curL = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
                     const pickL = (vi, en, cn, tw) => curL === 'zh-TW' ? tw : curL === 'zh-CN' ? cn : /^en/i.test(curL) ? en : vi;
-                    const playTxt = document.getElementById('m-pl-detail-play-txt');
                     const addTxt = document.getElementById('m-pl-detail-add-txt');
                     const remTxt = document.getElementById('m-pl-detail-rem-txt');
                     const reordTxt = document.getElementById('m-pl-detail-reord-txt');
-                    if (playTxt) playTxt.textContent = pickL('Phát ngay', 'Play it', '立即播放', '立即播放');
                     if (addTxt) addTxt.textContent = pickL('Thêm', 'Add', '添加', '新增');
-                    if (remTxt) remTxt.textContent = pickL('Xóa bài', 'Remove', '移除', '移除');
+                    if (remTxt) remTxt.textContent = pickL('Xóa', 'Remove', '移除', '移除');
                     if (reordTxt) reordTxt.textContent = pickL('Sắp xếp', 'Reorder', '排序', '排序');
+                    const shufBtn = document.getElementById('m-pl-detail-shuffle');
+                    if (shufBtn) shufBtn.setAttribute('aria-label', pickL('Trộn bài', 'Shuffle', '随机播放', '隨機播放'));
+                    const sInput = document.getElementById('m-pl-detail-search-input');
+                    if (sInput) sInput.placeholder = pickL('Tìm trong danh sách phát này', 'Search in this playlist', '在此播放列表中搜索', '在此播放清單中搜尋');
 
                     const chipsRow = document.getElementById('m-pl-detail-chips');
                     if (chipsRow) chipsRow.style.display = (pl.mode === 'smart' || pl.mode === 'virtual') ? 'none' : 'flex';
-                    ['m-pl-detail-sort', 'm-pl-detail-more'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = pl.mode === 'virtual' ? 'none' : ''; });
+                    const moreBtnEl = document.getElementById('m-pl-detail-more');
+                    if (moreBtnEl) moreBtnEl.style.display = pl.mode === 'virtual' ? 'none' : '';
+                    const sortBtnEl = document.getElementById('m-pl-detail-sort');
+                    if (sortBtnEl) sortBtnEl.style.display = '';
                     document.getElementById('m-pl-detail-remove')?.classList.toggle('active', pldRemoveMode);
                     document.getElementById('m-pl-detail-reorder')?.classList.toggle('active', pldReorderMode);
 
-                    const plTracks = resolvePlaylistTracks(pl);
+                    const rawTracks = resolvePlaylistTracks(pl);
+                    const sortSt = pldGetSortState(pl);
+                    const plTracks = pldReorderMode ? rawTracks : pldSortTracks(rawTracks, sortSt.by, sortSt.asc);
+                    pldCurrentTracks.set(pl.id, plTracks);
+
+                    const heroCover = document.getElementById('m-pl-detail-hero-cover');
+                    if (heroCover) heroCover.innerHTML = renderPlCoverHtml(pl, 164, rawTracks);
+
                     const alarmBtn = document.getElementById('m-pl-detail-alarm');
                     const primaryRow = alarmBtn ? alarmBtn.closest('.m-pld-primary-row') : null;
                     const showAlarmBtn = pl.mode === 'virtual' && (pl.clockKind === 'album' || pl.clockKind === 'artist');
@@ -2517,85 +2701,157 @@
                             }
                         } : null;
                     }
+                    const durText = pldFormatTotalDur(rawTracks);
+                    const countText = tr2('pl.tracks_count', pickL('{n} Bài hát', '{n} Songs', '{n} 首歌曲', '{n} 首歌曲')).replace('{n}', rawTracks.length);
+                    const subText = durText ? `${countText} • ${durText}` : countText;
                     const subEl = document.getElementById('m-pl-detail-sub');
-                    if (subEl) subEl.textContent = tr2('pl.tracks_count', '{n} bài hát').replace('{n}', plTracks.length);
+                    if (subEl) subEl.textContent = subText;
+                    const topSubEl = document.getElementById('m-pl-detail-top-sub');
+                    if (topSubEl) topSubEl.textContent = subText;
 
-                    const activeTr = playlist[currentIndex] || null;
-                    const activeKey = activeTr ? trackKeyOf(activeTr) : '';
-                    plDetailList.innerHTML = '';
-                    plTracks.forEach((tr, pos) => {
-                        if (!tr) return;
-                        const row = document.createElement('div');
-                        const key = trackKeyOf(tr);
-                        const tid = mLibTrackId(tr);
-                        row.className = 'm-lib-item' + (activeKey && key === activeKey ? ' active' : '') + (mSel.has(tr) ? ' selected' : '');
-                        row.dataset.key = key;
-                        row.dataset.tid = tid;
-                        let leftHtml = pldReorderMode ? '<span class="material-symbols-rounded pld-handle" style="opacity:.7;font-size:24px;">drag_indicator</span>' : '';
-                        let rightHtml = '';
-                        if (pldRemoveMode) {
-                            rightHtml += '<button type="button" class="m-pld-row-act pld-del" title="Remove"><span class="material-symbols-rounded" style="font-size:18px;">close</span></button>';
+                    const renderPldRows = () => {
+                        const qRaw = (pldSearchQuery || '').trim();
+                        const qNorm = pldNormText(qRaw);
+                        const shownTracks = qNorm
+                            ? plTracks.filter(tr => tr && pldNormText(`${tr.name || ''} ${tr.artist || ''} ${tr.album || ''}`).includes(qNorm))
+                            : plTracks;
+                        const activeTr = playlist[currentIndex] || null;
+                        const activeKey = activeTr ? trackKeyOf(activeTr) : '';
+                        plDetailList.innerHTML = '';
+                        if (qNorm && !shownTracks.length) {
+                            const empty = document.createElement('div');
+                            empty.className = 'm-pld-empty';
+                            empty.innerHTML = '<div class="m-pld-empty-ico"><span class="material-symbols-rounded">search_off</span></div><div class="m-pld-empty-txt"></div>';
+                            empty.querySelector('.m-pld-empty-txt').textContent = pickL(
+                                `Không có bài hát nào khớp với "${qRaw}"`,
+                                `No songs match "${qRaw}"`,
+                                `没有与 "${qRaw}" 匹配的歌曲`,
+                                `沒有與 "${qRaw}" 相符的歌曲`
+                            );
+                            plDetailList.appendChild(empty);
+                            return;
                         }
-                        row.innerHTML =
-                            leftHtml +
-                            '<div class="m-lib-art"><span class="material-symbols-rounded">music_note</span>' + (tr.cover ? '<img src="' + tr.cover + '" alt="" onload="this.classList.add(\'loaded\')" onerror="this.remove()">' : '') + '</div>' +
-                            '<div class="m-lib-meta"><div class="m-lib-title"></div><div class="m-lib-artist"></div></div>' +
-                            rightHtml;
-                        row.querySelector('.m-lib-title').textContent = tr.name || '';
-                        row.querySelector('.m-lib-artist').textContent = tr.artist || '';
-                        row.addEventListener('click', () => {
-                            if (row._lpFired) { row._lpFired = false; return; }
-                            if (pldRemoveMode || pldReorderMode) return;
-                            if (document.body.classList.contains('m-selecting')) { toggleSelect(tr, row); return; }
-                            // Phát từ danh sách phát đã tạo -> hàng đợi tạm chỉ chứa các bài trong danh sách phát này
-                            replaceQueueAndPlay(plTracks, tr);
-                        });
-                        bindTrackLongPress(row, tr, () => !pldRemoveMode && !pldReorderMode);
-                        row.querySelector('.pld-del')?.addEventListener('click', (ev) => {
-                            ev.stopPropagation();
-                            const pls = loadPls();
-                            const cur = pls.find(x => x.id === plId);
-                            if (cur && Array.isArray(cur.trackKeys)) {
-                                cur.trackKeys = cur.trackKeys.filter(k => String(k).toLowerCase() !== key);
-                                savePls(pls);
-                                openPlaylistDetail(plId, true);
+                        shownTracks.forEach((tr) => {
+                            if (!tr) return;
+                            const row = document.createElement('div');
+                            const key = trackKeyOf(tr);
+                            const tid = mLibTrackId(tr);
+                            row.className = 'm-lib-item' + (activeKey && key === activeKey ? ' active' : '') + (mSel.has(tr) ? ' selected' : '');
+                            row.dataset.key = key;
+                            row.dataset.tid = tid;
+                            let leftHtml = pldReorderMode ? '<span class="material-symbols-rounded pld-handle" style="opacity:.7;font-size:24px;">drag_indicator</span>' : '';
+                            let rightHtml = '';
+                            if (pldRemoveMode) {
+                                rightHtml = '<button type="button" class="m-pld-row-act pld-del" title="Remove"><span class="material-symbols-rounded" style="font-size:18px;">close</span></button>';
+                            } else if (!pldReorderMode) {
+                                rightHtml = '<button type="button" class="m-pld-row-more" title="More"><span class="material-symbols-rounded" style="font-size:20px;">more_vert</span></button>';
                             }
+                            row.innerHTML =
+                                leftHtml +
+                                '<div class="m-lib-art"><span class="material-symbols-rounded">music_note</span>' + (tr.cover ? '<img src="' + tr.cover + '" alt="" onload="this.classList.add(\'loaded\')" onerror="this.remove()">' : '') + '</div>' +
+                                '<div class="m-lib-meta"><div class="m-lib-title-row"><div class="m-lib-title"></div><span class="m-pld-eq" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="m-lib-artist"></div></div>' +
+                                rightHtml;
+                            row.querySelector('.m-lib-title').textContent = tr.name || '';
+                            row.querySelector('.m-lib-artist').textContent = tr.artist || '';
+                            row.addEventListener('click', () => {
+                                if (row._lpFired) { row._lpFired = false; return; }
+                                if (pldRemoveMode || pldReorderMode) return;
+                                if (document.body.classList.contains('m-selecting')) { toggleSelect(tr, row); return; }
+                                pldPlayingId = pl.id;
+                                replaceQueueAndPlay(plTracks, tr);
+                                pldSyncPlayButton();
+                            });
+                            bindTrackLongPress(row, tr, () => !pldRemoveMode && !pldReorderMode);
+                            row.querySelector('.m-pld-row-more')?.addEventListener('click', (ev) => {
+                                ev.stopPropagation();
+                                if (typeof window.__openSongSheet === 'function') window.__openSongSheet(tr);
+                            });
+                            row.querySelector('.pld-del')?.addEventListener('click', (ev) => {
+                                ev.stopPropagation();
+                                const pls = loadPls();
+                                const cur = pls.find(x => x.id === plId);
+                                if (cur && Array.isArray(cur.trackKeys)) {
+                                    cur.trackKeys = cur.trackKeys.filter(k => String(k).toLowerCase() !== key);
+                                    savePls(pls);
+                                    openPlaylistDetail(plId, true);
+                                }
+                            });
+                            row.querySelector('.pld-handle')?.addEventListener('pointerdown', (ev) => pldStartDrag(ev, row, plId));
+                            plDetailList.appendChild(row);
                         });
-                        row.querySelector('.pld-handle')?.addEventListener('pointerdown', (ev) => pldStartDrag(ev, row, plId));
-                        plDetailList.appendChild(row);
-                    });
+                    };
+                    renderPldRows();
+                    pldSyncPlayButton();
+
                     if (keepPlScroll) {
-                        const restorePl = () => { plDetailList.style.scrollBehavior = 'auto'; plDetailList.scrollTop = keepPlScroll; plDetailList.style.scrollBehavior = ''; };
+                        const restorePl = () => { plDetailList.style.scrollBehavior = 'auto'; plDetailList.scrollTop = keepPlScroll; plDetailList.style.scrollBehavior = ''; if (paneDetail) paneDetail.classList.toggle('is-scrolled', keepPlScroll > 36); };
                         restorePl(); requestAnimationFrame(restorePl); setTimeout(restorePl, 140);
+                    } else if (paneDetail) {
+                        paneDetail.classList.toggle('is-scrolled', false);
                     }
+
+                    // Search FAB & bottom search bar
+                    const searchFab = document.getElementById('m-pl-detail-search-fab');
+                    const searchBack = document.getElementById('m-pl-detail-search-back');
+                    const searchClear = document.getElementById('m-pl-detail-search-clear');
+                    const closePldSearch = () => {
+                        pldSearchOpen = false;
+                        pldSearchQuery = '';
+                        if (sInput) sInput.value = '';
+                        if (searchClear) searchClear.style.display = 'none';
+                        paneDetail?.classList.remove('is-searching');
+                        renderPldRows();
+                    };
+                    if (searchFab) {
+                        searchFab.onclick = () => {
+                            pldSearchOpen = true;
+                            paneDetail?.classList.add('is-searching');
+                            renderPldRows();
+                            setTimeout(() => { try { sInput?.focus(); } catch (e) {} }, 60);
+                        };
+                    }
+                    if (searchBack) searchBack.onclick = closePldSearch;
+                    if (searchClear) {
+                        searchClear.onclick = () => {
+                            pldSearchQuery = '';
+                            if (sInput) { sInput.value = ''; try { sInput.focus(); } catch (e) {} }
+                            searchClear.style.display = 'none';
+                            renderPldRows();
+                        };
+                    }
+                    if (sInput) {
+                        sInput.oninput = () => {
+                            pldSearchQuery = sInput.value || '';
+                            if (searchClear) searchClear.style.display = pldSearchQuery ? 'grid' : 'none';
+                            renderPldRows();
+                        };
+                    }
+
                     document.getElementById('m-pl-detail-play').onclick = () => {
-                        if (plTracks.length) replaceQueueAndPlay(plTracks, plTracks[0]);
+                        if (!plTracks.length) return;
+                        if (pldIsCurrentPlActive()) {
+                            const mainPlayBtn = document.getElementById('play-btn');
+                            if (mainPlayBtn) mainPlayBtn.click();
+                            else if (audio.paused) audio.play?.(); else audio.pause?.();
+                            setTimeout(pldSyncPlayButton, 30);
+                            return;
+                        }
+                        pldPlayingId = pl.id;
+                        replaceQueueAndPlay(plTracks, plTracks[0]);
+                        pldSyncPlayButton();
                     };
                     document.getElementById('m-pl-detail-shuffle').onclick = () => {
                         if (!plTracks.length) return;
                         if (!isShuffle) document.getElementById('shuffle-btn').click();
                         const pick = plTracks[Math.floor(Math.random() * plTracks.length)];
+                        pldPlayingId = pl.id;
                         replaceQueueAndPlay(plTracks, pick);
                         if (typeof generateShuffleOrder === 'function') generateShuffleOrder();
                         if (typeof updatePlaylistUI === 'function') updatePlaylistUI();
                         if (typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
+                        pldSyncPlayButton();
                     };
-                    document.getElementById('m-pl-detail-sort').onclick = () => {
-                        if (pl.mode !== 'manual') return;
-                        const pls = loadPls();
-                        const cur = pls.find(x => x.id === plId);
-                        if (!cur || !Array.isArray(cur.trackKeys)) return;
-                        pldSortAsc = !pldSortAsc;
-                        const nameByKey = new Map();
-                        getLibPool().forEach(t => nameByKey.set(trackKeyOf(t), (t.name || '').toLowerCase()));
-                        cur.trackKeys.sort((a, b) => {
-                            const na = nameByKey.get(String(a).toLowerCase()) || '';
-                            const nb = nameByKey.get(String(b).toLowerCase()) || '';
-                            return pldSortAsc ? na.localeCompare(nb, undefined, { numeric: true }) : nb.localeCompare(na, undefined, { numeric: true });
-                        });
-                        savePls(pls);
-                        openPlaylistDetail(plId, true);
-                    };
+                    document.getElementById('m-pl-detail-sort').onclick = () => openPldSortSheet(pl);
                     document.getElementById('m-pl-detail-remove').onclick = () => { pldRemoveMode = !pldRemoveMode; openPlaylistDetail(plId, true); };
                     document.getElementById('m-pl-detail-reorder').onclick = () => { pldReorderMode = !pldReorderMode; openPlaylistDetail(plId, true); };
                     document.getElementById('m-pl-detail-add').onclick = () => {
