@@ -698,6 +698,59 @@
     font-weight: 600;
 }
 
+/* Sliding Custom Min/Max playlist length drawer */
+.sm-custom-len {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-top: -12px;
+    transition:
+        grid-template-rows 0.3s cubic-bezier(0.2, 0.9, 0.25, 1),
+        opacity 0.22s ease,
+        margin-top 0.3s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.sm-custom-len.open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 2px;
+}
+.sm-custom-len-inner {
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.sm-custom-len-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: var(--sm-surface-high);
+    border: 1px solid color-mix(in srgb, var(--sm-outline) 45%, transparent);
+    border-radius: 16px;
+    padding: 8px 12px 10px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+.sm-custom-len-field:focus-within {
+    border-color: color-mix(in srgb, var(--sm-primary) 70%, transparent);
+    background: var(--sm-surface-highest);
+}
+.sm-custom-len-lbl {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--sm-on-variant);
+}
+.sm-custom-len-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--sm-on-surface);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 0;
+}
+
 .sm-liked-card {
     flex-direction: row;
     align-items: center;
