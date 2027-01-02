@@ -341,6 +341,12 @@
         if (curEl) curEl.textContent = 'LIVE';
         if (seekEl) { seekEl.disabled = true; seekEl.value = 0; }
         if (infoBtn) infoBtn.disabled = false;
+        const likeBtn = document.getElementById('like-btn');
+        if (likeBtn) {
+            likeBtn.disabled = false;
+            likeBtn.classList.remove('active');
+            likeBtn.classList.toggle('radio-fav-on', isFav(st));
+        }
         if (mMiniTitle) mMiniTitle.textContent = st.name || 'Radio';
         if (mMiniArtist) mMiniArtist.textContent = st.country || 'LIVE RADIO';
 
@@ -348,25 +354,45 @@
         if (playIcon) playIcon.textContent = iconName;
         if (mMiniPlayIcon) mMiniPlayIcon.textContent = iconName;
 
+        // Clear previous track's background cover and lyrics
+        const bgPrev = document.getElementById('bg-preview');
+        if (bgPrev) bgPrev.style.backgroundImage = '';
+        const topLyric = document.getElementById('top-active-lyric');
+        if (topLyric) topLyric.innerHTML = '';
+        const fsLyric = document.getElementById('fs-lyric');
+        if (fsLyric) fsLyric.innerHTML = '';
+
         const favUrl = (st.favicon || '').trim();
         const safeFav = isHttpsPage && favUrl.startsWith('http://') ? '' : favUrl;
         if (artImg && artPh) {
+            artImg.onerror = null;
             if (safeFav) {
                 artImg.src = safeFav;
                 artImg.classList.remove('hidden');
                 artPh.classList.add('hidden');
                 artImg.onerror = () => {
+                    artImg.removeAttribute('src');
                     artImg.classList.add('hidden');
                     artPh.classList.remove('hidden');
                     artPh.textContent = 'radio';
                 };
             } else {
+                artImg.removeAttribute('src');
                 artImg.classList.add('hidden');
                 artPh.classList.remove('hidden');
                 artPh.textContent = 'radio';
             }
         }
+        const mMiniArt = document.getElementById('m-mini-art');
+        if (mMiniArt) {
+            if (safeFav) {
+                mMiniArt.innerHTML = `<img src="${esc(safeFav)}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.parentNode.innerHTML='<span class=\\'material-symbols-rounded\\'>radio</span>';">`;
+            } else {
+                mMiniArt.innerHTML = '<span class="material-symbols-rounded">radio</span>';
+            }
+        }
         renderPcRadioQueue();
+        if (typeof updateFsUI === 'function') { try { updateFsUI(); } catch (e) {} }
         if (typeof updatePiPUI === 'function') { try { updatePiPUI(); } catch (e) {} }
     }
 
@@ -387,6 +413,8 @@
             }
         } catch (e) {}
 
+        const likeBtn = document.getElementById('like-btn');
+        if (likeBtn) likeBtn.classList.remove('radio-fav-on');
         if (curTrack) {
             if (nameEl) nameEl.textContent = curTrack.name || 'Song name';
             if (artistEl) artistEl.textContent = (curTrack.artist || 'ARTIST | FILE').toUpperCase();
@@ -504,6 +532,10 @@
             showNotice('Đã thêm vào đài yêu thích', 'favorite');
         }
         saveJson(LS_FAVS, state.favs);
+        if (window.__radioActive && state.currentStation && stationId(state.currentStation) === id) {
+            const likeBtn = document.getElementById('like-btn');
+            if (likeBtn) likeBtn.classList.toggle('radio-fav-on', isFav(state.currentStation));
+        }
         renderAll();
     }
 
@@ -619,6 +651,94 @@
     interceptClick('m-mini-next', () => stepRadioStation(1));
     interceptClick('duration', () => {});
     interceptClick('more-info-btn', openRadioInfoModal);
+    interceptClick('like-btn', () => {
+        if (state.currentStation) toggleFav(state.currentStation);
+    });
+    interceptClick('share-btn', shareCurrentRadioStation);
+
+    // --- Share Radio station (Android direct OS share / PC dialog with Copy + OS Share) ---
+    let shareOverlay = null;
+    function ensureShareOverlay() {
+        if (shareOverlay) return shareOverlay;
+        shareOverlay = document.createElement('div');
+        shareOverlay.id = 'radio-share-overlay';
+        shareOverlay.className = 'cl-overlay';
+        shareOverlay.addEventListener('click', (e) => {
+            if (e.target === shareOverlay) closeShareOverlay();
+        });
+        document.body.appendChild(shareOverlay);
+        return shareOverlay;
+    }
+
+    function closeShareOverlay() {
+        if (shareOverlay) shareOverlay.classList.remove('open');
+    }
+
+    function shareCurrentRadioStation() {
+        const st = state.currentStation;
+        if (!st) return;
+        const streamUrl = pickStreamUrl(st);
+        if (!streamUrl) {
+            showNotice('Đài này không có đường dẫn hợp lệ để chia sẻ', 'error');
+            return;
+        }
+        const title = st.name || 'Radio';
+        const shareText = `${title}\n${streamUrl}`;
+
+        if (isMobileMode()) {
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.shareText === 'function') {
+                    window.AndroidBridge.shareText(shareText);
+                    return;
+                }
+            } catch (e) {}
+            if (navigator.share) {
+                navigator.share({ title, text: title, url: streamUrl }).catch(() => {});
+                return;
+            }
+        }
+
+        const ov = ensureShareOverlay();
+        ov.innerHTML = `
+            <div class="cl-dialog radio-share-dialog" role="dialog" aria-modal="true">
+                <div class="rc-head">
+                    <h3>Chia sẻ đài Radio</h3>
+                    <button type="button" class="btn-m3" id="rs-close-btn" title="Đóng"><span class="material-symbols-rounded">close</span></button>
+                </div>
+                <div style="font-size:0.9rem;opacity:0.8;">${esc(title)}</div>
+                <input type="text" class="rs-link-box" id="rs-link-input" readonly value="${esc(streamUrl)}">
+                <div class="rs-actions">
+                    <button type="button" class="rs-btn tonal" id="rs-copy-btn">
+                        <span class="material-symbols-rounded">content_copy</span>
+                        <span>Sao chép</span>
+                    </button>
+                    <button type="button" class="rs-btn primary" id="rs-os-share-btn">
+                        <span class="material-symbols-rounded">share</span>
+                        <span>Chia sẻ</span>
+                    </button>
+                </div>
+            </div>
+        `;
+        ov.classList.add('open');
+        const inp = ov.querySelector('#rs-link-input');
+        if (inp) { inp.focus(); inp.select(); }
+        ov.querySelector('#rs-close-btn').addEventListener('click', closeShareOverlay);
+        ov.querySelector('#rs-copy-btn').addEventListener('click', () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(streamUrl).then(() => showNotice('Đã sao chép đường dẫn đài', 'content_copy')).catch(() => {});
+            } else if (inp) {
+                inp.select();
+                try { document.execCommand('copy'); showNotice('Đã sao chép đường dẫn đài', 'content_copy'); } catch (e) {}
+            }
+        });
+        ov.querySelector('#rs-os-share-btn').addEventListener('click', () => {
+            if (navigator.share) {
+                navigator.share({ title, text: title, url: streamUrl }).catch(() => {});
+            } else {
+                showNotice('Trình duyệt không hỗ trợ cửa sổ chia sẻ hệ điều hành', 'info');
+            }
+        });
+    }
 
     // Block seeking while LIVE Radio is active
     const seekElGuard = document.getElementById('seek-slider');
