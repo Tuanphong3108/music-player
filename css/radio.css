@@ -78,7 +78,24 @@ html:not(.m-ui) body.pc-radio-open #pc-radio-view {
     flex-direction: column;
 }
 
-html:not(.m-ui) body.pc-radio-open .visual-stage {
+html:not(.m-ui) body.pc-radio-open .visual-stage,
+html:not(.m-ui) body.pc-radio-open #playlist-card {
+    display: none !important;
+}
+
+/* --- PC Media Control Fullscreen button (Android keeps More Actions untouched) --- */
+.pc-fs-btn {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    margin-left: 4px;
+}
+
+html.m-ui .pc-fs-btn {
+    display: none !important;
+}
+
+html:not(.m-ui) #fullscreen-btn {
     display: none !important;
 }
 
@@ -692,7 +709,7 @@ body.radio-playing #more-info-btn {
     pointer-events: auto !important;
 }
 
-/* --- PC Radio Queue inside #playlist-card --- */
+/* --- PC Radio Queue inside #playlist-card (hidden when on Radio tab) --- */
 #pc-radio-queue {
     display: none;
     flex: 1;
@@ -703,7 +720,7 @@ body.radio-playing #more-info-btn {
     gap: 6px;
 }
 
-html:not(.m-ui) body.radio-playing #pc-radio-queue {
+html:not(.m-ui) body.radio-playing:not(.pc-radio-open) #pc-radio-queue {
     display: flex;
 }
 
