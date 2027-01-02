@@ -60,6 +60,7 @@
     <link rel="stylesheet" href="css/player-fs.css">
     <link rel="stylesheet" href="css/radio.css">
     <link rel="stylesheet" href="css/lyrics-settings.css">
+    <link rel="stylesheet" href="css/pl-detail.css">
     <script>
     if (window.__MD1) {
         document.write('<link rel="stylesheet" href="css/md1.css">');
@@ -2187,29 +2188,46 @@
                 <div class="m-lib-pane" id="m-pane-pl-detail">
                     <div class="m-pld-top">
                         <button type="button" class="m-lib-icon-btn" id="m-pl-detail-back"><span class="material-symbols-rounded">arrow_back</span></button>
-                        <div style="display:flex; gap:8px;">
+                        <div class="m-pld-top-meta">
+                            <div class="m-pld-top-title" id="m-pl-detail-top-title">Playlist</div>
+                            <div class="m-pld-top-sub" id="m-pl-detail-top-sub">0 bài hát</div>
+                        </div>
+                        <div class="m-pld-top-actions">
                             <button type="button" class="m-lib-icon-btn" id="m-pl-detail-sort" title="Sort"><span class="material-symbols-rounded" style="font-size:20px;">sort</span></button>
                             <button type="button" class="m-lib-icon-btn" id="m-pl-detail-more" title="Options"><span class="material-symbols-rounded" style="font-size:20px;">more_vert</span></button>
                         </div>
                     </div>
-                    <div class="m-pld-head">
-                        <h3 class="m-pld-title" id="m-pl-detail-title">Playlist</h3>
-                        <div class="m-pld-sub" id="m-pl-detail-sub">0 bài hát</div>
+                    <div class="m-pld-hero" id="m-pl-detail-hero">
+                        <div class="m-pld-hero-cover" id="m-pl-detail-hero-cover"></div>
+                        <div class="m-pld-head">
+                            <h3 class="m-pld-title" id="m-pl-detail-title">Playlist</h3>
+                            <div class="m-pld-sub" id="m-pl-detail-sub">0 bài hát</div>
+                        </div>
                     </div>
                     <div class="m-pld-primary-row">
-                        <button type="button" class="m-pld-big-btn primary" id="m-pl-detail-play"><span class="material-symbols-rounded" style="font-size:20px;">play_arrow</span><span id="m-pl-detail-play-txt">Play it</span></button>
-                        <button type="button" class="m-pld-big-btn tonal" id="m-pl-detail-shuffle"><span class="material-symbols-rounded" style="font-size:20px;">shuffle</span><span data-i18n="playlist.tab_shuffle">Shuffle</span></button>
+                        <button type="button" class="m-pld-big-btn tonal" id="m-pl-detail-shuffle" aria-label="Shuffle"><span class="material-symbols-rounded" style="font-size:22px;">shuffle</span></button>
+                        <button type="button" class="m-pld-big-btn primary" id="m-pl-detail-play"><span class="material-symbols-rounded" id="m-pl-detail-play-ico" style="font-size:22px;">play_arrow</span><span id="m-pl-detail-play-txt">Play it</span></button>
                         <button type="button" class="m-pld-big-btn icon-only" id="m-pl-detail-alarm" title="Đặt làm âm thanh báo thức" aria-label="Đặt làm âm thanh báo thức" style="display:none;"><span class="material-symbols-rounded" style="font-size:21px;">alarm</span></button>
                     </div>
                     <div class="m-pld-chips-row" id="m-pl-detail-chips">
-                        <button type="button" class="m-pld-chip add" id="m-pl-detail-add"><span class="material-symbols-rounded" style="font-size:17px;">add</span><span id="m-pl-detail-add-txt">Add</span></button>
-                        <button type="button" class="m-pld-chip" id="m-pl-detail-remove"><span class="material-symbols-rounded" style="font-size:17px;">remove_circle_outline</span><span id="m-pl-detail-rem-txt">Remove</span></button>
-                        <button type="button" class="m-pld-chip" id="m-pl-detail-reorder"><span class="material-symbols-rounded" style="font-size:17px;">swap_vert</span><span id="m-pl-detail-reord-txt">Reorder</span></button>
+                        <button type="button" class="m-pld-chip add" id="m-pl-detail-add"><span class="material-symbols-rounded" style="font-size:18px;">add</span><span id="m-pl-detail-add-txt">Add</span></button>
+                        <button type="button" class="m-pld-chip" id="m-pl-detail-remove"><span class="material-symbols-rounded" style="font-size:18px;">remove_circle_outline</span><span id="m-pl-detail-rem-txt">Remove</span></button>
+                        <button type="button" class="m-pld-chip" id="m-pl-detail-reorder"><span class="material-symbols-rounded" style="font-size:18px;">format_list_bulleted</span><span id="m-pl-detail-reord-txt">Reorder</span></button>
                     </div>
                     <div class="m-lib-refresh-bar m-pld-refresh-bar" id="m-pld-refresh-bar" aria-hidden="true">
                         <wavy-progress></wavy-progress>
                     </div>
-                    <div class="m-lib-list" id="m-pl-detail-list"></div>
+                    <div class="m-pld-list-wrap">
+                        <div class="m-lib-list" id="m-pl-detail-list"></div>
+                    </div>
+                    <button type="button" id="m-pl-detail-search-fab" title="Tìm trong danh sách phát" aria-label="Tìm trong danh sách phát">
+                        <span class="material-symbols-rounded">search</span>
+                    </button>
+                    <div class="m-pld-search-bar" id="m-pl-detail-search-bar">
+                        <button type="button" class="m-pld-search-btn" id="m-pl-detail-search-back" aria-label="Đóng tìm kiếm"><span class="material-symbols-rounded">arrow_back</span></button>
+                        <input type="text" class="m-pld-search-input" id="m-pl-detail-search-input" placeholder="Tìm trong danh sách phát này" autocomplete="off">
+                        <button type="button" class="m-pld-search-btn m-pld-search-clear" id="m-pl-detail-search-clear" aria-label="Xóa" style="display:none;"><span class="material-symbols-rounded" style="font-size:18px;">close</span></button>
+                    </div>
                 </div>
             </div>
 
