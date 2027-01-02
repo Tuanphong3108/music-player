@@ -530,7 +530,7 @@ body.m-mini-visible #m-pane-pl-detail .m-pld-search-bar {
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, .54);
-    z-index: 1200;
+    z-index: 9600;
     display: none;
     align-items: flex-end;
     justify-content: center;
