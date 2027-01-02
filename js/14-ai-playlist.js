@@ -820,6 +820,11 @@
             if (backBtn) backBtn.style.display = 'grid';
             if (badge) badge.style.display = 'none';
             if (topTitle) topTitle.textContent = 'Smart Mix';
+            const rb = lab.querySelector('.sm-res-body');
+            if (rb) {
+                rb.scrollTop = 0;
+                requestAnimationFrame(() => { rb.scrollTop = 0; });
+            }
         }
         smSyncUI();
     }
