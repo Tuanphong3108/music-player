@@ -145,9 +145,17 @@
         return parts.join(' · ') || R('radio.live_radio', 'Radio trực tiếp');
     }
 
+    function currentAppLocale() {
+        try {
+            const l = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
+            return String(l || 'vi');
+        } catch (e) { return 'vi'; }
+    }
+
     function countryDisplayName(code, fallback) {
         try {
-            const dn = new Intl.DisplayNames(['vi'], { type: 'region' });
+            const loc = currentAppLocale();
+            const dn = new Intl.DisplayNames([loc], { type: 'region' });
             const out = dn.of(String(code || '').toUpperCase());
             if (out) return out;
         } catch (e) {}
@@ -285,7 +293,7 @@
                         rawName: c.name || '',
                         count: Number(c.stationcount) || 0
                     }))
-                    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+                    .sort((a, b) => a.name.localeCompare(b.name, currentAppLocale()));
                 state.countriesLoaded = true;
             }
         } catch (e) {
@@ -1089,13 +1097,20 @@
             list.innerHTML = '<div class="radio-loading"><m3e-loader style="--md-circular-progress-size:36px;"></m3e-loader></div>';
             return;
         }
+        const loc = currentAppLocale();
+        const localized = state.countries.map(c => ({
+            code: c.code,
+            name: countryDisplayName(c.code, c.rawName || c.name),
+            rawName: c.rawName || '',
+            count: c.count
+        })).sort((a, b) => a.name.localeCompare(b.name, loc));
         const q = String(filterText || '').trim().toLowerCase();
         const rows = q
-            ? state.countries.filter(c =>
+            ? localized.filter(c =>
                 c.name.toLowerCase().includes(q) ||
                 c.rawName.toLowerCase().includes(q) ||
                 c.code.toLowerCase().includes(q))
-            : state.countries;
+            : localized;
         if (!rows.length) {
             list.innerHTML = '<div class="radio-empty">' + R('radio.no_country', 'Không tìm thấy quốc gia phù hợp.') + '</div>';
             return;
@@ -1227,7 +1242,7 @@
             const popShow = state.popularExpanded ? state.popularStations : state.popularStations.slice(0, 8);
             const popHtml = `<div class="radio-section">
                 <div class="radio-sec-head">
-                    <h3 class="radio-sec-title">${R('radio.popular_in', 'Phổ biến tại {c}').replace('{c}', esc(state.countryName))}</h3>
+                    <h3 class="radio-sec-title">${R('radio.popular_in', 'Phổ biến tại {c}').replace('{c}', esc(countryDisplayName(state.countryCode, state.countryName)))}</h3>
                     <button type="button" class="radio-country-pill" data-act="country">
                         <span class="material-symbols-rounded">public</span>
                         <span>${esc(state.countryCode)}</span>
