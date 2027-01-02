@@ -2528,7 +2528,146 @@
 
         /* Khi nở to thành Full Player trên Mobile: bỏ chữ "Media Player" và hiện nút mũi tên xuống để thu nhỏ */
         html.m-ui body:not(.m-player-expanded) #m-playlist-btn { display: none !important; }
-        html.m-ui body.m-player-expanded .m-title { display: none !important; }
+        html.m-ui body.m-player-expanded .m-title,
+        html.m-ui body.m-player-expanded .m-title-morph { display: none !important; }
+        /* Morph tiêu đề "Media Player" -> vòng tròn -> pill đồng bộ thư viện trên Android */
+        html.m-ui .m-title-morph {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            height: 38px;
+            min-width: 0;
+            max-width: calc(100vw - 110px);
+            border-radius: 999px;
+            overflow: hidden;
+            flex-shrink: 1;
+            box-sizing: border-box;
+            background: transparent;
+            color: var(--md-sys-color-on-surface);
+            transition:
+                width 0.34s var(--mp-spring-spatial, cubic-bezier(0.2, 0, 0, 1)),
+                background-color 0.24s ease,
+                color 0.24s ease,
+                border-radius 0.28s var(--mp-spring-spatial, cubic-bezier(0.2, 0, 0, 1)),
+                padding 0.28s var(--mp-spring-spatial, cubic-bezier(0.2, 0, 0, 1));
+            will-change: width, background-color;
+        }
+        html.m-ui .m-title-morph > .m-title {
+            display: inline-flex !important;
+            align-items: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin: 0 !important;
+            opacity: 1;
+            transform: scale(1);
+            transform-origin: left center;
+            transition: opacity 0.16s ease, transform 0.22s ease;
+        }
+        html.m-ui .m-title-morph[data-state="idle"] {
+            padding: 0;
+            background: transparent;
+        }
+        html.m-ui .m-title-morph[data-state="to-circle"],
+        html.m-ui .m-title-morph[data-state="to-circle-end"] {
+            width: 38px !important;
+            min-width: 38px;
+            padding: 0;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+        }
+        html.m-ui .m-title-morph[data-state="to-circle"] > .m-title,
+        html.m-ui .m-title-morph[data-state="to-circle-end"] > .m-title,
+        html.m-ui .m-title-morph[data-state="syncing"] > .m-title,
+        html.m-ui .m-title-morph[data-state="done"] > .m-title {
+            opacity: 0;
+            transform: scale(0.72);
+            pointer-events: none;
+            position: absolute;
+            left: 0;
+        }
+        html.m-ui .m-title-morph[data-state="syncing"],
+        html.m-ui .m-title-morph[data-state="done"] {
+            padding: 0 14px 0 9px;
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            box-shadow: 0 2px 10px color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
+        }
+        html.m-ui .m-title-morph[data-state="done"] {
+            background: var(--md-sys-color-secondary-container, var(--md-sys-color-primary-container));
+            color: var(--md-sys-color-on-secondary-container, var(--md-sys-color-on-primary-container));
+        }
+        html.m-ui .m-title-morph .m-sync-content {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            min-width: 0;
+            opacity: 0;
+            transform: scale(0.86);
+            pointer-events: none;
+            transition: opacity 0.18s ease 0.04s, transform 0.24s var(--mp-spring-spatial, cubic-bezier(0.2, 0, 0, 1)) 0.02s;
+        }
+        html.m-ui .m-title-morph[data-state="idle"] .m-sync-content,
+        html.m-ui .m-title-morph[data-state="to-circle"] .m-sync-content,
+        html.m-ui .m-title-morph[data-state="to-circle-end"] .m-sync-content {
+            position: absolute;
+            opacity: 0;
+            transform: scale(0.75);
+            transition: opacity 0.12s ease, transform 0.16s ease;
+        }
+        html.m-ui .m-title-morph[data-state="syncing"] .m-sync-content,
+        html.m-ui .m-title-morph[data-state="done"] .m-sync-content {
+            position: relative;
+            opacity: 1;
+            transform: scale(1);
+        }
+        html.m-ui .m-title-morph .m-sync-icon {
+            position: relative;
+            width: 22px;
+            height: 22px;
+            flex: 0 0 22px;
+            display: grid;
+            place-items: center;
+        }
+        html.m-ui .m-title-morph .m-sync-loader {
+            --m3e-size: 20px;
+            color: var(--md-sys-color-primary);
+            display: inline-flex;
+            transition: opacity 0.18s ease, transform 0.22s ease;
+        }
+        html.m-ui .m-title-morph .m-sync-done-ico {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+            line-height: 1;
+            font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 20;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: opacity 0.2s ease, transform 0.28s var(--mp-spring-spatial, cubic-bezier(0.34, 1.56, 0.64, 1));
+        }
+        html.m-ui .m-title-morph[data-state="done"] .m-sync-loader {
+            opacity: 0;
+            transform: scale(0.45);
+        }
+        html.m-ui .m-title-morph[data-state="done"] .m-sync-done-ico {
+            opacity: 1;
+            transform: scale(1);
+        }
+        html.m-ui .m-title-morph .m-sync-text {
+            font-family: var(--app-font);
+            font-weight: 700;
+            font-size: calc(13.5px * var(--font-scale-factor, 1));
+            line-height: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            letter-spacing: -0.01em;
+        }
         html.m-ui body.m-player-expanded #m-collapse-player-btn {
             display: inline-flex !important; order: -3; margin-right: auto;
         }
