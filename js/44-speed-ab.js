@@ -205,9 +205,9 @@
             '<div class="sab-section-lbl" id="sab-preset-lbl"></div>' +
             '<div class="sab-presets" id="sab-presets"></div>' +
             '<p class="sab-helper" id="sab-pitch-note"></p>' +
-            '<div class="sab-toggle-card" id="sab-only-card" role="switch" aria-checked="false" tabindex="0">' +
+            '<div class="sab-toggle-card" id="sab-only-card">' +
             '<div><div class="sab-toggle-title" id="sab-only-title"></div><div class="sab-toggle-sub" id="sab-only-sub"></div></div>' +
-            '<div class="sab-switch" aria-hidden="true"></div>' +
+            '<md-switch id="sab-only-switch" icons></md-switch>' +
             '</div>' +
             '<div class="sab-ab-head" id="sab-ab-title"></div>' +
             '<p class="sab-ab-desc" id="sab-ab-desc"></p>' +
@@ -240,6 +240,7 @@
             presets: $('sab-presets'),
             pitchNote: $('sab-pitch-note'),
             onlyCard: $('sab-only-card'),
+            onlySwitch: $('sab-only-switch'),
             onlyTitle: $('sab-only-title'),
             onlySub: $('sab-only-sub'),
             abTitle: $('sab-ab-title'),
@@ -291,10 +292,10 @@
             if (e.key === 'Escape') { e.stopPropagation(); ui.valWrap.classList.remove('editing'); }
         });
 
-        // Only this song toggle
-        const toggleOnly = () => {
+        // Only this song toggle (<md-switch> của app)
+        const applyOnlyToggle = (nextVal) => {
             const tk = getTrackKey();
-            onlyThisSong = !onlyThisSong;
+            onlyThisSong = !!nextVal;
             if (onlyThisSong && tk) {
                 trackSpeeds.set(tk, currentSpeed);
             } else if (!onlyThisSong && tk) {
@@ -303,9 +304,12 @@
             }
             syncUI();
         };
-        ui.onlyCard.onclick = toggleOnly;
-        ui.onlyCard.onkeydown = (e) => {
-            if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleOnly(); }
+        if (ui.onlySwitch) {
+            ui.onlySwitch.addEventListener('change', () => applyOnlyToggle(!!ui.onlySwitch.selected));
+        }
+        ui.onlyCard.onclick = (e) => {
+            if (e.target && e.target.closest && e.target.closest('md-switch')) return;
+            applyOnlyToggle(!onlyThisSong);
         };
 
         // A-B Repeat actions
@@ -400,7 +404,7 @@
             '其他歌曲依您的預設速度播放。'
         );
         ui.onlyCard.classList.toggle('on', onlyThisSong);
-        ui.onlyCard.setAttribute('aria-checked', onlyThisSong ? 'true' : 'false');
+        if (ui.onlySwitch) ui.onlySwitch.selected = !!onlyThisSong;
 
         ui.abTitle.textContent = L('Lặp A-B', 'A-B Repeat', 'A-B 复读', 'A-B 重複');
         ui.setA.textContent = L('Đặt A', 'Set A', '设为 A', '設為 A');
