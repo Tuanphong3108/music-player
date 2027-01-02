@@ -996,19 +996,52 @@
     }
 
     // --- PC top-bar mode switch (Tab 1: Media, Tab 2: Radio) ---
+    let wasLocalPlayingBeforeRadio = false;
     const pcTabs = document.getElementById('pc-mode-tabs');
     if (pcTabs) {
         pcTabs.querySelectorAll('.pc-mode-tab').forEach(btn => {
             btn.addEventListener('click', () => {
                 const mode = btn.dataset.mode;
+                const openRadio = mode === 'radio';
+                const wasRadioOpen = document.body.classList.contains('pc-radio-open');
+
                 pcTabs.querySelectorAll('.pc-mode-tab').forEach(b => {
                     const on = b === btn;
                     b.classList.toggle('active', on);
                     b.setAttribute('aria-selected', on ? 'true' : 'false');
                 });
-                const openRadio = mode === 'radio';
-                document.body.classList.toggle('pc-radio-open', openRadio);
-                if (openRadio) ensureLoaded();
+
+                if (!wasRadioOpen && openRadio) {
+                    // Media -> Radio: remember if local music was playing, then auto-pause it
+                    wasLocalPlayingBeforeRadio = !!(localAudio && !localAudio.paused && !localAudio.ended);
+                    if (wasLocalPlayingBeforeRadio) {
+                        try { localAudio.pause(); } catch (e) {}
+                    }
+                    document.body.classList.add('pc-radio-open');
+                    ensureLoaded();
+                } else if (wasRadioOpen && !openRadio) {
+                    // Radio -> Media: stop Radio if active, then resume local music if it was playing before
+                    if (window.__radioActive) stopRadioMode(false);
+                    document.body.classList.remove('pc-radio-open');
+                    if (localAudio) {
+                        try {
+                            const curTrack = (typeof playlist !== 'undefined' && typeof currentIndex !== 'undefined')
+                                ? playlist[currentIndex] : null;
+                            if (curTrack) {
+                                const nameEl = document.getElementById('track-name');
+                                const artistEl = document.getElementById('track-artist');
+                                if (nameEl) nameEl.textContent = curTrack.name || 'Song name';
+                                if (artistEl) artistEl.textContent = (curTrack.artist || 'ARTIST | FILE').toUpperCase();
+                            }
+                        } catch (e) {}
+                        if (wasLocalPlayingBeforeRadio) {
+                            wasLocalPlayingBeforeRadio = false;
+                            localAudio.play().catch(() => {});
+                        }
+                    } else {
+                        wasLocalPlayingBeforeRadio = false;
+                    }
+                }
             });
         });
     }
