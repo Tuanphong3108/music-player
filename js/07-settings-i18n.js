@@ -2072,10 +2072,10 @@
                 };
                 let libCfg = Object.assign({}, defLib);
                 try { Object.assign(libCfg, JSON.parse(localStorage.getItem(LIB_KEY) || '{}')); } catch (e) {}
-                if (libCfg.lyricsPriority !== 'local') libCfg.lyricsPriority = 'embedded';
+                if (!['embedded', 'local', 'online'].includes(libCfg.lyricsPriority)) libCfg.lyricsPriority = 'embedded';
                 if (libCfg.lyricsPriority === 'local') libCfg.autoScanLrc = true;
                 const saveLibCfg = () => {
-                    if (libCfg.lyricsPriority !== 'local') libCfg.lyricsPriority = 'embedded';
+                    if (!['embedded', 'local', 'online'].includes(libCfg.lyricsPriority)) libCfg.lyricsPriority = 'embedded';
                     if (libCfg.lyricsPriority === 'local') libCfg.autoScanLrc = true;
                     try { localStorage.setItem(LIB_KEY, JSON.stringify(libCfg)); } catch (e) {}
                     clearTimeout(saveLibCfg._t);
@@ -2097,7 +2097,6 @@
                 const cacheSl = document.getElementById('lib-art-cache'), cacheVal = document.getElementById('lib-art-cache-val');
                 const autoLrcSw = document.getElementById('lib-auto-scan-lrc');
                 const autoLrcRow = document.getElementById('lib-auto-scan-lrc-row');
-                const prioSel = document.getElementById('lib-lyrics-priority');
                 const charIn = document.getElementById('lib-char-delims'), wordIn = document.getElementById('lib-word-delims');
                 const extSw = document.getElementById('lib-extract-title'), grpSw = document.getElementById('lib-group-album-artist');
 
@@ -2137,16 +2136,6 @@
                         if (libCfg.lyricsPriority === 'local') { syncAutoLrcLock(); return; }
                         libCfg.autoScanLrc = !!autoLrcSw.selected;
                         saveLibCfg();
-                        if (typeof window.__reloadTrackLyricsByPriority === 'function') window.__reloadTrackLyricsByPriority();
-                    });
-                }
-                if (prioSel) {
-                    prioSel.value = libCfg.lyricsPriority;
-                    prioSel.addEventListener('change', () => {
-                        libCfg.lyricsPriority = prioSel.value === 'local' ? 'local' : 'embedded';
-                        syncAutoLrcLock();
-                        saveLibCfg();
-                        refreshPills();
                         if (typeof window.__reloadTrackLyricsByPriority === 'function') window.__reloadTrackLyricsByPriority();
                     });
                 }
@@ -2255,20 +2244,6 @@
                         setTimeout(() => { try { hydrateTrackTags(playlist[currentIndex], currentIndex); } catch (e) {} }, 150);
                     }
                     showToast(tr('lib.rebuilt_done', 'Đã tạo lại cơ sở dữ liệu và quét lại thư viện!'), 'check_circle', 3500);
-                });
-
-                // Reset Imported Lyrics
-                document.getElementById('lib-reset-lyrics-btn')?.addEventListener('click', async () => {
-                    const ok = await confirmDialog(
-                        tr('lib.reset_lyrics_confirm', 'Bạn có chắc muốn xóa toàn bộ lời bài hát đã nạp khỏi danh sách hiện tại?'),
-                        tr('misc.confirm', 'Xác nhận'),
-                        tr('lib.reset_lyrics', 'Đặt lại lời bài hát đã nạp')
-                    );
-                    if (!ok) return;
-                    playlist.forEach(t => { if (t) { t.lyrics = null; t.lyricsRaw = ''; t._manualLyrics = false; } });
-                    renderLyrics();
-                    updatePlaylistUI();
-                    showToast(tr('lib.lyrics_reset_done', 'Đã đặt lại lời bài hát đã nạp!'), 'check_circle', 3000);
                 });
                 refreshPills();
             })();
