@@ -158,7 +158,7 @@
                     fsCoverImg.style.display = 'none';
                     fsCoverPlaceholder.style.display = 'flex';
                 }
-                fsLyric.innerHTML = '<span class="ri-live-pill" style="align-self:center;font-size:0.85rem;padding:4px 14px;">LIVE</span>';
+                fsLyric.innerHTML = '';
                 return;
             }
             const phIcon = fsCoverPlaceholder.querySelector('.material-symbols-rounded');
