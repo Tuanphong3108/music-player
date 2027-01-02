@@ -15,6 +15,32 @@
 }
 
 /* --- Layout trong tab Cài đặt -> Lời bài hát (dùng layout chuẩn của app trên PC & Mobile) --- */
+.st-pane[data-pane="lyrics"] .lib-sec-hdr {
+    font-size: calc(12px * var(--font-scale-factor, 1));
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--md-sys-color-on-surface-variant, rgba(255, 255, 255, 0.72));
+    padding: 8px 0 0 0;
+}
+html.m-ui .st-pane[data-pane="lyrics"] .lib-sec-hdr {
+    font-size: calc(13px * var(--font-scale-factor, 1));
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--md-sys-color-primary);
+    padding: 14px 4px 4px;
+}
+.lys-btn-danger {
+    --md-outlined-button-label-text-color: var(--md-sys-color-error, #ffb4ab);
+    --md-outlined-button-hover-label-text-color: var(--md-sys-color-error, #ffb4ab);
+    --md-outlined-button-focus-label-text-color: var(--md-sys-color-error, #ffb4ab);
+    --md-outlined-button-pressed-label-text-color: var(--md-sys-color-error, #ffb4ab);
+    --md-outlined-button-icon-color: var(--md-sys-color-error, #ffb4ab);
+    --md-outlined-button-hover-icon-color: var(--md-sys-color-error, #ffb4ab);
+    --md-outlined-button-outline-color: color-mix(in srgb, var(--md-sys-color-error, #ffb4ab) 60%, transparent);
+    --md-outlined-button-hover-state-layer-color: var(--md-sys-color-error, #ffb4ab);
+    --md-outlined-button-pressed-state-layer-color: var(--md-sys-color-error, #ffb4ab);
+}
 .lys-disabled {
     opacity: 0.45;
     pointer-events: none;
