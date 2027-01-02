@@ -73,12 +73,12 @@ html.m-ui .pc-mode-tabs {
     position: relative;
 }
 
-html:not(.m-ui) body.pc-radio-open #pc-radio-view {
+html:not(.m-ui) body.pc-radio-open:not(.fullscreen-active) #pc-radio-view {
     display: flex;
     flex-direction: column;
 }
 
-html:not(.m-ui) body.pc-radio-open .visual-stage,
+html:not(.m-ui) body.pc-radio-open:not(.fullscreen-active) .visual-stage,
 html:not(.m-ui) body.pc-radio-open #playlist-card {
     display: none !important;
 }
@@ -699,6 +699,7 @@ body.radio-playing #m-mini-next,
 body.radio-playing #speed-btn,
 body.radio-playing #speed-dropdown,
 body.radio-playing #edit-metadata-btn,
+body.radio-playing #lyric-btn,
 body.radio-playing #m-pl-shuffle,
 body.radio-playing #m-pl-repeat {
     display: none !important;
