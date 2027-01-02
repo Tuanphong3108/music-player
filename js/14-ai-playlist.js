@@ -675,7 +675,9 @@
     let smState = {
         view: 'prompt', // 'prompt' | 'tune' | 'result'
         prompt: '',
-        length: 'auto', // 'auto' | 15 | 25 | 50
+        length: 'auto', // 'auto' | 15 | 25 | 50 | 'custom'
+        customMin: 10,
+        customMax: 25,
         energy: 'auto', // 'auto' | 'chill' | 'steady' | 'upbeat'
         likedOnly: false,
         thinking: false,
@@ -699,6 +701,11 @@
     }
     function smLengthLabel(len) {
         if (len === 'auto') return smLang('Tự động', 'Auto', '自动', '自動');
+        if (len === 'custom') {
+            const mn = Math.max(1, Math.min(500, parseInt(smState.customMin, 10) || 1));
+            const mx = Math.max(mn, Math.min(500, parseInt(smState.customMax, 10) || mn));
+            return smLang(`${mn}–${mx} bài`, `${mn}–${mx} songs`, `${mn}–${mx} 首`, `${mn}–${mx} 首`);
+        }
         return smLang(`Tối đa ${len}`, `Up to ${len}`, `最多 ${len}`, `最多 ${len}`);
     }
     function smFindFullTrackMap() {
@@ -846,6 +853,8 @@
         if (sumLiked) sumLiked.style.display = smState.likedOnly ? 'inline-flex' : 'none';
 
         lab.querySelectorAll('[data-sm-len]').forEach(b => b.classList.toggle('active', String(smState.length) === b.dataset.smLen));
+        const customBox = lab.querySelector('#sm-custom-len');
+        if (customBox) customBox.classList.toggle('open', smState.length === 'custom');
         lab.querySelectorAll('[data-sm-energy]').forEach(b => b.classList.toggle('active', smState.energy === b.dataset.smEnergy));
         const likedSw = lab.querySelector('#sm-liked-switch');
         if (likedSw) likedSw.selected = !!smState.likedOnly;
@@ -985,6 +994,19 @@
                         <button type="button" class="sm-tune-chip" data-sm-len="15">${smLang('Tối đa 15', 'Up to 15', '最多 15', '最多 15')}</button>
                         <button type="button" class="sm-tune-chip" data-sm-len="25">${smLang('Tối đa 25', 'Up to 25', '最多 25', '最多 25')}</button>
                         <button type="button" class="sm-tune-chip" data-sm-len="50">${smLang('Tối đa 50', 'Up to 50', '最多 50', '最多 50')}</button>
+                        <button type="button" class="sm-tune-chip" data-sm-len="custom">${smLang('Tùy chỉnh', 'Custom', '自定义', '自訂')}</button>
+                      </div>
+                      <div class="sm-custom-len" id="sm-custom-len">
+                        <div class="sm-custom-len-inner">
+                          <label class="sm-custom-len-field" for="sm-custom-min">
+                            <span class="sm-custom-len-lbl">${smLang('Tối thiểu', 'Min', '最少', '最少')}</span>
+                            <input type="number" class="sm-custom-len-input" id="sm-custom-min" min="1" max="500" inputmode="numeric" value="${smState.customMin}">
+                          </label>
+                          <label class="sm-custom-len-field" for="sm-custom-max">
+                            <span class="sm-custom-len-lbl">${smLang('Tối đa', 'Max', '最多', '最多')}</span>
+                            <input type="number" class="sm-custom-len-input" id="sm-custom-max" min="1" max="500" inputmode="numeric" value="${smState.customMax}">
+                          </label>
+                        </div>
                       </div>
                     </div>
                     <div class="sm-tune-card">
@@ -1131,9 +1153,42 @@
         });
 
         lab.querySelectorAll('[data-sm-len]').forEach(b => b.addEventListener('click', () => {
-            smState.length = b.dataset.smLen === 'auto' ? 'auto' : (Number(b.dataset.smLen) || 'auto');
+            const v = b.dataset.smLen;
+            if (v === 'auto' || v === 'custom') smState.length = v;
+            else smState.length = Number(v) || 'auto';
             smSyncUI();
+            if (v === 'custom') {
+                setTimeout(() => { try { lab.querySelector('#sm-custom-min')?.focus(); } catch (e) {} }, 180);
+            }
         }));
+        const cMin = lab.querySelector('#sm-custom-min');
+        const cMax = lab.querySelector('#sm-custom-max');
+        const syncCustomRange = (normalize) => {
+            let mn = parseInt(cMin && cMin.value, 10);
+            let mx = parseInt(cMax && cMax.value, 10);
+            if (!isFinite(mn) || mn < 1) mn = normalize ? 1 : smState.customMin;
+            if (!isFinite(mx) || mx < 1) mx = normalize ? mn : smState.customMax;
+            mn = Math.max(1, Math.min(500, mn));
+            mx = Math.max(1, Math.min(500, mx));
+            if (normalize && mn > mx) {
+                const t = mn; mn = mx; mx = t;
+            }
+            smState.customMin = mn;
+            smState.customMax = mx;
+            if (normalize) {
+                if (cMin) cMin.value = String(mn);
+                if (cMax) cMax.value = String(mx);
+            }
+            smSyncUI();
+        };
+        if (cMin) {
+            cMin.addEventListener('input', () => syncCustomRange(false));
+            cMin.addEventListener('blur', () => syncCustomRange(true));
+        }
+        if (cMax) {
+            cMax.addEventListener('input', () => syncCustomRange(false));
+            cMax.addEventListener('blur', () => syncCustomRange(true));
+        }
         lab.querySelectorAll('[data-sm-energy]').forEach(b => b.addEventListener('click', () => {
             smState.energy = b.dataset.smEnergy || 'auto';
             smSyncUI();
@@ -1356,8 +1411,16 @@
         smState.thinking = true;
         smSyncUI();
         try {
-            const maxS = smState.length === 'auto' ? 25 : Number(smState.length);
-            const minS = Math.min(tracks.length, smState.length === 'auto' ? 8 : Math.max(5, Math.floor(maxS * 0.6)));
+            let maxS, minS;
+            if (smState.length === 'custom') {
+                const a = Math.max(1, Math.min(500, parseInt(smState.customMin, 10) || 1));
+                const b = Math.max(1, Math.min(500, parseInt(smState.customMax, 10) || a));
+                minS = Math.min(tracks.length, Math.min(a, b));
+                maxS = Math.min(tracks.length, Math.max(a, b));
+            } else {
+                maxS = smState.length === 'auto' ? 25 : Number(smState.length);
+                minS = Math.min(tracks.length, smState.length === 'auto' ? 8 : Math.max(5, Math.floor(maxS * 0.6)));
+            }
             const energyMap = { auto: 3, chill: 2, steady: 3, upbeat: 5 };
             const spec = {
                 feel: promptTxt,
