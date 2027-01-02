@@ -158,6 +158,11 @@
         menu.innerHTML = [
             '<div class="m-dock-sheet-grab" aria-hidden="true"></div>',
             '<div class="m-dock-sheet-title">' + label('Tùy chọn khác', 'More options', '更多选项', '更多選項') + '</div>',
+            '<button type="button" class="m-dock-menu-item" data-act="speed">',
+            '  <span class="m-dock-item-ic"><span class="material-symbols-rounded">speed</span></span>',
+            '  <span>' + label('Tốc độ phát', 'Playback speed', '播放速度', '播放速度') + '</span>',
+            '  <span class="m-dock-item-sub sab-speed-num" id="m-dock-speed-badge">1.00</span>',
+            '</button>',
             '<button type="button" class="m-dock-menu-item" data-act="sleep">',
             '  <span class="m-dock-item-ic"><span class="material-symbols-rounded">timer</span></span>',
             '  <span>' + label('Hẹn giờ ngủ', 'Sleep timer', '睡眠定时', '睡眠定時') + '</span>',
@@ -190,6 +195,10 @@
             const badge = document.getElementById('sleep-badge');
             const outBadge = document.getElementById('m-dock-sleep-badge');
             if (outBadge) outBadge.textContent = badge ? (badge.textContent || '') : '';
+            const speedBadge = document.getElementById('m-dock-speed-badge');
+            if (speedBadge && typeof window.__getPlaybackSpeedLabel === 'function') {
+                speedBadge.textContent = window.__getPlaybackSpeedLabel();
+            }
             backdrop.classList.add('open');
             menu.classList.add('open');
             document.body.classList.add('m-dock-menu-open');
@@ -393,7 +402,9 @@
             if (!item) return;
             const act = item.getAttribute('data-act');
             closeDockMenu();
-            if (act === 'sleep') {
+            if (act === 'speed') {
+                if (typeof window.__openSpeedSheet === 'function') window.__openSpeedSheet();
+            } else if (act === 'sleep') {
                 const sleepBtn = document.getElementById('sleep-btn');
                 if (sleepBtn) sleepBtn.click();
             } else if (act === 'share') {
