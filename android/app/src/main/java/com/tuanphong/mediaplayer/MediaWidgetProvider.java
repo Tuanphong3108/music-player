@@ -33,6 +33,11 @@ public class MediaWidgetProvider extends AppWidgetProvider {
     static final int V_RESPONSIVE = 0, V_SQUARE = 1, V_FULL = 2;
     protected int variant() { return V_RESPONSIVE; }
     static final String PREFS = "media_widget_state";
+
+    /** Đang nghe Radio (luồng phát do trang web giữ, ExoPlayer native không được phép phát/tiếp tục bài local). */
+    static boolean radioNow(Context c) {
+        try { return c != null && c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("is_radio", false); } catch (Throwable t) { return false; }
+    }
     static final String ACTION_CMD = "com.tuanphong.mediaplayer.WIDGET_CMD";
     static final String EXTRA_CMD = "cmd";
 
@@ -63,7 +68,7 @@ public class MediaWidgetProvider extends AppWidgetProvider {
             if (MainActivity.instance != null) {
                 MainActivity.instance.handleWidgetCmd(cmd);
             } else {
-                if (NativeAudio.active()) {
+                if (NativeAudio.active() && !isRadio) {
                     if ("toggle".equals(cmd)) NativeAudio.toggle();
                     else if ("next".equals(cmd)) { if (!NativeAudio.advanceManual()) NativeAudio.seek(0); }
                     else if ("prev".equals(cmd)) NativeAudio.previous();

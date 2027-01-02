@@ -2751,7 +2751,7 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> {
             // Phát bằng ExoPlayer: xử lý play/pause/next/prev thẳng ở native (không phụ thuộc WebView đang ở nền).
             // Trước đây lệnh chạy ở cả JS lẫn đường dự phòng 900ms nên có lúc bị thực hiện 2 lần (toggle hai lần = như không bấm).
-            if (NativeAudio.active() && ("toggle".equals(cmd) || "next".equals(cmd) || "prev".equals(cmd))) {
+            if (NativeAudio.active() && !MediaWidgetProvider.radioNow(this) && ("toggle".equals(cmd) || "next".equals(cmd) || "prev".equals(cmd))) {
                 runNativeWidgetFallback(cmd);
                 if (web != null && pageReady) {
                     pingHandler.postDelayed(() -> {

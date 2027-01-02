@@ -72,8 +72,8 @@ public class MediaService extends Service {
         inst = this;
         session = new MediaSession(this, "MediaPlayer");
         session.setCallback(new MediaSession.Callback() {
-            @Override public void onPlay() { if (NativeAudio.active()) NativeAudio.play(); else if (!NativeAudio.resumeFromSaved(MediaService.this) && !playing) cmd("toggle"); }
-            @Override public void onPause() { if (NativeAudio.active()) NativeAudio.pause(); else if (playing) cmd("toggle"); }
+            @Override public void onPlay() { if (isRadio || MediaWidgetProvider.radioNow(MediaService.this)) { if (!playing) cmd("toggle"); } else if (NativeAudio.active()) NativeAudio.play(); else if (!NativeAudio.resumeFromSaved(MediaService.this) && !playing) cmd("toggle"); }
+            @Override public void onPause() { if (isRadio || MediaWidgetProvider.radioNow(MediaService.this)) { if (playing) cmd("toggle"); } else if (NativeAudio.active()) NativeAudio.pause(); else if (playing) cmd("toggle"); }
             @Override public void onSkipToNext() { skip(true); }
             @Override public void onSkipToPrevious() { skip(false); }
             @Override public void onSeekTo(long p) { android.util.Log.d("MPSeek", "onSeekTo " + p + " active=" + NativeAudio.active() + " metaDur=" + dur + " curPos=" + pos); if (NativeAudio.active()) NativeAudio.seek(p); else if (playing || !NativeAudio.resumeFromSaved(MediaService.this, p, false)) cmd("seek:" + p); }
@@ -412,7 +412,7 @@ public class MediaService extends Service {
         }
         if (a != null && a.startsWith("cmd:")) {
             String c = a.substring(4);
-            if (NativeAudio.active()) {
+            if (NativeAudio.active() && !MediaWidgetProvider.radioNow(this)) {
                 if ("toggle".equals(c)) { NativeAudio.toggle(); return START_NOT_STICKY; }
                 if ("next".equals(c)) { skip(true); return START_NOT_STICKY; }
                 if ("prev".equals(c)) { skip(false); return START_NOT_STICKY; }

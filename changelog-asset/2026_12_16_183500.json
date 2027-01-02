@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Android: tạm dừng Radio rồi bấm Phát trên thông báo / màn hình khóa / Widget giờ tiếp tục Radio, không còn nhảy sang nhạc local",
+      "icon": "radio"
+    },
+    {
       "content": "Radio: sửa nút tim ở player không sáng khi đài đã nằm trong yêu thích",
       "icon": "favorite"
     },
@@ -239,6 +243,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Android: after pausing Radio, pressing Play on the notification / lock screen / widget now resumes Radio instead of jumping to local music",
+      "icon": "radio"
+    },
     {
       "content": "Radio: fixed the player heart button not lighting up for favorited stations",
       "icon": "favorite"
@@ -478,6 +486,10 @@
   ],
   "zh-CN": [
     {
+      "content": "Android：暂停电台后，在通知栏/锁屏/小组件点击播放将继续播放电台，而不再跳到本地音乐",
+      "icon": "radio"
+    },
+    {
       "content": "电台：修复已收藏电台在播放器中心形按钮不亮的问题",
       "icon": "favorite"
     },
@@ -567,6 +579,10 @@
     }
   ],
   "zh-TW": [
+    {
+      "content": "Android：暫停電台後，在通知／鎖定畫面／小工具按播放會繼續播放電台，不再跳到本機音樂",
+      "icon": "radio"
+    },
     {
       "content": "電台：修復已收藏電台在播放器中愛心按鈕不亮的問題",
       "icon": "favorite"
