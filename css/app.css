@@ -764,7 +764,14 @@
 
         .time-labels {
             display: flex; justify-content: space-between; position: absolute; top: 10px; left: 32px; right: 32px;
-            font-size: calc(9px * var(--font-scale-factor, 1)); font-family: 'Minecraft'; opacity: 0.3; pointer-events: none;
+            font-size: calc(9px * var(--font-scale-factor, 1)); font-family: 'Minecraft'; opacity: 0.3; pointer-events: none; z-index: 115;
+        }
+        #duration {
+            pointer-events: auto;
+            cursor: pointer;
+            padding: 4px 6px;
+            margin: -4px -6px;
+            border-radius: 6px;
         }
         .hidden { display: none !important; }
 
