@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'media-player-';
 const LEGACY_PREFIX = 'audio-player-';   // tên cũ trước khi đổi sang Media Player, để dọn cache cũ
-const CACHE_VERSION = 'v2027_01_02_pl_detail_redesign';
+const CACHE_VERSION = 'v2027_01_02_speed_ab_dialog';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 // Cache runtime (font icon, thư viện CDN...) KHÔNG gắn phiên bản: trước đây mỗi lần SW cập nhật là bị xoá sạch,
 // mà font đã nằm trong bộ nhớ trang nên không được tải lại -> offline mất icon.
@@ -22,6 +22,7 @@ const APP_SHELL = [
   './css/radio.css',
   './css/lyrics-settings.css',
   './css/pl-detail.css',
+  './css/speed-ab.css',
   './language/vi.lang',
   './language/en.lang',
   './language/zh-CN.lang',
@@ -71,6 +72,7 @@ const APP_SHELL = [
   './js/41-reload-overlay.js',
   './js/42-radio.js',
   './js/43-lyrics-settings.js',
+  './js/44-speed-ab.js',
   './js/md1.js',
   './guide-data.json',
   './index_md1.html',
