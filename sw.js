@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'media-player-';
 const LEGACY_PREFIX = 'audio-player-';   // tên cũ trước khi đổi sang Media Player, để dọn cache cũ
-const CACHE_VERSION = 'v2027_01_02_speed_ab_md_switch';
+const CACHE_VERSION = 'v2027_01_02_smart_mix_ui';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 // Cache runtime (font icon, thư viện CDN...) KHÔNG gắn phiên bản: trước đây mỗi lần SW cập nhật là bị xoá sạch,
 // mà font đã nằm trong bộ nhớ trang nên không được tải lại -> offline mất icon.
@@ -23,6 +23,7 @@ const APP_SHELL = [
   './css/lyrics-settings.css',
   './css/pl-detail.css',
   './css/speed-ab.css',
+  './css/smart-mix.css',
   './language/vi.lang',
   './language/en.lang',
   './language/zh-CN.lang',
