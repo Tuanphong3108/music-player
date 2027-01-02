@@ -1,8 +1,9 @@
 /* PixelPlayer Smart Mix — Material Design 3 Expressive */
+#ss-root { z-index: 9800 !important; }
 .sm-modal {
     position: fixed;
     inset: 0;
-    z-index: 9500;
+    z-index: 9100;
     display: flex;
     align-items: flex-end;
     justify-content: center;
