@@ -26,6 +26,7 @@
     ];
 
     const isHttpsPage = location.protocol === 'https:';
+    const isMobileMode = () => document.documentElement.classList.contains('m-ui');
     let workingMirror = null;
 
     function loadJson(key, fallback) {
@@ -264,6 +265,59 @@
         }
     }
 
+    // --- PC Radio Queue inside #playlist-card ---
+    let pcRadioQueueEl = null;
+    let savedPlTitle = '';
+    let savedTrackCount = '';
+
+    function ensurePcRadioQueueEl() {
+        if (pcRadioQueueEl) return pcRadioQueueEl;
+        const card = document.getElementById('playlist-card');
+        if (!card) return null;
+        pcRadioQueueEl = document.createElement('div');
+        pcRadioQueueEl.id = 'pc-radio-queue';
+        const anchor = document.getElementById('playlist-container');
+        if (anchor && anchor.parentNode === card) {
+            card.insertBefore(pcRadioQueueEl, anchor.nextSibling);
+        } else {
+            card.appendChild(pcRadioQueueEl);
+        }
+        return pcRadioQueueEl;
+    }
+
+    function renderPcRadioQueue() {
+        if (isMobileMode()) return;
+        const el = ensurePcRadioQueueEl();
+        if (!el) return;
+        const plTitle = document.getElementById('pl-title');
+        const trkCnt = document.getElementById('track-count');
+        if (window.__radioActive) {
+            if (plTitle && !savedPlTitle) savedPlTitle = plTitle.textContent;
+            if (trkCnt && !savedTrackCount) savedTrackCount = trkCnt.textContent;
+            if (plTitle) plTitle.textContent = 'Hàng đợi Radio';
+            if (trkCnt) trkCnt.textContent = String(state.activeList.length);
+            el.innerHTML = state.activeList.map((st, i) => {
+                const active = state.currentStation && stationId(state.currentStation) === stationId(st);
+                return `<div class="rq-item${active ? ' active' : ''}" data-rq-idx="${i}">
+                    <div class="rq-art">${renderStationArtSafe(st)}</div>
+                    <div class="rq-meta">
+                        <div class="rq-name">${esc(st.name || 'Radio')}</div>
+                        <div class="rq-sub">${esc(formatSubtitle(st))}</div>
+                    </div>
+                </div>`;
+            }).join('');
+            el.querySelectorAll('.rq-item').forEach(row => {
+                row.addEventListener('click', () => {
+                    const st = state.activeList[Number(row.dataset.rqIdx)];
+                    if (st) playStation(st, state.activeList);
+                });
+            });
+        } else {
+            if (plTitle && savedPlTitle) { plTitle.textContent = savedPlTitle; savedPlTitle = ''; }
+            if (trkCnt && savedTrackCount) { trkCnt.textContent = savedTrackCount; savedTrackCount = ''; }
+        }
+    }
+
     // --- Playback control (safe separation from local Web Audio / AudioContext) ---
     function syncPlayerBarForRadio() {
         const st = state.currentStation;
@@ -271,7 +325,8 @@
         const nameEl = document.getElementById('track-name');
         const artistEl = document.getElementById('track-artist');
         const curEl = document.getElementById('current-time');
-        const durEl = document.getElementById('duration');
+        const seekEl = document.getElementById('seek-slider');
+        const infoBtn = document.getElementById('more-info-btn');
         const artImg = document.getElementById('art-img');
         const artPh = document.getElementById('art-placeholder');
         const playBtn = document.getElementById('play-btn');
@@ -283,8 +338,9 @@
 
         if (nameEl) nameEl.textContent = st.name || 'Radio';
         if (artistEl) artistEl.textContent = (st.country || 'LIVE RADIO').toUpperCase();
-        if (curEl) curEl.textContent = state.isPlaying ? 'ĐANG PHÁT' : 'TẠM DỪNG';
-        if (durEl) durEl.textContent = 'LIVE';
+        if (curEl) curEl.textContent = 'LIVE';
+        if (seekEl) { seekEl.disabled = true; seekEl.value = 0; }
+        if (infoBtn) infoBtn.disabled = false;
         if (mMiniTitle) mMiniTitle.textContent = st.name || 'Radio';
         if (mMiniArtist) mMiniArtist.textContent = st.country || 'LIVE RADIO';
 
@@ -310,6 +366,7 @@
                 artPh.textContent = 'radio';
             }
         }
+        renderPcRadioQueue();
     }
 
     function stopRadioMode(silent) {
@@ -318,8 +375,18 @@
         state.isPlaying = false;
         try { radioAudio.pause(); } catch (e) {}
         document.body.classList.remove('radio-playing');
+        const seekEl = document.getElementById('seek-slider');
+        if (seekEl) seekEl.disabled = false;
+        const infoBtn = document.getElementById('more-info-btn');
+        if (infoBtn) {
+            try {
+                const hasLocal = typeof currentIndex !== 'undefined' && currentIndex >= 0 && typeof playlist !== 'undefined' && playlist[currentIndex];
+                infoBtn.disabled = !hasLocal;
+            } catch (e) {}
+        }
         const artPh = document.getElementById('art-placeholder');
         if (artPh && artPh.textContent === 'radio') artPh.textContent = 'music_note';
+        renderPcRadioQueue();
         if (!silent) renderAll();
     }
     window.__stopRadioMode = stopRadioMode;
@@ -332,20 +399,27 @@
         });
     }
 
-    function pushRecent(st) {
-        const id = stationId(st);
-        const slim = {
+    function slimStation(st) {
+        return {
             stationuuid: st.stationuuid || '',
             name: st.name || 'Radio',
             url: st.url || '',
             url_resolved: st.url_resolved || '',
             favicon: st.favicon || '',
+            homepage: st.homepage || '',
             country: st.country || '',
             countrycode: st.countrycode || '',
             tags: st.tags || '',
             codec: st.codec || '',
-            bitrate: st.bitrate || 0
+            bitrate: st.bitrate || 0,
+            votes: st.votes || 0,
+            clickcount: st.clickcount || 0
         };
+    }
+
+    function pushRecent(st) {
+        const id = stationId(st);
+        const slim = slimStation(st);
         state.recent = [slim, ...state.recent.filter(x => stationId(x) !== id)].slice(0, 20);
         saveJson(LS_RECENT, state.recent);
     }
@@ -356,22 +430,23 @@
             state.favs = state.favs.filter(x => stationId(x) !== id);
             showNotice('Đã bỏ khỏi đài yêu thích', 'heart_broken');
         } else {
-            state.favs = [{
-                stationuuid: st.stationuuid || '',
-                name: st.name || 'Radio',
-                url: st.url || '',
-                url_resolved: st.url_resolved || '',
-                favicon: st.favicon || '',
-                country: st.country || '',
-                countrycode: st.countrycode || '',
-                tags: st.tags || '',
-                codec: st.codec || '',
-                bitrate: st.bitrate || 0
-            }, ...state.favs];
+            state.favs = [slimStation(st), ...state.favs];
             showNotice('Đã thêm vào đài yêu thích', 'favorite');
         }
         saveJson(LS_FAVS, state.favs);
         renderAll();
+    }
+
+    function clearAndroidQueue() {
+        if (!isMobileMode()) return;
+        try {
+            if (typeof playlist !== 'undefined' && Array.isArray(playlist)) playlist.length = 0;
+            if (typeof shuffleOrder !== 'undefined' && Array.isArray(shuffleOrder)) shuffleOrder.length = 0;
+            if (typeof currentIndex !== 'undefined') currentIndex = -1;
+            if (typeof updatePlaylistUI === 'function') updatePlaylistUI();
+            const trkCnt = document.getElementById('track-count');
+            if (trkCnt) trkCnt.textContent = '0';
+        } catch (e) {}
     }
 
     function playStation(st, listContext) {
@@ -386,8 +461,9 @@
             return;
         }
 
-        // Stop local player if running
+        // Stop local player if running, and on Android clear local Queue
         try { if (localAudio && !localAudio.paused) localAudio.pause(); } catch (e) {}
+        clearAndroidQueue();
 
         window.__radioActive = true;
         document.body.classList.add('radio-playing', 'm-mini-visible');
@@ -395,6 +471,9 @@
         if (Array.isArray(listContext) && listContext.length) {
             state.activeList = listContext;
             state.currentIdx = listContext.findIndex(x => stationId(x) === stationId(st));
+        } else {
+            state.activeList = [st];
+            state.currentIdx = 0;
         }
 
         // Sync volume from main slider
@@ -469,6 +548,100 @@
     interceptClick('next-btn', () => stepRadioStation(1));
     interceptClick('m-mini-next', () => stepRadioStation(1));
     interceptClick('duration', () => {});
+    interceptClick('more-info-btn', openRadioInfoModal);
+
+    // Block seeking while LIVE Radio is active
+    const seekElGuard = document.getElementById('seek-slider');
+    if (seekElGuard) {
+        ['input', 'change', 'mousedown', 'touchstart'].forEach(evt => {
+            seekElGuard.addEventListener(evt, (e) => {
+                if (!window.__radioActive) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                seekElGuard.value = 0;
+            }, true);
+        });
+    }
+
+    // --- Radio Station Info Modal ---
+    let infoOverlay = null;
+    function ensureInfoOverlay() {
+        if (infoOverlay) return infoOverlay;
+        infoOverlay = document.createElement('div');
+        infoOverlay.id = 'radio-info-overlay';
+        infoOverlay.className = 'cl-overlay';
+        infoOverlay.addEventListener('click', (e) => {
+            if (e.target === infoOverlay) closeRadioInfoModal();
+        });
+        document.body.appendChild(infoOverlay);
+        return infoOverlay;
+    }
+
+    function openRadioInfoModal() {
+        const st = state.currentStation;
+        if (!st) return;
+        const ov = ensureInfoOverlay();
+        const streamUrl = pickStreamUrl(st);
+        const tech = [
+            st.codec && st.codec !== 'UNKNOWN' ? st.codec : '',
+            st.bitrate && Number(st.bitrate) > 0 ? st.bitrate + ' kbps' : ''
+        ].filter(Boolean).join(' · ') || 'Không rõ';
+        const tags = st.tags ? String(st.tags).split(',').map(s => s.trim()).filter(Boolean).slice(0, 6).join(', ') : 'Không rõ';
+        const fav = isFav(st);
+        const safeHome = st.homepage && /^https?:\/\//i.test(st.homepage) ? st.homepage : '';
+
+        ov.innerHTML = `
+            <div class="cl-dialog radio-info-dialog" role="dialog" aria-modal="true">
+                <div class="rc-sheet-handle"></div>
+                <div class="rc-head">
+                    <h3>Thông tin đài Radio</h3>
+                    <button type="button" class="btn-m3" id="ri-close-btn" title="Đóng"><span class="material-symbols-rounded">close</span></button>
+                </div>
+                <div class="ri-hero">
+                    <div class="ri-art">${renderStationArtSafe(st)}</div>
+                    <div class="ri-title-wrap">
+                        <h4 class="ri-name">${esc(st.name || 'Radio')}</h4>
+                        <span class="ri-live-pill">LIVE</span>
+                    </div>
+                </div>
+                <div class="ri-rows">
+                    <div class="ri-row"><span class="ri-label">Trạng thái</span><span class="ri-value">${state.isPlaying ? 'Đang phát trực tiếp' : 'Tạm dừng'}</span></div>
+                    <div class="ri-row"><span class="ri-label">Quốc gia</span><span class="ri-value">${esc(st.country || 'Không rõ')}${st.countrycode ? ` (${esc(String(st.countrycode).toUpperCase())})` : ''}</span></div>
+                    <div class="ri-row"><span class="ri-label">Thể loại</span><span class="ri-value">${esc(tags)}</span></div>
+                    <div class="ri-row"><span class="ri-label">Chất lượng</span><span class="ri-value">${esc(tech)}</span></div>
+                    ${st.votes ? `<div class="ri-row"><span class="ri-label">Bình chọn</span><span class="ri-value">${Number(st.votes).toLocaleString('vi-VN')}</span></div>` : ''}
+                    ${st.clickcount ? `<div class="ri-row"><span class="ri-label">Lượt nghe</span><span class="ri-value">${Number(st.clickcount).toLocaleString('vi-VN')}</span></div>` : ''}
+                    <div class="ri-row"><span class="ri-label">Stream URL</span><span class="ri-value">${esc(streamUrl || 'Không có')}</span></div>
+                </div>
+                <div class="ri-actions">
+                    <button type="button" class="ri-act-btn" id="ri-fav-btn">
+                        <span class="material-symbols-rounded" style="font-variation-settings:'FILL' ${fav ? 1 : 0}">${fav ? 'favorite' : 'favorite'}</span>
+                        <span>${fav ? 'Bỏ yêu thích' : 'Yêu thích'}</span>
+                    </button>
+                    <button type="button" class="ri-act-btn" id="ri-copy-btn">
+                        <span class="material-symbols-rounded">content_copy</span>
+                        <span>Sao chép link</span>
+                    </button>
+                    ${safeHome ? `<a class="ri-act-btn" href="${esc(safeHome)}" target="_blank" rel="noopener"><span class="material-symbols-rounded">open_in_new</span><span>Trang chủ</span></a>` : ''}
+                </div>
+            </div>
+        `;
+        ov.classList.add('open');
+        ov.querySelector('#ri-close-btn').addEventListener('click', closeRadioInfoModal);
+        ov.querySelector('#ri-fav-btn').addEventListener('click', () => {
+            toggleFav(st);
+            openRadioInfoModal();
+        });
+        ov.querySelector('#ri-copy-btn').addEventListener('click', () => {
+            if (streamUrl && navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(streamUrl).then(() => showNotice('Đã sao chép đường dẫn stream', 'content_copy')).catch(() => {});
+            }
+        });
+    }
+
+    function closeRadioInfoModal() {
+        if (infoOverlay) infoOverlay.classList.remove('open');
+    }
 
     // Keep volume synced
     const volSlider = document.getElementById('volume-slider');
