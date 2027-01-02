@@ -2,6 +2,10 @@
   "date": "2027-01-01",
   "vi": [
     {
+      "content": "Chuẩn hóa nút Đặt lại phông chữ lời bài hát và Xóa toàn bộ lời bài hát đã nhập sang nút Material Outlined chuẩn (màu đỏ cảnh báo cho thao tác xóa), đồng thời chỉnh tiêu đề nhóm tab Lời bài hát trên PC thành chữ in hoa mờ đồng nhất với tab Chung.",
+      "icon": "tune"
+    },
+    {
       "content": "Chuẩn hóa bố cục tab Cài đặt > Lời bài hát đồng nhất với các tab khác: PC dùng hàng phẳng ngăn bởi đường kẻ ngang với menu chọn căn phải; Android dùng thẻ M3E gốc với nút chọn xếp dọc dưới mô tả (không bị co chữ) và tiêu đề nhóm thường.",
       "icon": "tune"
     },
@@ -87,6 +91,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Replaced the Lyrics tab reset rows with standard Material outlined buttons (with error styling for Delete all imported lyrics) and matched PC section headers to the uppercase muted style used in Settings > General.",
+      "icon": "tune"
+    },
     {
       "content": "Standardized Settings > Lyrics layout to match the rest of the app: PC now uses flat border-bottom rows with right-aligned inline selects; Android uses native M3E cards with stacked selector pills below descriptions (fixing narrow word wrapping) and standard section headers.",
       "icon": "tune"
