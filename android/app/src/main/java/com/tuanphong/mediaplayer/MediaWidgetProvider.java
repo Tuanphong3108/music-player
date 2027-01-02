@@ -58,6 +58,8 @@ public class MediaWidgetProvider extends AppWidgetProvider {
         if (ACTION_CMD.equals(action)) {
             String cmd = intent.getStringExtra(EXTRA_CMD);
             if (cmd == null || cmd.isEmpty()) return;
+            boolean isRadio = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("is_radio", false);
+            if (isRadio && !"toggle".equals(cmd)) return;
             if (MainActivity.instance != null) {
                 MainActivity.instance.handleWidgetCmd(cmd);
             } else {
@@ -192,6 +194,7 @@ public class MediaWidgetProvider extends AppWidgetProvider {
         try {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                     .putBoolean("playing", false)
+                    .putBoolean("is_radio", false)
                     .remove("title").remove("artist").remove("lyric")
                     .putLong("pos_ms", 0L).putLong("dur_ms", 0L)
                     .commit();
@@ -232,12 +235,25 @@ public class MediaWidgetProvider extends AppWidgetProvider {
     }
 
     static void savePlaybackState(Context context, boolean playing, String title, String artist, String unusedLyric, int themeColor) {
+        savePlaybackState(context, playing, title, artist, unusedLyric, themeColor, false);
+    }
+
+    static void savePlaybackState(Context context, boolean playing, String title, String artist, String unusedLyric, int themeColor, boolean isRadio) {
         SharedPreferences.Editor ed = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
         ed.putBoolean("playing", playing);
+        ed.putBoolean("is_radio", isRadio);
         ed.putLong("last_report_ms", System.currentTimeMillis());
         if (title != null) ed.putString("title", title);
         if (artist != null) ed.putString("artist", artist);
         if (themeColor != 0) ed.putInt("theme", themeColor);
+        if (isRadio) {
+            ed.putLong("pos_ms", 0L).putLong("dur_ms", 0L);
+            try {
+                File artFile = new File(context.getCacheDir(), "widget_art.png");
+                if (artFile.exists()) artFile.delete();
+            } catch (Throwable ignored) {}
+            QueueWidgetProvider.clearQueue(context);
+        }
         ed.apply();
         updateAllWidgets(context);
         QueueWidgetProvider.updateAllWidgets(context);
@@ -246,6 +262,7 @@ public class MediaWidgetProvider extends AppWidgetProvider {
 
     static void saveProgress(Context context, long posMs, long durMs) {
         SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (sp.getBoolean("is_radio", false)) return;
         long oldPos = sp.getLong("pos_ms", 0L);
         long oldDur = sp.getLong("dur_ms", 0L);
         if (Math.abs(posMs - oldPos) < 400 && durMs == oldDur) return;
@@ -352,14 +369,17 @@ public class MediaWidgetProvider extends AppWidgetProvider {
         final boolean hasProgress = variant == V_RESPONSIVE && large;
         SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         boolean playing = sp.getBoolean("playing", false);
+        boolean isRadio = sp.getBoolean("is_radio", false);
         boolean shuffle = sp.getBoolean("shuffle", false);
         int repeatMode = sp.getInt("repeat_mode", 0);
-        long posMs = sp.getLong("pos_ms", 0L);
-        long durMs = sp.getLong("dur_ms", 0L);
-        long[] sessionProg = MediaService.readSessionProgress();
-        if (sessionProg != null && sessionProg.length >= 2) {
-            posMs = sessionProg[0];
-            if (sessionProg[1] > 0L || durMs <= 0L) durMs = sessionProg[1];
+        long posMs = isRadio ? 0L : sp.getLong("pos_ms", 0L);
+        long durMs = isRadio ? 0L : sp.getLong("dur_ms", 0L);
+        if (!isRadio) {
+            long[] sessionProg = MediaService.readSessionProgress();
+            if (sessionProg != null && sessionProg.length >= 2) {
+                posMs = sessionProg[0];
+                if (sessionProg[1] > 0L || durMs <= 0L) durMs = sessionProg[1];
+            }
         }
         String title = sp.getString("title", "");
         String artist = sp.getString("artist", "");
@@ -381,7 +401,9 @@ public class MediaWidgetProvider extends AppWidgetProvider {
 
         if (hasText) {
             views.setTextViewText(R.id.widget_title, title.isEmpty() ? "Media Player" : title);
-            views.setTextViewText(R.id.widget_artist, artist.isEmpty() ? tapOpenText : artist);
+            views.setTextViewText(R.id.widget_artist, isRadio
+                    ? (artist.isEmpty() ? "LIVE RADIO" : artist)
+                    : (artist.isEmpty() ? tapOpenText : artist));
         }
 
         Palette pal = palette(context, theme);
@@ -392,22 +414,35 @@ public class MediaWidgetProvider extends AppWidgetProvider {
             views.setTextColor(R.id.widget_title, primaryText);
             views.setTextColor(R.id.widget_artist, secondaryText);
         }
+        views.setViewVisibility(R.id.widget_prev, isRadio ? View.GONE : View.VISIBLE);
+        views.setViewVisibility(R.id.widget_next, isRadio ? View.GONE : View.VISIBLE);
         tonal(views, R.id.widget_prev, primaryText, primaryText);
         tonal(views, R.id.widget_next, primaryText, primaryText);
 
         if (hasProgress) {
-            views.setTextViewText(R.id.widget_pos_time, formatTime(posMs));
-            views.setTextViewText(R.id.widget_dur_time, formatTime(durMs));
-            views.setTextColor(R.id.widget_pos_time, secondaryText);
-            views.setTextColor(R.id.widget_dur_time, secondaryText);
-            int progress = (durMs > 0) ? (int) Math.min(1000L, Math.max(0L, (posMs * 1000L) / durMs)) : 0;
-            views.setProgressBar(R.id.widget_progress, 1000, progress, false);
-            if (Build.VERSION.SDK_INT >= 31) {
-                try { views.setColorStateList(R.id.widget_progress, "setProgressTintList", android.content.res.ColorStateList.valueOf(accentText)); } catch (Throwable ignored) {}
+            if (isRadio) {
+                views.setTextViewText(R.id.widget_pos_time, "LIVE");
+                views.setTextColor(R.id.widget_pos_time, 0xFFFF5252);
+                views.setViewVisibility(R.id.widget_progress, View.GONE);
+                views.setViewVisibility(R.id.widget_dur_time, View.GONE);
+            } else {
+                views.setViewVisibility(R.id.widget_progress, View.VISIBLE);
+                views.setViewVisibility(R.id.widget_dur_time, View.VISIBLE);
+                views.setTextViewText(R.id.widget_pos_time, formatTime(posMs));
+                views.setTextViewText(R.id.widget_dur_time, formatTime(durMs));
+                views.setTextColor(R.id.widget_pos_time, secondaryText);
+                views.setTextColor(R.id.widget_dur_time, secondaryText);
+                int progress = (durMs > 0) ? (int) Math.min(1000L, Math.max(0L, (posMs * 1000L) / durMs)) : 0;
+                views.setProgressBar(R.id.widget_progress, 1000, progress, false);
+                if (Build.VERSION.SDK_INT >= 31) {
+                    try { views.setColorStateList(R.id.widget_progress, "setProgressTintList", android.content.res.ColorStateList.valueOf(accentText)); } catch (Throwable ignored) {}
+                }
             }
         }
 
         if (full) {
+            views.setViewVisibility(R.id.widget_shuffle, isRadio ? View.GONE : View.VISIBLE);
+            views.setViewVisibility(R.id.widget_repeat, isRadio ? View.GONE : View.VISIBLE);
             views.setInt(R.id.widget_shuffle, "setBackgroundResource",
                     shuffle ? R.drawable.widget_pill_active_bg : R.drawable.widget_pill_bg);
             views.setInt(R.id.widget_repeat, "setBackgroundResource",
@@ -421,8 +456,8 @@ public class MediaWidgetProvider extends AppWidgetProvider {
         Bitmap artBmp = currentArt(context);
         if (artBmp != null) {
             views.setImageViewBitmap(R.id.widget_art, artBmp);
-        } else if (idle) {
-            views.setImageViewBitmap(R.id.widget_art, null);   // chưa mở bài nào: album art trống
+        } else if (idle || isRadio) {
+            views.setImageViewBitmap(R.id.widget_art, null);   // chưa mở bài nào / đang phát Radio không có ảnh: để trống
         } else {
             views.setImageViewResource(R.id.widget_art, R.drawable.ic_launcher);
         }
