@@ -97,19 +97,7 @@
             }, pre);
         }, wait);
     }
-    function show() {
-        clearTimeout(waitTimer); clearTimeout(doneTimer);
-        hidden = false;
-        build();
-        loader.style.transition = 'opacity .18s ease';
-        loader.style.display = 'flex';
-        loader.style.visibility = 'visible';
-        loader.style.opacity = '1';
-        loader.classList.remove('fin', 'done');
-        loader.classList.add('ready');
-        try { root.classList.add('lo-active'); loader.showPopover(); } catch (e) {}
-    }
-    window.LoadingScreen = { finish: finish, finishNow: finishNow, show: show, isActive: function () { return root.classList.contains('lo-active'); }, config: cfg };
+    window.LoadingScreen = { finish: finish, finishNow: finishNow, isActive: function () { return root.classList.contains('lo-active'); }, config: cfg };
     window.__hideLoadingImmediate = finishNow;   // tên cũ
 
     // Hiện chữ tiêu đề ngay khi phông sẵn sàng (hoặc sau 600ms); đợi trang + phông + icon rồi mới ẩn, có trần cfg.maxWait để không bao giờ kẹt
