@@ -58,6 +58,7 @@
     <link rel="stylesheet" href="css/mini-ring.css">
     <link rel="stylesheet" href="css/bg-morph.css">
     <link rel="stylesheet" href="css/player-fs.css">
+    <link rel="stylesheet" href="css/radio.css">
     <script>
     if (window.__MD1) {
         document.write('<link rel="stylesheet" href="css/md1.css">');
@@ -1730,9 +1731,21 @@
 
     <div class="app-container">
         <div class="top-bar">
-            <div class="brand">
-                <span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1">library_music</span>
-                <span>MEDIAPLAYER V2027.01.01-build092900</span>
+            <div class="top-bar-left">
+                <div class="brand">
+                    <span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1">library_music</span>
+                    <span>MEDIAPLAYER V2027.01.01-build092900</span>
+                </div>
+                <div class="pc-mode-tabs" id="pc-mode-tabs" role="tablist" aria-label="Chế độ">
+                    <button type="button" class="pc-mode-tab active" data-mode="media" role="tab" aria-selected="true">
+                        <span class="material-symbols-rounded">music_note</span>
+                        <span>Media</span>
+                    </button>
+                    <button type="button" class="pc-mode-tab" data-mode="radio" role="tab" aria-selected="false">
+                        <span class="material-symbols-rounded">radio</span>
+                        <span>Radio</span>
+                    </button>
+                </div>
             </div>
             <button class="btn-m3 m-only" id="m-collapse-player-btn" title="Thu nhỏ trình phát" data-i18n-title="mui.collapse_player"><span class="material-symbols-rounded">keyboard_arrow_down</span></button>
             <span class="m-title" data-i18n="mobile.now_playing">Media Player</span>
@@ -1858,6 +1871,7 @@
                     <button type="button" class="m-lib-tab active" data-mlib="home" data-i18n="pl.tab_home">Trang chủ</button>
                     <button type="button" class="m-lib-tab" data-mlib="songs" data-i18n="pl.tab_songs">Bài hát</button>
                     <button type="button" class="m-lib-tab" data-mlib="playlists" data-i18n="pl.tab_playlists">Danh sách phát</button>
+                    <button type="button" class="m-lib-tab" data-mlib="radio" data-i18n="radio.title">Radio</button>
                     <button type="button" class="m-lib-tab" data-mlib="artists" data-i18n="pl.tab_artists">Nghệ sĩ</button>
                     <button type="button" class="m-lib-tab" data-mlib="albums" data-i18n="pl.tab_albums">Album</button>
                     <button type="button" class="m-lib-tab" data-mlib="folders" data-i18n="pl.tab_folders">Thư mục</button>
@@ -1911,6 +1925,8 @@
                     </div>
                     <div class="m-lib-list" id="m-pl-list"></div>
                 </div>
+
+                <div class="m-lib-pane" id="m-pane-radio"></div>
 
                 <div class="m-lib-pane" id="m-pane-albums">
                     <div class="m-lib-list" id="m-album-list"></div>
@@ -2059,6 +2075,7 @@
                     <div class="lyric-placeholder" data-i18n="lyric.placeholder">KÉO THẢ FILE AUDIO CÙNG FILE .LRC<br>ĐỂ ĐỒNG BỘ LỜI BÀI HÁT</div>
                 </div>
             </div>
+            <div id="pc-radio-view" aria-label="Radio"></div>
         </div>
 
         <div class="player-shell">
@@ -3114,6 +3131,7 @@
     <script src="js/39-mini-ring.js"></script>
     <script src="js/40-bg-morph.js"></script>
     <script src="js/41-reload-overlay.js"></script>
+    <script src="js/42-radio.js"></script>
     <script src="js/md1.js"></script>
 
     <!--
