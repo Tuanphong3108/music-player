@@ -190,20 +190,26 @@
 
             const wrap = document.createElement('span');
             wrap.className = 'dur-anim' + (toRemaining ? ' to-rem' : ' to-tot');
+            const stepMs = 38;
+            let charIdx = 0;
 
             if (prevNeg || nextNeg) {
                 const m = document.createElement('span');
                 m.className = 'dur-ch dur-minus ' + (!prevNeg && nextNeg ? 'dur-minus-in' : (prevNeg && !nextNeg ? 'dur-minus-out' : 'dur-static'));
+                m.style.setProperty('--dur-delay', (charIdx * stepMs) + 'ms');
                 m.textContent = '-';
                 wrap.appendChild(m);
+                charIdx++;
             }
 
             for (let i = 0; i < maxLen; i++) {
                 const a = pArr[i];
                 const b = nArr[i];
                 const slot = document.createElement('span');
+                const delay = charIdx * stepMs;
                 if (a !== null && b !== null) {
                     slot.className = 'dur-ch dur-spin';
+                    slot.style.setProperty('--dur-delay', delay + 'ms');
                     const sOld = document.createElement('span');
                     sOld.className = 'dur-layer dur-old';
                     sOld.textContent = a;
@@ -214,14 +220,18 @@
                     slot.appendChild(sNew);
                 } else if (a !== null && b === null) {
                     slot.className = 'dur-ch dur-spin-out';
+                    slot.style.setProperty('--dur-delay', delay + 'ms');
                     slot.textContent = a;
                 } else if (a === null && b !== null) {
                     slot.className = 'dur-ch dur-spin-in';
+                    slot.style.setProperty('--dur-delay', delay + 'ms');
                     slot.textContent = b;
                 }
                 wrap.appendChild(slot);
+                charIdx++;
             }
 
+            const totalMs = Math.max(460, Math.max(0, charIdx - 1) * stepMs + 440 + 40);
             el.textContent = '';
             el.appendChild(wrap);
             durationAnimTimer = setTimeout(() => {
@@ -230,7 +240,7 @@
                 durationPendingText = '';
                 durationLastText = finalText;
                 el.innerText = finalText;
-            }, 460);
+            }, totalMs);
         }
 
         (function bindDurationToggle() {
