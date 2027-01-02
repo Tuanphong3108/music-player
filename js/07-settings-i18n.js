@@ -449,6 +449,9 @@
                         }
                     });
                 }
+                else if (d.type === 'gs-prep-finish') {
+                    if (typeof window.__gsPrepAfter === 'function') window.__gsPrepAfter();
+                }
                 else if (d.type === 'gs-imported') {
                     window.__mpGsImportedBackup = true;
                     if (d.settings) applyGsSettings(d.settings);
@@ -461,6 +464,46 @@
                     const openGuide = !!d.openGuide;
                     const hadImport = !!window.__mpGsImportedBackup;
                     window.__mpGsImportedBackup = false;
+                    if (shouldScan && !hadImport && window.IS_ANDROID_APP && gettingStartedIframe && gettingStartedIframe.contentWindow &&
+                        window.AndroidBridge && typeof window.AndroidBridge.scanAllDeviceAudio === 'function' && !window.__gsPrepRunning) {
+                        window.__gsPrepRunning = true;
+                        const cw = gettingStartedIframe.contentWindow;
+                        const post = (m) => { try { cw.postMessage(m, '*'); } catch (err) {} };
+                        const baseLen = Array.isArray(window.__mobileLibrary) ? window.__mobileLibrary.length : 0;
+                        let finished = false, timer = 0, safety = 0, val = 0;
+                        const origDone = window.__onAndroidLibraryScanDone;
+                        const finish = () => {
+                            if (finished) return; finished = true;
+                            clearInterval(timer); clearTimeout(safety);
+                            if (window.__onAndroidLibraryScanDone === wrapped) window.__onAndroidLibraryScanDone = origDone;
+                            post({ type: 'gs-prep-done' });
+                        };
+                        const wrapped = function () {
+                            let r; try { r = origDone && origDone.apply(this, arguments); } catch (err) {}
+                            setTimeout(finish, 250);
+                            return r;
+                        };
+                        window.__onAndroidLibraryScanDone = wrapped;
+                        window.__gsPrepAfter = () => {
+                            window.__gsPrepRunning = false;
+                            window.__gsPrepAfter = null;
+                            closeGettingStarted(() => {
+                                if (openGuide && typeof window.__openSettingsGuide === 'function') {
+                                    setTimeout(() => { try { window.__openSettingsGuide(); } catch (err) {} }, 60);
+                                }
+                            });
+                        };
+                        post({ type: 'gs-prep-start' });
+                        timer = setInterval(() => {
+                            const n = (Array.isArray(window.__mobileLibrary) ? window.__mobileLibrary.length : 0) - baseLen;
+                            // tổng chưa biết: tiến dần về 0.92 theo số bài đã thấy + thời gian
+                            val = Math.max(val, 0.92 * (1 - Math.exp(-(Math.max(0, n) / 400))), Math.min(0.5, val + 0.004));
+                            post({ type: 'gs-prep-progress', value: Math.min(0.92, val) });
+                        }, 300);
+                        safety = setTimeout(finish, 60000);
+                        try { window.AndroidBridge.scanAllDeviceAudio(true); } catch (err) { finish(); }
+                        return;
+                    }
                     closeGettingStarted(() => {
                         if (hadImport) {
                             if (openGuide) {

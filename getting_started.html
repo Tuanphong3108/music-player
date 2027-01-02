@@ -538,6 +538,27 @@
   .and-feat-item .fi-title { font-size: 14.5px; font-weight: 800; line-height: 1.25; color: var(--on-surface); }
   .and-feat-item .fi-desc { font-size: 12.2px; line-height: 1.38; color: var(--on-surface-variant); }
 
+
+  /* Trang "Đang chuẩn bị thư viện" (Android, sau bước cuối) – chỉ dùng transform/opacity */
+  .gs-prep { position:fixed; inset:0; z-index:60; display:none; flex-direction:column; align-items:center; justify-content:center; gap:22px;
+    background:var(--surface); color:var(--on-surface); translate:0 100%; visibility:hidden;
+    transition:translate .6s var(--spring-page), visibility 0s .6s; padding:0 32px; text-align:center; }
+  html.gs-prep-on .gs-prep { display:flex; }
+  html.gs-prep-on.gs-prep-in .gs-prep { translate:0 0; visibility:visible; transition:translate .6s var(--spring-page), visibility 0s; }
+  html.gs-prep-in .and-bottom-bar { translate:0 calc(100% + 40px); opacity:0; pointer-events:none; }
+  .gs-prep .gs-prep-ico { position:relative; width:96px; height:96px; display:grid; place-items:center; }
+  .gs-prep m3e-loader { --m3e-size:72px; color:var(--primary); grid-area:1/1; transition:opacity .3s var(--ease), scale .4s var(--spring); }
+  .gs-prep .gs-prep-ok { grid-area:1/1; width:88px; height:88px; border-radius:50%; background:var(--primary); color:var(--on-primary);
+    display:grid; place-items:center; scale:.4; opacity:0; transition:scale .5s var(--spring), opacity .25s var(--ease); }
+  .gs-prep .gs-prep-ok .ms { font-size:52px; font-variation-settings:'wght' 600; }
+  .gs-prep.done m3e-loader { opacity:0; scale:.5; }
+  .gs-prep.done .gs-prep-ok { scale:1; opacity:1; }
+  .gs-prep .gs-prep-title { font-size:20px; font-weight:700; margin:0; }
+  .gs-prep wavy-progress { width:min(280px,72vw); height:20px; opacity:0; translate:0 8px; transition:opacity .45s var(--ease), translate .5s var(--spring-page);
+    --wp-color:var(--primary); --wp-track:var(--surface-3); }
+  .gs-prep.show-bar wavy-progress { opacity:1; translate:0 0; }
+  html.reduce-motion .gs-prep, html.reduce-motion .gs-prep * { transition-duration:.01s !important; }
+
   /* Android Floating Bottom Bar (PixelPlayer SetupBottomBar style) */
   html.is-android footer { display:none !important; }
   .and-bottom-bar {
@@ -1189,6 +1210,17 @@
     </div></section>
   </main>
 
+
+  <!-- Android: trang chuẩn bị thư viện -->
+  <div class="gs-prep" id="gs-prep" aria-live="polite">
+    <div class="gs-prep-ico">
+      <m3e-loader></m3e-loader>
+      <div class="gs-prep-ok"><span class="ms">check</span></div>
+    </div>
+    <p class="gs-prep-title" id="gs-prep-title" data-i="and_prep_title">Đang chuẩn bị thư viện cho bạn...</p>
+    <wavy-progress id="gs-prep-bar" value="0"></wavy-progress>
+  </div>
+
   <!-- Android Floating SetupBottomBar -->
   <div class="and-bottom-bar" id="and-bottom-bar">
     <span class="and-step-label is-welcome" id="and-step-label">Bắt đầu thôi!</span>
@@ -1284,6 +1316,7 @@
       and_granted:'Đã cấp quyền',
       and_skip_now:'Bỏ qua lúc này',
       and_done_btn:'Xong',
+      and_prep_title:'Đang chuẩn bị thư viện cho bạn...',
       and_recommended:'Khuyên dùng',
       and_feat_t:'Khám phá Media Player',
       and_feat_d:'Điểm qua nhanh những tính năng nổi bật trước khi cấp quyền và quét nhạc trên máy.',
@@ -1390,6 +1423,7 @@
       and_granted:'Permission Granted',
       and_skip_now:'Skip / Not now',
       and_done_btn:'Done',
+      and_prep_title:'Preparing your library...',
       and_recommended:'Recommended',
       and_feat_t:'Meet Media Player',
       and_feat_d:'A quick look at what is packed inside before granting permissions and scanning your music.',
@@ -1495,6 +1529,7 @@
       and_granted:'已授予权限',
       and_skip_now:'暂时跳过',
       and_done_btn:'完成',
+      and_prep_title:'正在为你准备音乐库…',
       and_recommended:'推荐',
       and_feat_t:'了解 Media Player',
       and_feat_d:'在授予权限和扫描音乐前，快速了解核心亮点功能。',
@@ -1600,6 +1635,7 @@
       and_granted:'已授予權限',
       and_skip_now:'暫時略過',
       and_done_btn:'完成',
+      and_prep_title:'正在為你準備音樂庫…',
       and_recommended:'推薦',
       and_feat_t:'瞭解 Media Player',
       and_feat_d:'在授予權限和掃描音樂前，快速瞭解核心亮點功能。',
@@ -2270,6 +2306,7 @@
 
   window.__gsAndroidBack = function () {
     if (!isAndroid) return false;
+    if (st.prepLock) return true;
     if (st.permGateOnly) return true;
     if (guideDlg && guideDlg.classList.contains('open')) {
       closeGuidePrompt();
@@ -2285,6 +2322,39 @@
     }
     return false;
   };
+
+
+  /* ---------- Android: trang chuẩn bị thư viện ---------- */
+  (function () {
+    var prep = null, bar = null, fake = 0, raf = 0, shown = false;
+    function setBar(v) { try { bar.setAttribute('value', String(Math.max(0, Math.min(1, v)))); } catch (e) {} }
+    function start() {
+      if (st.prepLock) return;
+      st.prepLock = true;
+      prep = document.getElementById('gs-prep'); bar = document.getElementById('gs-prep-bar');
+      var de = document.documentElement;
+      de.classList.add('gs-prep-on');
+      void prep.offsetWidth;
+      de.classList.add('gs-prep-in');
+      setTimeout(function () { prep.classList.add('show-bar'); shown = true; }, 1600);
+    }
+    function progress(v) { if (prep && v > fake) { fake = v; setBar(v); } }
+    function done() {
+      if (!prep || prep.classList.contains('done')) return;
+      setBar(1);
+      setTimeout(function () {
+        prep.classList.add('done');
+        var t = document.getElementById('gs-prep-title');
+        setTimeout(function () { toParent({ type: 'gs-prep-finish' }); }, 1000);
+      }, 350);
+    }
+    window.addEventListener('message', function (ev) {
+      var d = ev.data; if (!d || typeof d !== 'object') return;
+      if (d.type === 'gs-prep-start') start();
+      else if (d.type === 'gs-prep-progress') progress(+d.value || 0);
+      else if (d.type === 'gs-prep-done') done();
+    });
+  })();
 
   window.__gsOnPermissionsUpdated = function (info) {
     if (info && typeof info === 'object') {
@@ -2585,6 +2655,8 @@
 <script>
     try { window.parent.__installCtxMenu(document, 'm3-plain'); } catch (e) {}
 </script>
+<script src="js/18-wavy-progress.js"></script>
+<script src="js/24-m3e-loader.js"></script>
 <script>
 (function(){
   function B(){ try { return (window.parent && window.parent.AndroidBridge) || window.AndroidBridge || null; } catch (e) { return null; } }
