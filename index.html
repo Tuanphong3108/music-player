@@ -559,15 +559,8 @@
                 <div class="st-pane" data-pane="lyrics">
                     <h3 class="st-pane-title" data-i18n="settings.cat_lyrics">Lời bài hát</h3>
 
-                    <div class="lys-sec-hdr" data-i18n="lys.sec_preview">Xem trước</div>
-                    <div class="lys-card lys-card-stack lys-preview-card">
-                        <div class="lys-row-head">
-                            <span class="material-symbols-rounded lys-ic">lyrics</span>
-                            <div class="lys-tx">
-                                <span class="lys-title" data-i18n="lys.preview_title">Xem trước trực tiếp</span>
-                                <span class="lys-desc" data-i18n="lys.preview_desc">Xem lời bài hát trông thế nào trong lúc bạn điều chỉnh.</span>
-                            </div>
-                        </div>
+                    <div class="lib-sec-hdr" data-i18n="lys.sec_preview">Xem trước</div>
+                    <div class="lys-preview-card">
                         <div class="lys-prev-box upcoming" id="lys-prev-upcoming-box">
                             <span class="lys-prev-tag" data-i18n="lys.prev_upcoming_tag">Dòng sắp tới</span>
                             <div class="lys-prev-line" data-i18n="lys.prev_upcoming_sample">Một dòng lặng lẽ chờ đến lượt</div>
@@ -578,28 +571,24 @@
                         </div>
                     </div>
 
-                    <div class="lys-sec-hdr" data-i18n="lys.sec_clarity">Độ rõ &amp; Chuyển động</div>
-                    <div class="lys-card lys-card-stack">
-                        <div class="lys-row-head">
-                            <span class="material-symbols-rounded lys-ic">text_fields</span>
-                            <div class="lys-tx">
-                                <div class="lys-title-row">
-                                    <span class="lys-title" data-i18n="lys.font_size">Cỡ chữ lời bài hát</span>
-                                    <span class="lys-badge" id="lys-font-size-val">22 sp</span>
-                                </div>
-                                <span class="lys-desc" data-i18n="lys.font_size_desc">Điều chỉnh kích thước phông chữ hiển thị lời bài hát</span>
+                    <div class="lib-sec-hdr" data-i18n="lys.sec_clarity">Độ rõ &amp; Chuyển động</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border); flex-wrap: wrap;">
+                        <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 180px;">
+                            <div class="lys-title-row">
+                                <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.font_size">Cỡ chữ lời bài hát</span>
+                                <span class="lys-badge" id="lys-font-size-val">22 sp</span>
                             </div>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.font_size_desc">Điều chỉnh kích thước phông chữ hiển thị lời bài hát</span>
                         </div>
-                        <md-slider id="lys-font-size" min="14" max="38" step="1" value="22"></md-slider>
+                        <div class="lys-slider-wrap">
+                            <md-slider id="lys-font-size" min="14" max="38" step="1" value="22"></md-slider>
+                        </div>
                     </div>
 
-                    <div class="lys-card lys-card-select">
-                        <div class="lys-row-head">
-                            <span class="material-symbols-rounded lys-ic">gradient</span>
-                            <div class="lys-tx">
-                                <span class="lys-title" data-i18n="lys.word_hl">Làm nổi bật từ</span>
-                                <span class="lys-desc" data-i18n="lys.word_hl_desc">Cách lời bài hát đồng bộ theo từng từ sáng lên khi được hát</span>
-                            </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.word_hl">Làm nổi bật từ</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.word_hl_desc">Cách lời bài hát đồng bộ theo từng từ sáng lên khi được hát</span>
                         </div>
                         <md-outlined-select id="lys-word-highlight" class="m3-select">
                             <md-select-option value="sweep"><div slot="headline" data-i18n="lys.hl_sweep">Lướt chuyển màu</div></md-select-option>
@@ -608,11 +597,10 @@
                         </md-outlined-select>
                     </div>
 
-                    <div class="lys-card">
-                        <span class="material-symbols-rounded lys-ic">groups</span>
-                        <div class="lys-tx">
-                            <span class="lys-title" data-i18n="lys.duet">Bố cục song ca</span>
-                            <span class="lys-desc" data-i18n="lys.duet_desc">Hiển thị mỗi ca sĩ ở một phía riêng khi lời bài hát có đánh dấu giọng (v1:, v2:)</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.duet">Bố cục song ca</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.duet_desc">Hiển thị mỗi ca sĩ ở một phía riêng khi lời bài hát có đánh dấu giọng (v1:, v2:)</span>
                         </div>
                         <md-switch icons id="lys-duet-layout">
                             <span class="material-symbols-rounded" slot="on-icon">check</span>
@@ -620,11 +608,10 @@
                         </md-switch>
                     </div>
 
-                    <div class="lys-card">
-                        <span class="material-symbols-rounded lys-ic">mic</span>
-                        <div class="lys-tx">
-                            <span class="lys-title" data-i18n="lys.backing">Hát bè</span>
-                            <span class="lys-desc" data-i18n="lys.backing_desc">Hiển thị phần hát bè với cỡ chữ nhỏ hơn bên dưới dòng chính</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.backing">Hát bè</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.backing_desc">Hiển thị phần hát bè với cỡ chữ nhỏ hơn bên dưới dòng chính</span>
                         </div>
                         <md-switch icons id="lys-backing-vocals">
                             <span class="material-symbols-rounded" slot="on-icon">check</span>
@@ -632,11 +619,10 @@
                         </md-switch>
                     </div>
 
-                    <div class="lys-card">
-                        <span class="material-symbols-rounded lys-ic">lyrics</span>
-                        <div class="lys-tx">
-                            <span class="lys-title" data-i18n="settings.main_lyric">Lời bài hát trên trình phát</span>
-                            <span class="lys-desc" data-i18n="settings.main_lyric_desc">Hiển thị lyrics dòng hiện tại ngay góc đầu vùng Canvas sóng nhạc</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="settings.main_lyric">Hiện lời ở đầu trình phát chính</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="settings.main_lyric_desc">Hiển thị lyrics dòng hiện tại ngay góc đầu vùng Canvas sóng nhạc</span>
                         </div>
                         <md-switch icons id="setting-main-lyric">
                             <span class="material-symbols-rounded" slot="on-icon">check</span>
@@ -644,11 +630,10 @@
                         </md-switch>
                     </div>
 
-                    <div class="lys-card">
-                        <span class="material-symbols-rounded lys-ic">picture_in_picture_alt</span>
-                        <div class="lys-tx">
-                            <span class="lys-title" data-i18n="settings.pip_lyric">Hiện lời ở Picture-in-picture (PiP)</span>
-                            <span class="lys-desc" data-i18n="settings.pip_lyric_desc">Đồng bộ câu chữ của file lyric trực tiếp lên trình phát PiP thu nhỏ</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="settings.pip_lyric">Hiện lời ở Picture-in-picture (PiP)</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="settings.pip_lyric_desc">Đồng bộ câu chữ của file lyric trực tiếp lên trình phát PiP thu nhỏ</span>
                         </div>
                         <md-switch icons id="setting-pip-lyric">
                             <span class="material-symbols-rounded" slot="on-icon">check</span>
@@ -656,11 +641,10 @@
                         </md-switch>
                     </div>
 
-                    <div class="lys-card">
-                        <span class="material-symbols-rounded lys-ic">fullscreen</span>
-                        <div class="lys-tx">
-                            <span class="lys-title" data-i18n="settings.fs_lyric">Hiện lyric ở Full screen mode</span>
-                            <span class="lys-desc" data-i18n="settings.fs_lyric_desc">Hiển thị lời bài hát ngay bên dưới tên và nghệ sĩ khi ở chế độ toàn màn hình</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="settings.fs_lyric">Hiện lyric ở Full screen mode</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="settings.fs_lyric_desc">Hiển thị lời bài hát ngay bên dưới tên và nghệ sĩ khi ở chế độ toàn màn hình</span>
                         </div>
                         <md-switch icons id="setting-fs-lyric">
                             <span class="material-symbols-rounded" slot="on-icon">check</span>
@@ -668,11 +652,10 @@
                         </md-switch>
                     </div>
 
-                    <div class="lys-card">
-                        <span class="material-symbols-rounded lys-ic">light_mode</span>
-                        <div class="lys-tx">
-                            <span class="lys-title" data-i18n="lys.keep_awake">Giữ màn hình sáng khi xem lời</span>
-                            <span class="lys-desc" data-i18n="lys.keep_awake_desc">Màn hình luôn sáng mỗi khi mở lời bài hát. Nếu chỉ muốn dùng một lần, hãy dùng menu lời bài hát.</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.keep_awake">Giữ màn hình sáng khi xem lời</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.keep_awake_desc">Màn hình luôn sáng mỗi khi mở lời bài hát. Nếu chỉ muốn dùng một lần, hãy dùng menu lời bài hát.</span>
                         </div>
                         <md-switch icons id="lys-keep-awake">
                             <span class="material-symbols-rounded" slot="on-icon">check</span>
@@ -680,11 +663,10 @@
                         </md-switch>
                     </div>
 
-                    <div class="lys-card">
-                        <span class="material-symbols-rounded lys-ic">blur_on</span>
-                        <div class="lys-tx">
-                            <span class="lys-title" data-i18n="lys.blur_enabled">Hiệu ứng làm mờ lời bài hát</span>
-                            <span class="lys-desc" data-i18n="lys.blur_enabled_desc">Làm mờ các dòng lời bài hát không hoạt động</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.blur_enabled">Hiệu ứng làm mờ lời bài hát</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.blur_enabled_desc">Làm mờ các dòng lời bài hát không hoạt động</span>
                         </div>
                         <md-switch icons id="lys-blur-enabled">
                             <span class="material-symbols-rounded" slot="on-icon">check</span>
@@ -692,28 +674,24 @@
                         </md-switch>
                     </div>
 
-                    <div class="lys-card lys-card-stack" id="lys-blur-amount-card">
-                        <div class="lys-row-head">
-                            <span class="material-symbols-rounded lys-ic">lens_blur</span>
-                            <div class="lys-tx">
-                                <div class="lys-title-row">
-                                    <span class="lys-title" data-i18n="lys.blur_amount">Độ mờ</span>
-                                    <span class="lys-badge" id="lys-blur-amount-val">2,0x</span>
-                                </div>
-                                <span class="lys-desc" data-i18n="lys.blur_amount_desc">Điều chỉnh cường độ của hiệu ứng làm mờ.</span>
+                    <div id="lys-blur-amount-card" style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border); flex-wrap: wrap;">
+                        <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 180px;">
+                            <div class="lys-title-row">
+                                <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.blur_amount">Độ mờ</span>
+                                <span class="lys-badge" id="lys-blur-amount-val">2,0x</span>
                             </div>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.blur_amount_desc">Điều chỉnh cường độ của hiệu ứng làm mờ.</span>
                         </div>
-                        <md-slider id="lys-blur-amount" min="0" max="3" step="0.1" value="2.0"></md-slider>
+                        <div class="lys-slider-wrap">
+                            <md-slider id="lys-blur-amount" min="0" max="3" step="0.1" value="2.0"></md-slider>
+                        </div>
                     </div>
 
-                    <div class="lys-sec-hdr" data-i18n="lys.sec_upcoming">Các dòng sắp tới</div>
-                    <div class="lys-card lys-card-select">
-                        <div class="lys-row-head">
-                            <span class="material-symbols-rounded lys-ic">text_fields</span>
-                            <div class="lys-tx">
-                                <span class="lys-title" data-i18n="lys.font">Phông chữ</span>
-                                <span class="lys-desc" data-i18n="lys.upcoming_font_desc">Cho mọi dòng không đang được hát</span>
-                            </div>
+                    <div class="lib-sec-hdr" data-i18n="lys.sec_upcoming">Các dòng sắp tới</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.font">Phông chữ</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.upcoming_font_desc">Cho mọi dòng không đang được hát</span>
                         </div>
                         <md-outlined-select id="lys-upcoming-font" class="m3-select">
                             <md-select-option value="app"><div slot="headline">Phông chữ của ứng dụng</div></md-select-option>
@@ -727,13 +705,10 @@
                         </md-outlined-select>
                     </div>
 
-                    <div class="lys-card lys-card-select">
-                        <div class="lys-row-head">
-                            <span class="material-symbols-rounded lys-ic">format_bold</span>
-                            <div class="lys-tx">
-                                <span class="lys-title" data-i18n="lys.weight">Độ đậm</span>
-                                <span class="lys-desc" data-i18n="lys.weight_desc">Độ dày của các chữ</span>
-                            </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.weight">Độ đậm</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.weight_desc">Độ dày của các chữ</span>
                         </div>
                         <md-outlined-select id="lys-upcoming-weight" class="m3-select">
                             <md-select-option value="auto"><div slot="headline">Tự động</div></md-select-option>
@@ -747,13 +722,10 @@
                         </md-outlined-select>
                     </div>
 
-                    <div class="lys-card lys-card-select">
-                        <div class="lys-row-head">
-                            <span class="material-symbols-rounded lys-ic">format_color_text</span>
-                            <div class="lys-tx">
-                                <span class="lys-title" data-i18n="lys.effect">Hiệu ứng</span>
-                                <span class="lys-desc" data-i18n="lys.effect_desc">Cách tô chữ cho các dòng lời bài hát</span>
-                            </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.effect">Hiệu ứng</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.effect_desc">Cách tô chữ cho các dòng lời bài hát</span>
                         </div>
                         <md-outlined-select id="lys-upcoming-effect" class="m3-select">
                             <md-select-option value="fill"><div slot="headline">Tô đầy</div></md-select-option>
@@ -761,14 +733,11 @@
                         </md-outlined-select>
                     </div>
 
-                    <div class="lys-sec-hdr" data-i18n="lys.sec_active">Dòng hiện tại</div>
-                    <div class="lys-card lys-card-select">
-                        <div class="lys-row-head">
-                            <span class="material-symbols-rounded lys-ic">text_fields</span>
-                            <div class="lys-tx">
-                                <span class="lys-title" data-i18n="lys.font">Phông chữ</span>
-                                <span class="lys-desc" data-i18n="lys.active_font_desc">Cho dòng đang được hát</span>
-                            </div>
+                    <div class="lib-sec-hdr" data-i18n="lys.sec_active">Dòng hiện tại</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.font">Phông chữ</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.active_font_desc">Cho dòng đang được hát</span>
                         </div>
                         <md-outlined-select id="lys-active-font" class="m3-select">
                             <md-select-option value="app"><div slot="headline">Phông chữ của ứng dụng</div></md-select-option>
@@ -782,13 +751,10 @@
                         </md-outlined-select>
                     </div>
 
-                    <div class="lys-card lys-card-select">
-                        <div class="lys-row-head">
-                            <span class="material-symbols-rounded lys-ic">format_bold</span>
-                            <div class="lys-tx">
-                                <span class="lys-title" data-i18n="lys.weight">Độ đậm</span>
-                                <span class="lys-desc" data-i18n="lys.weight_desc">Độ dày của các chữ</span>
-                            </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.weight">Độ đậm</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.weight_desc">Độ dày của các chữ</span>
                         </div>
                         <md-outlined-select id="lys-active-weight" class="m3-select">
                             <md-select-option value="auto"><div slot="headline">Tự động</div></md-select-option>
@@ -802,13 +768,10 @@
                         </md-outlined-select>
                     </div>
 
-                    <div class="lys-card lys-card-select">
-                        <div class="lys-row-head">
-                            <span class="material-symbols-rounded lys-ic">format_color_text</span>
-                            <div class="lys-tx">
-                                <span class="lys-title" data-i18n="lys.effect">Hiệu ứng</span>
-                                <span class="lys-desc" data-i18n="lys.effect_desc">Cách tô chữ cho dòng đang hát</span>
-                            </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.effect">Hiệu ứng</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.effect_desc">Cách tô chữ cho dòng đang hát</span>
                         </div>
                         <md-outlined-select id="lys-active-effect" class="m3-select">
                             <md-select-option value="fill"><div slot="headline">Tô đầy</div></md-select-option>
@@ -816,34 +779,32 @@
                         </md-outlined-select>
                     </div>
 
-                    <div class="lys-card lys-card-stack">
-                        <div class="lys-row-head">
-                            <span class="material-symbols-rounded lys-ic">format_size</span>
-                            <div class="lys-tx">
-                                <div class="lys-title-row">
-                                    <span class="lys-title" data-i18n="lys.active_extra">Cỡ chữ thêm cho dòng hiện tại</span>
-                                    <span class="lys-badge" id="lys-active-extra-val">+0 sp</span>
-                                </div>
-                                <span class="lys-desc" data-i18n="lys.active_extra_desc">Tăng thêm kích thước riêng cho dòng đang được hát</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border); flex-wrap: wrap;">
+                        <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 180px;">
+                            <div class="lys-title-row">
+                                <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.active_extra">Cỡ chữ thêm cho dòng hiện tại</span>
+                                <span class="lys-badge" id="lys-active-extra-val">+0 sp</span>
                             </div>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.active_extra_desc">Tăng thêm kích thước riêng cho dòng đang được hát</span>
                         </div>
-                        <md-slider id="lys-active-extra" min="0" max="14" step="1" value="0"></md-slider>
-                    </div>
-
-                    <div class="lys-card lys-card-btn" id="lys-reset-font-btn" role="button" tabindex="0">
-                        <span class="material-symbols-rounded lys-ic">restart_alt</span>
-                        <div class="lys-tx">
-                            <span class="lys-title" data-i18n="lys.reset_font">Đặt lại phông chữ lời bài hát</span>
-                            <span class="lys-desc" data-i18n="lys.reset_font_desc">Trở về giao diện mặc định của mọi dòng</span>
+                        <div class="lys-slider-wrap">
+                            <md-slider id="lys-active-extra" min="0" max="14" step="1" value="0"></md-slider>
                         </div>
                     </div>
 
-                    <div class="lys-sec-hdr" data-i18n="lib.sec_lyrics">Quản lý lời bài hát</div>
-                    <div class="lys-card">
-                        <span class="material-symbols-rounded lys-ic">lyrics</span>
-                        <div class="lys-tx">
-                            <span class="lys-title" data-i18n="lys.lrclib_title">Lời bài hát trực tuyến từ LRCLIB</span>
-                            <span class="lys-desc" data-i18n="lys.lrclib_desc">Cho phép tìm kiếm và tải từ lrclib.net khi thiếu lời bài hát cục bộ</span>
+                    <div class="lib-nav-row" id="lys-reset-font-btn" role="button" tabindex="0">
+                        <span class="material-symbols-rounded">restart_alt</span>
+                        <div style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.reset_font">Đặt lại phông chữ lời bài hát</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.65;" data-i18n="lys.reset_font_desc">Trở về giao diện mặc định của mọi dòng</span>
+                        </div>
+                    </div>
+
+                    <div class="lib-sec-hdr" data-i18n="lib.sec_lyrics">Quản lý lời bài hát</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.lrclib_title">Lời bài hát trực tuyến từ LRCLIB</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.lrclib_desc">Cho phép tìm kiếm và tải từ lrclib.net khi thiếu lời bài hát cục bộ</span>
                         </div>
                         <md-switch icons id="lys-lrclib-enabled">
                             <span class="material-symbols-rounded" slot="on-icon">check</span>
@@ -851,13 +812,10 @@
                         </md-switch>
                     </div>
 
-                    <div class="lys-card lys-card-select">
-                        <div class="lys-row-head">
-                            <span class="material-symbols-rounded lys-ic">lyrics</span>
-                            <div class="lys-tx">
-                                <span class="lys-title" data-i18n="lib.lyrics_priority">Ưu tiên nguồn lời bài hát</span>
-                                <span class="lys-desc" data-i18n="lib.lyrics_priority_desc">Thứ tự tìm kiếm nguồn lời bài hát</span>
-                            </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lib.lyrics_priority">Ưu tiên nguồn lời bài hát</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lib.lyrics_priority_desc">Thứ tự tìm kiếm nguồn lời bài hát</span>
                         </div>
                         <md-outlined-select id="lys-priority" class="m3-select">
                             <md-select-option value="embedded"><div slot="headline">Ưu tiên lời nhúng trong tệp</div></md-select-option>
@@ -866,13 +824,10 @@
                         </md-outlined-select>
                     </div>
 
-                    <div class="lys-card lys-card-select">
-                        <div class="lys-row-head">
-                            <span class="material-symbols-rounded lys-ic">lyrics</span>
-                            <div class="lys-tx">
-                                <span class="lys-title" data-i18n="lys.embedded_err">Khi không thể đọc lời bài hát nhúng</span>
-                                <span class="lys-desc" data-i18n="lys.embedded_err_desc">Hành động khi lời bài hát đã lưu của bài hát dùng định dạng ứng dụng không đọc được.</span>
-                            </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.embedded_err">Khi không thể đọc lời bài hát nhúng</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.embedded_err_desc">Hành động khi lời bài hát đã lưu của bài hát dùng định dạng ứng dụng không đọc được.</span>
                         </div>
                         <md-outlined-select id="lys-embedded-error" class="m3-select">
                             <md-select-option value="ask"><div slot="headline">Hỏi tôi</div></md-select-option>
@@ -881,11 +836,11 @@
                         </md-outlined-select>
                     </div>
 
-                    <div class="lys-card lys-card-btn lys-card-danger" id="lys-reset-imported-btn" role="button" tabindex="0">
-                        <span class="material-symbols-rounded lys-ic lys-danger-ic">playlist_remove</span>
-                        <div class="lys-tx">
-                            <span class="lys-title" data-i18n="lys.reset_imported">Đặt lại toàn bộ lời bài hát đã nhập</span>
-                            <span class="lys-desc" data-i18n="lys.reset_imported_desc">Xóa tất cả lời bài hát đã nhập khỏi cơ sở dữ liệu</span>
+                    <div class="lib-nav-row lys-card-danger" id="lys-reset-imported-btn" role="button" tabindex="0">
+                        <span class="material-symbols-rounded lys-danger-ic">playlist_remove</span>
+                        <div style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.reset_imported">Đặt lại toàn bộ lời bài hát đã nhập</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.65;" data-i18n="lys.reset_imported_desc">Xóa tất cả lời bài hát đã nhập khỏi cơ sở dữ liệu</span>
                         </div>
                     </div>
                 </div>
