@@ -548,12 +548,11 @@
                 ? await confirmDialog(body, okText, title)
                 : confirm(title + '\n' + body);
             if (!ok) return;
-            try {
-                if (window.LoadingScreen && typeof window.LoadingScreen.show === 'function') {
-                    window.LoadingScreen.show();
-                }
-            } catch (err) {}
-            setTimeout(() => { location.reload(); }, 220);
+            if (typeof window.__reloadWithOverlay === 'function') {
+                window.__reloadWithOverlay();
+            } else {
+                location.reload();
+            }
         }
 
         settingLanguage.addEventListener('change', async (e) => {
