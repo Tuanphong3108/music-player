@@ -16,13 +16,15 @@
         return /^en/i.test(l) ? en : vi;
     };
     const isVi = () => !/^en|^zh/i.test(getLang());
+    const isAndroidUI = () => document.documentElement.classList.contains('m-ui');
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const round2 = (v) => Math.round(v * 100) / 100;
-    const fmtSpeed = (v, fixed2) => {
+    const fmtSpeedNum = (v, fixed2) => {
         const n = round2(clamp(Number(v) || 1, MIN_SPEED, MAX_SPEED));
         const s = fixed2 ? n.toFixed(2) : String(n);
-        return (isVi() ? s.replace('.', ',') : s) + '×';
+        return isVi() ? s.replace('.', ',') : s;
     };
+    const fmtSpeed = (v, fixed2) => fmtSpeedNum(v, fixed2) + (isAndroidUI() ? '' : '×');
     const fmtTime = (sec) => {
         sec = Math.max(0, Math.floor(Number(sec) || 0));
         const h = Math.floor(sec / 3600);
@@ -76,8 +78,13 @@
         try { a.playbackRate = s; } catch (e) {}
         const btn = document.getElementById('speed-btn');
         if (btn) {
-            const short = (isVi() ? String(s).replace('.', ',') : String(s)) + 'x';
-            btn.textContent = short;
+            btn.textContent = isAndroidUI()
+                ? fmtSpeedNum(s, true)
+                : (isVi() ? String(s).replace('.', ',') : String(s)) + 'x';
+        }
+        const dockBadge = document.getElementById('m-dock-speed-badge');
+        if (dockBadge) {
+            dockBadge.textContent = fmtSpeedNum(s, true);
         }
     }
 
@@ -465,6 +472,7 @@
     // Public hooks
     window.__openSpeedSheet = open;
     window.__closeSpeedSheet = close;
+    window.__getPlaybackSpeedLabel = () => fmtSpeedNum(currentSpeed, true);
     window.__clearAbLoop = () => clearAbLoop(false);
     window.__getAbLoopState = () => ({ a: abA, b: abB });
 
