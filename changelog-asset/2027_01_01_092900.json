@@ -2,6 +2,10 @@
   "date": "2027-01-01",
   "vi": [
     {
+      "content": "Ẩn vòng tròn tiến độ quanh ảnh bìa trong mini player khi đang phát Radio trực tiếp (LIVE).",
+      "icon": "radio"
+    },
+    {
       "content": "Sửa lỗi tab Radio bị trống khi mở lại ứng dụng trên Android: tự động tải và hiển thị danh sách đài ngay khi tab Radio được khôi phục làm tab hoạt động.",
       "icon": "bug_report"
     },
@@ -67,6 +71,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Hidden the mini-player progress ring around the cover art during LIVE Radio playback.",
+      "icon": "radio"
+    },
     {
       "content": "Fixed Radio tab staying blank when restored on Android app startup: stations now load and render immediately whenever the Radio pane becomes active.",
       "icon": "bug_report"
