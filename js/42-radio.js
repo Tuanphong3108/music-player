@@ -9,6 +9,7 @@
         'https://fr1.api.radio-browser.info'
     ];
     const LS_RECENT = 'mp_radio_recent_v1';
+    const MAX_RECENT = 5;
     const LS_FAVS = 'mp_radio_favs_v1';
     const LS_COUNTRY = 'mp_radio_country_v1';
     const LS_COUNTRY_NAME = 'mp_radio_country_name_v1';
@@ -51,7 +52,7 @@
         trendingExpanded: false,
         topExpanded: false,
         topOffset: 0,
-        recent: loadJson(LS_RECENT, []),
+        recent: loadJson(LS_RECENT, []).slice(0, MAX_RECENT),
         favs: loadJson(LS_FAVS, []),
         popularStations: [],
         trendingStations: [],
@@ -649,7 +650,7 @@
     function pushRecent(st) {
         const id = stationId(st);
         const slim = slimStation(st);
-        state.recent = [slim, ...state.recent.filter(x => stationId(x) !== id)].slice(0, 20);
+        state.recent = [slim, ...state.recent.filter(x => stationId(x) !== id)].slice(0, MAX_RECENT);
         saveJson(LS_RECENT, state.recent);
     }
 
