@@ -1201,6 +1201,144 @@
             }
             const mLibRefreshSources = new Set();
             let mLibRefreshT = null, mLibRefreshSafetyT = null, mLibRefreshStartedAt = 0;
+
+            const mTitleMorph = (() => {
+                let wrap = null, textEl = null, state = 'idle';
+                let phaseT = null, doneT = null;
+                let resizeBound = false;
+                const TXT_SYNC = 'Đang đồng bộ thư viện nhạc...';
+                const TXT_DONE = 'Đã đồng bộ';
+
+                const ensureDom = () => {
+                    if (wrap && wrap.isConnected) return wrap;
+                    const title = document.querySelector('.top-bar .m-title');
+                    if (!title || !title.parentNode) return null;
+                    if (title.parentElement && title.parentElement.classList.contains('m-title-morph')) {
+                        wrap = title.parentElement;
+                        textEl = wrap.querySelector('.m-sync-text');
+                        return wrap;
+                    }
+                    wrap = document.createElement('div');
+                    wrap.id = 'm-title-morph';
+                    wrap.className = 'm-title-morph';
+                    wrap.setAttribute('data-state', 'idle');
+                    title.parentNode.insertBefore(wrap, title);
+                    wrap.appendChild(title);
+                    const content = document.createElement('span');
+                    content.className = 'm-sync-content';
+                    content.setAttribute('aria-live', 'polite');
+                    content.innerHTML =
+                        '<span class="m-sync-icon">' +
+                            '<m3e-loader class="m-sync-loader" style="--m3e-size:20px" aria-hidden="true"></m3e-loader>' +
+                            '<span class="material-symbols-rounded m-sync-done-ico" aria-hidden="true">mobile_friendly</span>' +
+                        '</span>' +
+                        '<span class="m-sync-text"></span>';
+                    wrap.appendChild(content);
+                    textEl = content.querySelector('.m-sync-text');
+                    if (!resizeBound) {
+                        resizeBound = true;
+                        window.addEventListener('resize', () => {
+                            if (state === 'syncing' || state === 'done') fitAndMeasure();
+                        }, { passive: true });
+                    }
+                    return wrap;
+                };
+
+                const getMaxPillWidth = () => {
+                    const bar = document.querySelector('.top-bar');
+                    const actions = document.getElementById('top-actions');
+                    if (!bar) return Math.max(150, window.innerWidth - 110);
+                    const barRect = bar.getBoundingClientRect();
+                    const actW = actions ? actions.getBoundingClientRect().width : 0;
+                    const cs = getComputedStyle(bar);
+                    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+                    return Math.max(140, Math.floor(barRect.width - actW - padX - 24));
+                };
+
+                const fitAndMeasure = () => {
+                    const el = ensureDom();
+                    if (!el || !textEl) return;
+                    const maxW = getMaxPillWidth();
+                    el.style.maxWidth = maxW + 'px';
+                    const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--font-scale-factor')) || 1;
+                    const basePx = 13.5 * scale;
+                    const minPx = 9.5;
+                    // Chừa phần padding trái/phải (9 + 14) + icon (22) + gap (8) = 53px
+                    const maxTextW = Math.max(60, maxW - 56);
+                    let fs = basePx;
+                    textEl.style.fontSize = fs.toFixed(1) + 'px';
+                    while (fs > minPx && textEl.scrollWidth > maxTextW) {
+                        fs = Math.max(minPx, fs - 0.5);
+                        textEl.style.fontSize = fs.toFixed(1) + 'px';
+                    }
+                    const targetW = Math.min(maxW, Math.ceil(textEl.scrollWidth + 56));
+                    el.style.width = targetW + 'px';
+                };
+
+                const setState = (next) => {
+                    const el = ensureDom();
+                    if (!el) return;
+                    state = next;
+                    el.setAttribute('data-state', next);
+                };
+
+                const start = () => {
+                    if (!document.documentElement.classList.contains('m-ui')) return;
+                    const el = ensureDom();
+                    if (!el || !textEl) return;
+                    clearTimeout(phaseT);
+                    clearTimeout(doneT);
+                    if (state === 'syncing') {
+                        textEl.textContent = TXT_SYNC;
+                        fitAndMeasure();
+                        return;
+                    }
+                    if (state === 'done') {
+                        textEl.textContent = TXT_SYNC;
+                        setState('syncing');
+                        requestAnimationFrame(fitAndMeasure);
+                        return;
+                    }
+                    // idle hoặc to-circle-end: thu lại thành hình tròn trước khi nở ra pill
+                    const curW = Math.max(38, Math.round(el.getBoundingClientRect().width));
+                    el.style.width = curW + 'px';
+                    void el.offsetWidth;
+                    setState('to-circle');
+                    el.style.width = '38px';
+                    phaseT = setTimeout(() => {
+                        if (mLibRefreshSources.size === 0) return;
+                        textEl.textContent = TXT_SYNC;
+                        setState('syncing');
+                        requestAnimationFrame(fitAndMeasure);
+                    }, 220);
+                };
+
+                const finish = () => {
+                    if (!document.documentElement.classList.contains('m-ui')) return;
+                    const el = ensureDom();
+                    if (!el || !textEl) return;
+                    clearTimeout(phaseT);
+                    clearTimeout(doneT);
+                    if (state === 'idle') return;
+                    textEl.textContent = TXT_DONE;
+                    setState('done');
+                    requestAnimationFrame(fitAndMeasure);
+                    doneT = setTimeout(() => {
+                        if (mLibRefreshSources.size > 0) return;
+                        setState('to-circle-end');
+                        el.style.width = '38px';
+                        phaseT = setTimeout(() => {
+                            if (mLibRefreshSources.size > 0) return;
+                            el.style.width = '';
+                            el.style.maxWidth = '';
+                            setState('idle');
+                        }, 240);
+                    }, 2000);
+                };
+
+                return { start, finish };
+            })();
+
             function syncMobileLibRefreshing() {
                 const home = document.getElementById('m-library-home');
                 if (!home) return;
@@ -1209,6 +1347,7 @@
                 if (mLibRefreshSources.size > 0) {
                     if (!home.classList.contains('m-lib-refreshing')) mLibRefreshStartedAt = Date.now();
                     home.classList.add('m-lib-refreshing');
+                    mTitleMorph.start();
                     // Quét ngầm (hydrate) tự tắt trong finally; chỉ đặt safety timeout dài cho quét native/manual/ptr phòng khi WebView lỡ callback
                     if (!mLibRefreshSources.has('hydrate')) {
                         mLibRefreshSafetyT = setTimeout(() => {
@@ -1221,7 +1360,10 @@
                 } else {
                     const left = Math.max(0, 650 - (Date.now() - mLibRefreshStartedAt));
                     mLibRefreshT = setTimeout(() => {
-                        if (mLibRefreshSources.size === 0) home.classList.remove('m-lib-refreshing');
+                        if (mLibRefreshSources.size === 0) {
+                            home.classList.remove('m-lib-refreshing');
+                            mTitleMorph.finish();
+                        }
                     }, left);
                 }
             }
