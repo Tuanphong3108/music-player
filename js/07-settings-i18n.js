@@ -533,8 +533,35 @@
             }
         });
 
-        settingLanguage.addEventListener('change', (e) => {
-            loadLanguage(e.target.value);
+        async function promptReloadForLanguage(lang) {
+            const fb = {
+                vi: ['Tải lại ứng dụng?', 'Hãy tải lại ứng dụng để áp dụng đầy đủ ngôn ngữ mới.', 'Tải lại'],
+                en: ['Reload app?', 'Reload the app to fully apply the new language.', 'Reload'],
+                'zh-CN': ['重新加载应用？', '请重新加载应用以完整应用新语言。', '重新加载'],
+                'zh-TW': ['重新載入應用程式？', '請重新載入應用程式以完整套用新語言。', '重新載入']
+            }[lang] || ['Reload app?', 'Reload the app to fully apply the new language.', 'Reload'];
+            const d = currentLangDict || {};
+            const title = d['lang.reload_title'] || fb[0];
+            const body = d['lang.reload_body'] || fb[1];
+            const okText = d['lang.reload_ok'] || fb[2];
+            const ok = (typeof confirmDialog === 'function')
+                ? await confirmDialog(body, okText, title)
+                : confirm(title + '\n' + body);
+            if (!ok) return;
+            try {
+                if (window.LoadingScreen && typeof window.LoadingScreen.show === 'function') {
+                    window.LoadingScreen.show();
+                }
+            } catch (err) {}
+            setTimeout(() => { location.reload(); }, 220);
+        }
+
+        settingLanguage.addEventListener('change', async (e) => {
+            const nextLang = e.target.value;
+            const prevLang = localStorage.getItem('settings_language') || initialLanguage;
+            if (!nextLang || nextLang === prevLang) return;
+            await loadLanguage(nextLang);
+            promptReloadForLanguage(nextLang);
         });
 
         // --- CHƯƠNG TRÌNH ĐIỀU KHIỂN SETTINGS ---
