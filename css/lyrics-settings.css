@@ -9,9 +9,13 @@
     --lys-upcoming-font: var(--app-font, 'Google Sans Flex', sans-serif);
     --lys-upcoming-weight: 600;
     --lys-upcoming-style: normal;
+    --lys-upcoming-ls: normal;
+    --lys-upcoming-stretch: normal;
     --lys-active-font: var(--app-font, 'Google Sans Flex', sans-serif);
     --lys-active-weight: 800;
     --lys-active-style: normal;
+    --lys-active-ls: normal;
+    --lys-active-stretch: normal;
 }
 
 /* --- Layout trong tab Cài đặt -> Lời bài hát (dùng layout chuẩn của app trên PC & Mobile) --- */
@@ -133,6 +137,8 @@ html.m-ui .lys-slider-wrap md-slider {
     font-family: var(--lys-upcoming-font);
     font-weight: var(--lys-upcoming-weight);
     font-style: var(--lys-upcoming-style);
+    letter-spacing: var(--lys-upcoming-ls, normal);
+    font-stretch: var(--lys-upcoming-stretch, normal);
     font-size: var(--lys-base-sp, 22px);
     opacity: 0.56;
     color: var(--md-sys-color-on-surface, #fff);
@@ -141,6 +147,8 @@ html.m-ui .lys-slider-wrap md-slider {
     font-family: var(--lys-active-font);
     font-weight: var(--lys-active-weight);
     font-style: var(--lys-active-style);
+    letter-spacing: var(--lys-active-ls, normal);
+    font-stretch: var(--lys-active-stretch, normal);
     font-size: calc(var(--lys-base-sp, 22px) + var(--lys-active-extra-sp, 0px));
     color: var(--md-sys-color-on-primary-container, #fff);
 }
@@ -185,69 +193,161 @@ body.lys-hl-instant .lys-prev-box.active .lys-prev-line {
 }
 
 /* ============================================================
-   Áp dụng cài đặt lên trình hiển thị lời bài hát thật
+   Áp dụng cài đặt lên TẤT CẢ trình hiển thị lời bài hát:
+   - Lyric view (#lyric-overlay, #m-lyric-list)
+   - Player chính (#top-active-lyric)
+   - Fullscreen PC (#fs-lyric)
+   - Fullscreen Android (#m-fs-lyric)
+   (Document PiP được đồng bộ riêng qua window.__syncLyricsSettingsToDoc)
    ============================================================ */
-#lyric-overlay .lyric-line:not(.active):not(.static) {
+#lyric-overlay .lyric-line:not(.active):not(.static),
+#m-lyric-list .m-lyric-line:not(.active):not(.static) {
     font-family: var(--lys-upcoming-font);
     font-weight: var(--lys-upcoming-weight);
     font-style: var(--lys-upcoming-style);
+    letter-spacing: var(--lys-upcoming-ls, normal);
+    font-stretch: var(--lys-upcoming-stretch, normal);
+    font-size: var(--lys-base-sp, 22px);
 }
-#lyric-overlay .lyric-line.active:not(.static) {
+#lyric-overlay .lyric-line.active:not(.static),
+#m-lyric-list .m-lyric-line.active:not(.static) {
     font-family: var(--lys-active-font);
     font-weight: var(--lys-active-weight);
     font-style: var(--lys-active-style);
+    letter-spacing: var(--lys-active-ls, normal);
+    font-stretch: var(--lys-active-stretch, normal);
     font-size: calc((var(--lys-base-sp, 22px) + var(--lys-active-extra-sp, 0px)) * 1.05);
 }
 
+/* Player chính (dòng lời trên đầu Canvas) */
+#top-active-lyric {
+    font-family: var(--lys-active-font) !important;
+    font-weight: var(--lys-active-weight) !important;
+    font-style: var(--lys-active-style) !important;
+    letter-spacing: var(--lys-active-ls, normal) !important;
+    font-stretch: var(--lys-active-stretch, normal) !important;
+    font-size: clamp(13px, calc((var(--lys-base-sp, 22px) + var(--lys-active-extra-sp, 0px)) * 0.78), 32px) !important;
+}
+
+/* Fullscreen PC */
+#fs-lyric {
+    font-family: var(--lys-active-font) !important;
+    font-weight: var(--lys-active-weight) !important;
+    font-style: var(--lys-active-style) !important;
+    letter-spacing: var(--lys-active-ls, normal) !important;
+    font-stretch: var(--lys-active-stretch, normal) !important;
+    font-size: clamp(16px, calc((var(--lys-base-sp, 22px) + var(--lys-active-extra-sp, 0px)) * 1.05), 42px) !important;
+}
+
+/* Fullscreen Android Visualizer */
+#m-fs-lyric {
+    font-family: var(--lys-active-font) !important;
+    font-weight: var(--lys-active-weight) !important;
+    font-style: var(--lys-active-style) !important;
+    letter-spacing: var(--lys-active-ls, normal) !important;
+    font-stretch: var(--lys-active-stretch, normal) !important;
+    font-size: clamp(14px, calc((var(--lys-base-sp, 22px) + var(--lys-active-extra-sp, 0px)) * 0.85), 34px) !important;
+}
+
 /* Hiệu ứng Tô đầy / Viền */
-body.lys-upcoming-stroke #lyric-overlay .lyric-line:not(.active):not(.static) {
+body.lys-upcoming-stroke #lyric-overlay .lyric-line:not(.active):not(.static),
+body.lys-upcoming-stroke #m-lyric-list .m-lyric-line:not(.active):not(.static) {
     color: transparent !important;
     -webkit-text-stroke: 1.25px color-mix(in srgb, currentColor 0%, var(--md-sys-color-on-surface, #fff));
 }
-body.lys-active-stroke #lyric-overlay .lyric-line.active:not(.static) {
+body.lys-active-stroke #lyric-overlay .lyric-line.active:not(.static),
+body.lys-active-stroke #m-lyric-list .m-lyric-line.active:not(.static),
+body.lys-active-stroke #top-active-lyric,
+body.lys-active-stroke #top-active-lyric .lyric-orig,
+body.lys-active-stroke #fs-lyric,
+body.lys-active-stroke #fs-lyric .lyric-orig,
+body.lys-active-stroke #m-fs-lyric,
+body.lys-active-stroke #m-fs-lyric .m-fs-lyric-orig {
     color: transparent !important;
-    -webkit-text-stroke: 1.5px var(--md-sys-color-primary, #fff);
+    -webkit-text-stroke: 1.35px var(--md-sys-color-primary, #fff) !important;
+    background: none !important;
+    animation: none !important;
 }
 
 /* Làm mờ lời bài hát không hoạt động */
-body.lys-blur-off #lyric-overlay .lyric-line[data-dist]:not(.active) {
+body.lys-blur-off #lyric-overlay .lyric-line[data-dist]:not(.active),
+body.lys-blur-off #m-lyric-list .m-lyric-line[data-dist]:not(.active) {
     filter: none !important;
 }
-body.lys-blur-on #lyric-overlay .lyric-line[data-dist="1"] {
+body.lys-blur-on #lyric-overlay .lyric-line[data-dist="1"],
+body.lys-blur-on #m-lyric-list .m-lyric-line[data-dist="1"] {
     filter: blur(calc(0.45px * var(--lys-blur-mult, 2))) !important;
 }
-body.lys-blur-on #lyric-overlay .lyric-line[data-dist="2"] {
+body.lys-blur-on #lyric-overlay .lyric-line[data-dist="2"],
+body.lys-blur-on #m-lyric-list .m-lyric-line[data-dist="2"] {
     filter: blur(calc(0.85px * var(--lys-blur-mult, 2))) !important;
 }
-body.lys-blur-on #lyric-overlay .lyric-line[data-dist="3"] {
+body.lys-blur-on #lyric-overlay .lyric-line[data-dist="3"],
+body.lys-blur-on #m-lyric-list .m-lyric-line[data-dist="3"] {
     filter: blur(calc(1.25px * var(--lys-blur-mult, 2))) !important;
 }
 body.lys-blur-on #lyric-overlay .lyric-line[data-dist="4"],
-body.lys-blur-on #lyric-overlay .lyric-line[data-dist="5"] {
+body.lys-blur-on #lyric-overlay .lyric-line[data-dist="5"],
+body.lys-blur-on #m-lyric-list .m-lyric-line[data-dist="4"],
+body.lys-blur-on #m-lyric-list .m-lyric-line[data-dist="5"] {
     filter: blur(calc(1.6px * var(--lys-blur-mult, 2))) !important;
 }
 
-/* Làm nổi bật từ (trên dòng active thật) */
-body.lys-hl-sweep:not(.lys-active-stroke) #lyric-overlay .lyric-line.active {
+/* Làm nổi bật từ (trên dòng active thật ở mọi màn) */
+@keyframes lysActiveSweep {
+    0% { background-position: 100% 0; }
+    100% { background-position: 0% 0; }
+}
+@keyframes lysActiveFadeIn {
+    0% { opacity: 0.35; }
+    100% { opacity: 1; }
+}
+body.lys-hl-sweep:not(.lys-active-stroke) #lyric-overlay .lyric-line.active:not(.static),
+body.lys-hl-sweep:not(.lys-active-stroke) #m-lyric-list .m-lyric-line.active:not(.static) {
     transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease;
 }
-body.lys-hl-fade #lyric-overlay .lyric-line.active {
-    transition: opacity 0.45s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.35s ease;
+body.lys-hl-sweep:not(.lys-active-stroke) #lyric-overlay .lyric-line.active:not(.static) .lyric-orig,
+body.lys-hl-sweep:not(.lys-active-stroke) #m-lyric-list .m-lyric-line.active:not(.static) .lyric-orig,
+body.lys-hl-sweep:not(.lys-active-stroke) #top-active-lyric .lyric-orig,
+body.lys-hl-sweep:not(.lys-active-stroke) #fs-lyric .lyric-orig,
+body.lys-hl-sweep:not(.lys-active-stroke) #m-fs-lyric .m-fs-lyric-orig {
+    background: linear-gradient(90deg, var(--md-sys-color-primary, #fff) 0%, var(--md-sys-color-primary, #fff) 48%, color-mix(in srgb, var(--md-sys-color-on-surface, #fff) 45%, transparent) 60%, color-mix(in srgb, var(--md-sys-color-on-surface, #fff) 45%, transparent) 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: lysActiveSweep 2.6s ease-in-out infinite alternate;
 }
-body.lys-hl-instant #lyric-overlay .lyric-line.active {
-    transition: transform 0.16s ease, filter 0.12s ease !important;
+body.lys-hl-fade:not(.lys-active-stroke) #lyric-overlay .lyric-line.active:not(.static),
+body.lys-hl-fade:not(.lys-active-stroke) #m-lyric-list .m-lyric-line.active:not(.static),
+body.lys-hl-fade:not(.lys-active-stroke) #top-active-lyric,
+body.lys-hl-fade:not(.lys-active-stroke) #fs-lyric,
+body.lys-hl-fade:not(.lys-active-stroke) #m-fs-lyric {
+    transition: opacity 0.45s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.35s ease;
+    animation: lysActiveFadeIn 0.45s ease both;
+}
+body.lys-hl-instant #lyric-overlay .lyric-line.active:not(.static),
+body.lys-hl-instant #m-lyric-list .m-lyric-line.active:not(.static),
+body.lys-hl-instant #top-active-lyric,
+body.lys-hl-instant #fs-lyric,
+body.lys-hl-instant #m-fs-lyric {
+    transition: none !important;
+    animation: none !important;
 }
 
 /* Bố cục song ca (v1: bên trái, v2: bên phải) */
-body.lys-duet-on #lyric-overlay .lyric-line.duet-v1 {
+body.lys-duet-on #lyric-overlay .lyric-line.duet-v1,
+body.lys-duet-on #m-lyric-list .m-lyric-line.duet-v1 {
     text-align: left !important;
     padding-right: 18%;
 }
-body.lys-duet-on #lyric-overlay .lyric-line.duet-v2 {
+body.lys-duet-on #lyric-overlay .lyric-line.duet-v2,
+body.lys-duet-on #m-lyric-list .m-lyric-line.duet-v2 {
     text-align: right !important;
     padding-left: 18%;
 }
-body.lys-duet-on #lyric-overlay .lyric-line.duet-v2 .lyric-bg-vocal {
+body.lys-duet-on #lyric-overlay .lyric-line.duet-v2 .lyric-bg-vocal,
+body.lys-duet-on #m-lyric-list .m-lyric-line.duet-v2 .lyric-bg-vocal {
     text-align: right;
 }
 
@@ -255,7 +355,11 @@ body.lys-duet-on #lyric-overlay .lyric-line.duet-v2 .lyric-bg-vocal {
 .lyric-bg-vocal {
     display: inline;
 }
-body.lys-backing-on #lyric-overlay .lyric-bg-vocal {
+body.lys-backing-on #lyric-overlay .lyric-bg-vocal,
+body.lys-backing-on #m-lyric-list .lyric-bg-vocal,
+body.lys-backing-on #top-active-lyric .lyric-bg-vocal,
+body.lys-backing-on #fs-lyric .lyric-bg-vocal,
+body.lys-backing-on #m-fs-lyric .lyric-bg-vocal {
     display: block;
     font-size: 0.68em;
     font-weight: 500;
@@ -263,7 +367,11 @@ body.lys-backing-on #lyric-overlay .lyric-bg-vocal {
     margin-top: 3px;
     line-height: 1.25;
 }
-body.lys-backing-off #lyric-overlay .lyric-bg-vocal {
+body.lys-backing-off #lyric-overlay .lyric-bg-vocal,
+body.lys-backing-off #m-lyric-list .lyric-bg-vocal,
+body.lys-backing-off #top-active-lyric .lyric-bg-vocal,
+body.lys-backing-off #fs-lyric .lyric-bg-vocal,
+body.lys-backing-off #m-fs-lyric .lyric-bg-vocal {
     display: inline;
     font-size: inherit;
     opacity: inherit;
