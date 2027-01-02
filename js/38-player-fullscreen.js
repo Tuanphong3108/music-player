@@ -539,23 +539,55 @@
             const showLyric = fsLyricSwitch
                 ? !!(fsLyricSwitch.selected || fsLyricSwitch.checked)
                 : (typeof settings !== 'undefined' && settings && !!settings.fsLyricEnabled);
-            if (showLyric) {
+            if (showLyric && !window.__radioActive) {
                 const candidates = [
                     document.querySelector('#lyric-overlay .lyric-line.active'),
                     document.querySelector('#m-lyric-list .m-lyric-line.active'),
                     document.getElementById('top-active-lyric'),
                     document.getElementById('fs-lyric')
                 ];
-                let lyricText = '';
+                let picked = null;
                 for (let i = 0; i < candidates.length; i++) {
                     const txt = candidates[i] ? (candidates[i].textContent || '').trim() : '';
-                    if (txt) { lyricText = txt; break; }
+                    if (txt) { picked = candidates[i]; break; }
                 }
-                fsLyricEl.textContent = lyricText;
-                fsLyricEl.classList.toggle('enabled', !!lyricText);
+                if (picked) {
+                    const origEl = picked.querySelector('.lyric-orig');
+                    const transEl = picked.querySelector('.lyric-trans-inline');
+                    const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    if (origEl || transEl) {
+                        const oTxt = origEl ? origEl.textContent.trim() : '';
+                        const tTxt = transEl ? transEl.textContent.trim() : '';
+                        fsLyricEl.innerHTML =
+                            (oTxt ? `<div class="m-fs-lyric-orig">${escHtml(oTxt)}</div>` : '') +
+                            (tTxt ? `<div class="m-fs-lyric-trans" style="font-size:0.78em;opacity:0.82;margin-top:4px;font-weight:500;">${escHtml(tTxt)}</div>` : '');
+                    } else {
+                        // Preserve visual line breaks between lyric line and Lyric by / Lyric powered credit lines
+                        const clone = picked.cloneNode(true);
+                        clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+                        clone.querySelectorAll('div, p, span').forEach(el => {
+                            if (el.children.length === 0 && /lyric\s+(by|powered)/i.test(el.textContent || '')) {
+                                el.before(document.createTextNode('\n'));
+                            }
+                        });
+                        const lines = (clone.textContent || '')
+                            .split(/\n+/)
+                            .map(s => s.trim())
+                            .filter(Boolean);
+                        fsLyricEl.innerHTML = lines.map((ln, idx) =>
+                            /lyric\s+(by|powered)/i.test(ln)
+                                ? `<div style="font-size:0.7em;opacity:0.65;margin-top:3px;font-weight:500;">${escHtml(ln)}</div>`
+                                : `<div${idx > 0 ? ' style="font-size:0.82em;opacity:0.85;margin-top:3px;"' : ''}>${escHtml(ln)}</div>`
+                        ).join('');
+                    }
+                    fsLyricEl.classList.add('enabled');
+                } else {
+                    fsLyricEl.classList.remove('enabled');
+                    fsLyricEl.innerHTML = '';
+                }
             } else {
                 fsLyricEl.classList.remove('enabled');
-                fsLyricEl.textContent = '';
+                fsLyricEl.innerHTML = '';
             }
         }
 
