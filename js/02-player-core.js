@@ -1183,7 +1183,8 @@
             const handled = new Set();
             if (lines && lines.length && typeof activeIdx === 'number' && activeIdx >= 0 && dist > 4) {
                 const STAGGER_STEP_MS = 85;
-                for (let i = activeIdx + 1; i < lines.length; i++) {
+                // chỉ cần các dòng quanh khung hình (tối đa 8 dòng), tránh ghi CSS var cho cả bài mỗi khung hình
+                for (let i = activeIdx + 1; i < lines.length && i <= activeIdx + 8; i++) {
                     const el = lines[i];
                     const order = i - activeIdx;
                     // 3 dòng sau lời hiện tại trễ lần lượt 85/170/255ms; từ dòng thứ 4 trở đi trượt lên đồng bộ ở 340ms

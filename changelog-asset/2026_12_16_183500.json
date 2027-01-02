@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Sửa thanh trượt cỡ chữ lời bài hát bị mất phần thanh; mở lời bài hát mượt hơn, đỡ chậm app",
+      "icon": "build"
+    },
+    {
       "content": "Getting Started trên Android: xong bước cuối sẽ chuyển sang trang \"Đang chuẩn bị thư viện cho bạn...\" (thanh dưới trượt xuống, không back được, vòng loading + thanh sóng tiến độ), xong hiện dấu tick rồi tự trượt lên",
       "icon": "library_music"
     },
@@ -227,6 +231,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed the lyric font-size slider missing its track; opening lyrics is smoother and no longer slows the app",
+      "icon": "build"
+    },
     {
       "content": "Getting Started on Android: after the last step it moves to a \"Preparing your library...\" page (bottom bar slides away, back is locked, loader + wavy progress bar), then shows a check and slides up by itself",
       "icon": "library_music"
@@ -454,6 +462,10 @@
   ],
   "zh-CN": [
     {
+      "content": "修复歌词字号滑块缺少轨道的问题；打开歌词更流畅，不再拖慢应用",
+      "icon": "build"
+    },
+    {
       "content": "Android 上的“开始使用”：完成最后一步后进入“正在为你准备音乐库…”页面（底栏滑出、无法返回，显示加载图标和波浪进度条），完成后显示对勾并自动上滑",
       "icon": "library_music"
     },
@@ -531,6 +543,10 @@
     }
   ],
   "zh-TW": [
+    {
+      "content": "修復歌詞字型大小滑桿缺少軌道的問題；開啟歌詞更流暢，不再拖慢應用程式",
+      "icon": "build"
+    },
     {
       "content": "Android 上的「開始使用」：完成最後一步後進入「正在為你準備音樂庫…」頁面（底欄滑出、無法返回，顯示載入圖示與波浪進度條），完成後顯示勾號並自動上滑",
       "icon": "library_music"

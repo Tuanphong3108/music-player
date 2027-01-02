@@ -446,7 +446,6 @@
                 opacity 460ms cubic-bezier(0.2, 0, 0, 1),
                 color 460ms cubic-bezier(0.2, 0, 0, 1),
                 text-shadow 460ms cubic-bezier(0.2, 0, 0, 1);
-            will-change: transform, translate, opacity;
         }
         .lyric-line:hover { color: var(--md-sys-color-on-surface); opacity: 0.92; filter: none; }
         .lyric-line[data-dist="1"] { transform: scale(0.94); opacity: 0.54; filter: none; }
@@ -6334,7 +6333,7 @@ body[class*="lyric-align-"]:not(.lyric-align-center) .lyric-line { max-width: 10
     touch-action: pan-x;
     --lm-pct: 37.5%;
     --lm-track-h: 12px;
-    --lm-inactive: color-mix(in srgb, var(--md-sys-color-secondary-container) 92%, var(--md-sys-color-outline-variant));
+    --lm-inactive: color-mix(in srgb, var(--md-sys-color-secondary-container) 88%, var(--md-sys-color-on-surface, #888));
 }
 #lm-overlay .lm-size-slider::-webkit-slider-runnable-track {
     height: var(--lm-track-h);
@@ -6481,7 +6480,7 @@ html:not(.m-ui) body.pc-lyric-menu-open .pc-lyric-menu-panel {
     cursor: pointer;
     --lm-pct: 37.5%;
     --lm-track-h: 12px;
-    --lm-inactive: color-mix(in srgb, var(--md-sys-color-secondary-container) 92%, var(--md-sys-color-outline-variant));
+    --lm-inactive: color-mix(in srgb, var(--md-sys-color-secondary-container) 88%, var(--md-sys-color-on-surface, #888));
 }
 .pc-lyric-menu-panel .lm-size-slider::-webkit-slider-runnable-track {
     height: var(--lm-track-h);
