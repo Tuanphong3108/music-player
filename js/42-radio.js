@@ -397,9 +397,7 @@
         if (mMiniTitle) mMiniTitle.textContent = st.name || 'Radio';
         if (mMiniArtist) mMiniArtist.textContent = st.country || 'LIVE RADIO';
 
-        const iconName = state.isPlaying ? 'pause' : 'play_arrow';
-        if (playIcon) playIcon.textContent = iconName;
-        if (mMiniPlayIcon) mMiniPlayIcon.textContent = iconName;
+        syncRadioPlayBtn();
         applyRadioLoadingUi();
 
         // Clear previous track's background cover and lyrics
@@ -553,6 +551,7 @@
                 }
             }
             if (playIcon && localAudio) playIcon.textContent = localAudio.paused ? 'play_arrow' : 'pause';
+            document.body.classList.toggle('is-playing', !!(localAudio && !localAudio.paused && !localAudio.ended));
             if (curEl && durEl && localAudio && typeof formatTime === 'function') {
                 curEl.textContent = formatTime(localAudio.currentTime || 0, localAudio.duration || 0);
                 durEl.textContent = formatTime(localAudio.duration || 0, localAudio.duration || 0);
@@ -665,10 +664,23 @@
         b.classList.toggle('radio-fav-on', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+    // Nút Play/Pause của player: giữ đồng bộ theo trạng thái Radio để event 'pause' bất đồng bộ từ localAudio không ghi đè về play_arrow
+    function syncRadioPlayBtn() {
+        if (!window.__radioActive) return;
+        const iconName = state.isPlaying ? 'pause' : 'play_arrow';
+        const playBtn = document.getElementById('play-btn');
+        const playIcon = playBtn && playBtn.querySelector('.material-symbols-rounded');
+        const mMiniPlay = document.getElementById('m-mini-play');
+        const mMiniPlayIcon = mMiniPlay && mMiniPlay.querySelector('.material-symbols-rounded');
+        if (playIcon) playIcon.textContent = iconName;
+        if (mMiniPlayIcon) mMiniPlayIcon.textContent = iconName;
+        document.body.classList.toggle('is-playing', !!state.isPlaying);
+    }
+
     (function () {
         const a = document.getElementById('audio-element');
         // 11-liked.js tự đồng bộ nút tim theo bài local (tắt 'liked', khoá nút) mỗi khi audio đổi trạng thái -> chạy lại sau nó
-        if (a) ['loadedmetadata', 'play', 'emptied', 'pause'].forEach(ev => a.addEventListener(ev, () => setTimeout(syncRadioLike, 0)));
+        if (a) ['loadedmetadata', 'play', 'emptied', 'pause'].forEach(ev => a.addEventListener(ev, () => setTimeout(() => { syncRadioLike(); syncRadioPlayBtn(); }, 0)));
         document.addEventListener('mp-liked-changed', () => setTimeout(syncRadioLike, 0));
     })();
 
@@ -815,7 +827,12 @@
     function refreshRadioLoading() {
         if (!window.__radioActive) return;
         const a = radioAudio;
-        const on = !a.paused && !a.ended && !a.error && a.readyState < 3;
+        const actuallyPlaying = !a.paused && !a.ended && !a.error;
+        if (actuallyPlaying && !state.isPlaying) {
+            state.isPlaying = true;
+            syncRadioPlayBtn();
+        }
+        const on = actuallyPlaying && a.readyState < 3;
         if (on !== state.loading) setRadioLoading(on);
     }
     setInterval(refreshRadioLoading, 400);
