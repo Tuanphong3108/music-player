@@ -657,9 +657,9 @@ html.m-ui .rc-sheet-handle {
 }
 
 /* --- LIVE state on player bar --- */
+body.radio-playing .seek-container,
 body.radio-playing #seek-slider {
-    pointer-events: none !important;
-    opacity: 0.35;
+    display: none !important;
 }
 
 body.radio-playing #duration {
