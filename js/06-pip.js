@@ -336,8 +336,9 @@
                     body.radio-playing #pip-next-btn,
                     body.radio-playing #pip-dur,
                     body.radio-playing #pip-lyric { display: none !important; }
+                    body.radio-playing .pip-seek { justify-content: center; }
                     body.radio-playing .pip-seek-wrap,
-                    body.radio-playing #pip-seek { pointer-events: none !important; opacity: 0.35; }
+                    body.radio-playing #pip-seek { display: none !important; }
                     body.radio-playing #pip-cur {
                         display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px;
                         border-radius: 999px; background: rgba(239,68,68,0.22); color: #ff6b6b;
