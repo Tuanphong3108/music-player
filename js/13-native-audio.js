@@ -63,6 +63,9 @@
     const nativeTrack = () => (typeof playlist !== 'undefined' && playlist[currentIndex]) || null;
 
     function doLoad(play) {
+        if (play && window.__radioActive && typeof window.__stopRadioMode === 'function') {
+            try { window.__stopRadioMode(false); } catch (e) {}
+        }
         N.pending = false;
         // Dự phòng: nếu vị trí khôi phục bị mất trước khi nạp (vd. bấm Play quá sớm) thì dùng lại vị trí đã lưu của đúng bài này
         const rh = window.__restoreHint;
