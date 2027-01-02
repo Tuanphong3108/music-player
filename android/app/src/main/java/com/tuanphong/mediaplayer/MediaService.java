@@ -248,6 +248,7 @@ public class MediaService extends Service {
                 final Bitmap finalBmp = scaled;
                 fgHandler.post(() -> {
                     if (nativeId.equals(loadingArtForId)) loadingArtForId = "";
+                    if (isRadio) return;   // đang nghe Radio: không để ảnh bìa bài local nạp trễ đè lên logo đài
                     if (!nativeId.equals(curTrackId) && (expectedTitle == null || !expectedTitle.equals(title))) {
                         return;
                     }
@@ -450,11 +451,16 @@ public class MediaService extends Service {
             boolean r = i.getBooleanExtra("radio", false) || incomingBuf == -1L;
             if (ns.isEmpty()) ns = i.getBooleanExtra("playing", false) ? "playing" : "paused";   // APK/bản trang cũ chỉ gửi playing
             metaChanged = !t.equals(title) || !ar.equals(artist) || d != dur || !ns.equals(state) || (r != isRadio);
-            if (r && !isRadio) {
+            boolean radioNewStation = r && (!isRadio || !t.equals(title));
+            if (radioNewStation) {
+                // Radio: bỏ hẳn ảnh bìa/ID bài local cũ (kể cả luồng trích ảnh nền đang chạy), rồi nạp logo đài
                 art = null;
                 artDirty = true;
+                curTrackId = "";
+                loadingArtForId = "";
             }
             isRadio = r;
+            if (radioNewStation) fgHandler.post(this::loadRadioArt);
             state = ns;
             seekable = !r;
             playing = "playing".equals(ns) || "buffering".equals(ns);
@@ -468,6 +474,70 @@ public class MediaService extends Service {
         }
         publish();
         return START_NOT_STICKY;
+    }
+
+    // ---- Logo đài Radio làm ảnh bìa MediaSession / thông báo / Widget ----
+    private static volatile String radioArtUrl = "";
+    private final android.util.LruCache<String, Bitmap> radioArtCache = new android.util.LruCache<>(8);
+
+    static void provideRadioArtUrl(final String url) {
+        radioArtUrl = url == null ? "" : url.trim();
+        final MediaService s = inst;
+        if (s != null) s.fgHandler.post(s::loadRadioArt);
+    }
+
+    private void loadRadioArt() {
+        final String url = radioArtUrl;
+        if (!isRadio || url.isEmpty()) return;
+        Bitmap cached = radioArtCache.get(url);
+        if (cached != null && !cached.isRecycled()) {
+            if (art != cached) { art = cached; artDirty = false; publish(); }
+            return;
+        }
+        new Thread(() -> {
+            Bitmap out = null;
+            String[] tries = url.startsWith("http://") ? new String[]{"https://" + url.substring(7), url} : new String[]{url};
+            for (String u : tries) {
+                java.io.InputStream in = null;
+                java.net.HttpURLConnection c = null;
+                try {
+                    c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+                    c.setConnectTimeout(6000); c.setReadTimeout(8000);
+                    c.setRequestProperty("User-Agent", "Mozilla/5.0");
+                    c.setInstanceFollowRedirects(true);
+                    if (c.getResponseCode() / 100 != 2) continue;
+                    in = c.getInputStream();
+                    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                    byte[] buf = new byte[8192]; int n; int total = 0; boolean tooBig = false;
+                    while ((n = in.read(buf)) > 0) { total += n; if (total > 4 * 1024 * 1024) { tooBig = true; break; } bo.write(buf, 0, n); }
+                    if (tooBig) continue;
+                    byte[] raw = bo.toByteArray();
+                    BitmapFactory.Options bounds = new BitmapFactory.Options();
+                    bounds.inJustDecodeBounds = true;
+                    BitmapFactory.decodeByteArray(raw, 0, raw.length, bounds);
+                    int sample = 1, maxDim = Math.max(bounds.outWidth, bounds.outHeight);
+                    while (maxDim / (sample * 2) >= 320) sample *= 2;
+                    BitmapFactory.Options o = new BitmapFactory.Options();
+                    o.inSampleSize = sample;
+                    Bitmap dec = BitmapFactory.decodeByteArray(raw, 0, raw.length, o);
+                    if (dec == null) continue;
+                    int w = dec.getWidth(), h = dec.getHeight(), side = Math.min(w, h);
+                    Bitmap sq = (w != h && side > 0) ? Bitmap.createBitmap(dec, (w - side) / 2, (h - side) / 2, side, side) : dec;
+                    out = (sq.getWidth() > 320) ? Bitmap.createScaledBitmap(sq, 320, 320, true) : sq;
+                    break;
+                } catch (Throwable ignored) {
+                } finally {
+                    try { if (in != null) in.close(); } catch (Throwable ignored) {}
+                    if (c != null) c.disconnect();
+                }
+            }
+            final Bitmap res = out;
+            if (res == null) return;
+            fgHandler.post(() -> {
+                radioArtCache.put(url, res);
+                if (isRadio && url.equals(radioArtUrl)) { art = res; artDirty = false; publish(); }
+            });
+        }, "radio-art").start();
     }
 
     private void clearSession() {

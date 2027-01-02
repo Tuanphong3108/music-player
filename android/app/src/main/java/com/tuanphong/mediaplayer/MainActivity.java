@@ -5933,6 +5933,12 @@ public class MainActivity extends Activity {
             } catch (Throwable ignored) {}
         }
 
+        /** Logo đài Radio (URL) làm ảnh bìa MediaSession/thông báo; chuỗi rỗng = không có. */
+        @JavascriptInterface
+        public void setRadioArtworkUrl(String url) {
+            try { MediaService.provideRadioArtUrl(url); } catch (Throwable ignored) {}
+        }
+
         /** Flags giao diện từ WebView: oldInfo = QuickPlay chỉ hiện INFO kiểu cũ (không có tab OPTIONS). */
         @JavascriptInterface
         public void setUiFlags(boolean oldInfo) {

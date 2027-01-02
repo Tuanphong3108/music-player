@@ -1,2 +1,3 @@
-## Sửa lỗi: bấm Phát trên MediaSession khi đang ở Radio lại phát nhạc local
-- Khi đang nghe Radio trực tiếp, nút Phát / Tạm dừng ở thông báo, màn hình khóa, tai nghe và Widget giờ chuyển lệnh về trang (điều khiển Radio) thay vì gọi trình phát native, nên sau khi tạm dừng Radio, bấm Phát sẽ tiếp tục Radio chứ không nhảy sang bài local nữa.
+## Radio: ảnh bìa MediaSession là logo đài
+- Khi nghe Radio, thông báo, màn hình khóa và Widget hiện logo của đài thay vì ảnh bìa bài nhạc local trước đó. App tải logo ở nền (thử HTTPS trước), cắt vuông và thu nhỏ; đài không có logo thì không hiện ảnh bìa cũ nữa.
+- Ảnh bìa bài local nạp trễ không còn đè lên logo đài.

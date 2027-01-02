@@ -430,6 +430,7 @@
         if (!AB) return;
         try {
             if (!active || !state.currentStation) {
+                try { if (typeof AB.setRadioArtworkUrl === 'function') AB.setRadioArtworkUrl(''); } catch (e) {}
                 if (typeof window.__reportMediaState === 'function') {
                     window.__reportMediaState();
                 } else if (typeof AB.setMediaState === 'function') {
@@ -449,6 +450,13 @@
             } else if (typeof AB.setState === 'function') {
                 AB.setState(!!state.isPlaying, title, artist, 0, 0, 0);
             }
+            // Ảnh bìa MediaSession/thông báo = logo đài (thay vì ảnh bìa bài local cũ)
+            try {
+                if (typeof AB.setRadioArtworkUrl === 'function') {
+                    const fav = String(st.favicon || '').trim();
+                    AB.setRadioArtworkUrl(/^https?:\/\//i.test(fav) ? fav : '');
+                }
+            } catch (e) {}
         } catch (e) {}
     }
 
@@ -781,8 +789,17 @@
         state.loading = !!v;
         applyRadioLoadingUi();
     }
+    // Suy ra từ trạng thái thật của phần tử audio: đang "phát" mà chưa đủ dữ liệu (readyState < 3) mới là đang tải
+    function refreshRadioLoading() {
+        if (!window.__radioActive) return;
+        const a = radioAudio;
+        const on = !a.paused && !a.ended && !a.error && a.readyState < 3;
+        if (on !== state.loading) setRadioLoading(on);
+    }
+    setInterval(refreshRadioLoading, 400);
     function bindRadioEl(el) {
         const mine = () => el === radioAudio;
+        ['canplay', 'canplaythrough', 'timeupdate', 'progress'].forEach(ev => el.addEventListener(ev, () => { if (mine()) refreshRadioLoading(); }));
         el.addEventListener('playing', () => { if (!mine()) return; state.isPlaying = true; setRadioLoading(false); syncPlayerBarForRadio(); });
         el.addEventListener('pause', () => { if (!mine()) return; setRadioLoading(false); if (window.__radioActive) { state.isPlaying = false; syncPlayerBarForRadio(); } });
         el.addEventListener('loadstart', () => { if (mine() && window.__radioActive && el.src) setRadioLoading(true); });
