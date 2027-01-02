@@ -1475,6 +1475,15 @@
         playAt: (idx) => {
             const st = state.activeList[idx];
             if (st) playStation(st, state.activeList);
+        },
+        pause: () => {
+            if (!window.__radioActive) return false;
+            try { plainAudio.pause(); vizAudio.pause(); } catch (e) {}
+            state.isPlaying = false;
+            setRadioLoading(false);
+            syncPlayerBarForRadio();
+            renderAll();
+            return true;
         }
     };
 
