@@ -729,6 +729,7 @@ body.radio-playing #speed-ab-root,
 body.radio-playing #top-active-lyric,
 body.radio-playing #lyric-overlay,
 body.radio-playing #drop-zone,
+body.fullscreen-active #drop-zone,
 body.radio-playing .m-mini-ring {
     display: none !important;
 }
