@@ -475,7 +475,7 @@ public class MediaService extends Service {
         seekable = true;
         isRadio = false;
         holdWake(false);
-        MediaWidgetProvider.savePlaybackState(this, false, "", "", "", 0);
+        MediaWidgetProvider.savePlaybackState(this, false, "", "", "", 0, false);
         QueueWidgetProvider.clearQueue(this);
         if (session != null) {
             try {
@@ -580,7 +580,7 @@ public class MediaService extends Service {
         if (buffered > 0) pb.setBufferedPosition(Math.max(p, buffered));
         if (st == PlaybackState.STATE_ERROR) pb.setErrorMessage(tr("Không phát được tệp này", "Unable to play this file", "无法播放此文件", "無法播放此檔案"));
         session.setPlaybackState(pb.build());
-        MediaWidgetProvider.saveProgress(this, p, dur);
+        if (!isRadio) MediaWidgetProvider.saveProgress(this, p, dur);
     }
 
     private void publish() {
@@ -604,8 +604,8 @@ public class MediaService extends Service {
         session.setMetadata(mb.build());
         syncWidgetArt();
         publishPlaybackOnly();
-        MediaWidgetProvider.savePlaybackState(this, playing, title, artist, null, 0);
-        MediaWidgetProvider.saveProgress(this, pos, dur);
+        MediaWidgetProvider.savePlaybackState(this, playing, title, artist, null, 0, isRadio);
+        if (!isRadio) MediaWidgetProvider.saveProgress(this, pos, dur);
 
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         ensureChannel(nm);
