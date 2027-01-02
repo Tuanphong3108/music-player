@@ -713,35 +713,68 @@
         if (typeof playlist !== 'undefined' && Array.isArray(playlist)) playlist.forEach(add);
         return map;
     }
+    function smShuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+    }
     function smBuildSuggestions() {
         const artists = [];
-        const seen = new Set();
+        const seenAr = new Set();
+        const erasMap = new Set();
         const fullMap = smFindFullTrackMap();
         fullMap.forEach(t => {
             const ar = String(t.artist || '').trim();
-            if (ar && ar.toUpperCase() !== 'UNKNOWN ARTIST' && !seen.has(ar.toLowerCase())) {
-                seen.add(ar.toLowerCase());
-                artists.push({ icon: 'person', text: ar });
+            if (ar && ar.toUpperCase() !== 'UNKNOWN ARTIST' && ar.toLowerCase() !== 'various artists' && !seenAr.has(ar.toLowerCase())) {
+                seenAr.add(ar.toLowerCase());
+                artists.push({ icon: 'person', text: ar, shape: 'shape-circle' });
+            }
+            const rawYear = t.year || t.releaseYear || (t.date ? String(t.date).slice(0, 4) : '');
+            const y = parseInt(rawYear, 10);
+            if (y >= 1950 && y <= 2039) {
+                const dec = Math.floor(y / 10) * 10;
+                erasMap.add(dec);
             }
         });
-        const moods1 = [
-            { icon: 'history', text: smLang('Sảng khoái', 'Refreshing', '清爽', '清爽') },
-            { icon: 'history', text: '2020s Music' },
-            { icon: 'graphic_eq', text: smLang('Nhạc chill', 'Chill vibes', '轻松氛围', '輕鬆氛圍') }
+        const eraList = Array.from(erasMap)
+            .sort((a, b) => b - a)
+            .map(dec => ({ icon: 'history', text: `${dec}s`, shape: 'shape-circle' }));
+        if (!eraList.length) {
+            eraList.push(
+                { icon: 'history', text: '2020s', shape: 'shape-circle' },
+                { icon: 'history', text: '2010s', shape: 'shape-circle' },
+                { icon: 'history', text: '2000s', shape: 'shape-circle' }
+            );
+        }
+
+        const feelings = [
+            { icon: 'graphic_eq', text: smLang('Chill', 'Chill', '轻松', '輕鬆'), shape: 'shape-diamond' },
+            { icon: 'bolt', text: smLang('Năng lượng', 'Energy', '活力', '活力'), shape: 'shape-diamond' },
+            { icon: 'auto_awesome', text: smLang('Sảng khoái', 'Refreshing', '清爽', '清爽'), shape: 'shape-diamond' },
+            { icon: 'bedtime', text: smLang('Thư giãn', 'Mellow', '舒缓', '舒緩'), shape: 'shape-diamond' },
+            { icon: 'celebration', text: smLang('Tiệc tùng', 'Party', '派对', '派對'), shape: 'shape-diamond' },
+            { icon: 'favorite', text: smLang('Tâm trạng', 'Moody', '感性', '感性'), shape: 'shape-diamond' }
         ];
-        const moods2 = [
-            { icon: 'fitness_center', text: smLang('Tập luyện', 'Workout', '运动健身', '運動健身') },
-            { icon: 'bedtime', text: smLang('Buổi tối thư giãn', 'Relaxing evening', '放松夜晚', '放鬆夜晚') },
-            { icon: 'celebration', text: smLang('Tiệc tùng', 'Party', '派对', '派對') }
+        const activities = [
+            { icon: 'fitness_center', text: smLang('Tập luyện', 'Workout', '运动健身', '運動健身'), shape: 'shape-cookie' },
+            { icon: 'headphones', text: smLang('Tập trung học', 'Study focus', '学习专注', '學習專注'), shape: 'shape-cookie' },
+            { icon: 'wb_sunny', text: smLang('Buổi sáng vui tươi', 'Bright morning', '阳光早晨', '陽光早晨'), shape: 'shape-cookie' },
+            { icon: 'nightlight', text: smLang('Đêm muộn', 'Late night', '深夜', '深夜'), shape: 'shape-cookie' },
+            { icon: 'directions_car', text: smLang('Lái xe đường dài', 'Road trip', '公路旅行', '公路旅行'), shape: 'shape-cookie' },
+            { icon: 'spa', text: smLang('Buổi tối thư giãn', 'Relaxing evening', '放松夜晚', '放鬆夜晚'), shape: 'shape-cookie' }
         ];
-        const moods3 = [
-            { icon: 'wb_sunny', text: smLang('Buổi sáng vui tươi', 'Bright morning', '阳光早晨', '陽光早晨') },
-            { icon: 'headphones', text: smLang('Nhạc để học', 'Study focus', '学习专注', '學習專注') },
-            { icon: 'directions_car', text: smLang('Lái xe đường dài', 'Road trip', '公路旅行', '公路旅行') }
-        ];
-        const r1 = [moods1[0], artists[0], moods1[1], artists[1], moods1[2]].filter(Boolean);
-        const r2 = [moods2[0], moods2[1], artists[2], moods2[2], artists[3]].filter(Boolean);
-        const r3 = [moods3[0], artists[4], moods3[1], artists[5], moods3[2]].filter(Boolean);
+
+        const sArtists = smShuffle(artists);
+        const sFeelings = smShuffle(feelings);
+        const sActivities = smShuffle(activities);
+        const sEras = smShuffle(eraList);
+
+        const r1 = [sFeelings[0], sArtists[0], sEras[0], sActivities[0], sArtists[3]].filter(Boolean);
+        const r2 = [sActivities[1], sArtists[1], sFeelings[1], sEras[1], sFeelings[2]].filter(Boolean);
+        const r3 = [sEras[2] || sFeelings[3], sFeelings[4], sArtists[2], sActivities[2], sArtists[4]].filter(Boolean);
         return [r1, r2, r3];
     }
     function smFitPromptFont(inp) {
@@ -828,9 +861,9 @@
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'sm-sugg-chip';
-                const shp = smChipShape(item.icon);
-                b.innerHTML = `<span class="sm-chip-ico ${shp}"><span class="material-symbols-rounded">${item.icon}</span></span><span></span>`;
-                b.querySelector('span:last-child').textContent = item.text;
+                const shp = item.shape || smChipShape(item.icon);
+                b.innerHTML = `<span class="sm-chip-ico ${shp}"><span class="material-symbols-rounded">${item.icon}</span></span><span class="sm-chip-lbl"></span>`;
+                b.querySelector('.sm-chip-lbl').textContent = item.text;
                 b.onclick = () => {
                     const inp = document.getElementById('sm-prompt-input');
                     if (inp) { inp.value = item.text; smState.prompt = item.text; smSyncUI(); inp.focus(); }
