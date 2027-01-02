@@ -370,6 +370,60 @@
         if (typeof updatePiPUI === 'function') { try { updatePiPUI(); } catch (e) {} }
     }
 
+    function restoreLocalTrackUI() {
+        const nameEl = document.getElementById('track-name');
+        const artistEl = document.getElementById('track-artist');
+        const artImg = document.getElementById('art-img');
+        const artPh = document.getElementById('art-placeholder');
+        const curEl = document.getElementById('current-time');
+        const durEl = document.getElementById('duration');
+        const playBtn = document.getElementById('play-btn');
+        const playIcon = playBtn && playBtn.querySelector('.material-symbols-rounded');
+
+        let curTrack = null;
+        try {
+            if (typeof playlist !== 'undefined' && typeof currentIndex !== 'undefined' && currentIndex >= 0) {
+                curTrack = playlist[currentIndex] || null;
+            }
+        } catch (e) {}
+
+        if (curTrack) {
+            if (nameEl) nameEl.textContent = curTrack.name || 'Song name';
+            if (artistEl) artistEl.textContent = (curTrack.artist || 'ARTIST | FILE').toUpperCase();
+            if (artImg && artPh) {
+                artImg.onerror = null;
+                if (curTrack.cover) {
+                    artImg.src = curTrack.cover;
+                    artImg.classList.remove('hidden');
+                    artPh.classList.add('hidden');
+                } else {
+                    artImg.removeAttribute('src');
+                    artImg.classList.add('hidden');
+                    artPh.classList.remove('hidden');
+                    artPh.textContent = 'music_note';
+                }
+            }
+            if (playIcon && localAudio) playIcon.textContent = localAudio.paused ? 'play_arrow' : 'pause';
+            if (curEl && durEl && localAudio && typeof formatTime === 'function') {
+                curEl.textContent = formatTime(localAudio.currentTime || 0, localAudio.duration || 0);
+                durEl.textContent = formatTime(localAudio.duration || 0, localAudio.duration || 0);
+            }
+        } else {
+            if (nameEl) nameEl.textContent = 'Song name';
+            if (artistEl) artistEl.textContent = 'ARTIST | FILE';
+            if (artImg && artPh) {
+                artImg.onerror = null;
+                artImg.removeAttribute('src');
+                artImg.classList.add('hidden');
+                artPh.classList.remove('hidden');
+                artPh.textContent = 'music_note';
+            }
+            if (playIcon) playIcon.textContent = 'play_arrow';
+            if (curEl) curEl.textContent = '0:00';
+            if (durEl) durEl.textContent = '0:00';
+        }
+    }
+
     function stopRadioMode(silent) {
         if (!window.__radioActive) return;
         window.__radioActive = false;
@@ -385,8 +439,7 @@
                 infoBtn.disabled = !hasLocal;
             } catch (e) {}
         }
-        const artPh = document.getElementById('art-placeholder');
-        if (artPh && artPh.textContent === 'radio') artPh.textContent = 'music_note';
+        restoreLocalTrackUI();
         renderPcRadioQueue();
         if (typeof updatePiPUI === 'function') { try { updatePiPUI(); } catch (e) {} }
         if (!silent) renderAll();
@@ -1022,24 +1075,13 @@
                     document.body.classList.add('pc-radio-open');
                     ensureLoaded();
                 } else if (wasRadioOpen && !openRadio) {
-                    // Radio -> Media: stop Radio if active, then resume local music if it was playing before
+                    // Radio -> Media: stop Radio if active, restore local UI/cover, then resume local music if it was playing before
                     if (window.__radioActive) stopRadioMode(false);
                     document.body.classList.remove('pc-radio-open');
-                    if (localAudio) {
-                        try {
-                            const curTrack = (typeof playlist !== 'undefined' && typeof currentIndex !== 'undefined')
-                                ? playlist[currentIndex] : null;
-                            if (curTrack) {
-                                const nameEl = document.getElementById('track-name');
-                                const artistEl = document.getElementById('track-artist');
-                                if (nameEl) nameEl.textContent = curTrack.name || 'Song name';
-                                if (artistEl) artistEl.textContent = (curTrack.artist || 'ARTIST | FILE').toUpperCase();
-                            }
-                        } catch (e) {}
-                        if (wasLocalPlayingBeforeRadio) {
-                            wasLocalPlayingBeforeRadio = false;
-                            localAudio.play().catch(() => {});
-                        }
+                    restoreLocalTrackUI();
+                    if (localAudio && wasLocalPlayingBeforeRadio) {
+                        wasLocalPlayingBeforeRadio = false;
+                        localAudio.play().catch(() => {});
                     } else {
                         wasLocalPlayingBeforeRadio = false;
                     }
