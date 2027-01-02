@@ -1007,7 +1007,13 @@
 
         function formatLyricLine(text) {
             if (text === "") return '<div class="bouncing-dots"><span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></div>';
-            return text;
+            let raw = String(text);
+            // Bỏ tiền tố song ca v1:/v2: khi hiển thị
+            raw = raw.replace(/^\s*(?:v1|v2)\s*:\s*/i, '');
+            const safe = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            // Tách phần hát bè (...) để CSS thu nhỏ / xếp dưới dòng chính khi bật Hát bè
+            const parts = raw.split(/(\([^)]+\))/g);
+            return parts.map(p => /^\([^)]+\)$/.test(p) ? `<span class="lyric-bg-vocal">${safe(p)}</span>` : safe(p)).join('');
         }
 
         const LYRIC_OFFSET_KEY = 'mp_lyric_offset_v1';
@@ -1304,7 +1310,9 @@
 
             track.lyrics.forEach((l, i) => {
                 const div = document.createElement('div');
-                div.className = `lyric-line ${isStatic ? 'static' : ''}`;
+                const duetMatch = String(l.text || '').match(/^\s*(v1|v2)\s*:/i);
+                const duetCls = duetMatch ? (' duet-' + duetMatch[1].toLowerCase()) : '';
+                div.className = `lyric-line ${isStatic ? 'static' : ''}${duetCls}`;
                 const tLine = (trInfo && trInfo.active && Array.isArray(trInfo.lines)) ? (trInfo.lines[i] || '') : '';
                 if (tLine && l.text) {
                     if (trInfo.bilingual) {
@@ -1579,6 +1587,7 @@
                 } else if (!want && lyricWakeSentinel) { const w = lyricWakeSentinel; lyricWakeSentinel = null; await w.release(); }
             } catch (e) {}
         }
+        window.__syncLyricAwake = syncLyricAwake;
         new MutationObserver(syncLyricAwake).observe(document.body, { attributes: true, attributeFilter: ['class'] });
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncLyricAwake(); });
         syncLyricAwake();
@@ -1623,6 +1632,7 @@
                 if (sizeVal) sizeVal.textContent = lyricFontScale + '%';
                 try { localStorage.setItem('lyric_font_scale', String(lyricFontScale)); } catch (e) {}
                 applyLyricFontScale();
+                try { window.dispatchEvent(new CustomEvent('mp-lyric-font-scale-changed', { detail: lyricFontScale })); } catch (e) {}
             };
             syncSliderPct(lyricFontScale);
             if (sizeInput) sizeInput.addEventListener('input', () => setFontScale(parseInt(sizeInput.value, 10) || 100));
@@ -2422,11 +2432,14 @@
         function getLyricsPref() {
             try {
                 const raw = JSON.parse(localStorage.getItem('settings_mobile_library_v1') || '{}');
-                const priority = raw.lyricsPriority === 'local' ? 'local' : 'embedded';
+                const priority = (raw.lyricsPriority === 'local' || raw.lyricsPriority === 'online') ? raw.lyricsPriority : 'embedded';
                 const autoScanLrc = priority === 'local' ? true : (raw.autoScanLrc !== false);
-                return { priority, autoScanLrc };
+                const lys = (typeof window.__getLyricsSettings === 'function') ? window.__getLyricsSettings() : null;
+                const lrclibEnabled = lys ? !!lys.lrclibEnabled : true;
+                const embeddedErrorAction = lys ? (lys.embeddedErrorAction || 'ask') : 'ask';
+                return { priority, autoScanLrc, lrclibEnabled, embeddedErrorAction };
             } catch (e) {
-                return { priority: 'embedded', autoScanLrc: true };
+                return { priority: 'embedded', autoScanLrc: true, lrclibEnabled: true, embeddedErrorAction: 'ask' };
             }
         }
         window.__getLyricsPref = getLyricsPref;
@@ -2545,23 +2558,44 @@
                 if (!track._fullTagsHydrated) await ensureMetadata();
                 return;
             }
-            const { priority, autoScanLrc } = getLyricsPref();
-            if (priority === 'local') {
-                // Local .lrc first: thử đọc tệp .lrc trước; nếu không có mới fallback về lời nhúng (Embed)
-                const localTxt = track.nativeLrcUrl ? await fetchLocalLrcText(track) : '';
+            const { priority, autoScanLrc, lrclibEnabled, embeddedErrorAction } = getLyricsPref();
+            const tryOnline = async () => {
+                if (!lrclibEnabled || typeof window.__fetchOnlineLyrics !== 'function') return '';
+                if (track._onlineLyricsTried) return track._onlineLyricsRaw || '';
+                track._onlineLyricsTried = true;
+                const txt = await window.__fetchOnlineLyrics(track);
+                track._onlineLyricsRaw = txt && txt.trim() ? txt : '';
+                return track._onlineLyricsRaw;
+            };
+            if (priority === 'online') {
+                const onlineTxt = await tryOnline();
                 if (!stillCurrent()) return;
-                if (localTxt) {
-                    applyResolvedTrackLyrics(track, localTxt);
-                    if (!track._fullTagsHydrated) {
-                        hydrateTrackTags(track, index, null, null, { skipApplyLyrics: true });
-                    }
+                if (onlineTxt) {
+                    applyResolvedTrackLyrics(track, onlineTxt);
+                    if (!track._fullTagsHydrated) hydrateTrackTags(track, index, null, null, { skipApplyLyrics: true });
                     return;
                 }
                 await ensureMetadata();
                 if (!stillCurrent()) return;
-                applyResolvedTrackLyrics(track, track._embeddedLyricsRaw || '');
+                if (track._embeddedLyricsRaw) { applyResolvedTrackLyrics(track, track._embeddedLyricsRaw); return; }
+                const localTxt = (autoScanLrc && track.nativeLrcUrl) ? await fetchLocalLrcText(track) : '';
+                if (!stillCurrent()) return;
+                applyResolvedTrackLyrics(track, localTxt);
+            } else if (priority === 'local') {
+                const localTxt = track.nativeLrcUrl ? await fetchLocalLrcText(track) : '';
+                if (!stillCurrent()) return;
+                if (localTxt) {
+                    applyResolvedTrackLyrics(track, localTxt);
+                    if (!track._fullTagsHydrated) hydrateTrackTags(track, index, null, null, { skipApplyLyrics: true });
+                    return;
+                }
+                await ensureMetadata();
+                if (!stillCurrent()) return;
+                if (track._embeddedLyricsRaw) { applyResolvedTrackLyrics(track, track._embeddedLyricsRaw); return; }
+                const onlineTxt = await tryOnline();
+                if (!stillCurrent()) return;
+                applyResolvedTrackLyrics(track, onlineTxt);
             } else {
-                // Embedded first: quét metadata trước để tìm lời nhúng; không có thì fallback về tệp .lrc (chỉ khi bật Tự động quét tệp .lrc)
                 await ensureMetadata();
                 if (!stillCurrent()) return;
                 if (track._embeddedLyricsRaw) {
@@ -2571,10 +2605,12 @@
                 if (autoScanLrc && track.nativeLrcUrl) {
                     const localTxt = await fetchLocalLrcText(track);
                     if (!stillCurrent()) return;
-                    applyResolvedTrackLyrics(track, localTxt);
-                } else {
-                    applyResolvedTrackLyrics(track, '');
+                    if (localTxt) { applyResolvedTrackLyrics(track, localTxt); return; }
                 }
+                if (embeddedErrorAction === 'keep') { applyResolvedTrackLyrics(track, ''); return; }
+                const onlineTxt = await tryOnline();
+                if (!stillCurrent()) return;
+                applyResolvedTrackLyrics(track, onlineTxt);
             }
         }
         // Đọc lời của một bài (không áp lên trình phát) cho MCP: theo ưu tiên Cài đặt, rơi về nguồn còn lại
