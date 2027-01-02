@@ -792,12 +792,15 @@
                         </div>
                     </div>
 
-                    <div class="lib-nav-row" id="lys-reset-font-btn" role="button" tabindex="0">
-                        <span class="material-symbols-rounded">restart_alt</span>
-                        <div style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--playlist-border); flex-wrap: wrap;">
+                        <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 180px;">
                             <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.reset_font">Đặt lại phông chữ lời bài hát</span>
-                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.65;" data-i18n="lys.reset_font_desc">Trở về giao diện mặc định của mọi dòng</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.reset_font_desc">Trở về giao diện mặc định của mọi dòng</span>
                         </div>
+                        <md-outlined-button id="lys-reset-font-btn" type="button" style="flex-shrink: 0; font-family: var(--app-font); --md-outlined-button-label-text-font: var(--app-font);">
+                            <span class="material-symbols-rounded" slot="icon">restart_alt</span>
+                            <span data-i18n="lys.reset_font_btn">Đặt lại</span>
+                        </md-outlined-button>
                     </div>
 
                     <div class="lib-sec-hdr" data-i18n="lib.sec_lyrics">Quản lý lời bài hát</div>
@@ -836,12 +839,15 @@
                         </md-outlined-select>
                     </div>
 
-                    <div class="lib-nav-row lys-card-danger" id="lys-reset-imported-btn" role="button" tabindex="0">
-                        <span class="material-symbols-rounded lys-danger-ic">playlist_remove</span>
-                        <div style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0;">
-                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700;" data-i18n="lys.reset_imported">Đặt lại toàn bộ lời bài hát đã nhập</span>
-                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.65;" data-i18n="lys.reset_imported_desc">Xóa tất cả lời bài hát đã nhập khỏi cơ sở dữ liệu</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;">
+                        <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 180px;">
+                            <span style="font-size: calc(16px * var(--font-scale-factor, 1)); font-weight: 700; color: var(--md-sys-color-error, #ffb4ab);" data-i18n="lys.reset_imported">Đặt lại toàn bộ lời bài hát đã nhập</span>
+                            <span style="font-size: calc(12px * var(--font-scale-factor, 1)); opacity: 0.6;" data-i18n="lys.reset_imported_desc">Xóa tất cả lời bài hát đã nhập khỏi cơ sở dữ liệu</span>
                         </div>
+                        <md-outlined-button id="lys-reset-imported-btn" type="button" class="lys-btn-danger" style="flex-shrink: 0; font-family: var(--app-font); --md-outlined-button-label-text-font: var(--app-font);">
+                            <span class="material-symbols-rounded" slot="icon">playlist_remove</span>
+                            <span data-i18n="lys.reset_imported_btn">Xóa tất cả</span>
+                        </md-outlined-button>
                     </div>
                 </div>
                 <div class="st-pane" data-pane="mixer">
