@@ -446,11 +446,26 @@
     }
     window.__stopRadioMode = stopRadioMode;
 
-    // Pause radio automatically whenever local #audio-element starts playing
+    function switchPcToMediaTab() {
+        if (isMobileMode() || !document.body.classList.contains('pc-radio-open')) return;
+        document.body.classList.remove('pc-radio-open');
+        const tabs = document.getElementById('pc-mode-tabs');
+        if (tabs) {
+            tabs.querySelectorAll('.pc-mode-tab').forEach(b => {
+                const on = b.dataset.mode === 'media';
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+        }
+    }
+    window.__switchPcToMediaTab = switchPcToMediaTab;
+
+    // Pause radio and auto-switch PC back to Media tab whenever local #audio-element starts playing (incl. opening from Explorer)
     const localAudio = document.getElementById('audio-element');
     if (localAudio) {
         localAudio.addEventListener('play', () => {
             if (window.__radioActive) stopRadioMode(false);
+            switchPcToMediaTab();
         });
     }
 
