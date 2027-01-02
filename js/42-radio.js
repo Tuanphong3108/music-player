@@ -1067,4 +1067,18 @@
             });
         }
     }
+    // --- PC Media Control Fullscreen button (mirrors #fullscreen-btn) ---
+    const pcFsBtn = document.getElementById('pc-fullscreen-btn');
+    const origFsBtn = document.getElementById('fullscreen-btn');
+    if (pcFsBtn && origFsBtn) {
+        const syncPcFsIcon = () => {
+            const ic = pcFsBtn.querySelector('.material-symbols-rounded');
+            if (ic) ic.textContent = document.fullscreenElement ? 'fullscreen_exit' : 'fullscreen';
+        };
+        pcFsBtn.addEventListener('click', () => {
+            origFsBtn.click();
+        });
+        document.addEventListener('fullscreenchange', syncPcFsIcon);
+        syncPcFsIcon();
+    }
 })();
