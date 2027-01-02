@@ -1143,117 +1143,129 @@
             }
         }
 
-        function triggerLyricCascade(lines, activeIdx, deltaPx, prevScrollTop) {
-            if (isLyricReduceMotion() || !lines.length || activeIdx < 0 || deltaPx <= 4) return;
-            if (lyricCascadeRaf) { cancelAnimationFrame(lyricCascadeRaf); lyricCascadeRaf = 0; }
-            for (let i = 0; i < lines.length; i++) {
-                lines[i].style.removeProperty('--cascade-y');
+        let lyricDelayedStates = [];
+
+        function clearLyricDelayedStates() {
+            for (let i = 0; i < lyricDelayedStates.length; i++) {
+                try { lyricDelayedStates[i].el.style.removeProperty('--cascade-y'); } catch (e) {}
             }
-            const overlayRect = lyricOverlay.getBoundingClientRect();
-            let visibleBottom = overlayRect.bottom;
-            const panel = document.getElementById('m-lyric-panel');
-            if (panel && document.body.classList.contains('m-lyric-ui')) {
-                const pr = panel.getBoundingClientRect();
-                if (pr.height > 0 && pr.top < visibleBottom) visibleBottom = pr.top;
-            }
-            const visibleHeight = Math.max(0, visibleBottom - overlayRect.top);
-            const enterThreshold = prevScrollTop + visibleHeight - 16;
-            const entering = [];
-            for (let i = activeIdx + 1; i < lines.length; i++) {
-                if (lines[i].offsetTop >= enterThreshold) {
-                    entering.push(lines[i]);
-                }
-            }
-            if (!entering.length) return;
-            const clampedDelta = Math.min(LYRIC_CASCADE_MAX_PX, deltaPx);
-            const startTime = performance.now();
-            const states = [];
-            const STAGGER_STEP_MS = 55;
-            for (let idx = 0; idx < entering.length; idx++) {
-                const el = entering[idx];
-                const order = idx + 1;
-                // 3 dòng đầu mới vào khung hình trễ lần lượt; từ dòng thứ 4 trở đi trượt lên đồng bộ
-                const syncedOrder = Math.min(4, order);
-                const delay = syncedOrder * STAGGER_STEP_MS;
-                const initY = clampedDelta;
-                states.push({
-                    el,
-                    delay,
-                    y: initY,
-                    v: 0
-                });
-                el.style.setProperty('--cascade-y', `${initY.toFixed(1)}px`);
-            }
-            let lastTs = startTime;
-            function step(now) {
-                const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
-                lastTs = now;
-                let alive = false;
-                const elapsed = now - startTime;
-                const k = LYRIC_SCROLL_STIFFNESS;
-                const c = 2 * Math.sqrt(k);
-                for (let s = 0; s < states.length; s++) {
-                    const st = states[s];
-                    if (elapsed < st.delay) {
-                        alive = true;
-                        continue;
-                    }
-                    const acc = -k * st.y - c * st.v;
-                    st.v += acc * dt;
-                    st.y += st.v * dt;
-                    if (Math.abs(st.y) < 0.4 && Math.abs(st.v) < 2) {
-                        st.y = 0;
-                        st.v = 0;
-                        st.el.style.removeProperty('--cascade-y');
-                    } else {
-                        st.el.style.setProperty('--cascade-y', `${st.y.toFixed(1)}px`);
-                        alive = true;
-                    }
-                }
-                if (alive) {
-                    lyricCascadeRaf = requestAnimationFrame(step);
-                } else {
-                    lyricCascadeRaf = 0;
-                }
-            }
-            lyricCascadeRaf = requestAnimationFrame(step);
+            lyricDelayedStates = [];
         }
 
-        function animateLyricScrollTo(targetTop, instant) {
+        function animateLyricScrollTo(targetTop, instant, lines, activeIdx) {
             const maxScroll = Math.max(0, lyricOverlay.scrollHeight - lyricOverlay.clientHeight);
             const target = Math.max(0, Math.min(maxScroll, targetTop));
             if (lyricScrollRaf) { cancelAnimationFrame(lyricScrollRaf); lyricScrollRaf = 0; }
+            if (lyricCascadeRaf) { cancelAnimationFrame(lyricCascadeRaf); lyricCascadeRaf = 0; }
             if (instant || isLyricReduceMotion()) {
                 lyricScrollVel = 0;
+                clearLyricDelayedStates();
+                if (lines) {
+                    for (let i = 0; i < lines.length; i++) lines[i].style.removeProperty('--cascade-y');
+                }
                 lyricOverlay.scrollTop = target;
                 return;
             }
             let pos = lyricOverlay.scrollTop;
             const dist = target - pos;
-            if (Math.abs(dist) < 1) {
+            if (Math.abs(dist) < 1 && !lyricDelayedStates.length) {
                 lyricScrollVel = 0;
                 lyricOverlay.scrollTop = target;
                 return;
             }
-            const approachRate = Math.max(0, lyricScrollVel / dist);
+
+            // Theo dõi vị trí cuộn riêng cho các dòng ngoài mép dưới khung hình (không gán offset dương đột ngột ở t=0)
+            const prevMap = new Map();
+            for (let i = 0; i < lyricDelayedStates.length; i++) {
+                prevMap.set(lyricDelayedStates[i].el, lyricDelayedStates[i]);
+            }
+            const nextStates = [];
+            const handled = new Set();
+            if (lines && lines.length && typeof activeIdx === 'number' && activeIdx >= 0 && dist > 4) {
+                const overlayRect = lyricOverlay.getBoundingClientRect();
+                let visibleBottom = overlayRect.bottom;
+                const panel = document.getElementById('m-lyric-panel');
+                if (panel && document.body.classList.contains('m-lyric-ui')) {
+                    const pr = panel.getBoundingClientRect();
+                    if (pr.height > 0 && pr.top < visibleBottom) visibleBottom = pr.top;
+                }
+                const visibleHeight = Math.max(0, visibleBottom - overlayRect.top);
+                const enterThreshold = pos + visibleHeight;
+                const STAGGER_STEP_MS = 55;
+                let enteringOrder = 0;
+                for (let i = activeIdx + 1; i < lines.length; i++) {
+                    const el = lines[i];
+                    if (el.offsetTop >= enterThreshold) {
+                        enteringOrder++;
+                        // 3 dòng đầu mới vào khung hình trễ lần lượt; từ dòng thứ 4 trở đi trượt lên đồng bộ
+                        const syncedOrder = Math.min(4, enteringOrder);
+                        const prev = prevMap.get(el);
+                        nextStates.push({
+                            el,
+                            pos: prev ? prev.pos : pos,
+                            vel: prev ? prev.vel : 0,
+                            delay: syncedOrder * STAGGER_STEP_MS
+                        });
+                        handled.add(el);
+                    }
+                }
+            }
+            // Dòng cũ đang trễ nhưng nay đã nằm trong khung hình: cho bắt kịp mượt thay vì xoá cứng
+            prevMap.forEach((st, el) => {
+                if (!handled.has(el) && el.isConnected) {
+                    nextStates.push({ el, pos: st.pos, vel: st.vel, delay: 0 });
+                }
+            });
+            lyricDelayedStates = nextStates;
+
+            const approachRate = dist !== 0 ? Math.max(0, lyricScrollVel / dist) : 0;
             const k = Math.max(LYRIC_SCROLL_STIFFNESS, approachRate * approachRate);
             const c = 2 * Math.sqrt(k);
-            let lastTs = performance.now();
+            const startTime = performance.now();
+            let lastTs = startTime;
             function tick(now) {
                 const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
                 lastTs = now;
-                const x = pos - target;
-                const acc = -k * x - c * lyricScrollVel;
-                lyricScrollVel += acc * dt;
-                pos += lyricScrollVel * dt;
+                const elapsed = now - startTime;
+                let mainDone = false;
                 if (Math.abs(pos - target) < 0.6 && Math.abs(lyricScrollVel) < 4) {
-                    lyricOverlay.scrollTop = target;
+                    pos = target;
                     lyricScrollVel = 0;
-                    lyricScrollRaf = 0;
-                    return;
+                    mainDone = true;
+                } else {
+                    const x = pos - target;
+                    const acc = -k * x - c * lyricScrollVel;
+                    lyricScrollVel += acc * dt;
+                    pos += lyricScrollVel * dt;
                 }
                 lyricOverlay.scrollTop = pos;
-                lyricScrollRaf = requestAnimationFrame(tick);
+
+                let delayedAlive = false;
+                const remaining = [];
+                for (let s = 0; s < lyricDelayedStates.length; s++) {
+                    const st = lyricDelayedStates[s];
+                    if (elapsed >= st.delay) {
+                        const lx = st.pos - target;
+                        const lacc = -k * lx - c * st.vel;
+                        st.vel += lacc * dt;
+                        st.pos += st.vel * dt;
+                    }
+                    const offsetY = pos - st.pos;
+                    if (mainDone && elapsed >= st.delay && Math.abs(offsetY) < 0.4 && Math.abs(st.vel) < 3) {
+                        st.el.style.removeProperty('--cascade-y');
+                    } else {
+                        st.el.style.setProperty('--cascade-y', `${offsetY.toFixed(1)}px`);
+                        remaining.push(st);
+                        delayedAlive = true;
+                    }
+                }
+                lyricDelayedStates = remaining;
+
+                if (!mainDone || delayedAlive) {
+                    lyricScrollRaf = requestAnimationFrame(tick);
+                } else {
+                    lyricScrollRaf = 0;
+                }
             }
             lyricScrollRaf = requestAnimationFrame(tick);
         }
@@ -1417,14 +1429,9 @@
                 const isHeld = Date.now() < lyricUserHoldUntil;
                 if (activeIdx !== -1 && !isHeld && lines[activeIdx]) {
                     const newActive = lines[activeIdx];
-                    const prevScrollTop = lyricOverlay.scrollTop;
                     const targetOffset = newActive.offsetTop - lyricOverlay.clientHeight / 2 + newActive.clientHeight / 2;
                     const instant = lyricNeedsInitialSnap || prevIdx === -1;
-                    const deltaPx = targetOffset - prevScrollTop;
-                    if (!instant && deltaPx > 4) {
-                        triggerLyricCascade(lines, activeIdx, deltaPx, prevScrollTop);
-                    }
-                    animateLyricScrollTo(targetOffset, instant);
+                    animateLyricScrollTo(targetOffset, instant, lines, activeIdx);
                     lyricNeedsInitialSnap = false;
                 }
             }
