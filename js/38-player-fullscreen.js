@@ -515,6 +515,8 @@
         }
 
         function syncFsInfo() {
+            const phIcon = artWrap && artWrap.querySelector('.m-fs-art-ph .material-symbols-rounded');
+            if (phIcon) phIcon.textContent = window.__radioActive ? 'radio' : 'music_note';
             const srcArt = document.getElementById('art-img');
             if (srcArt && srcArt.src && !srcArt.classList.contains('hidden')) {
                 artImg.src = srcArt.src;
