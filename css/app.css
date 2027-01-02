@@ -707,6 +707,10 @@
 
         .marquee-container { 
             width: 100%; overflow: hidden; white-space: nowrap; position: relative;
+            -webkit-mask-image: none; mask-image: none;
+        }
+        .marquee-container.is-scrolling {
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
             mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
         }
         .marquee-content { display: flex; width: max-content; align-items: center; }
