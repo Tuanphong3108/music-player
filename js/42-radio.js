@@ -16,14 +16,17 @@
     const GENRES = [
         { tag: 'pop', label: 'Pop' },
         { tag: 'rock', label: 'Rock' },
-        { tag: 'news', label: 'Tin tức' },
-        { tag: 'talk', label: 'Trò chuyện' },
+        { tag: 'news', get label() { return R('radio.genre_news', 'Tin tức'); } },
+        { tag: 'talk', get label() { return R('radio.genre_talk', 'Trò chuyện'); } },
         { tag: 'jazz', label: 'Jazz' },
         { tag: 'lofi', label: 'Lo-fi' },
-        { tag: 'classical', label: 'Cổ điển' },
-        { tag: 'electronic', label: 'Điện tử' },
+        { tag: 'classical', get label() { return R('radio.genre_classical', 'Cổ điển'); } },
+        { tag: 'electronic', get label() { return R('radio.genre_electronic', 'Điện tử'); } },
         { tag: 'ballad', label: 'Ballad' }
     ];
+
+    // Đa ngôn ngữ: lấy từ file .lang (window.__tr), chưa có thì dùng chuỗi tiếng Việt gốc
+    function R(key, vi) { try { var r = window.__tr && window.__tr(key); return r || vi; } catch (e) { return vi; } }
 
     const isHttpsPage = location.protocol === 'https:';
     const isMobileMode = () => document.documentElement.classList.contains('m-ui');
@@ -114,7 +117,7 @@
         if (st.codec && st.codec !== 'UNKNOWN') tech.push(st.codec);
         if (st.bitrate && Number(st.bitrate) > 0) tech.push(st.bitrate + ' kbps');
         if (tech.length) parts.push(tech.join(' '));
-        return parts.join(' · ') || 'Radio trực tiếp';
+        return parts.join(' · ') || R('radio.live_radio', 'Radio trực tiếp');
     }
 
     function countryDisplayName(code, fallback) {
@@ -179,7 +182,7 @@
             state.topOffset = state.topStations.length;
             state.loadedOnce = true;
         } catch (e) {
-            state.errorMsg = 'Không tải được danh sách đài. Vui lòng kiểm tra mạng và thử lại.';
+            state.errorMsg = R('radio.err_load_list', 'Không tải được danh sách đài. Vui lòng kiểm tra mạng và thử lại.');
         } finally {
             state.loadingMain = false;
             renderAll();
@@ -192,7 +195,7 @@
             const pop = await apiFetch(`/json/stations/bycountrycodeexact/${cc}?hidebroken=true&order=votes&reverse=true&limit=24${httpsParam()}`);
             state.popularStations = Array.isArray(pop) ? pop : [];
         } catch (e) {
-            showNotice('Không tải được đài của quốc gia này', 'error');
+            showNotice(R('radio.err_load_country', 'Không tải được đài của quốc gia này'), 'error');
         }
         renderAll();
     }
@@ -207,7 +210,7 @@
                 state.topExpanded = true;
             }
         } catch (e) {
-            showNotice('Không tải thêm được đài', 'error');
+            showNotice(R('radio.err_load_more', 'Không tải thêm được đài'), 'error');
         }
         renderAll();
     }
@@ -235,7 +238,7 @@
         } catch (e) {
             if (seq !== searchSeq) return;
             state.searchStations = [];
-            showNotice('Lỗi khi tìm đài Radio', 'error');
+            showNotice(R('radio.err_search', 'Lỗi khi tìm đài Radio'), 'error');
         } finally {
             if (seq === searchSeq) {
                 state.loadingSearch = false;
@@ -261,7 +264,7 @@
                 state.countriesLoaded = true;
             }
         } catch (e) {
-            showNotice('Không tải được danh sách quốc gia', 'error');
+            showNotice(R('radio.err_load_countries', 'Không tải được danh sách quốc gia'), 'error');
         }
     }
 
@@ -294,7 +297,7 @@
         if (window.__radioActive) {
             if (plTitle && !savedPlTitle) savedPlTitle = plTitle.textContent;
             if (trkCnt && !savedTrackCount) savedTrackCount = trkCnt.textContent;
-            if (plTitle) plTitle.textContent = 'Hàng đợi Radio';
+            if (plTitle) plTitle.textContent = R('radio.queue_title', 'Hàng đợi Radio');
             if (trkCnt) trkCnt.textContent = String(state.activeList.length);
             el.innerHTML = state.activeList.map((st, i) => {
                 const active = state.currentStation && stationId(state.currentStation) === stationId(st);
@@ -598,10 +601,10 @@
         const id = stationId(st);
         if (isFav(st)) {
             state.favs = state.favs.filter(x => stationId(x) !== id);
-            showNotice('Đã bỏ khỏi đài yêu thích', 'heart_broken');
+            showNotice(R('radio.fav_removed', 'Đã bỏ khỏi đài yêu thích'), 'heart_broken');
         } else {
             state.favs = [slimStation(st), ...state.favs];
-            showNotice('Đã thêm vào đài yêu thích', 'favorite');
+            showNotice(R('radio.fav_added', 'Đã thêm vào đài yêu thích'), 'favorite');
         }
         saveJson(LS_FAVS, state.favs);
         if (window.__radioActive && state.currentStation && stationId(state.currentStation) === id) {
@@ -627,11 +630,11 @@
         if (!st) return;
         const url = pickStreamUrl(st);
         if (!url) {
-            showNotice('Đài này không có đường dẫn phát hợp lệ', 'error');
+            showNotice(R('radio.err_no_url', 'Đài này không có đường dẫn phát hợp lệ'), 'error');
             return;
         }
         if (isHttpsPage && url.startsWith('http://')) {
-            showNotice('Trình duyệt chặn luồng HTTP trên trang HTTPS. Hãy chọn đài khác có HTTPS.', 'lock');
+            showNotice(R('radio.err_mixed', 'Trình duyệt chặn luồng HTTP trên trang HTTPS. Hãy chọn đài khác có HTTPS.'), 'lock');
             return;
         }
 
@@ -679,7 +682,7 @@
             p.catch(() => {
                 state.isPlaying = false;
                 syncPlayerBarForRadio();
-                showNotice('Không phát được đài này (có thể đài đang ngoại tuyến)', 'error');
+                showNotice(R('radio.err_play', 'Không phát được đài này (có thể đài đang ngoại tuyến)'), 'error');
             });
         }
     }
@@ -692,7 +695,7 @@
             radioAudio.play().catch(() => {
                 state.isPlaying = false;
                 syncPlayerBarForRadio();
-                showNotice('Không phát lại được đài', 'error');
+                showNotice(R('radio.err_replay', 'Không phát lại được đài'), 'error');
             });
         } else {
             radioAudio.pause();
@@ -715,7 +718,7 @@
         if (!window.__radioActive) return;
         state.isPlaying = false;
         syncPlayerBarForRadio();
-        showNotice('Luồng Radio bị gián đoạn hoặc không hỗ trợ', 'error');
+        showNotice(R('radio.err_stream', 'Luồng Radio bị gián đoạn hoặc không hỗ trợ'), 'error');
     });
 
     // Capture-phase interceptors on player buttons when Radio mode is active
@@ -765,7 +768,7 @@
         if (!st) return;
         const streamUrl = pickStreamUrl(st);
         if (!streamUrl) {
-            showNotice('Đài này không có đường dẫn hợp lệ để chia sẻ', 'error');
+            showNotice(R('radio.err_share_url', 'Đài này không có đường dẫn hợp lệ để chia sẻ'), 'error');
             return;
         }
         const title = st.name || 'Radio';
@@ -788,19 +791,19 @@
         ov.innerHTML = `
             <div class="cl-dialog radio-share-dialog" role="dialog" aria-modal="true">
                 <div class="rc-head">
-                    <h3>Chia sẻ đài Radio</h3>
-                    <button type="button" class="btn-m3" id="rs-close-btn" title="Đóng"><span class="material-symbols-rounded">close</span></button>
+                    <h3>${R('radio.share_title', 'Chia sẻ đài Radio')}</h3>
+                    <button type="button" class="btn-m3" id="rs-close-btn" title="${R('radio.close', 'Đóng')}"><span class="material-symbols-rounded">close</span></button>
                 </div>
                 <div style="font-size:0.9rem;opacity:0.8;">${esc(title)}</div>
                 <input type="text" class="rs-link-box" id="rs-link-input" readonly value="${esc(streamUrl)}">
                 <div class="rs-actions">
                     <button type="button" class="rs-btn tonal" id="rs-copy-btn">
                         <span class="material-symbols-rounded">content_copy</span>
-                        <span>Sao chép</span>
+                        <span>${R('radio.copy', 'Sao chép')}</span>
                     </button>
                     <button type="button" class="rs-btn primary" id="rs-os-share-btn">
                         <span class="material-symbols-rounded">share</span>
-                        <span>Chia sẻ</span>
+                        <span>${R('radio.share', 'Chia sẻ')}</span>
                     </button>
                 </div>
             </div>
@@ -811,17 +814,17 @@
         ov.querySelector('#rs-close-btn').addEventListener('click', closeShareOverlay);
         ov.querySelector('#rs-copy-btn').addEventListener('click', () => {
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(streamUrl).then(() => showNotice('Đã sao chép đường dẫn đài', 'content_copy')).catch(() => {});
+                navigator.clipboard.writeText(streamUrl).then(() => showNotice(R('radio.copied_station', 'Đã sao chép đường dẫn đài'), 'content_copy')).catch(() => {});
             } else if (inp) {
                 inp.select();
-                try { document.execCommand('copy'); showNotice('Đã sao chép đường dẫn đài', 'content_copy'); } catch (e) {}
+                try { document.execCommand('copy'); showNotice(R('radio.copied_station', 'Đã sao chép đường dẫn đài'), 'content_copy'); } catch (e) {}
             }
         });
         ov.querySelector('#rs-os-share-btn').addEventListener('click', () => {
             if (navigator.share) {
                 navigator.share({ title, text: title, url: streamUrl }).catch(() => {});
             } else {
-                showNotice('Trình duyệt không hỗ trợ cửa sổ chia sẻ hệ điều hành', 'info');
+                showNotice(R('radio.err_share_unsupported', 'Trình duyệt không hỗ trợ cửa sổ chia sẻ hệ điều hành'), 'info');
             }
         });
     }
@@ -861,8 +864,8 @@
         const tech = [
             st.codec && st.codec !== 'UNKNOWN' ? st.codec : '',
             st.bitrate && Number(st.bitrate) > 0 ? st.bitrate + ' kbps' : ''
-        ].filter(Boolean).join(' · ') || 'Không rõ';
-        const tags = st.tags ? String(st.tags).split(',').map(s => s.trim()).filter(Boolean).slice(0, 6).join(', ') : 'Không rõ';
+        ].filter(Boolean).join(' · ') || R('radio.unknown', 'Không rõ');
+        const tags = st.tags ? String(st.tags).split(',').map(s => s.trim()).filter(Boolean).slice(0, 6).join(', ') : R('radio.unknown', 'Không rõ');
         const fav = isFav(st);
         const safeHome = st.homepage && /^https?:\/\//i.test(st.homepage) ? st.homepage : '';
 
@@ -870,8 +873,8 @@
             <div class="cl-dialog radio-info-dialog" role="dialog" aria-modal="true">
                 <div class="rc-sheet-handle"></div>
                 <div class="rc-head">
-                    <h3>Thông tin đài Radio</h3>
-                    <button type="button" class="btn-m3" id="ri-close-btn" title="Đóng"><span class="material-symbols-rounded">close</span></button>
+                    <h3>${R('radio.info_title', 'Thông tin đài Radio')}</h3>
+                    <button type="button" class="btn-m3" id="ri-close-btn" title="${R('radio.close', 'Đóng')}"><span class="material-symbols-rounded">close</span></button>
                 </div>
                 <div class="ri-hero">
                     <div class="ri-art">${renderStationArtSafe(st)}</div>
@@ -881,24 +884,24 @@
                     </div>
                 </div>
                 <div class="ri-rows">
-                    <div class="ri-row"><span class="ri-label">Trạng thái</span><span class="ri-value">${state.isPlaying ? 'Đang phát trực tiếp' : 'Tạm dừng'}</span></div>
-                    <div class="ri-row"><span class="ri-label">Quốc gia</span><span class="ri-value">${esc(st.country || 'Không rõ')}${st.countrycode ? ` (${esc(String(st.countrycode).toUpperCase())})` : ''}</span></div>
-                    <div class="ri-row"><span class="ri-label">Thể loại</span><span class="ri-value">${esc(tags)}</span></div>
-                    <div class="ri-row"><span class="ri-label">Chất lượng</span><span class="ri-value">${esc(tech)}</span></div>
-                    ${st.votes ? `<div class="ri-row"><span class="ri-label">Bình chọn</span><span class="ri-value">${Number(st.votes).toLocaleString('vi-VN')}</span></div>` : ''}
-                    ${st.clickcount ? `<div class="ri-row"><span class="ri-label">Lượt nghe</span><span class="ri-value">${Number(st.clickcount).toLocaleString('vi-VN')}</span></div>` : ''}
-                    <div class="ri-row"><span class="ri-label">Stream URL</span><span class="ri-value">${esc(streamUrl || 'Không có')}</span></div>
+                    <div class="ri-row"><span class="ri-label">${R('radio.status', 'Trạng thái')}</span><span class="ri-value">${state.isPlaying ? R('radio.live_now', 'Đang phát trực tiếp') : R('radio.paused', 'Tạm dừng')}</span></div>
+                    <div class="ri-row"><span class="ri-label">${R('radio.country', 'Quốc gia')}</span><span class="ri-value">${esc(st.country || R('radio.unknown', 'Không rõ'))}${st.countrycode ? ` (${esc(String(st.countrycode).toUpperCase())})` : ''}</span></div>
+                    <div class="ri-row"><span class="ri-label">${R('radio.genres', 'Thể loại')}</span><span class="ri-value">${esc(tags)}</span></div>
+                    <div class="ri-row"><span class="ri-label">${R('radio.quality', 'Chất lượng')}</span><span class="ri-value">${esc(tech)}</span></div>
+                    ${st.votes ? `<div class="ri-row"><span class="ri-label">${R('radio.votes', 'Bình chọn')}</span><span class="ri-value">${Number(st.votes).toLocaleString(document.documentElement.lang || 'vi')}</span></div>` : ''}
+                    ${st.clickcount ? `<div class="ri-row"><span class="ri-label">${R('radio.clicks', 'Lượt nghe')}</span><span class="ri-value">${Number(st.clickcount).toLocaleString(document.documentElement.lang || 'vi')}</span></div>` : ''}
+                    <div class="ri-row"><span class="ri-label">Stream URL</span><span class="ri-value">${esc(streamUrl || R('radio.none', 'Không có'))}</span></div>
                 </div>
                 <div class="ri-actions">
                     <button type="button" class="ri-act-btn" id="ri-fav-btn">
                         <span class="material-symbols-rounded" style="font-variation-settings:'FILL' ${fav ? 1 : 0}">${fav ? 'favorite' : 'favorite'}</span>
-                        <span>${fav ? 'Bỏ yêu thích' : 'Yêu thích'}</span>
+                        <span>${fav ? R('radio.unfav', 'Bỏ yêu thích') : R('radio.fav', 'Yêu thích')}</span>
                     </button>
                     <button type="button" class="ri-act-btn" id="ri-copy-btn">
                         <span class="material-symbols-rounded">content_copy</span>
-                        <span>Sao chép link</span>
+                        <span>${R('radio.copy_link', 'Sao chép link')}</span>
                     </button>
-                    ${safeHome ? `<a class="ri-act-btn" href="${esc(safeHome)}" target="_blank" rel="noopener"><span class="material-symbols-rounded">open_in_new</span><span>Trang chủ</span></a>` : ''}
+                    ${safeHome ? `<a class="ri-act-btn" href="${esc(safeHome)}" target="_blank" rel="noopener"><span class="material-symbols-rounded">open_in_new</span><span>${R('radio.homepage', 'Trang chủ')}</span></a>` : ''}
                 </div>
             </div>
         `;
@@ -910,7 +913,7 @@
         });
         ov.querySelector('#ri-copy-btn').addEventListener('click', () => {
             if (streamUrl && navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(streamUrl).then(() => showNotice('Đã sao chép đường dẫn stream', 'content_copy')).catch(() => {});
+                navigator.clipboard.writeText(streamUrl).then(() => showNotice(R('radio.copied_stream', 'Đã sao chép đường dẫn stream'), 'content_copy')).catch(() => {});
             }
         });
     }
@@ -946,13 +949,13 @@
             <div class="cl-dialog radio-country-dialog" role="dialog" aria-modal="true">
                 <div class="rc-sheet-handle"></div>
                 <div class="rc-head">
-                    <h3>Chọn quốc gia</h3>
-                    <button type="button" class="btn-m3" id="rc-close-btn" title="Đóng"><span class="material-symbols-rounded">close</span></button>
+                    <h3>${R('radio.pick_country', 'Chọn quốc gia')}</h3>
+                    <button type="button" class="btn-m3" id="rc-close-btn" title="${R('radio.close', 'Đóng')}"><span class="material-symbols-rounded">close</span></button>
                 </div>
                 <div class="rc-search-box">
                     <div class="radio-search-wrap" style="max-width:none;">
                         <span class="material-symbols-rounded">search</span>
-                        <input type="text" class="radio-search-input" id="rc-search-input" placeholder="Tìm kiếm quốc gia">
+                        <input type="text" class="radio-search-input" id="rc-search-input" placeholder="${R('radio.search_country', 'Tìm kiếm quốc gia')}">
                     </div>
                 </div>
                 <div class="rc-list" id="rc-country-list"></div>
@@ -983,13 +986,13 @@
                 c.code.toLowerCase().includes(q))
             : state.countries;
         if (!rows.length) {
-            list.innerHTML = '<div class="radio-empty">Không tìm thấy quốc gia phù hợp.</div>';
+            list.innerHTML = '<div class="radio-empty">' + R('radio.no_country', 'Không tìm thấy quốc gia phù hợp.') + '</div>';
             return;
         }
         list.innerHTML = rows.map(c => `
             <button type="button" class="rc-item${c.code === state.countryCode ? ' active' : ''}" data-cc="${esc(c.code)}" data-name="${esc(c.name)}">
                 <span class="rc-item-name">${esc(c.name)}</span>
-                <span class="rc-item-count">${c.count} đài</span>
+                <span class="rc-item-count">${R('radio.count_stations', '{n} đài').replace('{n}', c.count)}</span>
             </button>
         `).join('');
         list.querySelectorAll('.rc-item').forEach(btn => {
@@ -1046,10 +1049,10 @@
                     <div class="radio-card-sub">${esc(formatSubtitle(st))}</div>
                 </div>
                 <div class="radio-card-actions">
-                    <button type="button" class="radio-icon-btn${fav ? ' fav-on' : ''}" data-act="fav" title="Yêu thích">
+                    <button type="button" class="radio-icon-btn${fav ? ' fav-on' : ''}" data-act="fav" title="${R('radio.fav', 'Yêu thích')}">
                         <span class="material-symbols-rounded">favorite</span>
                     </button>
-                    <button type="button" class="radio-icon-btn" data-act="copy" title="Sao chép link stream">
+                    <button type="button" class="radio-icon-btn" data-act="copy" title="${R('radio.copy_stream', 'Sao chép link stream')}">
                         <span class="material-symbols-rounded">content_copy</span>
                     </button>
                 </div>
@@ -1060,7 +1063,7 @@
     function buildRadioHtml() {
         const recentHtml = state.recent.length
             ? `<div class="radio-section">
-                <div class="radio-sec-head"><h3 class="radio-sec-title">Phát gần đây</h3></div>
+                <div class="radio-sec-head"><h3 class="radio-sec-title">${R('radio.recent', 'Phát gần đây')}</h3></div>
                 <div class="radio-recent-row">
                     ${state.recent.map((st, i) => {
                         const playing = window.__radioActive && state.currentStation && stationId(state.currentStation) === stationId(st);
@@ -1075,7 +1078,7 @@
 
         const genresHtml = `
             <div class="radio-section">
-                <div class="radio-sec-head"><h3 class="radio-sec-title">Thể loại</h3></div>
+                <div class="radio-sec-head"><h3 class="radio-sec-title">${R('radio.genres', 'Thể loại')}</h3></div>
                 <div class="radio-genres-row">
                     ${GENRES.map(g => `<button type="button" class="radio-genre-chip${state.selectedGenre === g.tag ? ' active' : ''}" data-tag="${esc(g.tag)}">${esc(g.label)}</button>`).join('')}
                 </div>
@@ -1088,11 +1091,11 @@
             if (state.loadingSearch) {
                 bodyHtml = '<div class="radio-loading"><m3e-loader style="--md-circular-progress-size:40px;"></m3e-loader></div>';
             } else if (!state.searchStations.length) {
-                bodyHtml = '<div class="radio-empty">Không tìm thấy đài Radio nào phù hợp.</div>';
+                bodyHtml = '<div class="radio-empty">' + R('radio.no_station', 'Không tìm thấy đài Radio nào phù hợp.') + '</div>';
             } else {
                 const label = state.selectedGenre
-                    ? `Kết quả thể loại ${GENRES.find(g => g.tag === state.selectedGenre)?.label || state.selectedGenre}`
-                    : 'Kết quả tìm kiếm';
+                    ? R('radio.genre_results', 'Kết quả thể loại {g}').replace('{g}', GENRES.find(g => g.tag === state.selectedGenre)?.label || state.selectedGenre)
+                    : R('radio.search_results', 'Kết quả tìm kiếm');
                 bodyHtml = `<div class="radio-section">
                     <div class="radio-sec-head"><h3 class="radio-sec-title">${esc(label)}</h3></div>
                     <div class="radio-list">${state.searchStations.map((st, i) => buildStationRow(st, i, 'search')).join('')}</div>
@@ -1101,11 +1104,11 @@
         } else if (state.loadingMain && !state.loadedOnce) {
             bodyHtml = '<div class="radio-loading"><m3e-loader style="--md-circular-progress-size:44px;"></m3e-loader></div>';
         } else if (state.errorMsg && !state.loadedOnce) {
-            bodyHtml = `<div class="radio-empty">${esc(state.errorMsg)} <button type="button" class="radio-text-btn" data-act="retry" style="margin-left:0;">Thử lại</button></div>`;
+            bodyHtml = `<div class="radio-empty">${esc(state.errorMsg)} <button type="button" class="radio-text-btn" data-act="retry" style="margin-left:0;">${R('radio.retry', 'Thử lại')}</button></div>`;
         } else {
             const favsHtml = state.favs.length
                 ? `<div class="radio-section">
-                    <div class="radio-sec-head"><h3 class="radio-sec-title">Yêu thích</h3></div>
+                    <div class="radio-sec-head"><h3 class="radio-sec-title">${R('radio.fav', 'Yêu thích')}</h3></div>
                     <div class="radio-list">${state.favs.map((st, i) => buildStationRow(st, i, 'favs')).join('')}</div>
                 </div>`
                 : '';
@@ -1113,7 +1116,7 @@
             const popShow = state.popularExpanded ? state.popularStations : state.popularStations.slice(0, 8);
             const popHtml = `<div class="radio-section">
                 <div class="radio-sec-head">
-                    <h3 class="radio-sec-title">Phổ biến tại ${esc(state.countryName)}</h3>
+                    <h3 class="radio-sec-title">${R('radio.popular_in', 'Phổ biến tại {c}').replace('{c}', esc(state.countryName))}</h3>
                     <button type="button" class="radio-country-pill" data-act="country">
                         <span class="material-symbols-rounded">public</span>
                         <span>${esc(state.countryCode)}</span>
@@ -1121,26 +1124,26 @@
                 </div>
                 ${popShow.length
                     ? `<div class="radio-list">${popShow.map((st, i) => buildStationRow(st, i, 'popular')).join('')}</div>`
-                    : `<div class="radio-empty">Chưa có đài phù hợp cho quốc gia này.</div>`}
+                    : `<div class="radio-empty">${R('radio.none_country', 'Chưa có đài phù hợp cho quốc gia này.')}</div>`}
                 ${state.popularStations.length > 8
-                    ? `<button type="button" class="radio-text-btn" data-act="toggle-pop">${state.popularExpanded ? 'Thu gọn' : 'Xem thêm'}</button>`
+                    ? `<button type="button" class="radio-text-btn" data-act="toggle-pop">${state.popularExpanded ? R('radio.collapse', 'Thu gọn') : R('radio.more', 'Xem thêm')}</button>`
                     : ''}
             </div>`;
 
             const trendShow = state.trendingExpanded ? state.trendingStations : state.trendingStations.slice(0, 8);
             const trendHtml = `<div class="radio-section">
-                <div class="radio-sec-head"><h3 class="radio-sec-title">Thịnh hành hiện nay</h3></div>
+                <div class="radio-sec-head"><h3 class="radio-sec-title">${R('radio.trending', 'Thịnh hành hiện nay')}</h3></div>
                 <div class="radio-list">${trendShow.map((st, i) => buildStationRow(st, i, 'trending')).join('')}</div>
                 ${state.trendingStations.length > 8
-                    ? `<button type="button" class="radio-text-btn" data-act="toggle-trend">${state.trendingExpanded ? 'Thu gọn' : 'Xem thêm'}</button>`
+                    ? `<button type="button" class="radio-text-btn" data-act="toggle-trend">${state.trendingExpanded ? R('radio.collapse', 'Thu gọn') : R('radio.more', 'Xem thêm')}</button>`
                     : ''}
             </div>`;
 
             const topShow = state.topExpanded ? state.topStations : state.topStations.slice(0, 8);
             const topHtml = `<div class="radio-section">
-                <div class="radio-sec-head"><h3 class="radio-sec-title">Nghe nhiều nhất</h3></div>
+                <div class="radio-sec-head"><h3 class="radio-sec-title">${R('radio.top', 'Nghe nhiều nhất')}</h3></div>
                 <div class="radio-list">${topShow.map((st, i) => buildStationRow(st, i, 'top')).join('')}</div>
-                <button type="button" class="radio-text-btn" data-act="more-top">Xem thêm</button>
+                <button type="button" class="radio-text-btn" data-act="more-top">${R('radio.more', 'Xem thêm')}</button>
             </div>`;
 
             bodyHtml = favsHtml + popHtml + trendHtml + topHtml;
@@ -1149,12 +1152,12 @@
         return `
             <div class="radio-header">
                 <h2 class="radio-title">Radio</h2>
-                <p class="radio-subtitle">Các đài trực tiếp từ khắp thế giới</p>
+                <p class="radio-subtitle">${R('radio.subtitle', 'Các đài trực tiếp từ khắp thế giới')}</p>
             </div>
             <div class="radio-search-wrap">
                 <span class="material-symbols-rounded">search</span>
-                <input type="text" class="radio-search-input" data-role="radio-search" placeholder="Tìm kiếm đài" value="${esc(state.searchQuery)}">
-                <button type="button" class="radio-search-clear${state.searchQuery ? ' show' : ''}" data-act="clear-search" title="Xóa tìm kiếm">
+                <input type="text" class="radio-search-input" data-role="radio-search" placeholder="${R('radio.search', 'Tìm kiếm đài')}" value="${esc(state.searchQuery)}">
+                <button type="button" class="radio-search-clear${state.searchQuery ? ' show' : ''}" data-act="clear-search" title="${R('radio.clear_search', 'Xóa tìm kiếm')}">
                     <span class="material-symbols-rounded" style="font-size:18px;">close</span>
                 </button>
             </div>
@@ -1162,7 +1165,7 @@
             ${genresHtml}
             ${bodyHtml}
             <div class="radio-credit">
-                Danh mục đài do <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser (radio-browser.info)</a> cung cấp, một dự án cộng đồng miễn phí.
+                ${R('radio.credit', 'Danh mục đài do {link} cung cấp, một dự án cộng đồng miễn phí.').replace('{link}', '<a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser (radio-browser.info)</a>')}
             </div>
         `;
     }
@@ -1228,7 +1231,7 @@
                     } else if (actBtn.dataset.act === 'copy') {
                         const u = pickStreamUrl(st);
                         if (u && navigator.clipboard && navigator.clipboard.writeText) {
-                            navigator.clipboard.writeText(u).then(() => showNotice('Đã sao chép đường dẫn stream', 'content_copy')).catch(() => {});
+                            navigator.clipboard.writeText(u).then(() => showNotice(R('radio.copied_stream', 'Đã sao chép đường dẫn stream'), 'content_copy')).catch(() => {});
                         }
                     }
                     return;

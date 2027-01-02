@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Radio: thêm đầy đủ khóa ngôn ngữ (vi/en/zh-CN/zh-TW), không còn chữ tiếng Việt cố định",
+      "icon": "translate"
+    },
+    {
       "content": "Sửa thanh trượt cỡ chữ lời bài hát bị mất phần thanh; mở lời bài hát mượt hơn, đỡ chậm app",
       "icon": "build"
     },
@@ -231,6 +235,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Radio: all text now uses language keys (vi/en/zh-CN/zh-TW) instead of hardcoded Vietnamese",
+      "icon": "translate"
+    },
     {
       "content": "Fixed the lyric font-size slider missing its track; opening lyrics is smoother and no longer slows the app",
       "icon": "build"
@@ -462,6 +470,10 @@
   ],
   "zh-CN": [
     {
+      "content": "电台：所有文字改用语言键（vi/en/zh-CN/zh-TW），不再写死越南语",
+      "icon": "translate"
+    },
+    {
       "content": "修复歌词字号滑块缺少轨道的问题；打开歌词更流畅，不再拖慢应用",
       "icon": "build"
     },
@@ -543,6 +555,10 @@
     }
   ],
   "zh-TW": [
+    {
+      "content": "電台：所有文字改用語言鍵（vi/en/zh-CN/zh-TW），不再寫死越南語",
+      "icon": "translate"
+    },
     {
       "content": "修復歌詞字型大小滑桿缺少軌道的問題；開啟歌詞更流暢，不再拖慢應用程式",
       "icon": "build"
