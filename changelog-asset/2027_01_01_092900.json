@@ -2,6 +2,10 @@
   "date": "2027-01-01",
   "vi": [
     {
+      "content": "Sửa lỗi nút Trộn bài, Lặp lại và Lyric vẫn hiện ở thanh dưới trình phát Android khi phát Radio trực tiếp: ghi đè độ ưu tiên CSS và căn lại bố cục còn nút Yêu thích và Thêm (…). ",
+      "icon": "bug_report"
+    },
+    {
       "content": "Ẩn vòng tròn tiến độ quanh ảnh bìa trong mini player khi đang phát Radio trực tiếp (LIVE).",
       "icon": "radio"
     },
@@ -71,6 +75,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Fixed Shuffle, Repeat, and Lyrics buttons still showing on the Android expanded player dock during LIVE Radio playback: raised CSS specificity and rebalanced the bottom row to Like and More (…).",
+      "icon": "bug_report"
+    },
     {
       "content": "Hidden the mini-player progress ring around the cover art during LIVE Radio playback.",
       "icon": "radio"
