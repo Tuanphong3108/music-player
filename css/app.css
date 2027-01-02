@@ -2528,6 +2528,11 @@
 
         /* Khi nở to thành Full Player trên Mobile: bỏ chữ "Media Player" và hiện nút mũi tên xuống để thu nhỏ */
         html.m-ui body:not(.m-player-expanded) #m-playlist-btn { display: none !important; }
+        /* Font bo tròn cho tiêu đề & nghệ sĩ ở màn hình Fullscreen PC */
+        #fs-title, #fs-artist {
+            font-family: var(--app-font);
+            font-variation-settings: 'ROND' 100;
+        }
         html.m-ui body.m-player-expanded .m-title,
         html.m-ui body.m-player-expanded .m-title-morph { display: none !important; }
         /* Morph tiêu đề "Media Player" -> vòng tròn -> pill đồng bộ thư viện trên Android */
