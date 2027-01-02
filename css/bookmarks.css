@@ -53,10 +53,15 @@ html.m-ui .bm-snack{bottom:calc(var(--sab,env(safe-area-inset-bottom,0px)) + 150
 #bm-st-block{margin-top:20px}
 .bm-st-head{font-size:calc(13px*var(--font-scale-factor,1));font-weight:700;letter-spacing:.04em;opacity:.7;padding-bottom:8px;text-transform:uppercase}
 .bm-st-row{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:16px 0;border-bottom:1px solid var(--playlist-border)}
+.bm-st-row.bm-st-col{flex-direction:column;align-items:stretch;gap:12px}
 .bm-st-row[hidden]{display:none}
 .bm-st-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
 .bm-st-t{font-size:calc(16px*var(--font-scale-factor,1));font-weight:700}
 .bm-st-d{font-size:calc(12px*var(--font-scale-factor,1));opacity:.6}
+.bm-st-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bm-st-chip{appearance:none;-webkit-appearance:none;border:1px solid color-mix(in srgb,var(--md-sys-color-outline-variant,#888) 65%,transparent);background:transparent;color:var(--md-sys-color-on-surface,#eee);font:inherit;font-size:13.5px;font-weight:600;height:36px;padding:0 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease,border-color .16s ease,transform .12s ease}
+.bm-st-chip:active{transform:scale(.95)}
+.bm-st-chip.active{background:var(--md-sys-color-primary-container,#3b4a62);color:var(--md-sys-color-on-primary-container,#e2ecff);border-color:transparent;font-weight:700}
 /* Nút Thêm đánh dấu & Đánh dấu trong Song Sheet (khớp style MD3E của .ss-btn) */
 #ss-root .bm-ss-add,#ss-root .bm-ss-list{flex:1 1 0;border-radius:32px;background:var(--md-sys-color-surface-container-highest,var(--md-sys-color-surface-variant));color:var(--md-sys-color-on-surface-variant);transition:transform .12s ease,border-radius .2s ease}
 #ss-root .bm-ss-add{background:var(--md-sys-color-secondary-container,var(--md-sys-color-surface-variant));color:var(--md-sys-color-on-secondary-container,var(--md-sys-color-on-surface))}
