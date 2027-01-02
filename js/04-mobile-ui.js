@@ -134,8 +134,21 @@
             }
             window.__syncMobileLibraryFromPlaylist = syncMobileLibraryFromPlaylist;
 
-            function replaceQueueAndPlay(tracks, startTrack) {
+            window.__activePlaybackSource = window.__activePlaybackSource || null;
+            function clearActiveHighlights() {
+                window.__activePlaybackSource = null;
+                try {
+                    if (mLibList) mLibList.querySelectorAll('.m-lib-item.active').forEach(r => r.classList.remove('active'));
+                    document.querySelectorAll('#m-pl-detail-list .m-lib-item.active, #m-liked-list .m-lib-item.active, #m-fold-list .m-lib-item.active').forEach(r => r.classList.remove('active'));
+                } catch (e) {}
+                try { if (typeof window.__syncPldActive === 'function') window.__syncPldActive(); } catch (e) {}
+                try { if (typeof window.__syncHomeNowPlaying === 'function') window.__syncHomeNowPlaying(true); } catch (e) {}
+            }
+            window.__clearActiveHighlights = clearActiveHighlights;
+
+            function replaceQueueAndPlay(tracks, startTrack, source) {
                 if (!Array.isArray(tracks) || !tracks.length) return;
+                if (source !== undefined) window.__activePlaybackSource = source || null;
                 window.__queueRestored = true;
                 if (typeof window.__markQueueUserChanged === 'function') window.__markQueueUserChanged();
                 playlist.length = 0;
@@ -1046,7 +1059,7 @@
                 const seq = (renderMobileLibrary._seq = (renderMobileLibrary._seq || 0) + 1);
                 const makeRow = (tr) => {
                     const tid = mLibTrackId(tr);
-                    const isAct = !!(activeId && tid === activeId);
+                    const isAct = !!(activeId && tid === activeId && window.__activePlaybackSource === 'songs');
                     const row = document.createElement('div');
                     row.className = 'm-lib-item' + (isAct ? ' active' : '') + (tr._metaLoading ? ' is-scanning' : '');
                     row.dataset.tid = tid;
@@ -1062,7 +1075,7 @@
                         if (row._lpFired) { row._lpFired = false; return; }
                         if (document.body.classList.contains('m-selecting')) { toggleSelect(tr, row); return; }
                         // Chọn bài từ màn hình chính -> tự reset hàng đợi tạm về toàn bộ thư viện 0–Z
-                        replaceQueueAndPlay(window.__mobileLibrary, tr);
+                        replaceQueueAndPlay(window.__mobileLibrary, tr, 'songs');
                     });
                     // Nhấn giữ -> mở Bottom Sheet ("Thông tin bài hát" & "Chọn")
                     bindTrackLongPress(row, tr);
@@ -1183,7 +1196,7 @@
                     if (!srcLib.length) return;
                     const pickTrack = srcLib[Math.floor(Math.random() * srcLib.length)];
                     if (!isShuffle) document.getElementById('shuffle-btn').click();
-                    replaceQueueAndPlay(srcLib, pickTrack);
+                    replaceQueueAndPlay(srcLib, pickTrack, 'songs');
                 });
             }
             const mLibRefreshSources = new Set();
@@ -1429,6 +1442,7 @@
                             audio.pause();
                             playBtn.querySelector('span').innerText = 'play_arrow';
                         } catch (err) {}
+                        try { clearActiveHighlights(); } catch (err) {}
                         setTimeout(() => {
                             document.body.classList.remove('m-mini-visible');
                             mMiniPlayer.style.transform = '';
@@ -1577,7 +1591,7 @@
                     resolve: (pl) => resolvePlaylistTracks(pl),
                     isAi: (pl) => isAiPl(pl),
                     pool: () => getLibPool(),
-                    replaceAndPlay: (list, tr) => replaceQueueAndPlay(list, tr)
+                    replaceAndPlay: (list, tr, source) => replaceQueueAndPlay(list, tr, source)
                 };
 
                 window.__recordMobilePlayStat = function (track) {
@@ -2065,7 +2079,8 @@
                         listEl.appendChild(row);
                     });
                     const activeTr = playlist[currentIndex] || null;
-                    const activeKey = activeTr ? trackKeyOf(activeTr) : '';
+                    const foldSrc = 'folder:' + foldPath.join('/');
+                    const activeKey = (activeTr && window.__activePlaybackSource === foldSrc) ? trackKeyOf(activeTr) : '';
                     const tracks = node.tracks.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true, sensitivity: 'base' }));
                     tracks.forEach(tr => {
                         const row = document.createElement('div');
@@ -2079,7 +2094,7 @@
                         row.addEventListener('click', () => {
                             if (row._lpFired) { row._lpFired = false; return; }
                             if (document.body.classList.contains('m-selecting')) { toggleSelect(tr, row); return; }
-                            replaceQueueAndPlay(tracks, tr);
+                            replaceQueueAndPlay(tracks, tr, foldSrc);
                         });
                         bindTrackLongPress(row, tr);
                         listEl.appendChild(row);
@@ -2235,7 +2250,7 @@
                     if (keepLiked) requestAnimationFrame(() => { likedListEl.scrollTop = keepLiked; });
                     if (!liked.length) { likedListEl.innerHTML = emptyHtml('favorite', tr2('pl.liked_empty', 'Chưa có bài hát yêu thích nào.')); return; }
                     const activeTr = playlist[currentIndex] || null;
-                    const activeKey = activeTr ? trackKeyOf(activeTr) : '';
+                    const activeKey = (activeTr && window.__activePlaybackSource === 'liked') ? trackKeyOf(activeTr) : '';
                     liked.forEach(tr => {
                         const row = document.createElement('div');
                         const tid = mLibTrackId(tr);
@@ -2250,7 +2265,7 @@
                         row.addEventListener('click', () => {
                             if (row._lpFired) { row._lpFired = false; return; }
                             if (document.body.classList.contains('m-selecting')) { toggleSelect(tr, row); return; }
-                            replaceQueueAndPlay(liked, tr);
+                            replaceQueueAndPlay(liked, tr, 'liked');
                         });
                         bindTrackLongPress(row, tr);
                         row.querySelector('.m-lib-more').addEventListener('click', (ev) => { ev.stopPropagation(); window.__toggleLiked(tr); });
@@ -2261,7 +2276,7 @@
                     const liked = getLibPool().filter(t => t && window.__isLiked && window.__isLiked(t));
                     if (!liked.length) return;
                     if (!isShuffle) document.getElementById('shuffle-btn').click();
-                    replaceQueueAndPlay(liked, liked[Math.floor(Math.random() * liked.length)]);
+                    replaceQueueAndPlay(liked, liked[Math.floor(Math.random() * liked.length)], 'liked');
                 });
                 document.addEventListener('mp-liked-changed', () => {
                     if (activeTab === 'liked' && !openedPlId) renderMobileLiked();
@@ -2366,10 +2381,7 @@
                     if (!openedPlId || !paneDetail?.classList.contains('active')) return false;
                     const t = playlist[currentIndex] || null;
                     if (!t) return false;
-                    if (pldPlayingId && pldPlayingId === openedPlId) return true;
-                    const tracks = pldCurrentTracks.get(openedPlId) || [];
-                    const k = trackKeyOf(t);
-                    return !!k && tracks.some(x => x && trackKeyOf(x) === k);
+                    return window.__activePlaybackSource === ('pl:' + openedPlId);
                 }
                 function pldSyncPlayButton() {
                     const playBtn = document.getElementById('m-pl-detail-play');
@@ -2467,16 +2479,31 @@
                     backdrop.classList.add('open');
                 }
 
-                // Cập nhật bài đang phát (sáng) trong chi tiết danh sách phát mà không cần dựng lại
+                // Cập nhật bài đang phát (sáng) CHỈ trong đúng nguồn đang phát (Playlist/Album/Artist/Folders/Liked/Songs/Daily Mix)
                 window.__syncPldActive = function () {
+                    const src = window.__activePlaybackSource || null;
                     const t = playlist[currentIndex] || null;
                     const k = t ? trackKeyOf(t) : '';
-                    // Chi tiết danh sách phát / nghệ sĩ, tab Yêu thích, tab Thư mục: bài sáng phải đúng bài đang phát
-                    [plDetailList, likedListEl, document.getElementById('m-fold-list')].forEach(listEl => {
-                        if (!listEl) return;
-                        listEl.querySelectorAll('.m-lib-item[data-key]').forEach(r => r.classList.toggle('active', !!k && r.dataset.key === k));
-                    });
+                    const tid = t ? mLibTrackId(t) : '';
+                    if (mLibList) {
+                        const inSongs = (src === 'songs' && !!tid);
+                        mLibList.querySelectorAll('.m-lib-item[data-tid]').forEach(r => r.classList.toggle('active', inSongs && r.dataset.tid === tid));
+                    }
+                    if (plDetailList) {
+                        const inPl = !!(openedPlId && src === ('pl:' + openedPlId) && k);
+                        plDetailList.querySelectorAll('.m-lib-item[data-key]').forEach(r => r.classList.toggle('active', inPl && r.dataset.key === k));
+                    }
+                    if (likedListEl) {
+                        const inLiked = (src === 'liked' && !!k);
+                        likedListEl.querySelectorAll('.m-lib-item[data-key]').forEach(r => r.classList.toggle('active', inLiked && r.dataset.key === k));
+                    }
+                    const foldList = document.getElementById('m-fold-list');
+                    if (foldList) {
+                        const inFold = (src === ('folder:' + foldPath.join('/')) && !!k);
+                        foldList.querySelectorAll('.m-lib-item[data-key]').forEach(r => r.classList.toggle('active', inFold && r.dataset.key === k));
+                    }
                     pldSyncPlayButton();
+                    try { if (typeof window.__syncHomeNowPlaying === 'function') window.__syncHomeNowPlaying(true); } catch (e) {}
                 };
                 // Đổi bài hoặc phát/tạm dừng -> cập nhật ngay
                 ['loadedmetadata', 'play', 'pause', 'emptied'].forEach(ev => audio.addEventListener(ev, () => window.__syncPldActive()));
@@ -2716,7 +2743,7 @@
                             ? plTracks.filter(tr => tr && pldNormText(`${tr.name || ''} ${tr.artist || ''} ${tr.album || ''}`).includes(qNorm))
                             : plTracks;
                         const activeTr = playlist[currentIndex] || null;
-                        const activeKey = activeTr ? trackKeyOf(activeTr) : '';
+                        const activeKey = (activeTr && window.__activePlaybackSource === ('pl:' + pl.id)) ? trackKeyOf(activeTr) : '';
                         plDetailList.innerHTML = '';
                         if (qNorm && !shownTracks.length) {
                             const empty = document.createElement('div');
@@ -2758,7 +2785,7 @@
                                 if (pldRemoveMode || pldReorderMode) return;
                                 if (document.body.classList.contains('m-selecting')) { toggleSelect(tr, row); return; }
                                 pldPlayingId = pl.id;
-                                replaceQueueAndPlay(plTracks, tr);
+                                replaceQueueAndPlay(plTracks, tr, 'pl:' + pl.id);
                                 pldSyncPlayButton();
                             });
                             bindTrackLongPress(row, tr, () => !pldRemoveMode && !pldReorderMode);
@@ -2837,7 +2864,7 @@
                             return;
                         }
                         pldPlayingId = pl.id;
-                        replaceQueueAndPlay(plTracks, plTracks[0]);
+                        replaceQueueAndPlay(plTracks, plTracks[0], 'pl:' + pl.id);
                         pldSyncPlayButton();
                     };
                     document.getElementById('m-pl-detail-shuffle').onclick = () => {
@@ -2845,7 +2872,7 @@
                         if (!isShuffle) document.getElementById('shuffle-btn').click();
                         const pick = plTracks[Math.floor(Math.random() * plTracks.length)];
                         pldPlayingId = pl.id;
-                        replaceQueueAndPlay(plTracks, pick);
+                        replaceQueueAndPlay(plTracks, pick, 'pl:' + pl.id);
                         if (typeof generateShuffleOrder === 'function') generateShuffleOrder();
                         if (typeof updatePlaylistUI === 'function') updatePlaylistUI();
                         if (typeof window.__syncNativeQueue === 'function') window.__syncNativeQueue();
