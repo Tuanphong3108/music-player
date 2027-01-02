@@ -132,6 +132,37 @@
 
         function updateFsUI() {
             if (!document.body.classList.contains('fullscreen-active') && !document.documentElement.classList.contains('m-ui')) return;
+            if (window.__radioActive && window.__radioPip) {
+                const rs = window.__radioPip.getState();
+                const st = rs.station;
+                fsTitle.innerText = (st && st.name) || 'Radio';
+                fsArtist.innerText = ((st && st.country) || 'LIVE RADIO').toUpperCase();
+                const phIcon = fsCoverPlaceholder.querySelector('.material-symbols-rounded');
+                if (phIcon) phIcon.textContent = 'radio';
+                if (rs.faviconUrl) {
+                    fsCoverImg.style.display = 'none';
+                    fsCoverPlaceholder.style.display = 'flex';
+                    fsCoverImg.onload = () => {
+                        fsCoverImg.style.display = 'block';
+                        fsCoverPlaceholder.style.display = 'none';
+                    };
+                    fsCoverImg.onerror = () => {
+                        fsCoverImg.style.display = 'none';
+                        fsCoverPlaceholder.style.display = 'flex';
+                    };
+                    fsCoverImg.src = rs.faviconUrl;
+                } else {
+                    fsCoverImg.onload = null;
+                    fsCoverImg.onerror = null;
+                    fsCoverImg.removeAttribute('src');
+                    fsCoverImg.style.display = 'none';
+                    fsCoverPlaceholder.style.display = 'flex';
+                }
+                fsLyric.innerHTML = '<span class="ri-live-pill" style="align-self:center;font-size:0.85rem;padding:4px 14px;">LIVE</span>';
+                return;
+            }
+            const phIcon = fsCoverPlaceholder.querySelector('.material-symbols-rounded');
+            if (phIcon && phIcon.textContent === 'radio') phIcon.textContent = 'music_note';
             const track = playlist[currentIndex];
             if (track) {
                 fsTitle.innerText = track.name;
