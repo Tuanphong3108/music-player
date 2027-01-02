@@ -397,7 +397,35 @@
         if (typeof updatePiPUI === 'function') { try { updatePiPUI(); } catch (e) {} }
     }
 
+    function syncRadioAndroidSession(active) {
+        const AB = window.AndroidBridge;
+        if (!AB) return;
+        try {
+            if (!active || !state.currentStation) {
+                if (typeof window.__reportMediaState === 'function') {
+                    window.__reportMediaState();
+                } else if (typeof AB.setMediaState === 'function') {
+                    AB.setMediaState('none', '', '', 0, 0, 0, 0);
+                } else if (typeof AB.setState === 'function') {
+                    AB.setState(false, '', '', 0, 0, 0);
+                }
+                return;
+            }
+            const st = state.currentStation;
+            const msState = state.isPlaying ? 'playing' : 'paused';
+            const title = st.name || 'Radio';
+            const artist = st.country || 'LIVE RADIO';
+            if (typeof AB.setMediaState === 'function') {
+                // buf = -1 is the LIVE Radio sentinel read by MediaService.java
+                AB.setMediaState(msState, title, artist, 0, 0, 0, -1);
+            } else if (typeof AB.setState === 'function') {
+                AB.setState(!!state.isPlaying, title, artist, 0, 0, 0);
+            }
+        } catch (e) {}
+    }
+
     function syncRadioMediaSession(active) {
+        syncRadioAndroidSession(active);
         if (!('mediaSession' in navigator)) return;
         const ms = navigator.mediaSession;
         if (!active || !state.currentStation) {
@@ -484,6 +512,14 @@
             if (playIcon) playIcon.textContent = 'play_arrow';
             if (curEl) curEl.textContent = '0:00';
             if (durEl) durEl.textContent = '0:00';
+        }
+        const mMiniArt = document.getElementById('m-mini-art');
+        if (mMiniArt) {
+            if (curTrack && curTrack.cover) {
+                mMiniArt.innerHTML = `<img src="${esc(curTrack.cover)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.parentNode.innerHTML='<span class=\\'material-symbols-rounded\\'>music_note</span>';">`;
+            } else {
+                mMiniArt.innerHTML = '<span class="material-symbols-rounded">music_note</span>';
+            }
         }
     }
 
@@ -599,8 +635,22 @@
             return;
         }
 
-        // Stop local player if running, and on Android clear local Queue
+        // Stop local player if running, release Android NativeAudio so MediaService accepts LIVE Radio, and clear local Queue on Android
         try { if (localAudio && !localAudio.paused) localAudio.pause(); } catch (e) {}
+        try {
+            if (window.AndroidBridge && typeof window.AndroidBridge.nativeAudioStop === 'function') {
+                const ns = window.__nativeAudioState;
+                if (!ns || ns.mode === 'native' || ns.loaded || ns.pending) {
+                    window.AndroidBridge.nativeAudioStop();
+                    if (ns) {
+                        ns.mode = 'web';
+                        ns.loaded = false;
+                        ns.pending = false;
+                        ns.paused = true;
+                    }
+                }
+            }
+        } catch (e) {}
         clearAndroidQueue();
 
         window.__radioActive = true;
