@@ -240,3 +240,57 @@
         }
     }, false);
 })();
+
+/* Tự động cuộn lên đầu khi mở chi tiết Playlist / Album / Folder / Artist.
+   - Back từ chi tiết ra danh sách: KHÔNG cuộn danh sách (giữ nguyên vị trí cũ).
+   - Chuyển tab qua lại (.m-lib-tab): cuộn tab mới về đầu. */
+(function () {
+    'use strict';
+    var DETAIL_SEL = '[id$="-detail"]';
+    var LIST_SEL = '[id$="-detail-list"], .m-pld-list-wrap, .m-lib-list, .m-scroll-list, .m-lib-grid';
+
+    function scrollPaneToTop(pane) {
+        if (!pane) return;
+        pane.scrollTop = 0;
+        if (pane.classList.contains('is-scrolled')) pane.classList.remove('is-scrolled');
+        var kids = pane.querySelectorAll(LIST_SEL);
+        for (var i = 0; i < kids.length; i++) kids[i].scrollTop = 0;
+    }
+
+    function watchDetails() {
+        var panes = document.querySelectorAll(DETAIL_SEL);
+        if (!panes.length) return;
+        for (var i = 0; i < panes.length; i++) {
+            (function (pane) {
+                if (pane.__smScrollWatched) return;
+                pane.__smScrollWatched = true;
+                var wasActive = pane.classList.contains('active');
+                new MutationObserver(function () {
+                    var isActive = pane.classList.contains('active');
+                    if (isActive && !wasActive) {
+                        scrollPaneToTop(pane);
+                        requestAnimationFrame(function () { scrollPaneToTop(pane); });
+                        setTimeout(function () { scrollPaneToTop(pane); }, 60);
+                    }
+                    wasActive = isActive;
+                }).observe(pane, { attributes: true, attributeFilter: ['class'] });
+            })(panes[i]);
+        }
+    }
+
+    // Chuyển tab thư viện (.m-lib-tab): cuộn pane đích về đầu
+    document.addEventListener('click', function (e) {
+        var tab = e.target && e.target.closest ? e.target.closest('.m-lib-tab') : null;
+        if (!tab) return;
+        var key = tab.dataset && tab.dataset.mlib;
+        if (!key) return;
+        requestAnimationFrame(function () {
+            var pane = document.getElementById('m-pane-' + key) || document.querySelector('.m-lib-pane.active');
+            if (pane && !/-detail$/.test(pane.id || '')) scrollPaneToTop(pane);
+        });
+    }, false);
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchDetails);
+    else watchDetails();
+    window.addEventListener('load', watchDetails);
+})();
