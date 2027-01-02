@@ -136,16 +136,103 @@
         let showRemainingTime = (() => {
             try { return localStorage.getItem('mp_show_remaining_time') === '1'; } catch (e) { return false; }
         })();
+        let durationAnimTimer = 0;
+        let durationAnimRunning = false;
+        let durationLastText = '';
+        let durationPendingText = '';
+
+        function getDurationText(curS, durS) {
+            if (showRemainingTime && isFinite(durS) && durS > 0) {
+                const rem = Math.max(0, durS - (isFinite(curS) ? Math.max(0, curS) : 0));
+                return '-' + formatTime(rem, durS);
+            }
+            return formatTime(durS, durS);
+        }
+
         function renderDurationEl(curS, durS) {
             const el = document.getElementById('duration');
             if (!el) return;
-            if (showRemainingTime && isFinite(durS) && durS > 0) {
-                const rem = Math.max(0, durS - (isFinite(curS) ? Math.max(0, curS) : 0));
-                el.innerText = '-' + formatTime(rem, durS);
-            } else {
-                el.innerText = formatTime(durS, durS);
+            const next = getDurationText(curS, durS);
+            if (durationAnimRunning) {
+                durationPendingText = next;
+                return;
             }
+            durationLastText = next;
+            el.innerText = next;
         }
+
+        function animateDurationToggle(el, prevText, nextText, toRemaining) {
+            clearTimeout(durationAnimTimer);
+            const reduce = document.documentElement.classList.contains('reduce-motion');
+            if (reduce || !el || prevText === nextText) {
+                durationAnimRunning = false;
+                durationPendingText = '';
+                durationLastText = nextText;
+                if (el) el.innerText = nextText;
+                return;
+            }
+            durationAnimRunning = true;
+            durationPendingText = nextText;
+            durationLastText = nextText;
+
+            const prevNeg = prevText.startsWith('-');
+            const nextNeg = nextText.startsWith('-');
+            const prevBody = prevNeg ? prevText.slice(1) : prevText;
+            const nextBody = nextNeg ? nextText.slice(1) : nextText;
+            const maxLen = Math.max(prevBody.length, nextBody.length);
+            const padLeft = (s) => {
+                const arr = s.split('');
+                while (arr.length < maxLen) arr.unshift(null);
+                return arr;
+            };
+            const pArr = padLeft(prevBody);
+            const nArr = padLeft(nextBody);
+
+            const wrap = document.createElement('span');
+            wrap.className = 'dur-anim' + (toRemaining ? ' to-rem' : ' to-tot');
+
+            if (prevNeg || nextNeg) {
+                const m = document.createElement('span');
+                m.className = 'dur-ch dur-minus ' + (!prevNeg && nextNeg ? 'dur-minus-in' : (prevNeg && !nextNeg ? 'dur-minus-out' : 'dur-static'));
+                m.textContent = '-';
+                wrap.appendChild(m);
+            }
+
+            for (let i = 0; i < maxLen; i++) {
+                const a = pArr[i];
+                const b = nArr[i];
+                const slot = document.createElement('span');
+                if (a !== null && b !== null) {
+                    slot.className = 'dur-ch dur-spin';
+                    const sOld = document.createElement('span');
+                    sOld.className = 'dur-layer dur-old';
+                    sOld.textContent = a;
+                    const sNew = document.createElement('span');
+                    sNew.className = 'dur-layer dur-new';
+                    sNew.textContent = b;
+                    slot.appendChild(sOld);
+                    slot.appendChild(sNew);
+                } else if (a !== null && b === null) {
+                    slot.className = 'dur-ch dur-spin-out';
+                    slot.textContent = a;
+                } else if (a === null && b !== null) {
+                    slot.className = 'dur-ch dur-spin-in';
+                    slot.textContent = b;
+                }
+                wrap.appendChild(slot);
+            }
+
+            el.textContent = '';
+            el.appendChild(wrap);
+            durationAnimTimer = setTimeout(() => {
+                durationAnimRunning = false;
+                const finalText = durationPendingText || nextText;
+                durationPendingText = '';
+                durationLastText = finalText;
+                el.innerText = finalText;
+            }, 460);
+        }
+
         (function bindDurationToggle() {
             const el = document.getElementById('duration');
             if (!el || el.__remBound) return;
@@ -155,9 +242,11 @@
             el.style.webkitTapHighlightColor = 'transparent';
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
+                const prevText = durationLastText || (el.innerText || '').trim() || '0:00';
                 showRemainingTime = !showRemainingTime;
                 try { localStorage.setItem('mp_show_remaining_time', showRemainingTime ? '1' : '0'); } catch (err) {}
-                renderDurationEl(audio.currentTime, audio.duration);
+                const nextText = getDurationText(audio.currentTime, audio.duration);
+                animateDurationToggle(el, prevText, nextText, showRemainingTime);
             });
         })();
         audio.addEventListener('loadedmetadata', () => renderDurationEl(audio.currentTime, audio.duration));
