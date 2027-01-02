@@ -1244,7 +1244,7 @@
         }
         const first = startTrack || list[0];
         if (window.__plApi && typeof window.__plApi.replaceAndPlay === 'function') {
-            window.__plApi.replaceAndPlay(list, first);
+            window.__plApi.replaceAndPlay(list, first, 'daily_mix');
         }
     }
 
@@ -1523,22 +1523,24 @@
             return cur ? (keyOf(cur) || '') : '';
         } catch (e) { return ''; }
     }
-    let lastNowKey = null, lastNowPlaying = null;
+    let lastNowKey = null, lastNowPlaying = null, lastNowSrc = null;
     function syncNowPlaying(force) {
         const ov = document;
         const SEL = '#m-pane-home [data-mh-k], #mh-page-overlay [data-mh-k]';
         const k = currentTrackKey();
+        const src = window.__activePlaybackSource || null;
         let playing = false;
         try { const a = document.getElementById('audio-element'); playing = !!(a && !a.paused && !a.ended); } catch (e) {}
-        if (!force && k === lastNowKey && playing === lastNowPlaying && !ov.querySelector(SEL.split(',').map(x => x.trim() + ':not([data-mh-now-init])').join(','))) return;
-        lastNowKey = k; lastNowPlaying = playing;
+        if (!force && k === lastNowKey && playing === lastNowPlaying && src === lastNowSrc && !ov.querySelector(SEL.split(',').map(x => x.trim() + ':not([data-mh-now-init])').join(','))) return;
+        lastNowKey = k; lastNowPlaying = playing; lastNowSrc = src;
         ov.querySelectorAll(SEL).forEach(el => {
             el.setAttribute('data-mh-now-init', '1');
-            const on = !!k && el.getAttribute('data-mh-k') === k;
+            const on = (src === 'daily_mix') && !!k && el.getAttribute('data-mh-k') === k;
             el.classList.toggle('mh-now', on);
             el.classList.toggle('mh-now-paused', on && !playing);
         });
     }
+    window.__syncHomeNowPlaying = syncNowPlaying;
     (function bindNowPlaying() {
         const a = document.getElementById('audio-element');
         if (a && !a.__mhNowBound) {
