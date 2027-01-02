@@ -1182,32 +1182,20 @@
             const nextStates = [];
             const handled = new Set();
             if (lines && lines.length && typeof activeIdx === 'number' && activeIdx >= 0 && dist > 4) {
-                const overlayRect = lyricOverlay.getBoundingClientRect();
-                let visibleBottom = overlayRect.bottom;
-                const panel = document.getElementById('m-lyric-panel');
-                if (panel && document.body.classList.contains('m-lyric-ui')) {
-                    const pr = panel.getBoundingClientRect();
-                    if (pr.height > 0 && pr.top < visibleBottom) visibleBottom = pr.top;
-                }
-                const visibleHeight = Math.max(0, visibleBottom - overlayRect.top);
-                const enterThreshold = pos + visibleHeight;
-                const STAGGER_STEP_MS = 55;
-                let enteringOrder = 0;
+                const STAGGER_STEP_MS = 85;
                 for (let i = activeIdx + 1; i < lines.length; i++) {
                     const el = lines[i];
-                    if (el.offsetTop >= enterThreshold) {
-                        enteringOrder++;
-                        // 3 dòng đầu mới vào khung hình trễ lần lượt; từ dòng thứ 4 trở đi trượt lên đồng bộ
-                        const syncedOrder = Math.min(4, enteringOrder);
-                        const prev = prevMap.get(el);
-                        nextStates.push({
-                            el,
-                            pos: prev ? prev.pos : pos,
-                            vel: prev ? prev.vel : 0,
-                            delay: syncedOrder * STAGGER_STEP_MS
-                        });
-                        handled.add(el);
-                    }
+                    const order = i - activeIdx;
+                    // 3 dòng sau lời hiện tại trễ lần lượt 85/170/255ms; từ dòng thứ 4 trở đi trượt lên đồng bộ ở 340ms
+                    const syncedOrder = Math.min(4, order);
+                    const prev = prevMap.get(el);
+                    nextStates.push({
+                        el,
+                        pos: prev ? prev.pos : pos,
+                        vel: prev ? prev.vel : 0,
+                        delay: syncedOrder * STAGGER_STEP_MS
+                    });
+                    handled.add(el);
                 }
             }
             // Dòng cũ đang trễ nhưng nay đã nằm trong khung hình: cho bắt kịp mượt thay vì xoá cứng
