@@ -346,9 +346,8 @@
         if (infoBtn) infoBtn.disabled = false;
         const likeBtn = document.getElementById('like-btn');
         if (likeBtn) {
-            likeBtn.disabled = false;
             likeBtn.classList.remove('active');
-            likeBtn.classList.toggle('radio-fav-on', isFav(st));
+            syncRadioLike();
         }
         if (mMiniTitle) mMiniTitle.textContent = st.name || 'Radio';
         if (mMiniArtist) mMiniArtist.textContent = st.country || 'LIVE RADIO';
@@ -481,6 +480,7 @@
 
         const likeBtn = document.getElementById('like-btn');
         if (likeBtn) likeBtn.classList.remove('radio-fav-on');
+        try { if (typeof window.__syncLikeBtn === 'function') window.__syncLikeBtn(); } catch (e) {}
         if (curTrack) {
             if (nameEl) nameEl.textContent = curTrack.name || 'Song name';
             if (artistEl) artistEl.textContent = (curTrack.artist || 'ARTIST | FILE').toUpperCase();
@@ -597,6 +597,24 @@
         saveJson(LS_RECENT, state.recent);
     }
 
+    // Nút tim của player: dùng chính class 'liked' của app (đã có màu + icon đặc) để sáng lên khi đài đang nghe nằm trong yêu thích
+    function syncRadioLike() {
+        if (!window.__radioActive) return;
+        const b = document.getElementById('like-btn');
+        if (!b) return;
+        const on = !!(state.currentStation && isFav(state.currentStation));
+        b.disabled = false;
+        b.classList.toggle('liked', on);
+        b.classList.toggle('radio-fav-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    (function () {
+        const a = document.getElementById('audio-element');
+        // 11-liked.js tự đồng bộ nút tim theo bài local (tắt 'liked', khoá nút) mỗi khi audio đổi trạng thái -> chạy lại sau nó
+        if (a) ['loadedmetadata', 'play', 'emptied', 'pause'].forEach(ev => a.addEventListener(ev, () => setTimeout(syncRadioLike, 0)));
+        document.addEventListener('mp-liked-changed', () => setTimeout(syncRadioLike, 0));
+    })();
+
     function toggleFav(st) {
         const id = stationId(st);
         if (isFav(st)) {
@@ -608,8 +626,7 @@
         }
         saveJson(LS_FAVS, state.favs);
         if (window.__radioActive && state.currentStation && stationId(state.currentStation) === id) {
-            const likeBtn = document.getElementById('like-btn');
-            if (likeBtn) likeBtn.classList.toggle('radio-fav-on', isFav(state.currentStation));
+            syncRadioLike();
         }
         renderAll();
     }

@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Radio: sửa nút tim ở player không sáng khi đài đã nằm trong yêu thích",
+      "icon": "favorite"
+    },
+    {
       "content": "Radio: thêm đầy đủ khóa ngôn ngữ (vi/en/zh-CN/zh-TW), không còn chữ tiếng Việt cố định",
       "icon": "translate"
     },
@@ -235,6 +239,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Radio: fixed the player heart button not lighting up for favorited stations",
+      "icon": "favorite"
+    },
     {
       "content": "Radio: all text now uses language keys (vi/en/zh-CN/zh-TW) instead of hardcoded Vietnamese",
       "icon": "translate"
@@ -470,6 +478,10 @@
   ],
   "zh-CN": [
     {
+      "content": "电台：修复已收藏电台在播放器中心形按钮不亮的问题",
+      "icon": "favorite"
+    },
+    {
       "content": "电台：所有文字改用语言键（vi/en/zh-CN/zh-TW），不再写死越南语",
       "icon": "translate"
     },
@@ -555,6 +567,10 @@
     }
   ],
   "zh-TW": [
+    {
+      "content": "電台：修復已收藏電台在播放器中愛心按鈕不亮的問題",
+      "icon": "favorite"
+    },
     {
       "content": "電台：所有文字改用語言鍵（vi/en/zh-CN/zh-TW），不再寫死越南語",
       "icon": "translate"
