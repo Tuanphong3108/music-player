@@ -1262,7 +1262,7 @@
 
         return `
             <div class="radio-header">
-                <h2 class="radio-title">Radio</h2>
+                <h2 class="radio-title">${R('radio.title', 'Radio')}</h2>
                 <p class="radio-subtitle">${R('radio.subtitle', 'Các đài trực tiếp từ khắp thế giới')}</p>
             </div>
             <div class="radio-search-wrap">
