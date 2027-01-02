@@ -2,6 +2,14 @@
   "date": "2027-01-01",
   "vi": [
     {
+      "content": "Đồng bộ MediaSession cho Radio trên cả web/PC và Android: đẩy thông tin đài lên thay vì bài nhạc, ẩn nút Trước / Sau và thanh tiến trình, chỉ giữ nút Phát / Tạm dừng; đồng thời tự nhả trình phát native khi bật đài trên Android và khôi phục lại đầy đủ điều khiển khi quay về phát nhạc.",
+      "icon": "radio"
+    },
+    {
+      "content": "Sửa biểu tượng mặc định khi không có ảnh bìa: phần nhạc (mini-player và toàn màn hình Android) hiển thị đúng icon nốt nhạc, chỉ chế độ Radio mới hiển thị icon đài.",
+      "icon": "music_note"
+    },
+    {
       "content": "Chạm vào mốc thời gian kết thúc của bài hát để chuyển đổi giữa tổng thời lượng và thời gian còn lại dạng âm (ví dụ: -0:36); tự lưu tùy chọn và cập nhật trực tiếp khi tua.",
       "icon": "schedule"
     },
@@ -51,6 +59,14 @@
     }
   ],
   "en": [
+    {
+      "content": "Synced MediaSession for Radio on both web/PC and Android: pushes station info instead of local track metadata, hides Previous / Next and the seek bar, keeps only Play / Pause, releases the Android native player when starting a station, and restores full controls when returning to music.",
+      "icon": "radio"
+    },
+    {
+      "content": "Fixed fallback cover icons: music tracks (Android mini-player and fullscreen) now show the music note icon when missing artwork, while Radio mode uses the radio icon.",
+      "icon": "music_note"
+    },
     {
       "content": "Tap the track's end timestamp to toggle between total duration and negative remaining time (e.g., -0:36); the preference is saved automatically and updates live while scrubbing.",
       "icon": "schedule"
