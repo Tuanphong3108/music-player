@@ -392,8 +392,43 @@
             }
         }
         renderPcRadioQueue();
+        syncRadioMediaSession(true);
         if (typeof updateFsUI === 'function') { try { updateFsUI(); } catch (e) {} }
         if (typeof updatePiPUI === 'function') { try { updatePiPUI(); } catch (e) {} }
+    }
+
+    function syncRadioMediaSession(active) {
+        if (!('mediaSession' in navigator)) return;
+        const ms = navigator.mediaSession;
+        if (!active || !state.currentStation) {
+            try { if (typeof syncMediaSessionState === 'function') syncMediaSessionState(); } catch (e) {}
+            return;
+        }
+        const st = state.currentStation;
+        const favUrl = (st.favicon || '').trim();
+        const safeFav = favUrl && !(isHttpsPage && favUrl.startsWith('http://')) ? favUrl : '';
+        try {
+            ms.metadata = new MediaMetadata({
+                title: st.name || 'Radio',
+                artist: st.country || 'LIVE RADIO',
+                album: 'LIVE RADIO',
+                artwork: safeFav ? [{ src: safeFav, sizes: '512x512', type: 'image/png' }] : []
+            });
+        } catch (e) {}
+        try { ms.playbackState = state.isPlaying ? 'playing' : 'paused'; } catch (e) {}
+        try { if (typeof ms.setPositionState === 'function') ms.setPositionState(); } catch (e) {}
+        // Hide Next, Previous, and seek controls; only allow Play / Pause
+        ['previoustrack', 'nexttrack', 'seekto', 'seekbackward', 'seekforward'].forEach(act => {
+            try { ms.setActionHandler(act, null); } catch (e) {}
+        });
+        try {
+            ms.setActionHandler('play', () => {
+                if (window.__radioActive && radioAudio.paused) toggleRadioPlayPause();
+            });
+            ms.setActionHandler('pause', () => {
+                if (window.__radioActive && !radioAudio.paused) toggleRadioPlayPause();
+            });
+        } catch (e) {}
     }
 
     function restoreLocalTrackUI() {
@@ -469,6 +504,7 @@
         }
         restoreLocalTrackUI();
         renderPcRadioQueue();
+        syncRadioMediaSession(false);
         if (typeof updatePiPUI === 'function') { try { updatePiPUI(); } catch (e) {} }
         if (!silent) renderAll();
     }
