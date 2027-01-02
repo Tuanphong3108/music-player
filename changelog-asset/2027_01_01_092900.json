@@ -2,6 +2,10 @@
   "date": "2027-01-01",
   "vi": [
     {
+      "content": "Bổ sung đầy đủ bản dịch đa ngôn ngữ (vi, en, zh-CN, zh-TW) cho toàn bộ mục cài đặt và tùy chọn trong tab Cài đặt > Lời bài hát (Xem trước, Độ rõ & Chuyển động, phông chữ, độ đậm, hiệu ứng, LRCLIB, ưu tiên nguồn lời, xử lý lỗi lời nhúng và nút đặt lại).",
+      "icon": "translate"
+    },
+    {
       "content": "Thêm nút \"Nhiều cài đặt hơn\" (kèm biểu tượng mũi tên phải) ở cuối menu Tùy chọn lời bài hát trên cả Android và PC để mở thẳng tab Cài đặt > Lời bài hát; bổ sung bản dịch đầy đủ cho cả 4 ngôn ngữ (vi, en, zh-CN, zh-TW).",
       "icon": "settings"
     },
@@ -95,6 +99,10 @@
     }
   ],
   "en": [
+    {
+      "content": "Added complete localization across all 4 languages (vi, en, zh-CN, zh-TW) for every setting and dropdown option in Settings > Lyrics (Preview, Clarity & Motion, fonts, weights, effects, LRCLIB, priority order, embedded error handling, and reset actions).",
+      "icon": "translate"
+    },
     {
       "content": "Added a \"More settings\" button (with a right chevron icon) at the bottom of the Lyrics Options menu on both Android and PC to jump straight to Settings > Lyrics, localized across all 4 languages (vi, en, zh-CN, zh-TW).",
       "icon": "settings"
