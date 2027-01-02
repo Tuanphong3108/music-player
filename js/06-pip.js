@@ -521,6 +521,7 @@
                 `;
 
                 applyTranslations(currentLangDict, pipDoc); // Áp ngôn ngữ hiện tại ngay khi vừa dựng xong PiP
+                if (typeof window.__syncLyricsSettingsToDoc === 'function') window.__syncLyricsSettingsToDoc(pipDoc);
                 if (typeof window.__installPcTooltip === 'function') window.__installPcTooltip(pipDoc, customPipWindow);
 
                 pipDoc.getElementById('pip-play-btn').onclick = () => document.getElementById('play-btn').click();
