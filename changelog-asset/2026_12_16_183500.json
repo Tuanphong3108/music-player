@@ -2,6 +2,10 @@
   "date": "2026-12-16",
   "vi": [
     {
+      "content": "Viền sáng của bài đang phát (collage Home, Daily Mix) giờ \"đập\" bằng phóng to thu nhỏ do GPU vẽ, thay vì animate bóng và bộ lọc nên nhẹ hơn.",
+      "icon": "speed"
+    },
+    {
       "content": "Hoạt ảnh hình khối (collage Home, nền Recap, màn Bắt đầu) giờ chỉ dùng transform nên được GPU vẽ, mượt hơn và nhẹ pin hơn. Có công tắc Hoạt ảnh hình khối ở Cài đặt > Giao diện để tắt.",
       "icon": "speed"
     },
@@ -219,6 +223,10 @@
     }
   ],
   "en": [
+    {
+      "content": "The glow around the playing track (Home collage, Daily Mix) now pulses with GPU-drawn scaling instead of animating shadows and filters, so it is lighter.",
+      "icon": "speed"
+    },
     {
       "content": "Shape animations (Home collage, Recap background, Getting Started) now use transform only, so they are drawn on the GPU: smoother and lighter on battery. There is a Shape animations switch in Settings > Appearance to turn them off.",
       "icon": "speed"
@@ -438,6 +446,10 @@
   ],
   "zh-CN": [
     {
+      "content": "正在播放曲目的发光边框（主页拼贴、Daily Mix）现在通过 GPU 绘制的缩放来“跳动”，不再动画阴影和滤镜，更轻量。",
+      "icon": "speed"
+    },
+    {
       "content": "图形动画（主页拼贴、Recap 背景、新手引导）现在只使用 transform，由 GPU 绘制，更流畅也更省电。可在 设置 > 外观 > 图形动画 中关闭。",
       "icon": "speed"
     },
@@ -507,6 +519,10 @@
     }
   ],
   "zh-TW": [
+    {
+      "content": "正在播放曲目的發光邊框（主頁拼貼、Daily Mix）現在透過 GPU 繪製的縮放來「跳動」，不再動畫陰影與濾鏡，更輕量。",
+      "icon": "speed"
+    },
     {
       "content": "圖形動畫（主頁拼貼、Recap 背景、新手引導）現在只使用 transform，由 GPU 繪製，更流暢也更省電。可在 設定 > 外觀 > 圖形動畫 中關閉。",
       "icon": "speed"
