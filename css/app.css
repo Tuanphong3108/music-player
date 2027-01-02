@@ -774,84 +774,106 @@
             white-space: nowrap;
         }
         #duration .dur-anim {
-            display: inline-flex;
-            align-items: center;
-            vertical-align: middle;
+            display: inline;
+            line-height: inherit;
+            vertical-align: baseline;
         }
         #duration .dur-ch {
-            display: inline-grid;
-            place-items: center;
+            position: relative;
+            display: inline-block;
+            line-height: inherit;
+            vertical-align: baseline;
             transform-origin: center center;
             will-change: transform, opacity;
+            animation-delay: var(--dur-delay, 0ms);
         }
         #duration .dur-layer {
-            grid-area: 1 / 1;
+            display: inline-block;
+            line-height: inherit;
+            animation-delay: var(--dur-delay, 0ms);
+        }
+        #duration .dur-layer.dur-old {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            text-align: center;
+            pointer-events: none;
         }
         #duration .dur-anim.to-rem .dur-spin {
-            animation: durSpinFwd 420ms cubic-bezier(.22, .61, .36, 1) both;
+            animation: durSpinFwd 440ms cubic-bezier(.22, 1, .36, 1) var(--dur-delay, 0ms) both;
         }
         #duration .dur-anim.to-tot .dur-spin {
-            animation: durSpinBack 420ms cubic-bezier(.22, .61, .36, 1) both;
+            animation: durSpinBack 440ms cubic-bezier(.22, 1, .36, 1) var(--dur-delay, 0ms) both;
         }
         #duration .dur-old {
-            animation: durOldFade 420ms linear both;
+            animation: durOldFade 440ms linear var(--dur-delay, 0ms) both;
         }
         #duration .dur-new {
-            animation: durNewFade 420ms linear both;
+            animation: durNewFade 440ms linear var(--dur-delay, 0ms) both;
         }
         #duration .dur-anim.to-rem .dur-spin-out {
-            animation: durSpinOutFwd 420ms cubic-bezier(.22, .61, .36, 1) both;
+            animation: durSpinOutFwd 360ms cubic-bezier(.4, 0, 1, 1) var(--dur-delay, 0ms) both;
         }
         #duration .dur-anim.to-tot .dur-spin-out {
-            animation: durSpinOutBack 420ms cubic-bezier(.22, .61, .36, 1) both;
+            animation: durSpinOutBack 360ms cubic-bezier(.4, 0, 1, 1) var(--dur-delay, 0ms) both;
         }
         #duration .dur-anim.to-rem .dur-spin-in {
-            animation: durSpinInFwd 420ms cubic-bezier(.22, .61, .36, 1) both;
+            animation: durSpinInFwd 440ms cubic-bezier(.22, 1, .36, 1) var(--dur-delay, 0ms) both;
         }
         #duration .dur-anim.to-tot .dur-spin-in {
-            animation: durSpinInBack 420ms cubic-bezier(.22, .61, .36, 1) both;
+            animation: durSpinInBack 440ms cubic-bezier(.22, 1, .36, 1) var(--dur-delay, 0ms) both;
         }
         #duration .dur-minus-in {
-            animation: durMinusIn 380ms var(--mp-spring-spatial, cubic-bezier(.2, 0, 0, 1)) both;
+            animation: durMinusIn 380ms cubic-bezier(.22, 1, .36, 1) var(--dur-delay, 0ms) both;
         }
         #duration .dur-minus-out {
-            animation: durMinusOut 300ms cubic-bezier(.4, 0, 1, 1) both;
+            animation: durMinusOut 280ms cubic-bezier(.4, 0, 1, 1) var(--dur-delay, 0ms) both;
         }
         @keyframes durSpinFwd {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+            0% { transform: rotate(0deg); }
+            55% { transform: rotate(392deg); }
+            78% { transform: rotate(352deg); }
+            100% { transform: rotate(360deg); }
         }
         @keyframes durSpinBack {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(-360deg); }
+            0% { transform: rotate(0deg); }
+            55% { transform: rotate(-392deg); }
+            78% { transform: rotate(-352deg); }
+            100% { transform: rotate(-360deg); }
         }
         @keyframes durOldFade {
-            0%, 42% { opacity: 1; }
-            55%, 100% { opacity: 0; }
+            0%, 26% { opacity: 1; }
+            34%, 100% { opacity: 0; }
         }
         @keyframes durNewFade {
-            0%, 45% { opacity: 0; }
-            58%, 100% { opacity: 1; }
+            0%, 28% { opacity: 0; }
+            36%, 100% { opacity: 1; }
         }
         @keyframes durSpinOutFwd {
             from { transform: rotate(0deg) scale(1); opacity: 1; }
-            to { transform: rotate(360deg) scale(0); opacity: 0; }
+            to { transform: rotate(385deg) scale(0); opacity: 0; }
         }
         @keyframes durSpinOutBack {
             from { transform: rotate(0deg) scale(1); opacity: 1; }
-            to { transform: rotate(-360deg) scale(0); opacity: 0; }
+            to { transform: rotate(-385deg) scale(0); opacity: 0; }
         }
         @keyframes durSpinInFwd {
-            from { transform: rotate(-360deg) scale(0); opacity: 0; }
-            to { transform: rotate(0deg) scale(1); opacity: 1; }
+            0% { transform: rotate(-360deg) scale(0); opacity: 0; }
+            55% { transform: rotate(28deg) scale(1.12); opacity: 1; }
+            78% { transform: rotate(-6deg) scale(0.97); opacity: 1; }
+            100% { transform: rotate(0deg) scale(1); opacity: 1; }
         }
         @keyframes durSpinInBack {
-            from { transform: rotate(360deg) scale(0); opacity: 0; }
-            to { transform: rotate(0deg) scale(1); opacity: 1; }
+            0% { transform: rotate(360deg) scale(0); opacity: 0; }
+            55% { transform: rotate(-28deg) scale(1.12); opacity: 1; }
+            78% { transform: rotate(6deg) scale(0.97); opacity: 1; }
+            100% { transform: rotate(0deg) scale(1); opacity: 1; }
         }
         @keyframes durMinusIn {
-            from { transform: scale(0); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.18); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
         }
         @keyframes durMinusOut {
             from { transform: scale(1); opacity: 1; }
