@@ -1316,20 +1316,31 @@
     if (mLibTabs && mobilePane) {
         const radioTab = mLibTabs.querySelector('.m-lib-tab[data-mlib="radio"]');
         if (radioTab) {
+            const activateRadioPane = () => {
+                mLibTabs.querySelectorAll('.m-lib-tab').forEach(t => t.classList.toggle('active', t === radioTab));
+                document.querySelectorAll('#m-library-home .m-lib-pane').forEach(p => {
+                    p.classList.toggle('active', p === mobilePane);
+                });
+                ensureLoaded();
+            };
             mLibTabs.addEventListener('click', (e) => {
                 const btn = e.target.closest('.m-lib-tab');
                 if (!btn) return;
                 const isRadio = btn.dataset.mlib === 'radio';
                 if (isRadio) {
-                    mLibTabs.querySelectorAll('.m-lib-tab').forEach(t => t.classList.toggle('active', t === btn));
-                    document.querySelectorAll('#m-library-home .m-lib-pane').forEach(p => {
-                        p.classList.toggle('active', p === mobilePane);
-                    });
-                    ensureLoaded();
+                    activateRadioPane();
                 } else {
                     mobilePane.classList.remove('active');
                 }
             });
+            // Load immediately if Radio is activated programmatically (e.g. restored on startup by 12-ui-restore.js)
+            const paneObs = new MutationObserver(() => {
+                if (mobilePane.classList.contains('active')) ensureLoaded();
+            });
+            paneObs.observe(mobilePane, { attributes: true, attributeFilter: ['class'] });
+            if (mobilePane.classList.contains('active') || radioTab.classList.contains('active')) {
+                activateRadioPane();
+            }
         }
     }
     window.__radioPip = {
