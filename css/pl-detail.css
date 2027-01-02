@@ -1,9 +1,19 @@
 /* M3 Expressive Playlist Detail Redesign (Mobile) */
 #m-pane-pl-detail {
     position: relative;
-    padding: 0 12px;
+    padding: 0 8px !important;
     gap: 10px;
     overflow: hidden;
+    box-sizing: border-box;
+    width: 100%;
+}
+/* Hide global floating + FAB when inside Playlist Detail so it never overlaps the Search FAB */
+body:has(#m-pane-pl-detail.active) #m-fab-menu,
+body:has(#m-pane-pl-detail.active) #m-fab-btn,
+body:has(#m-pane-pl-detail.active) .m-fab-menu,
+body:has(#m-pane-pl-detail.active) #m-lib-fab {
+    display: none !important;
+    pointer-events: none !important;
 }
 
 /* Top bar */
@@ -235,18 +245,22 @@
     position: relative;
     flex: 1 1 auto;
     min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     background: color-mix(in srgb, var(--md-sys-color-surface-container, #1c1e22) 86%, transparent);
     border-radius: 26px 26px 0 0;
     overflow: hidden;
-    padding: 6px 2px 0;
+    padding: 6px 0 0;
 }
 #m-pane-pl-detail #m-pl-detail-list {
     flex: 1 1 auto;
     min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
     overflow-y: auto;
-    padding: 2px 6px 96px 6px;
+    padding: 2px 4px 110px 4px;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -257,12 +271,12 @@
     scrollbar-color: var(--md-sys-color-primary, #f5b971) color-mix(in srgb, var(--md-sys-color-outline-variant, #444) 38%, transparent);
 }
 #m-pane-pl-detail #m-pl-detail-list::-webkit-scrollbar {
-    width: 6px;
+    width: 4px;
 }
 #m-pane-pl-detail #m-pl-detail-list::-webkit-scrollbar-track {
-    background: color-mix(in srgb, var(--md-sys-color-surface-container-highest, #333) 40%, transparent);
+    background: color-mix(in srgb, var(--md-sys-color-surface-container-highest, #333) 35%, transparent);
     border-radius: 999px;
-    margin: 12px 0 96px;
+    margin: 12px 0 110px;
 }
 #m-pane-pl-detail #m-pl-detail-list::-webkit-scrollbar-thumb {
     background: color-mix(in srgb, var(--md-sys-color-primary, #b8c4ff) 75%, transparent);
@@ -437,7 +451,7 @@
 }
 body.has-mini-player #m-pane-pl-detail #m-pl-detail-search-fab,
 body.m-mini-visible #m-pane-pl-detail #m-pl-detail-search-fab {
-    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
 }
 #m-pane-pl-detail.is-searching #m-pl-detail-search-fab {
     opacity: 0;
