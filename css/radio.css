@@ -724,6 +724,8 @@ body.radio-playing #m-pl-repeat,
 body.radio-playing #m-pl-opt-save,
 body.radio-playing #ss-pl,
 body.radio-playing .m-dock-menu-item[data-act="playlist"],
+body.radio-playing .m-dock-menu-item[data-act="speed"],
+body.radio-playing #speed-ab-root,
 body.radio-playing #top-active-lyric,
 body.radio-playing #lyric-overlay,
 body.radio-playing .m-mini-ring {
