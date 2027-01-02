@@ -7,7 +7,6 @@
 
     const DEFAULTS = {
         fontSizeSp: 22,
-        wordHighlight: 'sweep',     // 'sweep' | 'fade' | 'instant'
         duetLayout: true,
         backingVocals: true,
         playerInlineLyric: true,    // sync với #setting-main-lyric
@@ -127,8 +126,8 @@
         body.classList.toggle('lys-upcoming-stroke', cfg.upcomingEffect === 'stroke');
         body.classList.toggle('lys-active-stroke', cfg.activeEffect === 'stroke');
 
-        body.classList.remove('lys-hl-sweep', 'lys-hl-fade', 'lys-hl-instant');
-        body.classList.add('lys-hl-' + (cfg.wordHighlight || 'sweep'));
+        body.classList.remove('lys-hl-sweep', 'lys-hl-fade');
+        body.classList.add('lys-hl-instant');
 
         if (doc !== document && doc.head) {
             let st = doc.getElementById('lys-pip-style');
@@ -138,8 +137,6 @@
                 doc.head.appendChild(st);
             }
             st.textContent =
-                '@keyframes lysPipSweep{0%{background-position:100% 0}100%{background-position:0% 0}}' +
-                '@keyframes lysPipFade{0%{opacity:.35}100%{opacity:1}}' +
                 '#pip-lyric{' +
                     'font-family:var(--lys-active-font) !important;' +
                     'font-weight:var(--lys-active-weight) !important;' +
@@ -153,13 +150,7 @@
                     'color:transparent !important;' +
                     '-webkit-text-stroke:1.1px var(--pip-primary,#D0BCFF) !important;' +
                 '}' +
-                'body.lys-hl-sweep:not(.lys-active-stroke) #pip-lyric .lyric-orig{' +
-                    'background:linear-gradient(90deg,var(--pip-primary,#D0BCFF) 0%,var(--pip-primary,#D0BCFF) 46%,rgba(255,255,255,.45) 60%,rgba(255,255,255,.45) 100%);' +
-                    'background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;' +
-                    'animation:lysPipSweep 2.6s ease-in-out infinite alternate;' +
-                '}' +
-                'body.lys-hl-fade:not(.lys-active-stroke) #pip-lyric .lyric-orig{animation:lysPipFade .45s ease both;}' +
-                'body.lys-hl-instant #pip-lyric .lyric-orig{animation:none !important;transition:none !important;}' +
+                '#pip-lyric .lyric-orig{animation:none !important;transition:none !important;}' +
                 'body.lys-backing-on #pip-lyric .lyric-bg-vocal{display:block;font-size:.68em;font-weight:500;opacity:.72;margin-top:2px;line-height:1.25;}' +
                 'body.lys-backing-off #pip-lyric .lyric-bg-vocal{display:inline;font-size:inherit;opacity:inherit;margin-top:0;}';
         }
@@ -235,7 +226,6 @@
         const setSw = (id, val) => { const el = document.getElementById(id); if (el) el.selected = !!val; };
 
         setVal('lys-font-size', cfg.fontSizeSp);
-        setVal('lys-word-highlight', cfg.wordHighlight);
         setSw('lys-duet-layout', cfg.duetLayout);
         setSw('lys-backing-vocals', cfg.backingVocals);
         setSw('lys-keep-awake', cfg.keepAwake);
@@ -290,7 +280,6 @@
         };
 
         bindSlider('lys-font-size', 'fontSizeSp', false);
-        bindSelect('lys-word-highlight', 'wordHighlight');
         bindSwitch('lys-duet-layout', 'duetLayout', { rerenderLyrics: true });
         bindSwitch('lys-backing-vocals', 'backingVocals', { rerenderLyrics: true });
         bindSwitch('lys-keep-awake', 'keepAwake');
