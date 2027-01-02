@@ -938,6 +938,7 @@
                 'mp_ai_integration_v1', 'mp_ai_lyric_show_v1', 'mp_ai_lyric_trans_v1',                 // AI: cấu hình (API key), bật/tắt lời dịch, lời đã dịch
                 'mp_mobile_playlists_v1', 'mp_playlists_v1', 'custom_playlists',                         // danh sách phát
                 'mp_liked_v1', 'liked_tracks', 'liked_songs',                                            // bài yêu thích
+                'mp_radio_favs_v1',                                                                      // đài Radio yêu thích
                 'mp_library_cfg_v1', 'mp_always_up_to_date', 'mp_dev_console', 'a11y_prefs_v1'                        // thiết lập thư viện / dev
             ]);
             const isMpKey = (k) => {
