@@ -744,6 +744,22 @@
         const r3 = [moods3[0], artists[4], moods3[1], artists[5], moods3[2]].filter(Boolean);
         return [r1, r2, r3];
     }
+    function smFitPromptFont(inp) {
+        if (!inp) return;
+        const len = (inp.value || '').length;
+        let sz = 26;
+        if (len > 110) sz = 16;
+        else if (len > 75) sz = 18;
+        else if (len > 48) sz = 20;
+        else if (len > 28) sz = 22;
+        else if (len > 16) sz = 24;
+        inp.style.fontSize = sz + 'px';
+    }
+    function smChipShape(icon) {
+        if (icon === 'person' || icon === 'history') return 'shape-circle';
+        if (icon === 'graphic_eq' || icon === 'auto_awesome' || icon === 'celebration') return 'shape-diamond';
+        return 'shape-cookie';
+    }
     function smSetView(view) {
         smState.view = view;
         const lab = document.getElementById('ai-playlist-lab-modal');
@@ -771,7 +787,10 @@
         const lab = document.getElementById('ai-playlist-lab-modal');
         if (!lab) return;
         const sheet = lab.querySelector('.sm-sheet');
-        if (sheet) sheet.classList.toggle('is-thinking', !!smState.thinking);
+        if (sheet) {
+            sheet.classList.toggle('is-thinking', !!smState.thinking);
+            sheet.classList.toggle('is-expanded', smState.view === 'result' || !!smState.thinking);
+        }
         const sub = lab.querySelector('#sm-subtitle');
         if (sub) {
             sub.textContent = smState.thinking
@@ -780,6 +799,7 @@
         }
         const sendBtn = lab.querySelector('#sm-send-btn');
         const inp = lab.querySelector('#sm-prompt-input');
+        smFitPromptFont(inp);
         const hasTxt = !!(inp && inp.value.trim());
         if (sendBtn) {
             sendBtn.classList.toggle('ready', hasTxt && !smState.thinking);
@@ -808,7 +828,8 @@
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'sm-sugg-chip';
-                b.innerHTML = `<span class="material-symbols-rounded">${item.icon}</span><span></span>`;
+                const shp = smChipShape(item.icon);
+                b.innerHTML = `<span class="sm-chip-ico ${shp}"><span class="material-symbols-rounded">${item.icon}</span></span><span></span>`;
                 b.querySelector('span:last-child').textContent = item.text;
                 b.onclick = () => {
                     const inp = document.getElementById('sm-prompt-input');
@@ -876,6 +897,7 @@
             lab.className = 'sm-modal';
             lab.innerHTML = `
               <div class="sm-sheet" role="dialog" aria-modal="true">
+                <div class="sm-atmosphere" aria-hidden="true"></div>
                 <div class="sm-top">
                   <div class="sm-top-left">
                     <button type="button" class="sm-round-btn" id="sm-back-btn" style="display:none;" aria-label="Back"><span class="material-symbols-rounded">arrow_back</span></button>
@@ -887,8 +909,11 @@
 
                 <div class="sm-view active" data-sm-view="prompt">
                   <div class="sm-prompt-scroll">
-                    <div class="sm-orbs" aria-hidden="true">
-                      <span class="sm-orb"></span><span class="sm-orb"></span><span class="sm-orb"></span><span class="sm-orb"></span>
+                    <div class="sm-stage" aria-hidden="true">
+                      <div class="sm-dot-wave"></div>
+                      <div class="sm-orbs">
+                        <span class="sm-orb"></span><span class="sm-orb"></span><span class="sm-orb"></span><span class="sm-orb"></span>
+                      </div>
                     </div>
                     <h2 class="sm-heading" id="sm-heading">${smLang('Bạn muốn nghe gì?', 'What do you want to hear?', '你想听什么？', '你想聽什麼？')}</h2>
                     <div class="sm-subtitle" id="sm-subtitle">${smLang('Tạo bản phối từ thư viện nhạc của bạn', 'Build a mix from your music library', '从你的音乐库创建混音', '從你的音樂庫建立混音')}</div>
@@ -899,16 +924,18 @@
                         <span class="sm-send-eq" aria-hidden="true"><i></i><i></i><i></i></span>
                       </button>
                     </div>
-                    <div class="sm-chip-rows" id="sm-chip-rows"></div>
+                    <div class="sm-chip-scroll">
+                      <div class="sm-chip-rows" id="sm-chip-rows"></div>
+                    </div>
                   </div>
                   <button type="button" class="sm-tune-summary" id="sm-open-tune">
                     <span class="sm-tune-ico"><span class="material-symbols-rounded">tune</span></span>
                     <span class="sm-tune-meta">
                       <div class="sm-tune-meta-title">${smLang('Tinh chỉnh bản phối của bạn', 'Tune your mix', '微调你的混音', '微調你的混音')}</div>
                       <div class="sm-tune-meta-lines">
-                        <span><span class="material-symbols-rounded">format_list_bulleted</span><em style="font-style:normal;" id="sm-sum-len">${smLang('Tự động', 'Auto', '自动', '自動')}</em></span>
-                        <span><span class="material-symbols-rounded">bolt</span><em style="font-style:normal;" id="sm-sum-en">${smLang('Tự động', 'Auto', '自动', '自動')}</em></span>
-                        <span id="sm-sum-liked" style="display:none;color:#f7a6c2;"><span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1;">favorite</span>${smLang('Bài đã thích', 'Liked', '已喜欢', '已喜歡')}</span>
+                        <span class="sm-tune-pill"><span class="material-symbols-rounded">format_list_bulleted</span><em style="font-style:normal;" id="sm-sum-len">${smLang('Tự động', 'Auto', '自动', '自動')}</em></span>
+                        <span class="sm-tune-pill"><span class="material-symbols-rounded">bolt</span><em style="font-style:normal;" id="sm-sum-en">${smLang('Tự động', 'Auto', '自动', '自動')}</em></span>
+                        <span class="sm-tune-pill sm-tune-pill--liked" id="sm-sum-liked" style="display:none;"><span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1;">favorite</span>${smLang('Bài đã thích', 'Liked', '已喜欢', '已喜歡')}</span>
                       </div>
                     </span>
                     <span class="material-symbols-rounded" style="opacity:.7;">chevron_right</span>
@@ -964,7 +991,7 @@
                     <div class="sm-res-list" id="sm-res-list"></div>
                   </div>
                   <div class="sm-res-bar">
-                    <div class="sm-res-left-cluster">
+                    <div class="sm-res-pill-bar">
                       <button type="button" class="sm-res-edit-btn" id="sm-res-edit" aria-label="Edit prompt"><span class="material-symbols-rounded">edit</span></button>
                       <button type="button" class="sm-res-save-btn" id="sm-res-save"><span class="material-symbols-rounded">playlist_add</span><span>${smLang('Lưu danh sách', 'Save playlist', '保存列表', '儲存清單')}</span></button>
                     </div>
