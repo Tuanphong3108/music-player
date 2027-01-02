@@ -2,6 +2,14 @@
   "date": "2027-01-01",
   "vi": [
     {
+      "content": "Chuẩn hóa bố cục tab Cài đặt > Lời bài hát đồng nhất với các tab khác: PC dùng hàng phẳng ngăn bởi đường kẻ ngang với menu chọn căn phải; Android dùng thẻ M3E gốc với nút chọn xếp dọc dưới mô tả (không bị co chữ) và tiêu đề nhóm thường.",
+      "icon": "tune"
+    },
+    {
+      "content": "Sửa lỗi Hẹn giờ ngủ không tạm dừng Radio trực tiếp (LIVE) khi hết giờ: tự động tạm dừng luồng Radio ở cả bộ đếm web/JS lẫn thông báo hết giờ trên Android.",
+      "icon": "bedtime"
+    },
+    {
       "content": "Làm mới toàn diện tab Cài đặt > Lời bài hát cho cả PC và Android theo phong cách M3E: thêm Xem trước trực tiếp (Dòng sắp tới & Dòng hiện tại), thanh trượt cỡ chữ (sp), làm nổi bật từ (Lướt chuyển màu / Mờ dần / Tức thì), bố cục song ca (v1:, v2:), hát bè thu nhỏ trong ngoặc, giữ sáng màn hình, hiệu ứng và cường độ làm mờ dòng không hoạt động, tùy chỉnh riêng phông chữ / độ đậm / hiệu ứng (Tô đầy / Viền) và cỡ chữ thêm cho dòng hiện tại, nút đặt lại phông chữ, tích hợp lời bài hát trực tuyến từ LRCLIB (ưu tiên lời nhúng / trực tuyến / LRC cục bộ, hành động khi không đọc được lời nhúng) và nút xóa toàn bộ lời đã nhập; giữ nguyên 3 công tắc hiển thị lời sẵn có và bỏ mục cài đặt lời trùng lặp trong Quản lý nhạc.",
       "icon": "lyrics"
     },
@@ -79,6 +87,14 @@
     }
   ],
   "en": [
+    {
+      "content": "Standardized Settings > Lyrics layout to match the rest of the app: PC now uses flat border-bottom rows with right-aligned inline selects; Android uses native M3E cards with stacked selector pills below descriptions (fixing narrow word wrapping) and standard section headers.",
+      "icon": "tune"
+    },
+    {
+      "content": "Fixed Sleep Timer not pausing LIVE Radio streams when the countdown expires (handled in both the web/JS timer and the Android native sleep-ended handler).",
+      "icon": "bedtime"
+    },
     {
       "content": "Redesigned Settings > Lyrics for both PC and Android in Material 3 Expressive style: added Live Preview (Upcoming & Current line), font size slider (sp), word highlight mode (Sweep / Fade / Instant), duet layout (v1:, v2:), backing vocals styling, keep-screen-awake toggle, inactive line blur toggle & intensity slider, independent font / weight / effect (Fill / Stroke) and active-line extra size controls, reset lyric font button, online LRCLIB lookup & priority order (Embedded / Online / Local LRC), embedded-error fallback setting, and reset imported lyrics action; preserved the 3 existing display toggles and removed duplicate lyrics settings from Library Management.",
       "icon": "lyrics"
