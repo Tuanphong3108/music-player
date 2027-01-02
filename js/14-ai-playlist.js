@@ -672,6 +672,200 @@
         }, 60);
     }
 
+    let smState = {
+        view: 'prompt', // 'prompt' | 'tune' | 'result'
+        prompt: '',
+        length: 'auto', // 'auto' | 15 | 25 | 50
+        energy: 'auto', // 'auto' | 'chill' | 'steady' | 'upbeat'
+        likedOnly: false,
+        thinking: false,
+        lastQuery: '',
+        lastName: '',
+        lastTokens: 0,
+        resultKeys: [],
+        resultTracks: []
+    };
+    const smLang = (vi, en, cn, tw) => {
+        const l = localStorage.getItem('settings_language') || document.documentElement.lang || 'vi';
+        if (l === 'zh-TW') return tw;
+        if (l === 'zh-CN') return cn;
+        return /^en/i.test(l) ? en : vi;
+    };
+    function smEnergyLabel(e) {
+        if (e === 'chill') return smLang('Êm dịu', 'Mellow', '舒缓', '舒緩');
+        if (e === 'steady') return smLang('Đều đặn', 'Steady', '平稳', '平穩');
+        if (e === 'upbeat') return smLang('Sôi động', 'Upbeat', '动感', '動感');
+        return smLang('Tự động', 'Auto', '自动', '自動');
+    }
+    function smLengthLabel(len) {
+        if (len === 'auto') return smLang('Tự động', 'Auto', '自动', '自動');
+        return smLang(`Tối đa ${len}`, `Up to ${len}`, `最多 ${len}`, `最多 ${len}`);
+    }
+    function smFindFullTrackMap() {
+        const map = new Map();
+        const add = (t, idx) => {
+            if (!t) return;
+            const loc = String(t.nativeLocation || t.rawName || t.name || '');
+            const key = (loc || (t.name + '|' + idx)).toLowerCase();
+            if (!map.has(key)) map.set(key, t);
+        };
+        if (Array.isArray(window.__mobileLibrary)) window.__mobileLibrary.forEach(add);
+        if (typeof playlist !== 'undefined' && Array.isArray(playlist)) playlist.forEach(add);
+        return map;
+    }
+    function smBuildSuggestions() {
+        const artists = [];
+        const seen = new Set();
+        const fullMap = smFindFullTrackMap();
+        fullMap.forEach(t => {
+            const ar = String(t.artist || '').trim();
+            if (ar && ar.toUpperCase() !== 'UNKNOWN ARTIST' && !seen.has(ar.toLowerCase())) {
+                seen.add(ar.toLowerCase());
+                artists.push({ icon: 'person', text: ar });
+            }
+        });
+        const moods1 = [
+            { icon: 'history', text: smLang('Sảng khoái', 'Refreshing', '清爽', '清爽') },
+            { icon: 'history', text: '2020s Music' },
+            { icon: 'graphic_eq', text: smLang('Nhạc chill', 'Chill vibes', '轻松氛围', '輕鬆氛圍') }
+        ];
+        const moods2 = [
+            { icon: 'fitness_center', text: smLang('Tập luyện', 'Workout', '运动健身', '運動健身') },
+            { icon: 'bedtime', text: smLang('Buổi tối thư giãn', 'Relaxing evening', '放松夜晚', '放鬆夜晚') },
+            { icon: 'celebration', text: smLang('Tiệc tùng', 'Party', '派对', '派對') }
+        ];
+        const moods3 = [
+            { icon: 'wb_sunny', text: smLang('Buổi sáng vui tươi', 'Bright morning', '阳光早晨', '陽光早晨') },
+            { icon: 'headphones', text: smLang('Nhạc để học', 'Study focus', '学习专注', '學習專注') },
+            { icon: 'directions_car', text: smLang('Lái xe đường dài', 'Road trip', '公路旅行', '公路旅行') }
+        ];
+        const r1 = [moods1[0], artists[0], moods1[1], artists[1], moods1[2]].filter(Boolean);
+        const r2 = [moods2[0], moods2[1], artists[2], moods2[2], artists[3]].filter(Boolean);
+        const r3 = [moods3[0], artists[4], moods3[1], artists[5], moods3[2]].filter(Boolean);
+        return [r1, r2, r3];
+    }
+    function smSetView(view) {
+        smState.view = view;
+        const lab = document.getElementById('ai-playlist-lab-modal');
+        if (!lab) return;
+        lab.querySelectorAll('.sm-view').forEach(v => v.classList.toggle('active', v.dataset.smView === view));
+        const backBtn = lab.querySelector('#sm-back-btn');
+        const badge = lab.querySelector('#sm-badge');
+        const topTitle = lab.querySelector('#sm-top-title');
+        if (view === 'prompt') {
+            if (backBtn) backBtn.style.display = 'none';
+            if (badge) badge.style.display = 'grid';
+            if (topTitle) topTitle.textContent = 'Smart Mix';
+        } else if (view === 'tune') {
+            if (backBtn) backBtn.style.display = 'grid';
+            if (badge) badge.style.display = 'none';
+            if (topTitle) topTitle.textContent = smLang('Tinh chỉnh bản phối của bạn', 'Tune your mix', '微调你的混音', '微調你的混音');
+        } else {
+            if (backBtn) backBtn.style.display = 'grid';
+            if (badge) badge.style.display = 'none';
+            if (topTitle) topTitle.textContent = 'Smart Mix';
+        }
+        smSyncUI();
+    }
+    function smSyncUI() {
+        const lab = document.getElementById('ai-playlist-lab-modal');
+        if (!lab) return;
+        const sheet = lab.querySelector('.sm-sheet');
+        if (sheet) sheet.classList.toggle('is-thinking', !!smState.thinking);
+        const sub = lab.querySelector('#sm-subtitle');
+        if (sub) {
+            sub.textContent = smState.thinking
+                ? smLang('Đang suy nghĩ...', 'Thinking...', '正在思考...', '正在思考...')
+                : smLang('Tạo bản phối từ thư viện nhạc của bạn', 'Build a mix from your music library', '从你的音乐库创建混音', '從你的音樂庫建立混音');
+        }
+        const sendBtn = lab.querySelector('#sm-send-btn');
+        const inp = lab.querySelector('#sm-prompt-input');
+        const hasTxt = !!(inp && inp.value.trim());
+        if (sendBtn) {
+            sendBtn.classList.toggle('ready', hasTxt && !smState.thinking);
+            sendBtn.disabled = !!smState.thinking;
+        }
+        const sumLen = lab.querySelector('#sm-sum-len');
+        const sumEn = lab.querySelector('#sm-sum-en');
+        const sumLiked = lab.querySelector('#sm-sum-liked');
+        if (sumLen) sumLen.textContent = smLengthLabel(smState.length);
+        if (sumEn) sumEn.textContent = smEnergyLabel(smState.energy);
+        if (sumLiked) sumLiked.style.display = smState.likedOnly ? 'inline-flex' : 'none';
+
+        lab.querySelectorAll('[data-sm-len]').forEach(b => b.classList.toggle('active', String(smState.length) === b.dataset.smLen));
+        lab.querySelectorAll('[data-sm-energy]').forEach(b => b.classList.toggle('active', smState.energy === b.dataset.smEnergy));
+        const likedSw = lab.querySelector('#sm-liked-switch');
+        if (likedSw) likedSw.selected = !!smState.likedOnly;
+    }
+    function smRenderSuggestions() {
+        const wrap = document.getElementById('sm-chip-rows');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        smBuildSuggestions().forEach(row => {
+            const rowEl = document.createElement('div');
+            rowEl.className = 'sm-chip-row';
+            row.forEach(item => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'sm-sugg-chip';
+                b.innerHTML = `<span class="material-symbols-rounded">${item.icon}</span><span></span>`;
+                b.querySelector('span:last-child').textContent = item.text;
+                b.onclick = () => {
+                    const inp = document.getElementById('sm-prompt-input');
+                    if (inp) { inp.value = item.text; smState.prompt = item.text; smSyncUI(); inp.focus(); }
+                };
+                rowEl.appendChild(b);
+            });
+            wrap.appendChild(rowEl);
+        });
+    }
+    function smRenderResult() {
+        const lab = document.getElementById('ai-playlist-lab-modal');
+        if (!lab) return;
+        const qEl = lab.querySelector('#sm-res-query');
+        const pillEl = lab.querySelector('#sm-res-pill');
+        const nameInp = lab.querySelector('#sm-res-name');
+        const listEl = lab.querySelector('#sm-res-list');
+        if (qEl) qEl.textContent = smState.lastQuery || smState.lastName || 'Smart Mix';
+        const totalSec = smState.resultTracks.reduce((acc, t) => acc + (isFinite(t?.duration) ? Number(t.duration) : 0), 0);
+        const totalMin = Math.max(1, Math.round(totalSec / 60));
+        if (pillEl) {
+            pillEl.textContent = totalSec > 0
+                ? smLang(`${smState.resultTracks.length} bài hát phù hợp • ${totalMin} phút`, `${smState.resultTracks.length} matching songs • ${totalMin} min`, `${smState.resultTracks.length} 首匹配歌曲 • ${totalMin} 分钟`, `${smState.resultTracks.length} 首符合歌曲 • ${totalMin} 分鐘`)
+                : smLang(`${smState.resultTracks.length} bài hát phù hợp`, `${smState.resultTracks.length} matching songs`, `${smState.resultTracks.length} 首匹配歌曲`, `${smState.resultTracks.length} 首符合歌曲`);
+        }
+        if (nameInp) nameInp.value = smState.lastName || 'Smart Mix';
+        if (listEl) {
+            listEl.innerHTML = '';
+            smState.resultTracks.forEach(trObj => {
+                if (!trObj) return;
+                const row = document.createElement('div');
+                row.className = 'sm-res-row';
+                row.innerHTML =
+                    '<div class="sm-res-art">' + (trObj.cover ? `<img src="${trObj.cover}" alt="" onerror="this.remove()">` : '<span class="material-symbols-rounded">music_note</span>') + '</div>' +
+                    '<div class="sm-res-meta"><div class="sm-res-title"></div><div class="sm-res-artist"></div></div>' +
+                    '<button type="button" class="sm-res-info-btn" aria-label="Info"><span class="material-symbols-rounded">info</span></button>';
+                row.querySelector('.sm-res-title').textContent = trObj.name || '';
+                row.querySelector('.sm-res-artist').textContent = trObj.artist || 'UNKNOWN ARTIST';
+                row.querySelector('.sm-res-info-btn').onclick = (e) => {
+                    e.stopPropagation();
+                    if (typeof window.__openSongSheet === 'function') window.__openSongSheet(trObj);
+                };
+                row.onclick = () => {
+                    const idx = smState.resultTracks.indexOf(trObj);
+                    if (typeof playlist !== 'undefined' && Array.isArray(playlist) && typeof playTrack === 'function') {
+                        playlist.length = 0;
+                        smState.resultTracks.forEach(x => { if (x) playlist.push(x); });
+                        if (typeof currentIndex !== 'undefined') currentIndex = -1;
+                        playTrack(Math.max(0, idx));
+                        document.body.classList.add('m-mini-visible');
+                    }
+                };
+                listEl.appendChild(row);
+            });
+        }
+    }
+
     function ensureModals() {
         const oldModal = document.getElementById('ai-settings-modal');
         if (oldModal) oldModal.remove();
@@ -679,106 +873,110 @@
         if (!document.getElementById('ai-playlist-lab-modal')) {
             const lab = document.createElement('div');
             lab.id = 'ai-playlist-lab-modal';
-            const moodChips = MOODS.map(x => `<button type="button" class="ai-chip" data-mood="${x}" data-i18n="${MOOD_KEYS[x]}">${tr(MOOD_KEYS[x], x)}</button>`).join('') +
-                `<button type="button" class="ai-chip" id="ai-add-custom-mood" data-i18n="ai.add_custom">${tr('ai.add_custom', '+ Tùy chỉnh...')}</button>`;
-            const actChips = ACTIVITIES.map(x => `<button type="button" class="ai-chip" data-act="${x}" data-i18n="${ACT_KEYS[x]}">${tr(ACT_KEYS[x], x)}</button>`).join('') +
-                `<button type="button" class="ai-chip" id="ai-add-custom-act" data-i18n="ai.add_custom">${tr('ai.add_custom', '+ Tùy chỉnh...')}</button>`;
-            const eraChips = ERAS.map(x => x === 'Any era'
-                ? `<button type="button" class="ai-chip active" data-era="${x}" data-i18n="ai.era_any">${tr('ai.era_any', 'Mọi thời kỳ')}</button>`
-                : `<button type="button" class="ai-chip" data-era="${x}">${x}</button>`).join('');
-            const seg5 = (cls) => [1, 2, 3, 4, 5].map(n => `<button type="button" class="${cls}${n === 3 ? ' active' : ''}" data-val="${n}">${n === 3 ? '<span class="material-symbols-rounded" style="font-size:18px;">check</span>3' : n}</button>`).join('');
-
+            lab.className = 'sm-modal';
             lab.innerHTML = `
-              <div class="ai-modal-top">
-                <button type="button" class="ai-icon-btn" id="ai-lab-close"><span class="material-symbols-rounded">close</span></button>
-                <h2 data-i18n="ai.lab_title">${tr('ai.lab_title', 'AI Playlist Lab')}</h2>
-                <button type="button" class="ai-icon-btn" id="ai-lab-open-cfg" title="${tr('ai.lab_settings_title', 'Cài đặt AI')}" data-i18n-title="ai.lab_settings_title"><span class="material-symbols-rounded">tune</span></button>
-              </div>
-              <div class="ai-modal-body">
-                <div class="ai-banner-info">
-                  <div style="display:flex;align-items:center;gap:12px;">
-                    <span class="material-symbols-rounded" style="font-size:28px;">auto_awesome</span>
-                    <div>
-                      <div style="font-size:calc(17px * var(--font-scale-factor, 1));font-weight:800;" data-i18n="ai.lab_banner_title">${tr('ai.lab_banner_title', 'Tuyển chọn chuẩn gu')}</div>
-                      <div style="font-size:calc(12.5px * var(--font-scale-factor, 1));opacity:.85;" data-i18n="ai.lab_banner_sub">${tr('ai.lab_banner_sub', 'Chọn tâm trạng, hoạt động, bộ lọc và độ khám phá.')}</div>
-                    </div>
+              <div class="sm-sheet" role="dialog" aria-modal="true">
+                <div class="sm-top">
+                  <div class="sm-top-left">
+                    <button type="button" class="sm-round-btn" id="sm-back-btn" style="display:none;" aria-label="Back"><span class="material-symbols-rounded">arrow_back</span></button>
+                    <div class="sm-badge" id="sm-badge"><span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1;">auto_awesome</span></div>
+                    <div class="sm-title-txt" id="sm-top-title">Smart Mix</div>
                   </div>
-                  <div style="border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-top:8px;font-size:calc(12.5px * var(--font-scale-factor, 1));opacity:.9;" data-i18n="ai.lab_banner_note">
-                    ${tr('ai.lab_banner_note', 'AI chỉ chọn bài từ thư viện trên máy của bạn (gửi tên bài, loại tệp, nghệ sĩ, album, thời lượng & định dạng) và trả về JSON.')}
+                  <button type="button" class="sm-round-btn" id="ai-lab-close" aria-label="Close"><span class="material-symbols-rounded">close</span></button>
+                </div>
+
+                <div class="sm-view active" data-sm-view="prompt">
+                  <div class="sm-prompt-scroll">
+                    <div class="sm-orbs" aria-hidden="true">
+                      <span class="sm-orb"></span><span class="sm-orb"></span><span class="sm-orb"></span><span class="sm-orb"></span>
+                    </div>
+                    <h2 class="sm-heading" id="sm-heading">${smLang('Bạn muốn nghe gì?', 'What do you want to hear?', '你想听什么？', '你想聽什麼？')}</h2>
+                    <div class="sm-subtitle" id="sm-subtitle">${smLang('Tạo bản phối từ thư viện nhạc của bạn', 'Build a mix from your music library', '从你的音乐库创建混音', '從你的音樂庫建立混音')}</div>
+                    <div class="sm-input-row">
+                      <textarea class="sm-prompt-input" id="sm-prompt-input" rows="2" placeholder="${smLang('Nghệ sĩ, thể loại, tâm trạng hoặc hoạt động', 'Artist, genre, mood, or activity', '艺术家、流派、心情或活动', '演出者、曲風、心情或活動')}"></textarea>
+                      <button type="button" class="sm-send-btn" id="sm-send-btn" aria-label="Generate">
+                        <span class="material-symbols-rounded sm-send-ico" style="font-size:26px;">arrow_forward</span>
+                        <span class="sm-send-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                      </button>
+                    </div>
+                    <div class="sm-chip-rows" id="sm-chip-rows"></div>
+                  </div>
+                  <button type="button" class="sm-tune-summary" id="sm-open-tune">
+                    <span class="sm-tune-ico"><span class="material-symbols-rounded">tune</span></span>
+                    <span class="sm-tune-meta">
+                      <div class="sm-tune-meta-title">${smLang('Tinh chỉnh bản phối của bạn', 'Tune your mix', '微调你的混音', '微調你的混音')}</div>
+                      <div class="sm-tune-meta-lines">
+                        <span><span class="material-symbols-rounded">format_list_bulleted</span><em style="font-style:normal;" id="sm-sum-len">${smLang('Tự động', 'Auto', '自动', '自動')}</em></span>
+                        <span><span class="material-symbols-rounded">bolt</span><em style="font-style:normal;" id="sm-sum-en">${smLang('Tự động', 'Auto', '自动', '自動')}</em></span>
+                        <span id="sm-sum-liked" style="display:none;color:#f7a6c2;"><span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1;">favorite</span>${smLang('Bài đã thích', 'Liked', '已喜欢', '已喜歡')}</span>
+                      </div>
+                    </span>
+                    <span class="material-symbols-rounded" style="opacity:.7;">chevron_right</span>
+                  </button>
+                </div>
+
+                <div class="sm-view" data-sm-view="tune">
+                  <div class="sm-tune-body">
+                    <h2 class="sm-tune-heading">${smLang('Bạn muốn nghe gì?', 'What do you want to hear?', '你想听什么？', '你想聽什麼？')}</h2>
+                    <div class="sm-tune-card">
+                      <div class="sm-tune-card-title">${smLang('Độ dài danh sách phát', 'Playlist length', '播放列表长度', '播放清單長度')}</div>
+                      <div class="sm-tune-chips">
+                        <button type="button" class="sm-tune-chip active" data-sm-len="auto">${smLang('Tự động', 'Auto', '自动', '自動')}</button>
+                        <button type="button" class="sm-tune-chip" data-sm-len="15">${smLang('Tối đa 15', 'Up to 15', '最多 15', '最多 15')}</button>
+                        <button type="button" class="sm-tune-chip" data-sm-len="25">${smLang('Tối đa 25', 'Up to 25', '最多 25', '最多 25')}</button>
+                        <button type="button" class="sm-tune-chip" data-sm-len="50">${smLang('Tối đa 50', 'Up to 50', '最多 50', '最多 50')}</button>
+                      </div>
+                    </div>
+                    <div class="sm-tune-card">
+                      <div class="sm-tune-card-title">${smLang('Năng lượng', 'Energy', '能量感', '能量感')}</div>
+                      <div class="sm-tune-chips">
+                        <button type="button" class="sm-tune-chip active" data-sm-energy="auto">${smLang('Tự động', 'Auto', '自动', '自動')}</button>
+                        <button type="button" class="sm-tune-chip" data-sm-energy="chill">${smLang('Êm dịu', 'Mellow', '舒缓', '舒緩')}</button>
+                        <button type="button" class="sm-tune-chip" data-sm-energy="steady">${smLang('Đều đặn', 'Steady', '平稳', '平穩')}</button>
+                        <button type="button" class="sm-tune-chip" data-sm-energy="upbeat">${smLang('Sôi động', 'Upbeat', '动感', '動感')}</button>
+                      </div>
+                    </div>
+                    <div class="sm-tune-card sm-liked-card" id="sm-liked-card">
+                      <div>
+                        <div class="sm-liked-card-title">${smLang('Chỉ bài đã thích', 'Liked songs only', '仅已喜欢的歌曲', '僅已喜歡的歌曲')}</div>
+                        <div class="sm-liked-card-sub">${smLang('Chỉ chọn bài hát từ danh sách Yêu thích của bạn.', 'Only pick tracks from your Liked songs.', '仅从你喜欢的歌曲中挑选。', '僅從你喜歡的歌曲中挑選。')}</div>
+                      </div>
+                      <md-switch icons id="sm-liked-switch">
+                        <span class="material-symbols-rounded" slot="on-icon">check</span>
+                        <span class="material-symbols-rounded" slot="off-icon">close</span>
+                      </md-switch>
+                    </div>
+                    <div class="sm-tune-note">${smLang('Tự động tuân theo yêu cầu của bạn. Việc chọn năng lượng sẽ thêm điều kiện; có thể có ít bài hát phù hợp hơn.', 'Auto follows your prompt. Choosing an energy adds a constraint and may match fewer songs.', '自动将完全遵循你的要求。选择能量会增加筛选条件，匹配歌曲可能更少。', '自動將完全遵循你的要求。選擇能量會增加篩選條件，符合歌曲可能更少。')}</div>
+                  </div>
+                  <div class="sm-tune-footer">
+                    <button type="button" class="sm-done-btn" id="sm-tune-done">${smLang('Xong', 'Done', '完成', '完成')}</button>
                   </div>
                 </div>
 
-                <div class="ai-st-sec" data-i18n="ai.sec_intent">${tr('ai.sec_intent', 'Ý tưởng')}</div>
-                <div class="ai-st-group">
-                  <div class="ai-st-card">
-                    <input type="text" class="ai-input" id="ai-pl-name" placeholder="${tr('ai.pl_name_placeholder', 'Tên danh sách phát (tùy chọn)')}" data-i18n-placeholder="ai.pl_name_placeholder">
-                    <textarea class="ai-textarea" id="ai-pl-feel" placeholder="${tr('ai.pl_feel_placeholder', 'Bạn muốn danh sách phát này mang cảm giác như thế nào?')}" data-i18n-placeholder="ai.pl_feel_placeholder"></textarea>
-                  </div>
-                </div>
-
-                <div class="ai-st-sec" data-i18n="ai.sec_direction">${tr('ai.sec_direction', 'Định hướng')}</div>
-                <div class="ai-st-group">
-                  <div class="ai-st-card">
-                    <div class="ai-card-title" data-i18n="ai.mood">${tr('ai.mood', 'Tâm trạng')}</div>
-                    <div class="ai-chip-wrap" id="ai-mood-wrap">${moodChips}</div>
-                  </div>
-                  <div class="ai-st-card">
-                    <div class="ai-card-title" data-i18n="ai.activity">${tr('ai.activity', 'Hoạt động')}</div>
-                    <div class="ai-chip-wrap" id="ai-act-wrap">${actChips}</div>
-                  </div>
-                  <div class="ai-st-card">
-                    <div class="ai-card-title" data-i18n="ai.era">${tr('ai.era', 'Thập niên')}</div>
-                    <div class="ai-chip-wrap" id="ai-era-wrap">${eraChips}</div>
-                  </div>
-                </div>
-
-                <div class="ai-st-sec" data-i18n="ai.sec_engine">${tr('ai.sec_engine', 'Bộ máy tuyển chọn')}</div>
-                <div class="ai-st-group">
-                  <div class="ai-st-card">
-                    <div class="ai-row-flex"><span class="ai-card-title" data-i18n="ai.energy">${tr('ai.energy', 'Năng lượng')}</span><span id="ai-energy-lbl" style="font-weight:700;color:var(--md-sys-color-primary);">3/5</span></div>
-                    <div class="ai-seg-5" id="ai-energy-seg">${seg5('ai-e-btn')}</div>
-                  </div>
-                  <div class="ai-st-card">
-                    <div class="ai-row-flex"><span class="ai-card-title" data-i18n="ai.discovery">${tr('ai.discovery', 'Độ khám phá')}</span><span id="ai-disc-lbl" style="font-weight:700;color:var(--md-sys-color-primary);">3/5</span></div>
-                    <div class="ai-seg-5" id="ai-disc-seg">${seg5('ai-d-btn')}</div>
-                  </div>
-                  <div class="ai-st-card">
-                    <div class="ai-two-col">
-                      <div><div class="ai-card-desc" style="margin-bottom:6px;" data-i18n="ai.min_songs">${tr('ai.min_songs', 'Số bài tối thiểu')}</div><input type="number" class="ai-input" id="ai-min-songs" min="1" max="100" value="12"></div>
-                      <div><div class="ai-card-desc" style="margin-bottom:6px;" data-i18n="ai.max_songs">${tr('ai.max_songs', 'Số bài tối đa')}</div><input type="number" class="ai-input" id="ai-max-songs" min="1" max="200" value="24"></div>
+                <div class="sm-view" data-sm-view="result">
+                  <div class="sm-res-body">
+                    <h2 class="sm-res-query" id="sm-res-query">Smart Mix</h2>
+                    <div class="sm-res-pill" id="sm-res-pill">0 bài hát phù hợp</div>
+                    <div class="sm-res-name-wrap">
+                      <label class="sm-res-name-lbl" for="sm-res-name">${smLang('Tên danh sách phát', 'Playlist name', '播放列表名称', '播放清單名稱')}</label>
+                      <input type="text" class="sm-res-name-input" id="sm-res-name" autocomplete="off">
                     </div>
+                    <div class="sm-res-list" id="sm-res-list"></div>
+                  </div>
+                  <div class="sm-res-bar">
+                    <div class="sm-res-left-cluster">
+                      <button type="button" class="sm-res-edit-btn" id="sm-res-edit" aria-label="Edit prompt"><span class="material-symbols-rounded">edit</span></button>
+                      <button type="button" class="sm-res-save-btn" id="sm-res-save"><span class="material-symbols-rounded">playlist_add</span><span>${smLang('Lưu danh sách', 'Save playlist', '保存列表', '儲存清單')}</span></button>
+                    </div>
+                    <button type="button" class="sm-res-play-btn" id="sm-res-play" aria-label="Play mix"><span class="material-symbols-rounded">play_arrow</span></button>
                   </div>
                 </div>
-
-                <div class="ai-st-sec" data-i18n="ai.sec_filters">${tr('ai.sec_filters', 'Bộ lọc')}</div>
-                <div class="ai-st-group">
-                  <div class="ai-st-card">
-                    <input type="text" class="ai-input" id="ai-prio-genres" placeholder="${tr('ai.prio_genres_placeholder', 'Ưu tiên thể loại (tùy chọn)')}" data-i18n-placeholder="ai.prio_genres_placeholder">
-                    <input type="text" class="ai-input" id="ai-avoid-genres" placeholder="${tr('ai.avoid_genres_placeholder', 'Tránh thể loại (tùy chọn)')}" data-i18n-placeholder="ai.avoid_genres_placeholder">
-                    <input type="text" class="ai-input" id="ai-pref-lang" placeholder="${tr('ai.pref_lang_placeholder', 'Ngôn ngữ ưu tiên (tùy chọn)')}" data-i18n-placeholder="ai.pref_lang_placeholder">
-                  </div>
-                  <div class="ai-st-card">
-                    <div class="ai-row-flex">
-                      <span class="ai-card-title" data-i18n="ai.prio_favs">${tr('ai.prio_favs', 'Ưu tiên bài yêu thích')}</span>
-                      <md-switch icons id="ai-prio-favs" selected><span class="material-symbols-rounded" slot="on-icon">check</span><span class="material-symbols-rounded" slot="off-icon">close</span></md-switch>
-                    </div>
-                  </div>
-                  <div class="ai-st-card">
-                    <div class="ai-row-flex">
-                      <span class="ai-card-title" data-i18n="ai.avoid_explicit">${tr('ai.avoid_explicit', 'Tránh lời nhạy cảm')}</span>
-                      <md-switch icons id="ai-avoid-exp"><span class="material-symbols-rounded" slot="on-icon">check</span><span class="material-symbols-rounded" slot="off-icon">close</span></md-switch>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="ai-lab-footer">
-                <button type="button" class="ai-reset-btn" id="ai-lab-reset" data-i18n="ai.reset">${tr('ai.reset', 'Đặt lại')}</button>
-                <button type="button" class="ai-gen-btn" id="ai-lab-generate"><span class="material-symbols-rounded">auto_awesome</span><span data-i18n="ai.generate">${tr('ai.generate', 'Tạo playlist')}</span></button>
               </div>
             `;
             document.body.appendChild(lab);
             bindLabEvents(lab);
         }
+        smRenderSuggestions();
     }
 
     // Hộp thoại nhập văn bản dùng md-dialog (thay cho prompt() mặc định của trình duyệt/WebView)
@@ -845,81 +1043,95 @@
     }
 
     function bindLabEvents(lab) {
-        document.getElementById('ai-lab-close')?.addEventListener('click', () => closeAiLab());
-        document.getElementById('ai-lab-open-cfg')?.addEventListener('click', () => openAiSettingsInApp(false));
-        document.getElementById('ai-mood-wrap')?.addEventListener('click', (e) => {
-            const chip = e.target.closest('[data-mood]');
-            if (!chip) return;
-            const m = chip.dataset.mood;
-            if (labState.moods.has(m)) labState.moods.delete(m); else labState.moods.add(m);
-            chip.classList.toggle('active', labState.moods.has(m));
+        lab.addEventListener('click', (e) => {
+            if (e.target === lab) closeAiLab();
         });
-        document.getElementById('ai-act-wrap')?.addEventListener('click', (e) => {
-            const chip = e.target.closest('[data-act]');
-            if (!chip) return;
-            const a = chip.dataset.act;
-            if (labState.activities.has(a)) labState.activities.delete(a); else labState.activities.add(a);
-            chip.classList.toggle('active', labState.activities.has(a));
+        lab.querySelector('#ai-lab-close')?.addEventListener('click', () => closeAiLab());
+        lab.querySelector('#sm-back-btn')?.addEventListener('click', () => smSetView('prompt'));
+        lab.querySelector('#sm-open-tune')?.addEventListener('click', () => smSetView('tune'));
+        lab.querySelector('#sm-tune-done')?.addEventListener('click', () => smSetView('prompt'));
+        lab.querySelector('#sm-res-edit')?.addEventListener('click', () => smSetView('prompt'));
+
+        const inp = lab.querySelector('#sm-prompt-input');
+        if (inp) {
+            inp.addEventListener('input', () => {
+                smState.prompt = inp.value || '';
+                smSyncUI();
+            });
+            inp.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (!smState.thinking && inp.value.trim()) handleGeneratePlaylist();
+                }
+            });
+        }
+        lab.querySelector('#sm-send-btn')?.addEventListener('click', () => {
+            if (smState.thinking) return;
+            handleGeneratePlaylist();
         });
-        document.getElementById('ai-add-custom-mood')?.addEventListener('click', async () => {
-            const v = await askText(tr('ai.custom_mood_title', 'Tâm trạng tùy chỉnh'), tr('ai.custom_mood_label', 'Nhập tâm trạng tùy chỉnh'));
-            if (!v || !v.trim()) return;
-            const label = v.trim();
-            labState.moods.add(label);
-            const btn = document.createElement('button');
-            btn.type = 'button'; btn.className = 'ai-chip active'; btn.dataset.mood = label; btn.textContent = label;
-            document.getElementById('ai-add-custom-mood')?.before(btn);
-        });
-        document.getElementById('ai-add-custom-act')?.addEventListener('click', async () => {
-            const v = await askText(tr('ai.custom_act_title', 'Hoạt động tùy chỉnh'), tr('ai.custom_act_label', 'Nhập hoạt động tùy chỉnh'));
-            if (!v || !v.trim()) return;
-            const label = v.trim();
-            labState.activities.add(label);
-            const btn = document.createElement('button');
-            btn.type = 'button'; btn.className = 'ai-chip active'; btn.dataset.act = label; btn.textContent = label;
-            document.getElementById('ai-add-custom-act')?.before(btn);
-        });
-        document.getElementById('ai-era-wrap')?.addEventListener('click', (e) => {
-            const chip = e.target.closest('[data-era]');
-            if (!chip) return;
-            labState.era = chip.dataset.era;
-            document.querySelectorAll('#ai-era-wrap [data-era]').forEach(c => c.classList.toggle('active', c.dataset.era === labState.era));
-        });
-        document.querySelectorAll('.ai-e-btn').forEach(b => b.addEventListener('click', () => {
-            labState.energy = Number(b.dataset.val) || 3;
-            document.getElementById('ai-energy-lbl').textContent = labState.energy + '/5';
-            updateSegButtons('#ai-energy-seg', labState.energy);
+
+        lab.querySelectorAll('[data-sm-len]').forEach(b => b.addEventListener('click', () => {
+            smState.length = b.dataset.smLen === 'auto' ? 'auto' : (Number(b.dataset.smLen) || 'auto');
+            smSyncUI();
         }));
-        document.querySelectorAll('.ai-d-btn').forEach(b => b.addEventListener('click', () => {
-            labState.discovery = Number(b.dataset.val) || 3;
-            document.getElementById('ai-disc-lbl').textContent = labState.discovery + '/5';
-            updateSegButtons('#ai-disc-seg', labState.discovery);
+        lab.querySelectorAll('[data-sm-energy]').forEach(b => b.addEventListener('click', () => {
+            smState.energy = b.dataset.smEnergy || 'auto';
+            smSyncUI();
         }));
-        document.getElementById('ai-lab-reset')?.addEventListener('click', () => {
-            labState = {
-                name: '', prompt: '', moods: new Set(), activities: new Set(),
-                era: 'Any era', energy: 3, discovery: 3, minSongs: 12, maxSongs: 24,
-                prioGenres: '', avoidGenres: '', prefLang: '', prioFavs: true, avoidExplicit: false
+
+        const likedCard = lab.querySelector('#sm-liked-card');
+        const likedSw = lab.querySelector('#sm-liked-switch');
+        if (likedSw) {
+            likedSw.addEventListener('change', () => {
+                smState.likedOnly = !!likedSw.selected;
+                smSyncUI();
+            });
+        }
+        if (likedCard) {
+            likedCard.addEventListener('click', (e) => {
+                if (e.target && e.target.closest && e.target.closest('md-switch')) return;
+                smState.likedOnly = !smState.likedOnly;
+                smSyncUI();
+            });
+        }
+
+        lab.querySelector('#sm-res-save')?.addEventListener('click', () => {
+            if (!smState.resultKeys.length) return;
+            const nameInp = lab.querySelector('#sm-res-name');
+            const plName = (nameInp && nameInp.value.trim()) || smState.lastName || 'Smart Mix';
+            const PL_KEY = 'mp_mobile_playlists_v1';
+            let pls = [];
+            try { pls = JSON.parse(localStorage.getItem(PL_KEY) || '[]') || []; } catch (e) {}
+            const newPl = {
+                id: 'pl_ai_' + Date.now(),
+                name: plName,
+                mode: 'manual',
+                ai: true,
+                coverType: 'default',
+                trackKeys: smState.resultKeys.slice()
             };
-            if ($('#ai-pl-name')) $('#ai-pl-name').value = '';
-            if ($('#ai-pl-feel')) $('#ai-pl-feel').value = '';
-            if ($('#ai-min-songs')) $('#ai-min-songs').value = '12';
-            if ($('#ai-max-songs')) $('#ai-max-songs').value = '24';
-            if ($('#ai-prio-genres')) $('#ai-prio-genres').value = '';
-            if ($('#ai-avoid-genres')) $('#ai-avoid-genres').value = '';
-            if ($('#ai-pref-lang')) $('#ai-pref-lang').value = '';
-            if ($('#ai-prio-favs')) $('#ai-prio-favs').selected = true;
-            if ($('#ai-avoid-exp')) $('#ai-avoid-exp').selected = false;
-            document.querySelectorAll('#ai-mood-wrap .ai-chip, #ai-act-wrap .ai-chip').forEach(c => c.classList.remove('active'));
-            labState.era = 'Any era';
-            document.querySelectorAll('#ai-era-wrap [data-era]').forEach(c => c.classList.toggle('active', c.dataset.era === 'Any era'));
-            document.getElementById('ai-energy-lbl').textContent = '3/5';
-            document.getElementById('ai-disc-lbl').textContent = '3/5';
-            updateSegButtons('#ai-energy-seg', 3);
-            updateSegButtons('#ai-disc-seg', 3);
+            pls.unshift(newPl);
+            localStorage.setItem(PL_KEY, JSON.stringify(pls));
+            addUsage(smState.lastTokens, plName);
+            closeAiLab();
+            if (typeof window.__refreshMobileLibraryViews === 'function') window.__refreshMobileLibraryViews();
+            if (typeof window.__setMobileNav === 'function') window.__setMobileNav('playlists', newPl.id);
+            if (typeof showToast === 'function') {
+                showToast(tr('ai.toast_pl_created', 'Đã tạo "{name}" ({n} bài)!', { name: plName, n: smState.resultKeys.length }), 'auto_awesome', 3500);
+            }
         });
-        document.getElementById('ai-lab-generate')?.addEventListener('click', handleGeneratePlaylist);
-        void lab;
+
+        lab.querySelector('#sm-res-play')?.addEventListener('click', () => {
+            if (!smState.resultTracks.length) return;
+            if (typeof playlist !== 'undefined' && Array.isArray(playlist) && typeof playTrack === 'function') {
+                playlist.length = 0;
+                smState.resultTracks.forEach(x => { if (x) playlist.push(x); });
+                if (typeof currentIndex !== 'undefined') currentIndex = -1;
+                playTrack(0);
+                document.body.classList.add('m-mini-visible');
+                closeAiLab();
+            }
+        });
     }
 
     const $ = (id) => document.getElementById(id);
@@ -1063,31 +1275,39 @@
             openAiSettingsInApp(true);
             return;
         }
-        const tracks = collectLibraryMetadata();
+        const promptTxt = (document.getElementById('sm-prompt-input')?.value || smState.prompt || '').trim();
+        if (!promptTxt) {
+            if (typeof showToast === 'function') showToast(smLang('Hãy nhập mô tả hoặc chọn một gợi ý trước nhé!', 'Enter a prompt or pick a suggestion first!', '请先输入描述或选择建议！', '請先輸入描述或選擇建議！'), 'info', 2600);
+            document.getElementById('sm-prompt-input')?.focus();
+            return;
+        }
+        let tracks = collectLibraryMetadata();
+        if (smState.likedOnly) {
+            tracks = tracks.filter(t => t.liked);
+            if (!tracks.length) {
+                if (typeof showToast === 'function') showToast(smLang('Bạn chưa có bài hát nào trong mục Yêu thích!', 'You have no liked songs yet!', '你还没有喜欢的歌曲！', '你還沒有喜歡的歌曲！'), 'favorite', 3000);
+                return;
+            }
+        }
         if (!tracks.length) {
             if (typeof showToast === 'function') showToast(tr('ai.toast_empty_lib', 'Thư viện nhạc đang trống, hãy thêm nhạc trước!'), 'music_off', 3000);
             return;
         }
-        const btn = $('ai-lab-generate');
-        if (btn) btn.disabled = true;
+        smState.thinking = true;
+        smSyncUI();
         try {
-            const minS = Math.max(1, Number($('ai-min-songs')?.value) || 12);
-            const maxS = Math.max(minS, Number($('ai-max-songs')?.value) || 24);
+            const maxS = smState.length === 'auto' ? 25 : Number(smState.length);
+            const minS = Math.min(tracks.length, smState.length === 'auto' ? 8 : Math.max(5, Math.floor(maxS * 0.6)));
+            const energyMap = { auto: 3, chill: 2, steady: 3, upbeat: 5 };
             const spec = {
-                playlistName: ($('ai-pl-name')?.value || '').trim(),
-                feel: ($('ai-pl-feel')?.value || '').trim(),
-                moods: Array.from(labState.moods),
-                activities: Array.from(labState.activities),
-                era: labState.era,
-                energy: labState.energy,
-                discovery: labState.discovery,
+                feel: promptTxt,
+                energyMode: smState.energy,
+                energy: energyMap[smState.energy] || 3,
+                discovery: 3,
                 minSongs: minS,
-                maxSongs: maxS,
-                prioritizeGenres: ($('ai-prio-genres')?.value || '').trim(),
-                avoidGenres: ($('ai-avoid-genres')?.value || '').trim(),
-                preferredLanguage: ($('ai-pref-lang')?.value || '').trim(),
-                prioritizeFavorites: !!$('ai-prio-favs')?.selected,
-                avoidExplicitLyrics: !!$('ai-avoid-exp')?.selected
+                maxSongs: Math.min(tracks.length, maxS),
+                likedSongsOnly: !!smState.likedOnly,
+                prioritizeFavorites: !!smState.likedOnly
             };
             const { parsed, tokensEst } = await callAiForPlaylist(tracks, spec);
             const validKeys = new Set(tracks.map(t => t.key));
@@ -1103,33 +1323,21 @@
             }
             if (!chosenKeys.length) throw new Error(tr('ai.err_no_valid_tracks', 'AI không trả về bài hát hợp lệ nào trong thư viện.'));
 
-            const plName = spec.playlistName || String(parsed?.playlistName || '').trim() || ('AI Playlist ' + new Date().toLocaleDateString('vi-VN'));
-            const PL_KEY = 'mp_mobile_playlists_v1';
-            let pls = [];
-            try { pls = JSON.parse(localStorage.getItem(PL_KEY) || '[]') || []; } catch (e) {}
-            const newPl = {
-                id: 'pl_ai_' + Date.now(),
-                name: plName,
-                mode: 'manual',
-                ai: true,
-                coverType: 'default',
-                trackKeys: chosenKeys
-            };
-            pls.unshift(newPl);
-            localStorage.setItem(PL_KEY, JSON.stringify(pls));
-            addUsage(tokensEst, plName);
-            closeAiLab();
-            if (typeof window.__refreshMobileLibraryViews === 'function') window.__refreshMobileLibraryViews();
-            if (typeof window.__setMobileNav === 'function') window.__setMobileNav('playlists', newPl.id);
-            if (typeof showToast === 'function') {
-                showToast(tr('ai.toast_pl_created', 'Đã tạo "{name}" ({n} bài)!', { name: plName, n: chosenKeys.length }), 'auto_awesome', 3500);
-            }
+            const fullMap = smFindFullTrackMap();
+            smState.lastQuery = promptTxt;
+            smState.lastName = String(parsed?.playlistName || '').trim() || promptTxt;
+            smState.lastTokens = tokensEst;
+            smState.resultKeys = chosenKeys;
+            smState.resultTracks = chosenKeys.map(k => fullMap.get(k)).filter(Boolean);
+            smRenderResult();
+            smSetView('result');
         } catch (err) {
             if (typeof showToast === 'function') {
                 showToast(tr('ai.toast_pl_err', 'Lỗi tạo danh sách phát AI: {err}', { err: (err && err.message ? err.message : String(err)) }), 'error', 4200);
             }
         } finally {
-            if (btn) btn.disabled = false;
+            smState.thinking = false;
+            smSyncUI();
         }
     }
 
