@@ -367,6 +367,7 @@
             }
         }
         renderPcRadioQueue();
+        if (typeof updatePiPUI === 'function') { try { updatePiPUI(); } catch (e) {} }
     }
 
     function stopRadioMode(silent) {
@@ -387,6 +388,7 @@
         const artPh = document.getElementById('art-placeholder');
         if (artPh && artPh.textContent === 'radio') artPh.textContent = 'music_note';
         renderPcRadioQueue();
+        if (typeof updatePiPUI === 'function') { try { updatePiPUI(); } catch (e) {} }
         if (!silent) renderAll();
     }
     window.__stopRadioMode = stopRadioMode;
@@ -1067,6 +1069,27 @@
             });
         }
     }
+    window.__radioPip = {
+        getState: () => {
+            const st = state.currentStation;
+            const fav = st && st.favicon ? String(st.favicon).trim() : '';
+            const safeFav = fav && !(isHttpsPage && fav.startsWith('http://')) ? fav : '';
+            return {
+                active: !!window.__radioActive,
+                station: st,
+                isPlaying: !!state.isPlaying,
+                list: Array.isArray(state.activeList) ? state.activeList : [],
+                currentIdx: state.currentIdx,
+                faviconUrl: safeFav,
+                formatSubtitle: formatSubtitle
+            };
+        },
+        playAt: (idx) => {
+            const st = state.activeList[idx];
+            if (st) playStation(st, state.activeList);
+        }
+    };
+
     // --- PC Media Control Fullscreen button (mirrors #fullscreen-btn) ---
     const pcFsBtn = document.getElementById('pc-fullscreen-btn');
     const origFsBtn = document.getElementById('fullscreen-btn');
